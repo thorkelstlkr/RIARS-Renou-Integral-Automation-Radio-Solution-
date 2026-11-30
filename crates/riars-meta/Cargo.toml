@@ -11,3 +11,4 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }
 ureq = { version = "3", features = ["json"] }
+sha2 = "0.10"

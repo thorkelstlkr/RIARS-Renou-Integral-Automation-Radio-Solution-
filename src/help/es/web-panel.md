@@ -19,7 +19,7 @@ El servidor sin pantalla (`riars-server`) incluye un **panel de control en el na
 
 ## Qué tiene
 
-- **Lo que suena**, con progreso, botones de reproducción y volumen, y el estado de la emisión por Internet.
+- **Lo que suena**, con progreso, botones de reproducción, volumen y el botón del altavoz, que silencia los altavoces del ordenador de la emisora sin cortar la emisión ([Reproducción](topic:playback)), y el estado de la emisión por Internet.
 - **Lista de reproducción**: toca un elemento para ponerlo en antena.
 - **Biblioteca**: búsqueda y botón **+** para añadir a la lista.
 - **Automatización**:

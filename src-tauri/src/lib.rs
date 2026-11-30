@@ -16,6 +16,7 @@ mod live_cmds;
 mod metadata_cmds;
 mod rds_cmds;
 mod tab_cmds;
+mod updates;
 
 #[tauri::command]
 fn set_locale(lang: String) -> Result<(), String> {
@@ -62,11 +63,10 @@ fn schedule_get(state: State<AppState>) -> Result<Vec<ScheduledEvent>, String> {
 
 #[tauri::command]
 fn schedule_add(name: String, trigger: EventTrigger, action: EventAction, state: State<AppState>) -> Result<Vec<ScheduledEvent>, String> {
-    if name.trim().is_empty() {
-        return Err("Name is required".to_string());
-    }
+    let event = ScheduledEvent::new(name.trim().to_string(), trigger, action);
+    event.validate()?;
     let mut scheduler = state.scheduler.lock().map_err(|e| e.to_string())?;
-    scheduler.add_event(ScheduledEvent::new(name.trim().to_string(), trigger, action));
+    scheduler.add_event(event);
     scheduler.save(&state.schedule_path)?;
     Ok(scheduler.events().to_vec())
 }
@@ -84,10 +84,9 @@ fn schedule_remove(id: String, state: State<AppState>) -> Result<Vec<ScheduledEv
 #[tauri::command]
 fn schedule_toggle(id: String, state: State<AppState>) -> Result<Vec<ScheduledEvent>, String> {
     let mut scheduler = state.scheduler.lock().map_err(|e| e.to_string())?;
-    if let Some(toggled) = scheduler.toggle_event(&id) {
-        if !toggled {
-            return Err(format!("No scheduled event {}", id));
-        }
+    // `Some(false)` is a disabled event, not a missing one.
+    if scheduler.toggle_event(&id).is_none() {
+        return Err(format!("No scheduled event {}", id));
     }
     scheduler.save(&state.schedule_path)?;
     Ok(scheduler.events().to_vec())
@@ -181,6 +180,13 @@ fn engine_set_volume(volume: f32, state: State<AppState>) -> Result<(), String> 
         .lock()
         .map_err(|e| e.to_string())?
         .set_volume(volume.clamp(0.0, 1.0));
+    Ok(())
+}
+
+/// Silence this computer's speakers; the stream and the FM encoder carry on.
+#[tauri::command]
+fn engine_set_monitor_muted(muted: bool, state: State<AppState>) -> Result<(), String> {
+    state.engine.lock().map_err(|e| e.to_string())?.set_monitor_muted(muted);
     Ok(())
 }
 
@@ -730,6 +736,7 @@ pub fn run() {
             engine_stop,
             engine_next,
             engine_set_volume,
+            engine_set_monitor_muted,
             engine_get_state,
             engine_levels,
             engine_seek,
@@ -747,6 +754,9 @@ pub fn run() {
             schedule_remove,
             schedule_toggle,
             stream_get,
+            updates::update_check,
+            updates::update_install,
+            updates::update_open_page,
             rds_cmds::rds_get,
             rds_cmds::rds_set_config,
             rds_cmds::rds_set_text,

@@ -4,6 +4,9 @@
     "version": "RIARS v0.2.0"
   },
   "transport": {
+    "mute": "Lautsprecher dieses Computers stummschalten (die Sendung läuft weiter)",
+    "unmute": "Lautsprecher dieses Computers wieder einschalten",
+    "muted": "Lautsprecher aus: die Sendung läuft weiter",
     "play": "Wiedergabe",
     "pause": "Pause",
     "stop": "Stopp",
@@ -222,6 +225,22 @@
     "ca": "Katalanisch"
   },
   "schedule": {
+    "hourly": "Jede Stunde",
+    "minute": "Minute",
+    "hourlyAt": "Stündlich um :{{minute}}",
+    "stationId": "Senderkennung",
+    "chooseFolder": "Ordner wählen…",
+    "idsHelp": "Eine Datei oder ein Ordner, dessen Dateien sich abwechseln",
+    "timeFolder": "Zeitansage",
+    "timeFolderHelp": "Ordner mit einer Aufnahme pro Stunde: 00, 01 … 23",
+    "noTimeFolder": "Keine",
+    "clearTimeFolder": "Ohne Zeitansage",
+    "mode": "Wie",
+    "modeOver": "Über die Musik",
+    "modeNext": "Zwischen den Titeln",
+    "duckDb": "Musik absenken (dB)",
+    "pickIds": "Wählen Sie die Datei oder den Ordner mit den Senderkennungen.",
+    "withTime": "mit Zeitansage",
     "title": "Sendeplan",
     "empty": "Keine geplanten Ereignisse. Unten eines hinzufügen.",
     "enabled": "Aktiv",
@@ -670,6 +689,7 @@
     }
   },
   "menu": {
+    "checkUpdates": "Nach Updates suchen",
     "file": "Datei",
     "edit": "Bearbeiten",
     "view": "Ansicht",
@@ -938,5 +958,19 @@
     "directMonitorHint": "Aktivieren, wenn du dich zweimal hörst, das zweite Mal verzögert wie ein Echo. Die Karte gibt das Mikrofon schon an ihrem Ausgang aus, daher mischt RIARS es nur in den Internet-Stream; die Musik wird weiter abgesenkt.",
     "chooseFile": "Datei wählen…",
     "searchLibrary": "In der Bibliothek suchen…"
+  },
+  "update": {
+    "title": "Neue Version",
+    "available": "RIARS {{version}} ist erschienen. Sie haben {{current}}.",
+    "notes": "Neuigkeiten",
+    "install": "Jetzt aktualisieren",
+    "download": "Download-Seite öffnen",
+    "later": "Später",
+    "skip": "Diese Version überspringen",
+    "warnOnAir": "RIARS schließt sich während der Installation: die Sendung setzt kurz aus.",
+    "downloading": "Wird heruntergeladen… {{pct}} %",
+    "checking": "Wird geprüft…",
+    "upToDate": "Sie haben die neueste Version ({{current}}).",
+    "failed": "Prüfung fehlgeschlagen: {{error}}"
   }
 }

@@ -9,7 +9,7 @@ use super::crossfade::CrossfadeConfig;
 use super::mixer::Mixer;
 use super::output::{AudioOutput, Command, Levels, StreamTap};
 use super::normalize::{db_to_gain, NormalizationConfig};
-use super::live::{CartVoice, MicConfig, MicInput, MAX_CART_VOICES};
+use super::live::{CartVoice, MicConfig, MicInput, CART_DUCK, MAX_CART_VOICES};
 use super::player::{Overlay, TrackPlayer};
 use crate::live::{CartButton, CartMode};
 use crate::playlist::playlist::{ItemKind, Playlist, PlaylistItem};
@@ -71,6 +71,8 @@ pub struct EngineStateInfo {
     pub dead_air: bool,
     /// Dead-air incidents since start.
     pub dead_air_count: u64,
+    /// The sound card is silenced; the stream and the FM encoder are not.
+    pub monitor_muted: bool,
 }
 
 /// Why an item stopped being on air.
@@ -850,6 +852,18 @@ impl AudioEngine {
         }
     }
 
+    /// Silence the PC's own sound card while the stream and the FM encoder carry on.
+    /// Not saved with the session: the program always starts heard.
+    pub fn set_monitor_muted(&mut self, muted: bool) {
+        if let Some(output) = &self.output {
+            output.shared.monitor_muted.store(muted, Ordering::Relaxed);
+        }
+    }
+
+    pub fn monitor_muted(&self) -> bool {
+        self.output.as_ref().is_some_and(|o| o.shared.monitor_muted.load(Ordering::Relaxed))
+    }
+
     /// Glide the volume to `level` over `duration_ms` (smoothly, in the audio thread).
     pub fn fade_to_volume(&mut self, level: f32, duration_ms: u64) {
         let level = level.clamp(0.0, 1.0);
@@ -930,6 +944,7 @@ impl AudioEngine {
         EngineStateInfo {
             dead_air: self.dead_air_active,
             dead_air_count: self.dead_air_count,
+            monitor_muted: self.monitor_muted(),
             state: self.playback_state(),
             volume: self.volume,
             current_track,
@@ -1203,25 +1218,45 @@ impl AudioEngine {
         if self.is_cart_playing(id) {
             output.send(Command::CartStop(Some(id)));
         }
-        self.cart_serial += 1;
         let mut item = PlaylistItem::new(button.file_path.clone(), button.label.clone(), String::new(), player.duration().as_millis() as u64);
-        item.kind = crate::playlist::playlist::ItemKind::Jingle;
+        item.kind = ItemKind::Jingle;
         item.track_id = button.track_id;
+        let duck = if button.duck { CART_DUCK } else { 1.0 };
+        self.start_voice(id, item, player, gain, duck, button.mode == CartMode::Loop, 0);
+    }
+
+    /// Hand a sound to the audio thread to play over the music, and note it for the
+    /// proof-of-play log.
+    #[allow(clippy::too_many_arguments)]
+    fn start_voice(&mut self, button: u32, item: PlaylistItem, player: TrackPlayer, gain: f32, duck: f32, looping: bool, delay_ms: u32) {
+        let Some(output) = &self.output else { return };
+        self.cart_serial += 1;
         self.carts_air.push(CartAir {
             serial: self.cart_serial,
             item,
-            started: wall_clock(),
+            started: wall_clock() + chrono::Duration::milliseconds(i64::from(delay_ms)),
             fired: std::time::Instant::now(),
             seen: false,
         });
         output.send(Command::CartPlay(CartVoice {
             player: Box::new(player),
-            button: id,
+            button,
             serial: self.cart_serial,
-            looping: button.mode == CartMode::Loop,
-            duck: button.duck,
+            looping,
+            duck,
             gain,
+            delay_ms,
         }));
+    }
+
+    /// Where station IDs go "between songs": after the track on air, or after the one
+    /// already queued to follow it (the audio thread has it; it cannot be taken back).
+    fn id_insert_position(&self) -> usize {
+        let queued = self.queued.as_ref().and_then(|(item, _)| self.playlist.index_of(&item.id));
+        match queued {
+            Some(index) if index >= self.playlist.current_index => index + 1,
+            _ => self.playlist.next_position(),
+        }
     }
 
     /// Fade out the bank sounds of `button`, or all of them.
@@ -1406,6 +1441,62 @@ pub fn fire_cart_unlocked(engine: &Mutex<AudioEngine>, button: &CartButton) -> R
     let gain = db_to_gain(button.gain_db) * db_to_gain(normalization.gain_db(lufs, peak));
     lock()?.start_cart(button, player, gain);
     Ok(true)
+}
+
+/// Bank-voice id of the sounds the schedule plays over the music; no button has it.
+pub const SCHEDULED_VOICE: u32 = u32::MAX - 1;
+/// Pause between the spoken time and the station ID played over the music.
+const ID_GAP_MS: u32 = 150;
+
+fn station_id_item(path: &Path, duration_ms: u64) -> PlaylistItem {
+    let title = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let mut item = PlaylistItem::new(path.to_string_lossy().into_owned(), title, String::new(), duration_ms);
+    item.kind = ItemKind::StationId;
+    item
+}
+
+/// Play `files` one after the other over whatever is on air, the music lowered by
+/// `duck_db` meanwhile and brought back after; nothing is cut. Blocking: it decodes.
+pub fn play_over_unlocked(engine: &Mutex<AudioEngine>, files: &[std::path::PathBuf], duck_db: f32) -> Result<(), String> {
+    let lock = || engine.lock().map_err(|e| e.to_string());
+    let (normalization, loudness) = {
+        let engine = lock()?;
+        if engine.output.is_none() {
+            return Err("No audio output".to_string());
+        }
+        (engine.normalization, engine.loudness.clone())
+    };
+    // Decoded with no lock held.
+    let mut parts = Vec::with_capacity(files.len());
+    for path in files {
+        let player = TrackPlayer::from_file(path, 44100).map_err(|e| format!("{}: {e}", path.display()))?;
+        let (lufs, peak) = measured_loudness(&normalization, loudness.as_ref(), &path.to_string_lossy());
+        parts.push((path, player, db_to_gain(normalization.gain_db_for(ItemKind::StationId, lufs, peak))));
+    }
+    let duck = db_to_gain(-duck_db.abs());
+    let mut engine = lock()?;
+    let mut delay_ms = 0u32;
+    for (path, player, gain) in parts {
+        let length = u32::try_from(player.duration().as_millis()).unwrap_or(u32::MAX);
+        let item = station_id_item(path, u64::from(length));
+        engine.start_voice(SCHEDULED_VOICE, item, player, gain, duck, false, delay_ms);
+        delay_ms = delay_ms.saturating_add(length).saturating_add(ID_GAP_MS);
+    }
+    Ok(())
+}
+
+/// Put `files` in the playlist to play between songs, after the track on air.
+/// Blocking: it reads their length.
+pub fn insert_ids_next_unlocked(engine: &Mutex<AudioEngine>, files: &[std::path::PathBuf]) -> Result<(), String> {
+    let mut items = Vec::with_capacity(files.len());
+    for path in files {
+        let player = TrackPlayer::from_file(path, 44100).map_err(|e| format!("{}: {e}", path.display()))?;
+        items.push(station_id_item(path, player.duration().as_millis() as u64));
+    }
+    let mut engine = engine.lock().map_err(|e| e.to_string())?;
+    let at = engine.id_insert_position();
+    engine.playlist_mut().insert_items(at, items);
+    Ok(())
 }
 
 /// Decode the short sounds of a bank page ahead, so their first press is instant.

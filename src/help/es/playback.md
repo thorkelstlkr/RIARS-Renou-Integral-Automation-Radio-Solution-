@@ -3,7 +3,7 @@ id: playback
 title: Reproducción
 section: onair
 order: 3
-keywords: reproducir, pausa, detener, siguiente, volumen, posición, teclado, play, stop
+keywords: reproducir, pausa, detener, siguiente, volumen, posición, teclado, silenciar, altavoces, mute, play, stop
 ---
 
 # Reproducción
@@ -22,6 +22,12 @@ keywords: reproducir, pausa, detener, siguiente, volumen, posición, teclado, pl
 ## Volumen
 
 El deslizador **Vol** de la cabecera cambia el volumen general. El cambio es suave, sin saltos. El volumen también se puede programar con eventos (subir o bajar poco a poco a una hora): consulta [Programación de eventos](topic:events).
+
+## Silenciar los altavoces del ordenador
+
+El botón del altavoz, junto al volumen (**Silenciar los altavoces del ordenador**), apaga solo la tarjeta de sonido de este ordenador: la emisión por Internet, la salida del codificador FM y los medidores siguen igual. Mientras está silenciado se ve en rojo. Sirve para trabajar en silencio o atender una llamada sin dejar de emitir. Vuelve a pulsarlo para oír los altavoces. El panel web tiene el mismo botón. RIARS siempre arranca con los altavoces encendidos.
+
+> Atención: si esta tarjeta de sonido va directamente al emisor o a la mesa de mezclas, al silenciarla esa salida deja de emitir.
 
 ## Ir a otro punto de la pista
 

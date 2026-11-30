@@ -61,6 +61,7 @@ pub fn api_routes() -> Router<Arc<AppState>> {
         .route("/player/stop", post(stop))
         .route("/player/next", post(next))
         .route("/player/volume", post(set_volume))
+        .route("/player/monitor-mute", post(set_monitor_mute))
         .route("/player/levels", get(levels))
         .route("/player/dead-air", get(get_dead_air).post(set_dead_air))
         .route("/player/seek", post(seek))
@@ -269,14 +270,15 @@ async fn schedule_get(State(state): State<Arc<AppState>>) -> Result<Json<Vec<Sch
 }
 
 async fn schedule_add(State(state): State<Arc<AppState>>, Json(req): Json<AddEventRequest>) -> Result<Json<ScheduledEvent>, ApiError> {
-    if req.name.trim().is_empty() {
-        return Err(ApiError::from("name is required".to_string()));
-    }
-    if let EventAction::PlayTrack { track_path } = &req.action {
-        state.library.lock().map_err(ApiError::internal)?.check_media_path(track_path)?;
+    let event = ScheduledEvent::new(req.name.trim().to_string(), req.trigger, req.action);
+    event.validate()?;
+    {
+        let library = state.library.lock().map_err(ApiError::internal)?;
+        for path in event.action.media_paths() {
+            library.check_media_path(path)?;
+        }
     }
     let mut scheduler = state.scheduler.lock().map_err(ApiError::internal)?;
-    let event = ScheduledEvent::new(req.name, req.trigger, req.action);
     scheduler.add_event(event.clone());
     scheduler.save(&state.schedule_path)?;
     Ok(Json(event))
@@ -472,6 +474,20 @@ async fn set_volume(
         .lock()
         .map_err(ApiError::internal)?
         .set_volume(req.level);
+    Ok("ok")
+}
+
+#[derive(Deserialize)]
+struct MonitorMuteRequest {
+    muted: bool,
+}
+
+/// Silence the server's sound card; the stream and the FM encoder carry on.
+async fn set_monitor_mute(
+    State(state): State<Arc<AppState>>,
+    Json(req): Json<MonitorMuteRequest>,
+) -> Result<&'static str, ApiError> {
+    state.engine.lock().map_err(ApiError::internal)?.set_monitor_muted(req.muted);
     Ok("ok")
 }
 

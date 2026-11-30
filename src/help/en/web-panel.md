@@ -18,7 +18,7 @@ The panel asks for the API token. Use the token given with `--api-token`, the va
 
 The panel has these cards:
 
-- **Player:** the current track, a progress bar you can click to seek, **Play**, **Pause**, **Stop**, **Next** and a volume slider.
+- **Player:** the current track, a progress bar you can click to seek, **Play**, **Pause**, **Stop**, **Next**, a volume slider and the speaker button that mutes the station computer's speakers while on air goes on (see [Playback](topic:playback)).
 - **Playlist:** the current list with the item on air marked.
 - **Library:** a search box and a **+** button to add a track to the playlist.
 - **Automation:** the **ON**/**OFF** toggle, the **Clock** or **Playlist** and **Period** being prepared, the **Rule**, recent **Warnings**, and **Coming up** for the next hour.

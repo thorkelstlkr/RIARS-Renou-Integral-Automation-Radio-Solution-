@@ -67,6 +67,7 @@
       <button data-cmd="play">&#9654;</button><button data-cmd="pause">&#10074;&#10074;</button>
       <button data-cmd="stop">&#9724;</button><button data-cmd="next">&#9197;</button>
       <input type="range" id="volume" min="0" max="1" step="0.01"><small id="volPct"></small>
+      <button id="mute" type="button" aria-pressed="false">&#128264;</button>
     </div>
     <div class="error" id="error"></div>
   </div>
@@ -120,7 +121,8 @@ const L = {
         downloadPlaylog: "Play log (CSV)", downloadDelivery: "Delivery (CSV)", downloadSpots: "Spot log (CSV)",
         downloadError: "Could not download the file", none: "None",
         kindMusic: "Music", kindJingle: "Jingle", kindBumper: "Bumper", kindStationId: "Station ID",
-        kindSweeper: "Sweeper", kindPromo: "Promo", kindSpot: "Spot", kindProgram: "Program", kindBed: "Bed", kindOther: "Other" },
+        kindSweeper: "Sweeper", kindPromo: "Promo", kindSpot: "Spot", kindProgram: "Program", kindBed: "Bed", kindOther: "Other",
+        mute: "Mute the station computer's speakers (on air goes on)", unmute: "Speakers off: on air goes on. Click to hear them again" },
   es: { tokenHelp: "Introduce el token de la API (riars-server --api-token, o el que se muestra al arrancar).", enter: "Entrar",
         playlist: "Lista de reproducción", library: "Biblioteca", search: "Buscar…", tracks: "pistas", track: "pista", badToken: "Token incorrecto",
         Playing: "AL AIRE", Paused: "PAUSA", Stopped: "DETENIDO", Connected: "EMITIENDO", Connecting: "CONECTANDO",
@@ -159,7 +161,9 @@ const L = {
         kindSpot: "Cuña",
         kindProgram: "Programa",
         kindBed: "Cama musical",
-        kindOther: "Otro" },
+        kindOther: "Otro",
+        mute: "Silenciar los altavoces del ordenador de la emisora (la emisión sigue)",
+        unmute: "Altavoces apagados: la emisión sigue. Pulsa para volver a oírlos" },
 };
 const T = L[(navigator.language || "en").slice(0, 2)] || L.en;
 document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = T[el.dataset.t]));
@@ -192,6 +196,10 @@ function render(s) {
   $("pos").textContent = fmt(s.position_ms); $("dur").textContent = fmt(s.duration_ms);
   if (document.activeElement !== $("volume")) { $("volume").value = s.volume; }
   $("volPct").textContent = Math.round(s.volume * 100) + "%";
+  $("mute").setAttribute("aria-pressed", String(!!s.monitor_muted));
+  $("mute").className = s.monitor_muted ? "bad" : "";
+  $("mute").innerHTML = s.monitor_muted ? "&#128263;" : "&#128264;";
+  $("mute").title = s.monitor_muted ? T.unmute : T.mute;
   if (s.current_track !== lastTrack) { lastTrack = s.current_track; loadPlaylist(); }
 }
 
@@ -379,6 +387,7 @@ function logout(msg) {
 $("loginForm").onsubmit = (e) => { e.preventDefault(); token = $("token").value.trim(); store.set(token); start(); };
 document.querySelectorAll("[data-cmd]").forEach((b) => (b.onclick = () => api("/player/" + b.dataset.cmd, {}).catch(() => {})));
 $("volume").oninput = (e) => api("/player/volume", { level: Number(e.target.value) }).catch(() => {});
+$("mute").onclick = () => api("/player/monitor-mute", { muted: !(state && state.monitor_muted) }).catch(() => {});
 $("bar").onclick = (e) => {
   if (!state || !state.duration_ms) return;
   const r = e.currentTarget.getBoundingClientRect();

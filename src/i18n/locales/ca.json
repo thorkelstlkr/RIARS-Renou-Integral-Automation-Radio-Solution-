@@ -4,6 +4,9 @@
     "version": "RIARS v0.2.0"
   },
   "transport": {
+    "mute": "Silencia els altaveus de l'ordinador (l'emissió continua)",
+    "unmute": "Torna a sentir els altaveus de l'ordinador",
+    "muted": "Altaveus apagats: l'emissió continua",
     "play": "Reproduir",
     "pause": "Pausa",
     "stop": "Aturar",
@@ -222,6 +225,22 @@
     "ca": "Català"
   },
   "schedule": {
+    "hourly": "Cada hora",
+    "minute": "Minut",
+    "hourlyAt": "Cada hora als :{{minute}}",
+    "stationId": "Indicatiu",
+    "chooseFolder": "Tria carpeta…",
+    "idsHelp": "Un fitxer, o una carpeta amb fitxers que es van alternant",
+    "timeFolder": "Locució de l'hora",
+    "timeFolderHelp": "Carpeta amb una gravació per hora: 00, 01 … 23",
+    "noTimeFolder": "Cap",
+    "clearTimeFolder": "Sense locució de l'hora",
+    "mode": "Com",
+    "modeOver": "Per sobre de la música",
+    "modeNext": "Entre cançons",
+    "duckDb": "Baixa la música (dB)",
+    "pickIds": "Tria el fitxer o la carpeta d'indicatius.",
+    "withTime": "amb l'hora",
     "title": "Programació",
     "empty": "No hi ha esdeveniments programats. Afegeix-ne un a sota.",
     "enabled": "Activat",
@@ -670,6 +689,7 @@
     }
   },
   "menu": {
+    "checkUpdates": "Cerca actualitzacions",
     "file": "Fitxer",
     "edit": "Edició",
     "view": "Visualitza",
@@ -938,5 +958,19 @@
     "directMonitorHint": "Marca-ho si et sents dues vegades, la segona amb retard, com un eco. La targeta ja envia el micròfon a la seva sortida, així que RIARS només l'afegeix a l'emissió per Internet; la música continua baixant.",
     "chooseFile": "Tria un fitxer…",
     "searchLibrary": "Cerca a la biblioteca…"
+  },
+  "update": {
+    "title": "Nova versió",
+    "available": "Ja és disponible RIARS {{version}}. Tens la {{current}}.",
+    "notes": "Novetats",
+    "install": "Actualitza ara",
+    "download": "Obre la pàgina de baixada",
+    "later": "Més tard",
+    "skip": "Omet aquesta versió",
+    "warnOnAir": "RIARS es tanca mentre s'instal·la: l'emissió s'atura un moment.",
+    "downloading": "Baixant… {{pct}} %",
+    "checking": "Comprovant…",
+    "upToDate": "Tens l'última versió ({{current}}).",
+    "failed": "No s'ha pogut comprovar: {{error}}"
   }
 }

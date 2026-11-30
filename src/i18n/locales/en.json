@@ -4,6 +4,9 @@
     "version": "RIARS v0.2.0"
   },
   "transport": {
+    "mute": "Mute this computer's speakers (on air goes on)",
+    "unmute": "Hear this computer's speakers again",
+    "muted": "Speakers off: on air goes on",
     "play": "Play",
     "pause": "Pause",
     "stop": "Stop",
@@ -222,6 +225,22 @@
     "ca": "Catalan"
   },
   "schedule": {
+    "hourly": "Every hour",
+    "minute": "Minute",
+    "hourlyAt": "Every hour at :{{minute}}",
+    "stationId": "Station ID",
+    "chooseFolder": "Choose folder…",
+    "idsHelp": "A file, or a folder whose files take turns",
+    "timeFolder": "Spoken time",
+    "timeFolderHelp": "Folder with one recording per hour: 00, 01 … 23",
+    "noTimeFolder": "None",
+    "clearTimeFolder": "Without spoken time",
+    "mode": "How",
+    "modeOver": "Over the music",
+    "modeNext": "Between songs",
+    "duckDb": "Lower music (dB)",
+    "pickIds": "Choose the station ID file or folder.",
+    "withTime": "with the time",
     "title": "Schedule",
     "empty": "No scheduled events. Add one below.",
     "enabled": "Enabled",
@@ -670,6 +689,7 @@
     }
   },
   "menu": {
+    "checkUpdates": "Check for updates",
     "file": "File",
     "edit": "Edit",
     "view": "View",
@@ -993,5 +1013,19 @@
       "file_name": "by file name",
       "fingerprint": "by fingerprint"
     }
+  },
+  "update": {
+    "title": "New version",
+    "available": "RIARS {{version}} is out. You have {{current}}.",
+    "notes": "What's new",
+    "install": "Update now",
+    "download": "Open the download page",
+    "later": "Later",
+    "skip": "Skip this version",
+    "warnOnAir": "RIARS closes while the installer runs: on air stops for a moment.",
+    "downloading": "Downloading… {{pct}}%",
+    "checking": "Checking…",
+    "upToDate": "You have the latest version ({{current}}).",
+    "failed": "Could not check: {{error}}"
   }
 }

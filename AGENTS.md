@@ -8,7 +8,7 @@ Rust workspace with eight members:
 
 - **riars-core** (`crates/riars-core/`) — Platform-independent audio engine, playlist management, scheduling, automation, analysis, live broadcasting, and media library. No GUI and no network. It does local I/O only: sound cards (cpal), the SQLite library database and the settings files next to it.
 - **riars-stream** (`crates/riars-stream/`) — Icecast source client and MP3 encoder. riars-core holds only the streaming settings (`riars-core/src/streaming/icecast.rs`).
-- **riars-meta** (`crates/riars-meta/`) — Metadata lookups over HTTP (MusicBrainz, AcoustID, Cover Art Archive).
+- **riars-meta** (`crates/riars-meta/`) — Metadata lookups over HTTP (MusicBrainz, AcoustID, Cover Art Archive), and the check for a newer GitHub release (`updates.rs`), which the desktop app runs at start; on Windows it downloads the installer and verifies its sha256 digest.
 - **riars-rds** (`crates/riars-rds/`) — Sends RDS to external encoders (TCP, UDP, serial, file) and opens the MPX output.
 - **riars-api** (`crates/riars-api/`) — REST + WebSocket API server (axum), plus the web control panel at `/`. AI agents and remote clients control the radio through this.
 - **riars-mcp** (`crates/riars-mcp/`) — Model Context Protocol server over stdio. Claude and other AI agents connect here to manage programming, playlists, and streaming with structured tool calls.
@@ -62,7 +62,9 @@ Playlist tabs (`/api/v1/playlist/tabs`, MCP `list_playlist_tabs` etc.) are lists
 
 RDS for external encoders (`/api/v1/rds`, MCP `get_rds` etc.): `riars-core/src/rds/` makes the PS, RadioText and RT+ from what is on air and holds the settings; `crates/riars-rds` sends them (UECP or ASCII templates over TCP, UDP, serial or a `.txt` file) on its own thread. Settings are in `riars_rds.json` next to the library database. The built-in FM stereo encoder (`riars-core/src/audio/mpx.rs`, settings `RdsConfig::mpx`) turns a second tap of the on-air output into an MPX signal (pilot, 38 kHz, RDS groups from `rds/groups.rs` on 57 kHz) on a sound card at 4× the engine rate; the RDS worker opens it. `rds/decode.rs` is a test-only decoder, written independently of the encoder, that checks it.
 
-The schedule (`/api/v1/schedule`, MCP `add_scheduled_event` etc.) is saved as `riars_schedule.json` next to the library database and runs in all three hosts (`riars_core::automation::scheduler_loop`), with second precision; one-shot `Time` events disable themselves after firing.
+The schedule (`/api/v1/schedule`, MCP `add_scheduled_event` etc.) is saved as `riars_schedule.json` next to the library database and runs in all three hosts (`riars_core::automation::scheduler_loop`), with second precision; one-shot `Time` events disable themselves after firing. `Hourly` events fire at a minute past every hour; the `StationId` action (`automation/events.rs`) picks an ID from a file or folder (never the same one twice in a row), puts the spoken-time recording for that hour before it (files named `HH` or `HH-MM`) and plays both over the ducked music as cart voices (`AudioEngine::play_over_unlocked`) or queues them between songs. Every host validates new events with `ScheduledEvent::validate()`.
+
+The monitor mute (`/api/v1/player/monitor-mute`, MCP `set_monitor_mute`, `EngineStateInfo.monitor_muted`) silences only the sound card: it is applied in `audio/output.rs` after the stream and MPX taps and the meters, so listeners hear no change. It is not saved with the session.
 
 Cue points and loudness (`/api/v1/analysis`, `/api/v1/tracks/{id}/cues`, MCP `get_track_cues` etc.) live in `riars-core/src/analysis/`: intro and outro detection, EBU R128 loudness for normalization (with own targets for spots and imaging, and ReplayGain tags for tracks not analysed yet: `riars-core/src/audio/normalize.rs`), and batch analysis of the library. The plan is in `docs/intro-outro.md`.
 

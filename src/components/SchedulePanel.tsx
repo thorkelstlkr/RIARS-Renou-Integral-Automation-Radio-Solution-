@@ -8,8 +8,11 @@ type Trigger =
   | { Time: string }
   | { Daily: { time: string } }
   | { Weekly: { day: string; time: string } }
-  | { Interval: { minutes: number } };
+  | { Interval: { minutes: number } }
+  | { Hourly: { minute: number } };
+type IdMode = "Over" | "Next";
 type Action =
+  | { StationId: { ids_path: string; time_folder: string | null; mode: IdMode; duck_db: number } }
   | { PlayTrack: { track_path: string } }
   | { SetVolume: { level: number } }
   | { FadeToVolume: { level: number; duration_ms: number } }
@@ -25,8 +28,10 @@ interface ScheduledEvent {
   enabled: boolean;
 }
 
-type TriggerKind = "Time" | "Daily" | "Weekly" | "Interval";
-type ActionKind = "PlayTrack" | "PlayPlaylist" | "SetVolume" | "FadeToVolume" | "StartStreaming" | "StopStreaming";
+type TriggerKind = "Time" | "Daily" | "Weekly" | "Interval" | "Hourly";
+type ActionKind = "StationId" | "PlayTrack" | "PlayPlaylist" | "SetVolume" | "FadeToVolume" | "StartStreaming" | "StopStreaming";
+const fileName = (p: string) => p.split(/[\\/]/).pop() ?? p;
+const AUDIO = [{ name: "Audio", extensions: ["mp3", "flac", "wav", "ogg", "aac", "m4a"] }];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const S: Record<string, React.CSSProperties> = {
@@ -66,6 +71,11 @@ export default function SchedulePanel() {
   const [seconds, setSeconds] = useState(5);
   const [playlists, setPlaylists] = useState<{ id: string; name: string }[]>([]);
   const [playlistId, setPlaylistId] = useState("");
+  const [minute, setMinute] = useState(0);
+  const [idsPath, setIdsPath] = useState("");
+  const [timeFolder, setTimeFolder] = useState("");
+  const [idMode, setIdMode] = useState<IdMode>("Over");
+  const [duckDb, setDuckDb] = useState(8);
 
   useEffect(() => {
     // Names for the list, and choices for the form.
@@ -97,11 +107,17 @@ export default function SchedulePanel() {
     if ("Time" in tr) return t("schedule.onceAt", { time: tr.Time });
     if ("Daily" in tr) return t("schedule.dailyAt", { time: tr.Daily.time });
     if ("Weekly" in tr) return t("schedule.weeklyAt", { day: t(`schedule.days.${tr.Weekly.day}`), time: tr.Weekly.time });
+    if ("Hourly" in tr) return t("schedule.hourlyAt", { minute: String(tr.Hourly.minute).padStart(2, "0") });
     return t("schedule.everyMinutes", { count: tr.Interval.minutes });
   };
   const describeAction = (a: Action) => {
     if (a === "StartStreaming") return t("schedule.startStreaming");
     if (a === "StopStreaming") return t("schedule.stopStreaming");
+    if ("StationId" in a) {
+      const { ids_path, time_folder, mode } = a.StationId;
+      const parts = [fileName(ids_path), time_folder ? t("schedule.withTime") : null, t(mode === "Over" ? "schedule.modeOver" : "schedule.modeNext")];
+      return `${t("schedule.stationId")}: ${parts.filter(Boolean).join(" · ")}`;
+    }
     if ("PlayPlaylist" in a) {
       const saved = playlists.find((p) => p.id === a.PlayPlaylist.playlist_id);
       return `${t("schedule.playPlaylist")}: ${saved?.name ?? a.PlayPlaylist.playlist_id}`;
@@ -119,9 +135,11 @@ export default function SchedulePanel() {
       triggerKind === "Time" ? { Time: hms }
       : triggerKind === "Daily" ? { Daily: { time: hms } }
       : triggerKind === "Weekly" ? { Weekly: { day, time: hms } }
+      : triggerKind === "Hourly" ? { Hourly: { minute } }
       : { Interval: { minutes } };
     const action: Action =
-      actionKind === "PlayTrack" ? { PlayTrack: { track_path: path } }
+      actionKind === "StationId" ? { StationId: { ids_path: idsPath, time_folder: timeFolder || null, mode: idMode, duck_db: duckDb } }
+      : actionKind === "PlayTrack" ? { PlayTrack: { track_path: path } }
       : actionKind === "PlayPlaylist" ? { PlayPlaylist: { playlist_id: playlistId } }
       : actionKind === "SetVolume" ? { SetVolume: { level: level / 100 } }
       : actionKind === "FadeToVolume" ? { FadeToVolume: { level: level / 100, duration_ms: seconds * 1000 } }
@@ -134,12 +152,33 @@ export default function SchedulePanel() {
       setError(t("schedule.pickTrack"));
       return;
     }
+    if (actionKind === "StationId" && !idsPath) {
+      setError(t("schedule.pickIds"));
+      return;
+    }
     if (await run("schedule_add", { name, trigger, action })) setName("");
   };
 
   const pickTrack = async () => {
-    const file = await open({ multiple: false, filters: [{ name: "Audio", extensions: ["mp3", "flac", "wav", "ogg", "aac", "m4a"] }] });
+    const file = await open({ multiple: false, filters: AUDIO });
     if (typeof file === "string") setPath(file);
+  };
+  const pickIdsFile = async () => {
+    const file = await open({ multiple: false, filters: AUDIO });
+    if (typeof file === "string") setIdsPath(file);
+  };
+  const pickIdsFolder = async () => {
+    const folder = await open({ directory: true, multiple: false });
+    if (typeof folder === "string") setIdsPath(folder);
+  };
+  const pickTimeFolder = async () => {
+    const folder = await open({ directory: true, multiple: false });
+    if (typeof folder === "string") setTimeFolder(folder);
+  };
+  // The usual hourly ID in two clicks: every hour, over the music.
+  const chooseAction = (kind: ActionKind) => {
+    setActionKind(kind);
+    if (kind === "StationId" && triggerKind === "Daily") setTriggerKind("Hourly");
   };
 
   return (
@@ -168,6 +207,7 @@ export default function SchedulePanel() {
             <option value="Daily">{t("schedule.daily")}</option>
             <option value="Weekly">{t("schedule.weekly")}</option>
             <option value="Interval">{t("schedule.interval")}</option>
+            <option value="Hourly">{t("schedule.hourly")}</option>
           </select>
         </label>
         {triggerKind === "Weekly" && (
@@ -181,13 +221,19 @@ export default function SchedulePanel() {
           <label style={S.field}>{t("schedule.minutes")}
             <input style={{ ...S.input, width: 70 }} type="number" min={1} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
           </label>
+        ) : triggerKind === "Hourly" ? (
+          <label style={S.field}>{t("schedule.minute")}
+            <input style={{ ...S.input, width: 60 }} type="number" min={0} max={59} value={minute}
+              onChange={(e) => setMinute(Math.min(59, Math.max(0, Math.round(Number(e.target.value)))))} />
+          </label>
         ) : (
           <label style={S.field}>{t("schedule.time")}
             <input style={S.input} type="time" step={1} value={time} onChange={(e) => setTime(e.target.value)} />
           </label>
         )}
         <label style={S.field}>{t("schedule.action")}
-          <select style={S.input} value={actionKind} onChange={(e) => setActionKind(e.target.value as ActionKind)}>
+          <select style={S.input} value={actionKind} onChange={(e) => chooseAction(e.target.value as ActionKind)}>
+            <option value="StationId">{t("schedule.stationId")}</option>
             <option value="PlayTrack">{t("schedule.playTrack")}</option>
             <option value="PlayPlaylist">{t("schedule.playPlaylist")}</option>
             <option value="SetVolume">{t("schedule.setVolume")}</option>
@@ -198,8 +244,36 @@ export default function SchedulePanel() {
         </label>
         {actionKind === "PlayTrack" && (
           <button style={S.btn} onClick={pickTrack} title={path}>
-            {path ? path.split(/[\\/]/).pop() : t("schedule.chooseFile")}
+            {path ? fileName(path) : t("schedule.chooseFile")}
           </button>
+        )}
+        {actionKind === "StationId" && (
+          <>
+            <div style={S.field} title={t("schedule.idsHelp")}>{t("schedule.stationId")}
+              <span style={{ display: "flex", gap: 4 }}>
+                <button style={S.btn} onClick={pickIdsFile} title={idsPath}>{idsPath ? fileName(idsPath) : t("schedule.chooseFile")}</button>
+                <button style={S.btn} onClick={pickIdsFolder}>{t("schedule.chooseFolder")}</button>
+              </span>
+            </div>
+            <div style={S.field} title={t("schedule.timeFolderHelp")}>{t("schedule.timeFolder")}
+              <span style={{ display: "flex", gap: 4 }}>
+                <button style={S.btn} onClick={pickTimeFolder} title={timeFolder}>{timeFolder ? fileName(timeFolder) : t("schedule.chooseFolder")}</button>
+                {timeFolder && <button style={S.icon} onClick={() => setTimeFolder("")} title={t("schedule.clearTimeFolder")}>&#10005;</button>}
+              </span>
+            </div>
+            <label style={S.field}>{t("schedule.mode")}
+              <select style={S.input} value={idMode} onChange={(e) => setIdMode(e.target.value as IdMode)}>
+                <option value="Over">{t("schedule.modeOver")}</option>
+                <option value="Next">{t("schedule.modeNext")}</option>
+              </select>
+            </label>
+            {idMode === "Over" && (
+              <label style={S.field}>{t("schedule.duckDb")}
+                <input style={{ ...S.input, width: 60 }} type="number" min={0} max={40} value={duckDb}
+                  onChange={(e) => setDuckDb(Math.min(40, Math.max(0, Number(e.target.value))))} />
+              </label>
+            )}
+          </>
         )}
         {actionKind === "PlayPlaylist" && (
           <label style={S.field}>{t("schedule.playlist")}

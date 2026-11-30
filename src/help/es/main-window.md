@@ -39,4 +39,8 @@ Puedes ir a cada una con **Ctrl+1** … **Ctrl+8**:
 
 Muestra si la automatización está **ACTIVA** o **PARADA** (pulsa para cambiar), el **reloj** y la **regla de parrilla** que usa, y la franja que está **preparando**. Esa franja va por delante de lo que suena. El último aviso aparece en amarillo; pasa el ratón por encima para ver los anteriores.
 
+## Actualizaciones
+
+Unos segundos después de arrancar, RIARS pregunta a GitHub si hay una versión nueva. Si la hay, muestra la versión y sus novedades con tres botones: **Saltar esta versión** (no vuelve a avisar hasta la siguiente), **Más tarde** y **Actualizar ahora**. En Windows, **Actualizar ahora** descarga el instalador, comprueba que ha llegado entero y lo abre; RIARS se cierra mientras se instala, así que la emisión se para un momento: actualiza cuando no haya nada importante en antena. En macOS y Linux el botón es **Abrir la página de descarga**. Sin Internet, no avisa de nada. **Ayuda ▸ Buscar actualizaciones** lo comprueba cuando quieras.
+
 > Nota: la barra de estado se pone en rojo con «SILENCIO EN ANTENA» cuando el [detector de silencio](topic:dead-air) detecta un hueco.

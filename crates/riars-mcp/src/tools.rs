@@ -194,15 +194,36 @@ pub fn list_tools() -> ToolList {
             },
             ToolDef {
                 name: "add_scheduled_event",
-                description: "Schedule an automation event.",
+                description: "Schedule an automation event. Hourly station ID with the spoken time, over the music: \
+                    trigger {\"Hourly\":{\"minute\":0}}, action {\"StationId\":{\"ids_path\":\"<file or folder>\",\
+                    \"time_folder\":\"<folder with 00..23 recordings, optional>\",\"mode\":\"Over\"|\"Next\",\"duck_db\":8}}.",
                 input_schema: json!({
                     "type": "object",
                     "properties": {
                         "name": { "type": "string", "description": "Name of the event" },
-                        "trigger": { "type": "object", "description": "Trigger for the event" },
-                        "action": { "type": "object", "description": "Action to perform" }
+                        "trigger": {
+                            "type": "object",
+                            "description": "One of {\"Time\":\"HH:MM:SS\"} (once), {\"Daily\":{\"time\":\"HH:MM:SS\"}}, \
+                                {\"Weekly\":{\"day\":\"Mon\",\"time\":\"HH:MM:SS\"}}, {\"Interval\":{\"minutes\":N}} (from start), \
+                                {\"Hourly\":{\"minute\":0-59}} (every hour of the clock)"
+                        },
+                        "action": {
+                            "type": "object",
+                            "description": "One of {\"PlayTrack\":{\"track_path\":...}} (cuts what plays), {\"PlayPlaylist\":{\"playlist_id\":...}}, \
+                                {\"SetVolume\":{\"level\":0-1}}, {\"FadeToVolume\":{\"level\":0-1,\"duration_ms\":N}}, \"StartStreaming\", \
+                                \"StopStreaming\", {\"StationId\":{\"ids_path\":...,\"time_folder\":...,\"mode\":\"Over\"|\"Next\",\"duck_db\":0-40}}"
+                        }
                     },
                     "required": ["name", "trigger", "action"]
+                }),
+            },
+            ToolDef {
+                name: "set_monitor_mute",
+                description: "Silence (or bring back) the computer's own sound card. The stream and the FM encoder keep everything.",
+                input_schema: json!({
+                    "type": "object",
+                    "properties": { "muted": { "type": "boolean" } },
+                    "required": ["muted"]
                 }),
             },
             ToolDef {
@@ -401,6 +422,15 @@ pub fn handle_tool_call(name: &str, args: &Value, state: &McpState) -> Result<Va
                 .set_volume(level);
             Ok(text_result(&format!("{} {:.0}%", t("volume_set"), level * 100.0)))
         }
+        "set_monitor_mute" => {
+            let muted = args["muted"].as_bool().ok_or("Missing muted")?;
+            state.engine.lock().map_err(|e| e.to_string())?.set_monitor_muted(muted);
+            Ok(text_result(if muted {
+                "Sound card muted; the stream and the FM encoder carry on"
+            } else {
+                "Sound card heard again"
+            }))
+        }
         "load_track" => {
             let path = args["path"].as_str().ok_or(t("missing_path"))?;
             state.library.lock().map_err(|e| e.to_string())?.check_media_path(path)?;
@@ -565,10 +595,14 @@ pub fn handle_tool_call(name: &str, args: &Value, state: &McpState) -> Result<Va
             }
             let trigger: EventTrigger = serde_json::from_value(args["trigger"].clone()).map_err(|e| format!("Invalid trigger: {e}"))?;
             let action: EventAction = serde_json::from_value(args["action"].clone()).map_err(|e| format!("Invalid action: {e}"))?;
-            if let EventAction::PlayTrack { track_path } = &action {
-                state.library.lock().map_err(|e| e.to_string())?.check_media_path(track_path)?;
-            }
             let event = ScheduledEvent::new(name, trigger, action);
+            event.validate()?;
+            {
+                let library = state.library.lock().map_err(|e| e.to_string())?;
+                for path in event.action.media_paths() {
+                    library.check_media_path(path)?;
+                }
+            }
             let mut scheduler = state.scheduler.lock().map_err(|e| e.to_string())?;
             scheduler.add_event(event.clone());
             scheduler.save(&state.schedule_path)?;

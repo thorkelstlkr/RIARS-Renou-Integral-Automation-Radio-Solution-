@@ -3,7 +3,7 @@ id: playback
 title: Playback
 section: onair
 order: 3
-keywords: play, pause, stop, next, volume, seek, keyboard
+keywords: play, pause, stop, next, volume, seek, keyboard, mute, speakers, silent
 ---
 
 # Playback
@@ -22,6 +22,12 @@ The **On air bar** calls the current item **On air**, or **Paused** when paused.
 ## Volume and seek
 
 Drag the **Vol** slider to set the output level; the percentage is shown next to it. The setting is saved with the session and restored on the next start unless the server started with `--no-resume`.
+
+### Muting this computer's speakers
+
+The speaker button next to the volume (**Mute this computer's speakers**) silences the sound card of this computer and nothing else: the Internet stream, the FM encoder output and the meters go on as before. It turns red while muted. Use it to work in silence, or to take a call, while the station stays on air. Click it again to hear the speakers. The web panel has the same button. RIARS always starts with the speakers on.
+
+> Warning: if this sound card feeds the transmitter or the mixing desk directly, muting it takes the station off the air on that path.
 
 To seek, click anywhere on the progress bar in **Now Playing**. RIARS moves the playhead to that point and keeps playing. The bar is only active when a track with a known duration is loaded.
 
