@@ -11,8 +11,10 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 mod analysis_cmds;
 mod automation_cmds;
+mod bridge;
 mod folder_cmds;
 mod live_cmds;
+mod mcp;
 mod metadata_cmds;
 mod rds_cmds;
 mod tab_cmds;
@@ -30,29 +32,32 @@ fn get_supported_languages() -> Vec<&'static str> {
 }
 
 pub struct AppState {
-    pub engine: Mutex<AudioEngine>,
-    pub library: Mutex<MediaLibrary>,
+    // Shared (`Arc`) with the MCP tools, which act on this very state.
+    pub engine: Arc<Mutex<AudioEngine>>,
+    pub library: Arc<Mutex<MediaLibrary>>,
     /// Icecast streaming; `None` without a sound card.
-    pub stream: Option<StreamService>,
+    pub stream: Option<Arc<StreamService>>,
     /// Last title sent to the stream, to send it only when the track changes.
     pub stream_title: Mutex<String>,
     /// RDS texts for external encoders, following what is on air.
-    pub rds: riars_rds::RdsService,
-    pub scheduler: Mutex<Scheduler>,
+    pub rds: Arc<riars_rds::RdsService>,
+    pub scheduler: Arc<Mutex<Scheduler>>,
     /// Where the schedule is saved after every change.
     pub schedule_path: PathBuf,
     /// Saves playlist, position, volume, crossfade and streaming for restarts.
-    pub session: Mutex<riars_core::session::SessionSaver>,
+    pub session: Arc<Mutex<riars_core::session::SessionSaver>>,
     /// Long-term automation: playlist generator and proof-of-play log.
-    pub automation: Mutex<riars_core::automation::Automation>,
+    pub automation: Arc<Mutex<riars_core::automation::Automation>>,
     /// Background cue-point and loudness analysis.
-    pub analysis: riars_core::analysis::BatchAnalyzer,
+    pub analysis: Arc<riars_core::analysis::BatchAnalyzer>,
     /// Pre-listening on its own sound card.
     pub preview: Mutex<riars_core::audio::preview::PreviewPlayer>,
     /// Sound cards chosen in the settings (`riars_audio.json`).
     pub audio_settings_path: PathBuf,
     /// Held while the app runs: one process per data folder.
     pub _instance: riars_core::instance::InstanceLock,
+    /// The MCP server for AI agents (off until the operator turns it on).
+    pub mcp: Mutex<mcp::McpRuntime>,
 }
 
 #[tauri::command]
@@ -607,6 +612,11 @@ async fn playlists_load(id: String, play: bool, app: AppHandle) -> Result<Playli
     Ok(playlist)
 }
 
+/// `riars-desktop --mcp`: the stdio bridge to the running app's MCP server.
+pub fn run_mcp_bridge() {
+    bridge::run();
+}
+
 pub fn run() {
     env_logger::init();
 
@@ -649,20 +659,23 @@ pub fn run() {
             }
 
             app.manage(AppState {
-                stream,
+                stream: stream.map(Arc::new),
                 stream_title: Mutex::new(String::new()),
-                rds,
-                scheduler: Mutex::new(scheduler),
+                rds: Arc::new(rds),
+                scheduler: Arc::new(Mutex::new(scheduler)),
                 schedule_path,
-                session: Mutex::new(riars_core::session::SessionSaver::new(session_path.clone())),
-                engine: Mutex::new(engine),
-                library: Mutex::new(library),
-                automation: Mutex::new(riars_core::automation::Automation::new()),
-                analysis: riars_core::analysis::BatchAnalyzer::new(),
+                session: Arc::new(Mutex::new(riars_core::session::SessionSaver::new(session_path.clone()))),
+                engine: Arc::new(Mutex::new(engine)),
+                library: Arc::new(Mutex::new(library)),
+                automation: Arc::new(Mutex::new(riars_core::automation::Automation::new())),
+                analysis: Arc::new(riars_core::analysis::BatchAnalyzer::new()),
                 preview: Mutex::new(riars_core::audio::preview::PreviewPlayer::new()),
                 audio_settings_path,
                 _instance: instance,
+                mcp: Mutex::new(mcp::McpRuntime::new(data_dir.join(mcp::SETTINGS_FILE))),
             });
+            // The MCP server, if the operator turned it on last time.
+            mcp::start_if_enabled(app.handle());
 
             // Normalisation reads each file's loudness from the library; the closure
             // never runs with the engine locked (see `play_index_unlocked`).
@@ -744,6 +757,10 @@ pub fn run() {
             engine_next,
             engine_set_volume,
             engine_set_monitor_muted,
+            mcp::mcp_get,
+            mcp::mcp_set_enabled,
+            mcp::mcp_set_port,
+            mcp::mcp_new_token,
             engine_get_state,
             engine_levels,
             engine_seek,

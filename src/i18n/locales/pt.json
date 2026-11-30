@@ -691,6 +691,7 @@
   },
   "menu": {
     "checkUpdates": "Procurar atualizações",
+    "mcp": "Agentes de IA (MCP)…",
     "file": "Ficheiro",
     "edit": "Editar",
     "view": "Ver",
@@ -973,5 +974,24 @@
     "checking": "A verificar…",
     "upToDate": "Tem a versão mais recente ({{current}}).",
     "failed": "Não foi possível verificar: {{error}}"
+  },
+  "mcp": {
+    "title": "Agentes de IA (MCP)",
+    "intro": "Deixe os agentes de IA deste computador (Claude, Cursor e outros) gerir a emissora: reprodução, listas, programação, automação, emissão e mais. Só se podem ligar a partir deste computador, e só com o token.",
+    "warn": "Um agente pode fazer tudo o que você faz: reproduzir, parar, alterar listas, iniciar e parar a emissão. Ative-o só para agentes de confiança.",
+    "enable": "Servidor MCP ligado",
+    "running": "A funcionar em {{url}}",
+    "off": "Desligado",
+    "port": "Porta",
+    "token": "Token",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "newToken": "Novo token",
+    "newTokenConfirm": "Os agentes configurados com o token atual deixarão de funcionar até lhes dar o novo. Continuar?",
+    "httpTitle": "Agentes que usam um endereço (Claude Code, Cursor…)",
+    "stdioTitle": "Agentes que abrem um programa (Claude Desktop…)",
+    "stdioHelp": "Adicione isto às definições MCP do agente. O RIARS tem de estar aberto, com o servidor ligado."
   }
 }

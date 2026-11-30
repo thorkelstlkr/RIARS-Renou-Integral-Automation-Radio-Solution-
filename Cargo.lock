@@ -3291,6 +3291,7 @@ dependencies = [
  "env_logger",
  "log",
  "riars-core",
+ "riars-mcp",
  "riars-meta",
  "riars-rds",
  "riars-stream",
@@ -3299,12 +3300,15 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
+ "tokio",
+ "uuid",
 ]
 
 [[package]]
 name = "riars-mcp"
 version = "0.3.2"
 dependencies = [
+ "axum",
  "chrono",
  "log",
  "riars-core",

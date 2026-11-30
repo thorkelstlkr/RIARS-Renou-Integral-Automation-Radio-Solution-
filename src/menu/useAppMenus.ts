@@ -21,7 +21,7 @@ export const TAB_LABEL: Record<Tab, string> = {
   live: "live.title",
 };
 
-export type DialogId = "crossfade" | "deadAir" | "normalization" | "audio" | "preview" | "about" | "mic" | "rds" | "update";
+export type DialogId = "crossfade" | "deadAir" | "normalization" | "audio" | "preview" | "about" | "mic" | "rds" | "update" | "mcp";
 const LANGS = ["en", "es", "fr", "de", "pt", "ca"] as const;
 
 interface Options {
@@ -149,6 +149,8 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
         { label: t("automation.tabs.log"), action: () => setTab("log") },
         "separator",
         { label: t("menu.stationSettings"), action: () => onTab("categories", "categories.settings") },
+        "separator",
+        { label: t("menu.mcp"), action: () => openDialog("mcp") },
       ] },
       { id: "broadcast", label: t("menu.broadcast"), items: [
         { label: t("menu.streamSettings"), action: () => runCommand("stream.settings") },

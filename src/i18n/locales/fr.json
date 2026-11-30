@@ -691,6 +691,7 @@
   },
   "menu": {
     "checkUpdates": "Rechercher des mises à jour",
+    "mcp": "Agents IA (MCP)…",
     "file": "Fichier",
     "edit": "Édition",
     "view": "Affichage",
@@ -973,5 +974,24 @@
     "checking": "Vérification…",
     "upToDate": "Vous avez la dernière version ({{current}}).",
     "failed": "Vérification impossible : {{error}}"
+  },
+  "mcp": {
+    "title": "Agents IA (MCP)",
+    "intro": "Laissez les agents IA de cet ordinateur (Claude, Cursor et autres) piloter la station : lecture, listes, programmation, automatisation, diffusion et plus. Ils ne peuvent se connecter que depuis cet ordinateur, et seulement avec le jeton.",
+    "warn": "Un agent peut faire tout ce que vous faites : lancer, arrêter, modifier les listes, démarrer et arrêter la diffusion. Ne l'activez que pour des agents de confiance.",
+    "enable": "Serveur MCP activé",
+    "running": "En service sur {{url}}",
+    "off": "Arrêté",
+    "port": "Port",
+    "token": "Jeton",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "copy": "Copier",
+    "copied": "Copié",
+    "newToken": "Nouveau jeton",
+    "newTokenConfirm": "Les agents configurés avec le jeton actuel ne fonctionneront plus tant que vous ne leur aurez pas donné le nouveau. Continuer ?",
+    "httpTitle": "Agents qui utilisent une adresse (Claude Code, Cursor…)",
+    "stdioTitle": "Agents qui lancent un programme (Claude Desktop…)",
+    "stdioHelp": "Ajoutez ceci à la configuration MCP de l'agent. RIARS doit être ouvert, avec le serveur activé."
   }
 }

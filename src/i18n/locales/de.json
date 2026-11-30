@@ -691,6 +691,7 @@
   },
   "menu": {
     "checkUpdates": "Nach Updates suchen",
+    "mcp": "KI-Agenten (MCP)…",
     "file": "Datei",
     "edit": "Bearbeiten",
     "view": "Ansicht",
@@ -973,5 +974,24 @@
     "checking": "Wird geprüft…",
     "upToDate": "Sie haben die neueste Version ({{current}}).",
     "failed": "Prüfung fehlgeschlagen: {{error}}"
+  },
+  "mcp": {
+    "title": "KI-Agenten (MCP)",
+    "intro": "KI-Agenten auf diesem Computer (Claude, Cursor und andere) können den Sender steuern: Wiedergabe, Listen, Sendeplan, Automation, Streaming und mehr. Sie können sich nur von diesem Computer aus verbinden, und nur mit dem Token.",
+    "warn": "Ein Agent kann alles, was Sie können: abspielen, stoppen, Listen ändern, den Stream starten und stoppen. Schalten Sie es nur für vertrauenswürdige Agenten ein.",
+    "enable": "MCP-Server an",
+    "running": "Läuft unter {{url}}",
+    "off": "Aus",
+    "port": "Port",
+    "token": "Token",
+    "show": "Anzeigen",
+    "hide": "Verbergen",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "newToken": "Neues Token",
+    "newTokenConfirm": "Agenten mit dem aktuellen Token funktionieren nicht mehr, bis sie das neue erhalten. Fortfahren?",
+    "httpTitle": "Agenten, die eine Adresse nutzen (Claude Code, Cursor…)",
+    "stdioTitle": "Agenten, die ein Programm starten (Claude Desktop…)",
+    "stdioHelp": "Tragen Sie dies in die MCP-Einstellungen des Agenten ein. RIARS muss geöffnet und der Server an sein."
   }
 }

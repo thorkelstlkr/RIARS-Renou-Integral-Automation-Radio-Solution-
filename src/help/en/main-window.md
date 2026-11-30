@@ -41,7 +41,7 @@ The in-window menu bar follows the RadioBOSS style:
 - **Edit:** Search the library · Clear the playlist
 - **View:** the seven tabs · Language ▸
 - **Playback:** Play · Pause · Stop · Next · Crossfade… · Silence detector… · Normalisation… · Sound cards…
-- **Automation:** Automation on/off · Preview… · Clocks · Grid · Categories · Advertising · Station settings
+- **Automation:** Automation on/off · Preview… · Clocks · Grid · Categories · Advertising · Station settings · AI agents (MCP)…
 - **Broadcast:** Streaming settings… · Start streaming · Stop streaming
 - **Help:** Manual (F1) · Keyboard shortcuts · Web panel and server · Check for updates · About RIARS
 

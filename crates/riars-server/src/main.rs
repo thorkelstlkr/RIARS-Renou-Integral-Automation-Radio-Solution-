@@ -163,12 +163,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             engine: Arc::new(Mutex::new(engine)),
             library: Arc::new(Mutex::new(library)),
             scheduler: Arc::new(Mutex::new(scheduler)),
-            stream,
-            rds,
+            stream: stream.map(Arc::new),
+            rds: Arc::new(rds),
             schedule_path,
-            session,
+            session: Arc::new(session),
             automation: Arc::new(Mutex::new(riars_core::automation::Automation::new())),
-            analysis: riars_core::analysis::BatchAnalyzer::new(),
+            analysis: Arc::new(riars_core::analysis::BatchAnalyzer::new()),
+            on_change: None,
         };
         {
             let lookup_library = Arc::clone(&mcp_state.library);
