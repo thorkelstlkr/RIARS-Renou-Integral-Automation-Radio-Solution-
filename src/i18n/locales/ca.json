@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.3.0"
+    "version": "RIARS v0.3.1"
   },
   "transport": {
     "mute": "Silencia els altaveus de l'ordinador (l'emissió continua)",
@@ -136,6 +136,7 @@
     "bitrate": "Bitrate",
     "username": "Usuari",
     "password": "Contrasenya",
+    "passwordSaved": "Desada: deixa-la buida per fer-la servir",
     "stationName": "Nom de l'emissora",
     "genre": "Gènere",
     "sent": "{{size}} enviats",

@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.3.0"
+    "version": "RIARS v0.3.1"
   },
   "transport": {
     "mute": "Silenciar los altavoces del ordenador (la emisión sigue)",
@@ -136,6 +136,7 @@
     "bitrate": "Bitrate",
     "username": "Usuario",
     "password": "Contraseña",
+    "passwordSaved": "Guardada: déjala vacía para usarla",
     "stationName": "Nombre de la emisora",
     "genre": "Género",
     "sent": "{{size}} enviados",

@@ -29,6 +29,10 @@ interface StreamInfo {
     last_error: string | null;
     title: string | null;
   } | null;
+  /** The settings of the last start, password blanked. */
+  saved: IcecastConfig | null;
+  /** The last start's password is kept: the field may stay empty. */
+  saved_password: boolean;
 }
 
 const DEFAULTS: IcecastConfig = {
@@ -60,6 +64,15 @@ const S: Record<string, React.CSSProperties> = {
   btn: { padding: "6px 10px", borderRadius: "var(--radius)", fontSize: 13, background: "var(--bg-panel)" },
 };
 
+/** Same server and account: the saved password applies (the backend checks it again). */
+const sameAccount = (a: IcecastConfig, b: IcecastConfig) =>
+  a.host.trim().toLowerCase() === b.host.trim().toLowerCase() && a.port === b.port
+  && a.mount === b.mount && a.username === b.username;
+
+function hasStored(): boolean {
+  try { return localStorage.getItem(STORAGE_KEY) !== null; } catch { return false; }
+}
+
 function loadSaved(): IcecastConfig {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
@@ -80,7 +93,13 @@ export default function StreamStatus() {
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    try { setInfo(await invoke<StreamInfo>("stream_get")); } catch { /* not ready */ }
+    try {
+      const got = await invoke<StreamInfo>("stream_get");
+      setInfo(got);
+      // Nothing remembered in this window (new install, cleared storage): take the
+      // settings the program kept from the last start.
+      if (got.saved && !hasStored()) setConfig({ ...DEFAULTS, ...got.saved, password: "" });
+    } catch { /* not ready */ }
   }, []);
 
   useEffect(() => {
@@ -91,6 +110,9 @@ export default function StreamStatus() {
 
   const set = <K extends keyof IcecastConfig>(key: K, value: IcecastConfig[K]) =>
     setConfig((c) => ({ ...c, [key]: value }));
+
+  // The program keeps the password of the last start for this same server and account.
+  const savedPassword = !!info?.saved_password && !!info.saved && sameAccount(info.saved, config);
 
   const connect = async () => {
     try {
@@ -110,7 +132,7 @@ export default function StreamStatus() {
   // Broadcast menu: settings open the panel; start uses the saved settings when the
   // password is there, otherwise it asks for it in the panel.
   useCommand("stream.settings", useCallback(() => setOpen(true), []));
-  useCommand("stream.start", () => { if (config.password && config.host) void connect(); else setOpen(true); });
+  useCommand("stream.start", () => { if (config.host && (config.password || savedPassword)) void connect(); else setOpen(true); });
   useCommand("stream.stop", () => void disconnect());
 
   const state = info?.status?.state ?? "Disconnected";
@@ -119,10 +141,10 @@ export default function StreamStatus() {
   const label = !info?.available ? t("stream.unavailable")
     : { Connected: t("stream.streaming"), Connecting: t("stream.connecting"), Error: t("stream.error"), Disconnected: t("stream.offline") }[state];
 
-  const text = (key: keyof IcecastConfig, labelKey: string, type = "text") => (
+  const text = (key: keyof IcecastConfig, labelKey: string, type = "text", placeholder?: string) => (
     <label style={S.field}>
       {t(labelKey)}
-      <input style={S.input} type={type} value={String(config[key])} disabled={active}
+      <input style={S.input} type={type} value={String(config[key])} disabled={active} placeholder={placeholder}
         onChange={(e) => set(key, (type === "number" ? Number(e.target.value) : e.target.value) as never)} />
     </label>
   );
@@ -146,7 +168,7 @@ export default function StreamStatus() {
               </select>
             </label>
           </div>
-          <div style={S.row}>{text("username", "stream.username")}{text("password", "stream.password", "password")}</div>
+          <div style={S.row}>{text("username", "stream.username")}{text("password", "stream.password", "password", savedPassword ? t("stream.passwordSaved") : undefined)}</div>
           {text("station_name", "stream.stationName")}
           {text("station_genre", "stream.genre")}
           {info?.status?.url && active && <div style={S.info}>{info.status.url}</div>}

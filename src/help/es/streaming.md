@@ -31,6 +31,6 @@ Para dejar de emitir: **Emisión ▸ Dejar de emitir**.
 - Si se corta la conexión, RIARS reintenta solo.
 - Al reiniciar el programa, vuelve a conectarse si estaba emitiendo.
 
-> Nota: por seguridad, la contraseña no se guarda en los ajustes del formulario; se guarda solo con la sesión, para poder reconectar. **Emisión ▸ Empezar a emitir** usa los ajustes guardados si la contraseña ya está puesta.
+> Nota: por seguridad, la contraseña no se guarda en los ajustes del formulario; se guarda solo con la sesión, para el mismo servidor, puerto, punto de montaje y usuario. Después de reiniciar o actualizar, el campo muestra **Guardada: déjala vacía para usarla**, y **Conectar** o **Emisión ▸ Empezar a emitir** funcionan sin volver a escribirla. Para cambiarla, escribe la nueva.
 
 > Advertencia: si aparece **ERROR DE STREAM**, revisa el servidor, el puerto, el punto de montaje y la contraseña. Consulta [Solución de problemas](topic:troubleshooting).
