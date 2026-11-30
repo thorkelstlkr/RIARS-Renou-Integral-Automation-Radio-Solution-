@@ -22,7 +22,7 @@ pub const MAX_CART_VOICES: usize = 8;
 /// Frames the live layer handles per pass; longer buffers are done in several passes.
 pub(crate) const LIVE_BLOCK: usize = 4096;
 /// Bank voices lower the music by this much while they play, when set to duck.
-const CART_DUCK: f32 = 0.5; // −6 dB
+pub(crate) const CART_DUCK: f32 = 0.5; // −6 dB
 /// A stopped bank sound fades out over this long instead of cutting with a click.
 const CART_STOP_MS: f64 = 30.0;
 /// Opening and closing the microphone.
@@ -455,8 +455,12 @@ pub(crate) struct CartVoice {
     /// Unique per press, so the control side can tell one play from the next.
     pub serial: u64,
     pub looping: bool,
-    pub duck: bool,
+    /// Gain the music heads for while it sounds (1 = not lowered).
+    pub duck: f32,
     pub gain: f32,
+    /// Silence before it starts, so a station ID can follow the spoken time; the music
+    /// stays lowered meanwhile.
+    pub delay_ms: u32,
 }
 
 struct Playing {
@@ -464,6 +468,8 @@ struct Playing {
     /// 1 while playing; falls to 0 once stopped, then the voice is retired.
     fade: f32,
     stopping: bool,
+    /// Output frames still to wait; set on the first mix, when the rate is known.
+    wait: Option<f64>,
 }
 
 /// The voices of the bank playing now. Lives on the output thread.
@@ -492,7 +498,7 @@ impl Carts {
                 oldest
             }
         };
-        self.voices[slot] = Some(Playing { voice, fade: 1.0, stopping: false });
+        self.voices[slot] = Some(Playing { voice, fade: 1.0, stopping: false, wait: None });
     }
 
     /// Fade out the voices of `button` (all voices with `None`).
@@ -510,8 +516,7 @@ impl Carts {
 
     /// Gain the music should head for because of the bank (1 = none).
     pub fn duck(&self) -> f32 {
-        let ducking = self.voices.iter().flatten().any(|p| p.voice.duck && !p.stopping);
-        if ducking { CART_DUCK } else { 1.0 }
+        self.voices.iter().flatten().filter(|p| !p.stopping).fold(1.0, |low, p| low.min(p.voice.duck))
     }
 
     /// Add the voices into `out` (interleaved, `channels` per frame). Real-time safe:
@@ -521,7 +526,16 @@ impl Carts {
         for slot in self.voices.iter_mut() {
             let Some(playing) = slot else { continue };
             let step = playing.voice.player.sample_rate() as f64 / out_rate;
+            let wait = playing.wait.get_or_insert(f64::from(playing.voice.delay_ms) * out_rate / 1000.0);
             for frame in out.chunks_mut(channels) {
+                if *wait >= 1.0 {
+                    if playing.stopping {
+                        playing.fade = 0.0; // stopped before it began: nothing to fade
+                        break;
+                    }
+                    *wait -= 1.0;
+                    continue;
+                }
                 if playing.voice.player.is_finished() {
                     if playing.voice.looping && !playing.stopping {
                         playing.voice.player.seek(std::time::Duration::ZERO);
@@ -577,7 +591,40 @@ mod tests {
     }
 
     fn voice(button: u32, serial: u64, level: f32, frames: usize) -> CartVoice {
-        CartVoice { player: sound(level, frames), button, serial, looping: false, duck: false, gain: 1.0 }
+        CartVoice { player: sound(level, frames), button, serial, looping: false, duck: 1.0, gain: 1.0, delay_ms: 0 }
+    }
+
+    #[test]
+    fn a_delayed_voice_waits_with_the_music_lowered() {
+        let mut carts = Carts::default();
+        let mut first = voice(7, 1, 0.25, 10);
+        first.duck = 0.4;
+        let mut second = voice(7, 2, 0.5, 10);
+        second.duck = 0.4;
+        second.delay_ms = 12; // 12 frames at 1 kHz: starts after the first and a 2-frame gap
+        carts.start(first, &mut |_| ());
+        carts.start(second, &mut |_| ());
+        let mut out = vec![0.0f32; 30];
+        let mut retired = 0;
+        carts.mix(&mut out, 1, 1000.0, &mut |_| retired += 1);
+        assert!(out[..10].iter().all(|v| (v - 0.25).abs() < 1e-6), "{out:?}");
+        assert!(out[10..12].iter().all(|v| *v == 0.0), "the gap: {out:?}");
+        assert!(out[12..22].iter().all(|v| (v - 0.5).abs() < 1e-6), "{out:?}");
+        assert_eq!(retired, 2);
+        assert_eq!(carts.duck(), 1.0, "both over: the music comes back");
+
+        // While the second still waits, the music stays down; stopping it then is instant.
+        let mut late = voice(7, 3, 0.5, 10);
+        late.duck = 0.4;
+        late.delay_ms = 100;
+        carts.start(late, &mut |_| ());
+        let mut out = vec![0.0f32; 5];
+        carts.mix(&mut out, 1, 1000.0, &mut |_| ());
+        assert_eq!(carts.duck(), 0.4);
+        carts.stop(Some(7));
+        carts.mix(&mut out, 1, 1000.0, &mut |_| retired += 1);
+        assert_eq!(retired, 3);
+        assert!(!carts.is_active());
     }
 
     #[test]
@@ -611,7 +658,7 @@ mod tests {
         let mut retired = 0;
         let mut looped = voice(1, 1, 0.5, 10);
         looped.looping = true;
-        looped.duck = true;
+        looped.duck = CART_DUCK;
         carts.start(looped, &mut |_| retired += 1);
         assert_eq!(carts.duck(), CART_DUCK);
         let mut out = vec![0.0f32; 35];

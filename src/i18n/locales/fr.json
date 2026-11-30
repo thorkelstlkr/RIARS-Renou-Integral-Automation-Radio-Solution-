@@ -4,6 +4,9 @@
     "version": "RIARS v0.2.0"
   },
   "transport": {
+    "mute": "Couper les haut-parleurs de l'ordinateur (la diffusion continue)",
+    "unmute": "Réactiver les haut-parleurs de l'ordinateur",
+    "muted": "Haut-parleurs coupés : la diffusion continue",
     "play": "Lecture",
     "pause": "Pause",
     "stop": "Arrêt",
@@ -222,6 +225,22 @@
     "ca": "Catalan"
   },
   "schedule": {
+    "hourly": "Toutes les heures",
+    "minute": "Minute",
+    "hourlyAt": "Toutes les heures à :{{minute}}",
+    "stationId": "Indicatif",
+    "chooseFolder": "Choisir un dossier…",
+    "idsHelp": "Un fichier, ou un dossier dont les fichiers alternent",
+    "timeFolder": "Heure annoncée",
+    "timeFolderHelp": "Dossier avec un enregistrement par heure : 00, 01 … 23",
+    "noTimeFolder": "Aucune",
+    "clearTimeFolder": "Sans heure annoncée",
+    "mode": "Comment",
+    "modeOver": "Sur la musique",
+    "modeNext": "Entre les morceaux",
+    "duckDb": "Baisser la musique (dB)",
+    "pickIds": "Choisissez le fichier ou le dossier d'indicatifs.",
+    "withTime": "avec l'heure",
     "title": "Programmation",
     "empty": "Aucun événement programmé. Ajoutez-en un ci-dessous.",
     "enabled": "Activé",
@@ -670,6 +689,7 @@
     }
   },
   "menu": {
+    "checkUpdates": "Rechercher des mises à jour",
     "file": "Fichier",
     "edit": "Édition",
     "view": "Affichage",
@@ -938,5 +958,19 @@
     "directMonitorHint": "Cochez si vous vous entendez deux fois, la seconde avec un retard, comme un écho. La carte envoie déjà le micro sur sa sortie, donc RIARS l'ajoute seulement au flux Internet ; la musique baisse toujours.",
     "chooseFile": "Choisir un fichier…",
     "searchLibrary": "Rechercher dans la bibliothèque…"
+  },
+  "update": {
+    "title": "Nouvelle version",
+    "available": "RIARS {{version}} est disponible. Vous avez la {{current}}.",
+    "notes": "Nouveautés",
+    "install": "Mettre à jour",
+    "download": "Ouvrir la page de téléchargement",
+    "later": "Plus tard",
+    "skip": "Ignorer cette version",
+    "warnOnAir": "RIARS se ferme pendant l'installation : la diffusion s'arrête un instant.",
+    "downloading": "Téléchargement… {{pct}} %",
+    "checking": "Vérification…",
+    "upToDate": "Vous avez la dernière version ({{current}}).",
+    "failed": "Vérification impossible : {{error}}"
   }
 }

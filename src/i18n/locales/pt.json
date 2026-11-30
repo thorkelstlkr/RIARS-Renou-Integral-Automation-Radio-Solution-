@@ -4,6 +4,9 @@
     "version": "RIARS v0.2.0"
   },
   "transport": {
+    "mute": "Silenciar os altifalantes do computador (a emissão continua)",
+    "unmute": "Voltar a ouvir os altifalantes do computador",
+    "muted": "Altifalantes desligados: a emissão continua",
     "play": "Reproduzir",
     "pause": "Pausa",
     "stop": "Parar",
@@ -222,6 +225,22 @@
     "ca": "Catalão"
   },
   "schedule": {
+    "hourly": "A cada hora",
+    "minute": "Minuto",
+    "hourlyAt": "A cada hora aos :{{minute}}",
+    "stationId": "Vinheta da rádio",
+    "chooseFolder": "Escolher pasta…",
+    "idsHelp": "Um ficheiro, ou uma pasta cujos ficheiros vão alternando",
+    "timeFolder": "Locução da hora",
+    "timeFolderHelp": "Pasta com uma gravação por hora: 00, 01 … 23",
+    "noTimeFolder": "Nenhuma",
+    "clearTimeFolder": "Sem locução da hora",
+    "mode": "Como",
+    "modeOver": "Por cima da música",
+    "modeNext": "Entre músicas",
+    "duckDb": "Baixar a música (dB)",
+    "pickIds": "Escolha o ficheiro ou a pasta das vinhetas.",
+    "withTime": "com a hora",
     "title": "Programação",
     "empty": "Não há eventos programados. Adicione um abaixo.",
     "enabled": "Ativo",
@@ -670,6 +689,7 @@
     }
   },
   "menu": {
+    "checkUpdates": "Procurar atualizações",
     "file": "Ficheiro",
     "edit": "Editar",
     "view": "Ver",
@@ -938,5 +958,19 @@
     "directMonitorHint": "Marque se se ouve duas vezes, a segunda com atraso, como um eco. A placa já envia o microfone para a sua saída, por isso o RIARS só o junta à emissão pela Internet; a música continua a baixar.",
     "chooseFile": "Escolher ficheiro…",
     "searchLibrary": "Pesquisar na biblioteca…"
+  },
+  "update": {
+    "title": "Nova versão",
+    "available": "Já está disponível o RIARS {{version}}. Tem a {{current}}.",
+    "notes": "Novidades",
+    "install": "Atualizar agora",
+    "download": "Abrir a página de transferência",
+    "later": "Mais tarde",
+    "skip": "Saltar esta versão",
+    "warnOnAir": "O RIARS fecha durante a instalação: a emissão para por um momento.",
+    "downloading": "A transferir… {{pct}} %",
+    "checking": "A verificar…",
+    "upToDate": "Tem a versão mais recente ({{current}}).",
+    "failed": "Não foi possível verificar: {{error}}"
   }
 }

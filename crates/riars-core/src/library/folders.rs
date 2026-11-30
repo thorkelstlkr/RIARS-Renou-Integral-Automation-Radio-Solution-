@@ -114,7 +114,7 @@ fn is_within(path: &str, folder: &str) -> bool {
     path == folder || path.starts_with(&prefix_of(folder))
 }
 
-fn is_audio(path: &Path) -> bool {
+pub(crate) fn is_audio(path: &Path) -> bool {
     path.extension()
         .and_then(|e| e.to_str())
         .map(|e| AUDIO_EXTENSIONS.contains(&e.to_lowercase().as_str()))

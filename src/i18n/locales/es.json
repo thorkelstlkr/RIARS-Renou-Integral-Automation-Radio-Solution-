@@ -4,6 +4,9 @@
     "version": "RIARS v0.2.0"
   },
   "transport": {
+    "mute": "Silenciar los altavoces del ordenador (la emisión sigue)",
+    "unmute": "Volver a oír los altavoces del ordenador",
+    "muted": "Altavoces apagados: la emisión sigue",
     "play": "Reproducir",
     "pause": "Pausa",
     "stop": "Detener",
@@ -222,6 +225,22 @@
     "ca": "Catalán"
   },
   "schedule": {
+    "hourly": "Cada hora",
+    "minute": "Minuto",
+    "hourlyAt": "Cada hora a los :{{minute}}",
+    "stationId": "Indicativo",
+    "chooseFolder": "Elegir carpeta…",
+    "idsHelp": "Un archivo, o una carpeta cuyos archivos se van turnando",
+    "timeFolder": "Locución de la hora",
+    "timeFolderHelp": "Carpeta con una grabación por hora: 00, 01 … 23",
+    "noTimeFolder": "Ninguna",
+    "clearTimeFolder": "Sin locución de la hora",
+    "mode": "Cómo",
+    "modeOver": "Por encima de la música",
+    "modeNext": "Entre canciones",
+    "duckDb": "Bajar música (dB)",
+    "pickIds": "Elige el archivo o la carpeta de indicativos.",
+    "withTime": "con la hora",
     "title": "Programación",
     "empty": "No hay eventos programados. Añade uno abajo.",
     "enabled": "Activado",
@@ -670,6 +689,7 @@
     }
   },
   "menu": {
+    "checkUpdates": "Buscar actualizaciones",
     "file": "Archivo",
     "edit": "Edición",
     "view": "Ver",
@@ -993,5 +1013,19 @@
       "file_name": "por nombre de archivo",
       "fingerprint": "por huella"
     }
+  },
+  "update": {
+    "title": "Nueva versión",
+    "available": "Ya está disponible RIARS {{version}}. Tienes la {{current}}.",
+    "notes": "Novedades",
+    "install": "Actualizar ahora",
+    "download": "Abrir la página de descarga",
+    "later": "Más tarde",
+    "skip": "Saltar esta versión",
+    "warnOnAir": "RIARS se cierra mientras se instala: la emisión se para un momento.",
+    "downloading": "Descargando… {{pct}} %",
+    "checking": "Comprobando…",
+    "upToDate": "Tienes la última versión ({{current}}).",
+    "failed": "No se ha podido comprobar: {{error}}"
   }
 }

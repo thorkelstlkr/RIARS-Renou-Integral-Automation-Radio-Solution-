@@ -27,6 +27,7 @@ import AudioSettingsDialog from "./menu/AudioSettingsDialog";
 import PreviewDialog from "./menu/PreviewDialog";
 import AboutDialog from "./menu/AboutDialog";
 import RdsDialog from "./menu/RdsDialog";
+import UpdateDialog, { skippedVersion, type UpdateInfo } from "./menu/UpdateDialog";
 import MicSettingsDialog from "./live/MicSettingsDialog";
 import HelpDialog from "./help/HelpDialog";
 
@@ -91,6 +92,17 @@ export default function App() {
     return () => { off.then((f) => f()); };
   }, []);
 
+  // A newer release found at start; a quiet failure (offline, GitHub down) shows nothing.
+  const [update, setUpdate] = useState<UpdateInfo | null>(null);
+  useEffect(() => {
+    const id = setTimeout(() => {
+      invoke<UpdateInfo | null>("update_check")
+        .then((found) => { if (found && found.version !== skippedVersion()) setUpdate(found); })
+        .catch(() => {});
+    }, 5000);
+    return () => clearTimeout(id);
+  }, []);
+
   const openHelp = useCallback((topic?: string) => setHelp({ open: true, topic }), []);
   const closeDialog = useCallback(() => setDialog(null), []);
   const { menus, onMenuOpen } = useAppMenus({ tab, setTab, openHelp, openDialog: setDialog, setNotice });
@@ -153,6 +165,8 @@ export default function App() {
       {dialog === "preview" && <PreviewDialog onClose={closeDialog} />}
       {dialog === "rds" && <RdsDialog onClose={closeDialog} />}
       {dialog === "about" && <AboutDialog onClose={closeDialog} />}
+      {dialog === "update" && <UpdateDialog onClose={closeDialog} />}
+      {update && dialog !== "update" && <UpdateDialog found={update} onClose={() => setUpdate(null)} />}
       <HelpDialog open={help.open} topic={help.topic} onClose={() => setHelp({ open: false })} />
     </div>
   );

@@ -21,7 +21,7 @@ export const TAB_LABEL: Record<Tab, string> = {
   live: "live.title",
 };
 
-export type DialogId = "crossfade" | "deadAir" | "normalization" | "audio" | "preview" | "about" | "mic" | "rds";
+export type DialogId = "crossfade" | "deadAir" | "normalization" | "audio" | "preview" | "about" | "mic" | "rds" | "update";
 const LANGS = ["en", "es", "fr", "de", "pt", "ca"] as const;
 
 interface Options {
@@ -162,6 +162,7 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
         { label: t("menu.shortcuts"), action: () => openHelp("shortcuts") },
         { label: t("menu.webPanelHelp"), action: () => openHelp("web-panel") },
         "separator",
+        { label: t("menu.checkUpdates"), action: () => openDialog("update") },
         { label: t("menu.about"), action: () => openDialog("about") },
       ] },
     ];

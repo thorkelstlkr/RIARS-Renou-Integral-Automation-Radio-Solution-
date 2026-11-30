@@ -63,7 +63,12 @@ pub(crate) struct Shared {
     pub out_rate: AtomicU32,
     pub mic: MicControls,
     pub carts: CartStatus,
+    /// Silence the sound card only: the stream and the FM encoder still get everything.
+    pub monitor_muted: AtomicBool,
 }
+
+/// How long muting or unmuting the sound card takes, so it does not click.
+const MUTE_RAMP_MS: f64 = 30.0;
 
 /// Counted as clipping: the loudest 16-bit sample (32767/32768), since material at
 /// full scale never reaches exactly 1.0.
@@ -98,6 +103,7 @@ impl Shared {
             out_rate: AtomicU32::new(44_100),
             mic: MicControls::new(),
             carts: CartStatus::new(),
+            monitor_muted: AtomicBool::new(false),
         }
     }
 
@@ -384,6 +390,8 @@ struct Renderer {
     /// (interleaved), one pass of `LIVE_BLOCK` frames at a time.
     mic_buf: Vec<f32>,
     live_buf: Vec<f32>,
+    /// Gain of the sound card now (1 = heard, 0 = muted), ramping to the shared flag.
+    monitor_now: f32,
 }
 
 /// The engine-side handles, cloneable so a failed device can fall back to the clock.
@@ -417,6 +425,7 @@ impl Renderer {
             carts: Carts::default(),
             mic_buf: vec![0.0; LIVE_BLOCK],
             live_buf: vec![0.0; LIVE_BLOCK * channels as usize],
+            monitor_now: 1.0,
         };
         let taps = Taps {
             stream: StreamTap { consumer, sample_rate, channels },
@@ -606,6 +615,19 @@ impl Renderer {
         if !tapped {
             push_tap(&mut self.tap, data.len(), |i| f32::from_sample_(data[i]));
             push_tap(&mut self.mpx_tap, data.len(), |i| f32::from_sample_(data[i]));
+        }
+
+        // Muting comes after the copies above and the meters: listeners and the operator's
+        // meters keep everything, only the PC's own speakers go quiet.
+        let monitor_target = if shared.monitor_muted.load(Ordering::Relaxed) { 0.0 } else { 1.0 };
+        if monitor_target < 1.0 || self.monitor_now < 1.0 {
+            let step = (1000.0 / (MUTE_RAMP_MS * self.out_rate)) as f32;
+            for frame in data.chunks_mut(self.out_channels) {
+                self.monitor_now += (monitor_target - self.monitor_now).clamp(-step, step);
+                for sample in frame.iter_mut() {
+                    *sample = T::from_sample(f32::from_sample_(*sample) * self.monitor_now);
+                }
+            }
         }
 
         if let Some(p) = decks.current.as_ref() {
@@ -1094,7 +1116,7 @@ mod tests {
 
         // A bank sound plays with the playlist stopped.
         cmd_tx
-            .send(Command::CartPlay(CartVoice { player: track(0.5, 50), button: 7, serial: 1, looping: false, duck: false, gain: 1.0 }))
+            .send(Command::CartPlay(CartVoice { player: track(0.5, 50), button: 7, serial: 1, looping: false, duck: 1.0, gain: 1.0, delay_ms: 0 }))
             .unwrap();
         let out = block(&mut renderer, 40);
         assert!((out[5] - 0.5).abs() < 1e-6, "{out:?}");
@@ -1115,6 +1137,35 @@ mod tests {
         shared.mic.on.store(false, Ordering::Relaxed);
         let out = block(&mut renderer, 1000);
         assert!((out[999] - 0.5).abs() < 1e-3, "{}", out[999]);
+    }
+
+    #[test]
+    fn muting_the_card_keeps_the_stream_and_the_meters() {
+        let (_cmd_tx, commands) = crossbeam_channel::bounded(8);
+        let (garbage, _garbage_rx) = crossbeam_channel::bounded(8);
+        let shared = Arc::new(Shared::new(1.0));
+        let parts = Parts { commands, garbage, mic_garbage: crossbeam_channel::bounded(4).0, shared: Arc::clone(&shared) };
+        let (mut renderer, mut tap) = Renderer::new(parts, 1000, 1);
+        renderer.decks.current = Some(track(0.5, 100_000));
+        shared.playing.store(true, Ordering::Relaxed);
+        shared.monitor_muted.store(true, Ordering::Relaxed);
+        let mut card = vec![0.0f32; 100];
+        for chunk in card.chunks_mut(10) {
+            renderer.process(chunk);
+        }
+        // 30 ms ramp at 1 kHz: down to nothing after 30 frames, never a jump.
+        assert!(card[0] > 0.45 && card[0] < 0.5, "{}", card[0]);
+        assert!(card[40..].iter().all(|v| *v == 0.0), "{card:?}");
+        let stream: Vec<f32> = std::iter::from_fn(|| tap.stream.consumer.pop().ok()).collect();
+        assert!(stream.iter().all(|v| (v - 0.5).abs() < 1e-6), "the stream hears it all");
+        assert!(shared.take_levels().peak_left > 0.49, "the meters still show the programme");
+
+        shared.monitor_muted.store(false, Ordering::Relaxed);
+        let mut card = vec![0.0f32; 100];
+        for chunk in card.chunks_mut(10) {
+            renderer.process(chunk);
+        }
+        assert!(card[0] < 0.05 && (card[99] - 0.5).abs() < 1e-6, "back up with a ramp");
     }
 
     #[test]

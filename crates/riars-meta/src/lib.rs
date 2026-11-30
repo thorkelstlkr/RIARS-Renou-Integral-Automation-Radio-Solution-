@@ -8,6 +8,7 @@
 mod catalog;
 mod http;
 mod matching;
+pub mod updates;
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
