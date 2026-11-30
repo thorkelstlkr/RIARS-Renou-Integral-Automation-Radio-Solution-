@@ -97,6 +97,10 @@ struct StreamInfo {
     available: bool,
     status: Option<StreamStatus>,
     config: Option<IcecastConfig>,
+    /// The settings of the last start, password blanked: they fill the panel.
+    saved: Option<IcecastConfig>,
+    /// The last start's password is kept, so the panel may leave it empty.
+    saved_password: bool,
 }
 
 fn stream_info(state: &AppState) -> StreamInfo {
@@ -104,6 +108,8 @@ fn stream_info(state: &AppState) -> StreamInfo {
         available: state.stream.is_some(),
         status: state.stream.as_ref().map(|s| s.status()),
         config: state.stream.as_ref().and_then(|s| s.config()),
+        saved: state.stream.as_ref().and_then(|s| s.last_config()),
+        saved_password: state.stream.as_ref().is_some_and(|s| s.has_saved_password()),
     }
 }
 
@@ -115,7 +121,8 @@ fn stream_get(state: State<AppState>) -> StreamInfo {
 #[tauri::command]
 fn stream_start(config: IcecastConfig, state: State<AppState>) -> Result<StreamInfo, String> {
     let stream = state.stream.as_ref().ok_or("Streaming needs an audio output device")?;
-    stream.start(config)?;
+    // An empty password reuses the saved one (same server and account only).
+    stream.start(stream.with_saved_password(config)?)?;
     // Send the current title again on the new connection.
     if let Ok(mut title) = state.stream_title.lock() {
         title.clear();

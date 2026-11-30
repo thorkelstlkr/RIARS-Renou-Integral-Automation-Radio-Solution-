@@ -159,6 +159,53 @@ impl StreamService {
             c
         })
     }
+
+    /// The settings of the last start (also after a stop, or resumed from the session
+    /// file at start-up), with the password blanked.
+    pub fn last_config(&self) -> Option<IcecastConfig> {
+        let control = self.inner.control.lock().ok()?;
+        control.last_config.clone().map(|mut c| {
+            c.password = String::new();
+            c
+        })
+    }
+
+    /// Whether the last settings carry a password `with_saved_password` can reuse.
+    pub fn has_saved_password(&self) -> bool {
+        self.inner
+            .control
+            .lock()
+            .ok()
+            .and_then(|c| c.last_config.as_ref().map(|l| !l.password.is_empty()))
+            .unwrap_or(false)
+    }
+
+    /// Fill an empty password with the one of the last start, so the operator does not
+    /// type it again after a restart. Only for the same server, port, mount and user:
+    /// the saved password never goes to another server.
+    pub fn with_saved_password(&self, config: IcecastConfig) -> Result<IcecastConfig, String> {
+        if !config.password.is_empty() {
+            return Ok(config);
+        }
+        let control = self.inner.control.lock().map_err(|e| e.to_string())?;
+        fill_password(control.last_config.as_ref(), config)
+    }
+}
+
+/// An empty password takes the saved one, only for the same account.
+fn fill_password(last: Option<&IcecastConfig>, mut config: IcecastConfig) -> Result<IcecastConfig, String> {
+    if config.password.is_empty() {
+        match last {
+            Some(last) if same_account(last, &config) && !last.password.is_empty() => config.password = last.password.clone(),
+            _ => return Err("Type the password of the Icecast server".to_string()),
+        }
+    }
+    Ok(config)
+}
+
+/// Same server, port, mount and user (the host case-insensitive).
+fn same_account(a: &IcecastConfig, b: &IcecastConfig) -> bool {
+    a.host.trim().eq_ignore_ascii_case(b.host.trim()) && a.port == b.port && a.mount == b.mount && a.username == b.username
 }
 
 fn bitrate(kbps: u32) -> Result<Bitrate, String> {
@@ -508,6 +555,32 @@ mod tests {
         let port = list(&["radio.example.com:8000"]);
         assert!(host_allowed(&port, "radio.example.com", 8000));
         assert!(!host_allowed(&port, "radio.example.com", 22));
+    }
+
+    #[test]
+    fn an_empty_password_reuses_the_saved_one_for_the_same_account_only() {
+        let saved = IcecastConfig {
+            host: "radio.example.com".into(),
+            port: 8000,
+            mount: "/live".into(),
+            password: "secret".into(),
+            ..IcecastConfig::default()
+        };
+        let form = IcecastConfig { password: String::new(), host: "Radio.Example.com".into(), ..saved.clone() };
+        assert_eq!(fill_password(Some(&saved), form.clone()).unwrap().password, "secret");
+        // A typed password wins.
+        let typed = IcecastConfig { password: "new".into(), ..form.clone() };
+        assert_eq!(fill_password(Some(&saved), typed).unwrap().password, "new");
+        // Never sent to another server, port, mount or user.
+        for other in [
+            IcecastConfig { host: "evil.example.com".into(), ..form.clone() },
+            IcecastConfig { port: 8001, ..form.clone() },
+            IcecastConfig { mount: "/other".into(), ..form.clone() },
+            IcecastConfig { username: "admin".into(), ..form.clone() },
+        ] {
+            assert!(fill_password(Some(&saved), other).is_err());
+        }
+        assert!(fill_password(None, form).is_err());
     }
 
     #[test]
