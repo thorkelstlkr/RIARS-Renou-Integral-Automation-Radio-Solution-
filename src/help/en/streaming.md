@@ -23,11 +23,11 @@ In the desktop app, click the streaming badge or use **Broadcast › Streaming s
 | **User** and **Password** | Icecast source credentials |
 | **Station name** and **Genre** | Information sent to the server |
 
-The defaults are `localhost`, port `8000`, mount `/stream`, user `source`, 128 kbps and station name **RIARS**. The format is MP3. Click **Connect** to start; the badge shows **CONNECTING**, then **STREAMING**. **Disconnect** stops the stream.
+The defaults are `localhost`, port `8000`, mount `/stream`, user `source`, 128 kbps and station name **RIARS**. The format is MP3. Click **Connect** to start; the badge shows **Connecting**, then **Streaming**. **Disconnect** stops the stream.
 
 ## Status and metadata
 
-The badge can also show **OFFLINE**, **STREAM ERROR** or **NO AUDIO**. When connected, the panel shows the URL and the amount of data sent. The current song title is sent to Icecast automatically as **Artist - Title** when the track changes, and is sent again after a reconnection. The panel remembers the other settings. The password is kept only with the session, for the same server, port, mount and user: after a restart or an update the field shows **Saved: leave empty to reuse it**, and **Connect** or **Broadcast ▸ Start streaming** works without typing it again. To change it, type the new one.
+The badge can also show **Offline**, **Stream error** or **No audio**. When connected, the panel shows the URL and the amount of data sent. The current song title is sent to Icecast automatically as **Artist - Title** when the track changes, and is sent again after a reconnection. The panel remembers the other settings. The password is kept only with the session, for the same server, port, mount and user: after a restart or an update the field shows **Saved: leave empty to reuse it**, and **Connect** or **Broadcast ▸ Start streaming** works without typing it again. To change it, type the new one.
 
 ## Notes
 

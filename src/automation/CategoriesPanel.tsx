@@ -9,6 +9,7 @@ import type {
 import TrackPicker from "./TrackPicker";
 import type { PickedTrack } from "./TrackPicker";
 import AnalysisPanel from "../analysis/AnalysisPanel";
+import { IconClose } from "../components/icons";
 
 export function KindBadge({ kind }: { kind: ItemKind }) {
   const { t } = useTranslation();
@@ -16,8 +17,8 @@ export function KindBadge({ kind }: { kind: ItemKind }) {
   return (
     <span
       style={{
-        display: "inline-block", padding: "0 5px", borderRadius: 3,
-        border: `1px solid ${color}`, color, fontSize: 10, fontWeight: 700,
+        display: "inline-block", padding: "0 5px", borderRadius: 4,
+        border: `1px solid ${color}`, color, fontSize: 11, fontWeight: 600,
         lineHeight: "15px", whiteSpace: "nowrap",
       }}
     >
@@ -90,7 +91,7 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "center", gap: 8, padding: "8px 16px",
     borderBottom: "1px solid var(--border)",
   },
-  title: { fontSize: 14, fontWeight: 600, flex: 1 },
+  title: { fontSize: 14, fontWeight: 500, flex: 1 },
   btn: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)" },
   body: { flex: 1, display: "flex", minHeight: 0 },
   left: {
@@ -103,7 +104,7 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "center", gap: 6, padding: "6px 10px", cursor: "pointer",
     borderBottom: "1px solid rgba(255,255,255,0.03)", fontSize: 13,
   },
-  rowActive: { background: "var(--bg-panel)", borderLeft: "3px solid var(--accent)" },
+  rowActive: { background: "var(--selected)", boxShadow: "inset 2px 0 0 var(--text-secondary)" },
   swatch: { width: 10, height: 10, borderRadius: 2, flex: "0 0 auto" },
   rowName: { flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
   editor: {
@@ -112,7 +113,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   section: { border: "1px solid var(--border)", borderRadius: "var(--radius)", padding: "10px 12px" },
   sectionTitle: {
-    fontSize: 11, fontWeight: 700, textTransform: "uppercase" as const, letterSpacing: 0.5,
+    fontSize: 11, fontWeight: 600,
     color: "var(--text-muted)", marginBottom: 8,
   },
   grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 8 },
@@ -128,7 +129,7 @@ const S: Record<string, React.CSSProperties> = {
   actions: { display: "flex", gap: 8, alignItems: "flex-end", marginTop: 8 },
   settings: { borderTop: "1px solid var(--border)" },
   summary: {
-    padding: "8px 16px", cursor: "pointer", fontSize: 12, fontWeight: 600,
+    padding: "8px 16px", cursor: "pointer", fontSize: 12, fontWeight: 500,
     color: "var(--text-secondary)",
   },
   settingsBody: {
@@ -139,8 +140,7 @@ const S: Record<string, React.CSSProperties> = {
   tableWrap: { marginTop: 8, overflowX: "auto" as const },
   table: { width: "100%", borderCollapse: "collapse" as const, fontSize: 12 },
   th: {
-    textAlign: "left" as const, padding: "4px 8px", fontSize: 10, fontWeight: 700,
-    textTransform: "uppercase" as const, letterSpacing: 0.5, color: "var(--text-muted)",
+    textAlign: "left" as const, padding: "4px 8px", fontSize: 11, fontWeight: 600, color: "var(--text-muted)",
     borderBottom: "1px solid var(--border)",
   },
   thCheck: { width: 26 },
@@ -752,7 +752,7 @@ export default function CategoriesPanel() {
                           aria-label={t("automation.categories.deleteRule")}
                           onClick={() => deleteRule(rule)}
                         >
-                          &#10005;
+                          <IconClose />
                         </button>
                       </div>
                     ))}

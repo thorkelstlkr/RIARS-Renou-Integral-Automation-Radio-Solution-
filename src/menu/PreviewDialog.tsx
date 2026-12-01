@@ -7,7 +7,7 @@ const S: Record<string, React.CSSProperties> = {
   bar: { display: "flex", alignItems: "center", gap: 8, marginBottom: 10, fontSize: 13 },
   hint: { fontSize: 12, color: "var(--text-muted)", flex: 1 },
   table: { width: "100%", borderCollapse: "collapse", fontSize: 12 },
-  th: { textAlign: "left", padding: "4px 6px", color: "var(--text-muted)", fontWeight: 600, borderBottom: "1px solid var(--border)" },
+  th: { textAlign: "left", padding: "4px 6px", color: "var(--text-muted)", fontWeight: 500, borderBottom: "1px solid var(--border)" },
   td: { padding: "3px 6px", borderBottom: "1px solid rgba(255,255,255,0.03)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 260 },
   mono: { fontFamily: "var(--font-mono)" },
   error: { color: "var(--red)", fontSize: 12 },

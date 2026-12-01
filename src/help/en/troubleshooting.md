@@ -10,21 +10,21 @@ keywords: problem, no sound, silence, stream, automation, nothing, playlist stop
 
 ## No sound
 
-Check the **Vol** slider and the **Now Playing** state. If it says **STOPPED**, click **Play**. If a track is loaded but the meter stays still, the file may be empty or corrupt: the silence detector will eventually skip it. On a server, the machine may have no sound card; `--no-sound-card` is for streaming only, and the stream requires a working audio output or the internal clock setup described in [Headless server](topic:headless-server).
+Check the **Vol** slider and the **Now Playing** state. If it says **Stopped**, click **Play**. If a track is loaded but the meter stays still, the file may be empty or corrupt: the silence detector will eventually skip it. On a server, the machine may have no sound card; `--no-sound-card` is for streaming only, and the stream requires a working audio output or the internal clock setup described in [Headless server](topic:headless-server).
 
 ## Silence alarms
 
-A red **SILENCE** badge or **SILENCE ON AIR** means the output stayed below the threshold for longer than the limit. The default is -50 dBFS for 10 seconds. If quiet material triggers false alarms, lower the threshold or increase the time; if a bad file causes them, the **Skip** action is doing its job. See [Silence detector](topic:dead-air).
+A red **Silence** badge or **Silence on air** means the output stayed below the threshold for longer than the limit. The default is -50 dBFS for 10 seconds. If quiet material triggers false alarms, lower the threshold or increase the time; if a bad file causes them, the **Skip** action is doing its job. See [Silence detector](topic:dead-air).
 
 ## The stream will not connect
 
-Check **Server**, **Port**, **Mount point**, **User** and **Password**. A mount point can have only one source: if another encoder is connected, Icecast refuses it. **STREAM ERROR** shows the server's message. **NO AUDIO** means RIARS has no audio output to stream. After changing settings, disconnect and connect again. See [Streaming](topic:streaming).
+Check **Server**, **Port**, **Mount point**, **User** and **Password**. A mount point can have only one source: if another encoder is connected, Icecast refuses it. **Stream error** shows the server's message. **No audio** means RIARS has no audio output to stream. After changing settings, disconnect and connect again. See [Streaming](topic:streaming).
 
 ## Automation adds nothing
 
 Work through these in order:
 
-1. Is the **Automation** card **ON**?
+1. Is the **Automation** card **On**?
 2. Do the [categories](topic:categories) contain playable tracks, or does a smart filter match any?
 3. Does the [clock](topic:clocks) have slots, and do they reference existing categories?
 4. Does a [grid](topic:grid) rule cover this hour, or is a **Default clock** set in [Station settings](topic:station-settings)?

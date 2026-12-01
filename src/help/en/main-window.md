@@ -29,9 +29,9 @@ The left sidebar contains the [Library](topic:library), with its **Library** and
 
 The centre holds eight tabs: **Playlist**, **Schedule**, **Clocks**, **Grid**, **Categories**, **Advertising**, **Log** and **Live** (see [Live broadcasting](topic:live)). **Ctrl+1** to **Ctrl+8** switch between them in that order.
 
-The right sidebar contains the **Now Playing** card, the **VU Meter**, the **Log** pane with recent proof-of-play entries and automation warnings, and the **Automation** card with its **ON**/**OFF** toggle.
+The right sidebar contains the **Now Playing** card, the **VU Meter**, the **Log** pane with recent proof-of-play entries and automation warnings, and the **Automation** card with its **On**/**Off** toggle.
 
-The bottom **StatusBar** shows the silence detector (**Silence detector: on** or **off**, or a red **SILENCE ON AIR**), the automation state (**Automation: on** or **off**), the number of active scheduled events and the RIARS version.
+The bottom **StatusBar** shows the silence detector (**Silence detector: on** or **off**, or a red **Silence on air**), the automation state (**Automation: on** or **off**), the number of active scheduled events and the RIARS version.
 
 ## Menus
 

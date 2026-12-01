@@ -6,7 +6,7 @@ import { live, type MicConfig } from "./api";
 const S: Record<string, React.CSSProperties> = {
   section: { marginBottom: 16 },
   title: {
-    fontSize: 12, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase" as const,
+    fontSize: 12, fontWeight: 600,
     color: "var(--text-secondary)", marginBottom: 8,
   },
   field: { display: "flex", flexDirection: "column" as const, gap: 6, marginBottom: 12 },
@@ -21,7 +21,7 @@ const S: Record<string, React.CSSProperties> = {
   error: { color: "var(--red)", fontSize: 12, marginTop: 6, wordBreak: "break-word" as const },
   actions: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 8 },
   btn: { padding: "6px 14px", borderRadius: "var(--radius)", background: "var(--bg-panel)", fontSize: 13 },
-  primary: { padding: "6px 14px", borderRadius: "var(--radius)", background: "var(--accent)", color: "#fff", fontSize: 13 },
+  primary: { padding: "6px 14px", borderRadius: "var(--radius)", background: "var(--primary)", color: "var(--on-primary)", fontSize: 13 },
 };
 
 const dB = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(1)} dB`;

@@ -12,7 +12,7 @@ La pestaña **En directo** (**Ctrl+8**) reúne lo que necesita un locutor: el **
 
 ## Micrófono
 
-- El botón **MIC** (o **F9** desde cualquier pestaña) lo abre y lo cierra, con un fundido corto para que no se oiga ningún golpe. Mientras está abierto, el botón se pone rojo y aparece **EN EL AIRE**.
+- El botón **MIC** (o **F9** desde cualquier pestaña) lo abre y lo cierra, con un fundido corto para que no se oiga ningún golpe. Mientras está abierto, el botón se pone rojo y aparece **En el aire**.
 - Al abrirlo, la música **baja sola** (12 dB por defecto) y vuelve al cerrarlo. Si prefieres que solo baje mientras hablas, elige **Mientras se habla** en los ajustes.
 - El medidor muestra el nivel aunque el micrófono esté cerrado: así compruebas la voz antes de salir al aire. Procura que los picos queden en verde o amarillo.
 - Si la tarjeta del micrófono falla o se desenchufa, el micrófono se queda en silencio y aparece el error en rojo. La emisión sigue.

@@ -114,20 +114,20 @@
     }
   },
   "nowPlaying": {
-    "onAir": "AL AIRE",
-    "paused": "PAUSA",
-    "stopped": "DETENIDO",
+    "onAir": "En el aire",
+    "paused": "En pausa",
+    "stopped": "Detenido",
     "noTrack": "Sin pista cargada",
     "seekHint": "Haz clic para saltar",
-    "deadAir": "SILENCIO",
+    "deadAir": "Silencio",
     "deadAirHint": "Silencio en antena demasiado largo ({{count}} hasta ahora)"
   },
   "stream": {
-    "streaming": "EMITIENDO",
-    "offline": "DESCONECTADO",
-    "connecting": "CONECTANDO",
-    "error": "ERROR DE STREAM",
-    "unavailable": "SIN AUDIO",
+    "streaming": "Emitiendo",
+    "offline": "Desconectado",
+    "connecting": "Conectando",
+    "error": "Error de stream",
+    "unavailable": "Sin audio",
     "settings": "Configuración de streaming",
     "noDevice": "El streaming necesita un dispositivo de salida de audio.",
     "host": "Servidor",
@@ -213,7 +213,7 @@
   },
   "vuMeter": {
     "title": "Medidor VU",
-    "clip": "SATUR.",
+    "clip": "Saturación",
     "clipHint": "La salida llegó al máximo (0 dBFS) en los últimos 2 segundos"
   },
   "language": {
@@ -300,8 +300,8 @@
     },
     "card": {
       "title": "Automatización",
-      "on": "ACTIVA",
-      "off": "PARADA",
+      "on": "Activa",
+      "off": "Parada",
       "clock": "Reloj",
       "playlist": "Playlist",
       "period": "Preparando",
@@ -313,7 +313,7 @@
       "empty": "Todavía no ha sonado nada."
     },
     "status": {
-      "silence": "SILENCIO EN ANTENA",
+      "silence": "Silencio en antena",
       "deadAirOn": "Detector de silencio: activado",
       "deadAirOff": "Detector de silencio: desactivado",
       "autoOn": "Automatización: activada",
@@ -899,7 +899,7 @@
   "live": {
     "title": "En directo",
     "mic": "MIC",
-    "onAir": "EN EL AIRE",
+    "onAir": "En el aire",
     "speaking": "Hablando",
     "micSettings": "Micrófono…",
     "inputDevice": "Tarjeta de entrada",

@@ -7,7 +7,7 @@ import { live, type MicConfig } from "../live/api";
 const S: Record<string, React.CSSProperties> = {
   section: { marginBottom: 18 },
   title: {
-    fontSize: 12, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase" as const,
+    fontSize: 12, fontWeight: 600,
     color: "var(--text-secondary)", marginBottom: 8,
   },
   select: { width: "100%", fontSize: 13 },

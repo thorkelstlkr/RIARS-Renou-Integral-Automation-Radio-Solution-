@@ -350,14 +350,14 @@ export const today = () => {
 
 /** Colour of each item kind, the same in every list and badge. */
 export const KIND_COLORS: Record<ItemKind, string> = {
-  Music: "var(--blue)",
+  Music: "var(--text-muted)",
   Jingle: "var(--yellow)",
   Bumper: "var(--yellow)",
   StationId: "var(--yellow)",
   Sweeper: "var(--yellow)",
   Promo: "var(--green)",
-  Spot: "var(--red)",
-  Program: "#a371f7",
+  Spot: "var(--orange)",
+  Program: "var(--violet)",
   Bed: "var(--text-secondary)",
   Other: "var(--text-secondary)",
 };

@@ -24,7 +24,7 @@ Click **Play** in the transport controls at the top. The **On air** area shows t
 
 ## 4. Turn on automation
 
-On the right, find the **Automation** card and click its toggle so it reads **ON**. In a new installation the generator has nothing to play yet: it needs at least a category, a clock and something in the grid.
+On the right, find the **Automation** card and click its toggle so it reads **On**. In a new installation the generator has nothing to play yet: it needs at least a category, a clock and something in the grid.
 
 A simple setup:
 

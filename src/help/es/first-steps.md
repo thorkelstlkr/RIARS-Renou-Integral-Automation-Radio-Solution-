@@ -28,7 +28,7 @@ Puedes añadir tantas carpetas como quieras (música, jingles, cuñas…), varia
 1. En **Categorías**, crea al menos una categoría de tipo **Música**. Añádele pistas con el buscador, o con una regla por carpeta y **Aplicar reglas ahora**.
 2. En **Relojes**, crea un reloj nuevo con un hueco de **Relleno** de esa categoría.
 3. Abre **Ajustes de la emisora** (al final de **Categorías**) y elige ese reloj como **Reloj por defecto**.
-4. Activa la automatización: botón **PARADA** de la tarjeta *Automatización*, a la derecha, o **Ctrl+E**.
+4. Activa la automatización: botón **Parada** de la tarjeta *Automatización*, a la derecha, o **Ctrl+E**.
 
 Desde ese momento RIARS va añadiendo pistas al final de la lista, por delante de lo que suena. Pulsa **F5** si la reproducción está parada.
 

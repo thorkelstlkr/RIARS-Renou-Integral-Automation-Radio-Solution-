@@ -6,6 +6,7 @@ import { useOnAir } from "../automation/useOnAir";
 import CartGrid from "./CartGrid";
 import MicSettingsDialog from "./MicSettingsDialog";
 import { live, type LiveStatus, type PlayMode } from "./api";
+import { IconSettings } from "../components/icons";
 
 const S: Record<string, React.CSSProperties> = {
   panel: { display: "flex", flexDirection: "column" as const, gap: 16, height: "100%", padding: 16, overflowY: "auto" as const },
@@ -16,11 +17,10 @@ const S: Record<string, React.CSSProperties> = {
   mic: {
     display: "flex", flexDirection: "column" as const, alignItems: "center", justifyContent: "center",
     width: 92, height: 72, borderRadius: "var(--radius)", border: "2px solid var(--border)",
-    background: "var(--bg-panel)", color: "var(--text-primary)", fontSize: 20, fontWeight: 800,
-    letterSpacing: 1, flexShrink: 0,
+    background: "var(--bg-panel)", color: "var(--text-primary)", fontSize: 20, fontWeight: 600, flexShrink: 0,
   },
   micOn: { background: "var(--red)", borderColor: "var(--red)", color: "#fff" },
-  shortcut: { fontSize: 10, fontWeight: 600, opacity: 0.7, marginTop: 2, letterSpacing: 0 },
+  shortcut: { fontSize: 11, fontWeight: 500, opacity: 0.7, marginTop: 2, letterSpacing: 0 },
   meterBox: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" as const, gap: 6 },
   meterRow: { display: "flex", alignItems: "center", gap: 10 },
   meter: {
@@ -30,7 +30,7 @@ const S: Record<string, React.CSSProperties> = {
   meterFill: { height: "100%", transition: "width 120ms linear" },
   peak: { position: "absolute" as const, top: 0, bottom: 0, width: 2, background: "var(--text-primary)" },
   labels: { display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" as const, fontSize: 12 },
-  onAir: { display: "flex", alignItems: "center", gap: 6, color: "var(--red)", fontWeight: 800, letterSpacing: 1 },
+  onAir: { display: "flex", alignItems: "center", gap: 6, color: "var(--red)", fontWeight: 600 },
   dot: { fontSize: 14 },
   speaking: { display: "flex", alignItems: "center", gap: 5, color: "var(--green)" },
   speakingDot: { width: 8, height: 8, borderRadius: "50%", background: "var(--green)", display: "inline-block" },
@@ -39,7 +39,7 @@ const S: Record<string, React.CSSProperties> = {
   gear: { padding: "6px 10px", borderRadius: "var(--radius)", background: "var(--bg-panel)", fontSize: 16, flexShrink: 0 },
   section: { display: "flex", flexDirection: "column" as const, gap: 6 },
   sectionTitle: {
-    fontSize: 12, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase" as const,
+    fontSize: 12, fontWeight: 600,
     color: "var(--text-secondary)",
   },
   segment: { display: "flex", gap: 4 },
@@ -47,13 +47,13 @@ const S: Record<string, React.CSSProperties> = {
     padding: "6px 14px", borderRadius: "var(--radius)", fontSize: 13,
     background: "var(--bg-panel)", color: "var(--text-secondary)",
   },
-  segmentOn: { background: "var(--accent)", color: "#fff" },
+  segmentOn: { background: "var(--selected)", color: "var(--text-primary)", boxShadow: "inset 0 0 0 1px var(--border-strong)" },
   hint: { fontSize: 12, color: "var(--text-muted)" },
   info: { display: "flex", flexDirection: "column" as const, gap: 4, padding: 12, background: "var(--bg-secondary)", border: "1px solid var(--border)", borderRadius: "var(--radius)" },
-  current: { fontSize: 18, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
+  current: { fontSize: 16, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
   times: { display: "flex", alignItems: "baseline", gap: 14, flexWrap: "wrap" as const },
   time: { fontFamily: "var(--font-mono)", fontSize: 14, color: "var(--text-secondary)" },
-  intro: { fontSize: 30, fontWeight: 800, fontFamily: "var(--font-mono)", lineHeight: 1 },
+  intro: { fontSize: 30, fontWeight: 600, fontFamily: "var(--font-mono)", lineHeight: 1 },
   next: { fontSize: 12, color: "var(--text-secondary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
   notice: { fontSize: 12, color: "var(--red)", wordBreak: "break-word" as const },
 };
@@ -197,7 +197,7 @@ export default function LivePanel() {
         </div>
 
         <button style={S.gear} onClick={() => setSettings(true)}
-          title={t("live.micSettings")} aria-label={t("live.micSettings")}>⚙</button>
+          title={t("live.micSettings")} aria-label={t("live.micSettings")}><IconSettings /></button>
       </div>
 
       <div style={S.section}>

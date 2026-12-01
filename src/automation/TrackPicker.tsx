@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { fmtDuration } from "./api";
+import { IconCheck } from "../components/icons";
 
 export interface PickedTrack {
   id: number;
@@ -171,7 +172,7 @@ export default function TrackPicker({
                   onChange={() => toggle(tr.id)}
                 />
               )}
-              {!multi && <span style={{ width: 12, color: "var(--accent)" }}>{active ? "●" : ""}</span>}
+              {!multi && <span style={{ width: 14, display: "inline-flex" }}>{active ? <IconCheck /> : null}</span>}
               <span style={S.title}>{tr.title}</span>
               <span style={S.artist}>{tr.artist}</span>
               <span style={S.dur}>{fmtDuration(tr.duration_ms)}</span>

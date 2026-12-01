@@ -23,7 +23,7 @@ The level is measured before the volume control, so turning the studio monitors 
 
 ## What you see
 
-When silence passes the limit, the **Now Playing** card shows a red **SILENCE** badge and the bottom bar changes to **SILENCE ON AIR**. The badge tooltip gives the number of incidents since the engine started. In the browser panel, the header shows **SILENCE** and the automation log may show a warning.
+When silence passes the limit, the **Now Playing** card shows a red **Silence** badge and the bottom bar changes to **Silence on air**. The badge tooltip gives the number of incidents since the engine started. In the browser panel, the header shows **Silence** and the automation log may show a warning.
 
 With the **Skip** action, RIARS jumps to the next playlist item and marks the skipped item with the reason **cut for silence** in the proof-of-play log. With **Alert**, it only raises the alarm and keeps playing.
 

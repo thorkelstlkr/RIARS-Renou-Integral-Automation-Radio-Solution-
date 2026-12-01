@@ -32,6 +32,6 @@ The generator marks each item according to that setting, and the audio engine sk
 
 The start times in the **Playlist** and the length of a generated hour take the crossfade into account. If you change the crossfade length, the plan for the next items follows the new value.
 
-> Note: a crossfade is not a fix for very different levels. Set the volume and the item's own audio sensibly; the **VU Meter** warns with **CLIP** if the output reaches full scale.
+> Note: a crossfade is not a fix for very different levels. Set the volume and the item's own audio sensibly; the **VU Meter** warns with **Clip** if the output reaches full scale.
 
 See [Station settings](topic:station-settings) for the no-overlap kinds, and [Silence detector](topic:dead-air) for what happens when an item contains silence.

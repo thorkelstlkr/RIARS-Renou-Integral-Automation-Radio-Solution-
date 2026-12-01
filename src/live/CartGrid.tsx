@@ -8,11 +8,12 @@ import {
   CART_COLUMNS, CART_KEYS, CART_PAGES, CART_SLOTS, cartId, live,
   type CartBank, type CartBankSummary, type CartButton, type CartPlaying,
 } from "./api";
+import { IconLoop, IconToggle } from "../components/icons";
 
 const S: Record<string, React.CSSProperties> = {
   wrap: { display: "flex", flexDirection: "column" as const, gap: 8 },
   toolbar: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" as const },
-  title: { fontSize: 12, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase" as const, color: "var(--text-secondary)" },
+  title: { fontSize: 12, fontWeight: 600, color: "var(--text-secondary)" },
   select: { fontSize: 13, minWidth: 160 },
   btn: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)" },
   danger: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)", color: "var(--red)" },
@@ -27,7 +28,7 @@ const S: Record<string, React.CSSProperties> = {
     minWidth: 28, padding: "3px 8px", borderRadius: "var(--radius)", fontSize: 12,
     background: "var(--bg-panel)", color: "var(--text-secondary)",
   },
-  pageOn: { background: "var(--accent)", color: "#fff" },
+  pageOn: { background: "var(--selected)", color: "var(--text-primary)", boxShadow: "inset 0 0 0 1px var(--border-strong)" },
   grid: { display: "grid", gap: 6 },
   cell: {
     position: "relative" as const, display: "flex", flexDirection: "column" as const, justifyContent: "space-between",
@@ -37,15 +38,15 @@ const S: Record<string, React.CSSProperties> = {
   cellEmpty: { color: "var(--text-muted)", background: "var(--bg-panel)" },
   cellPlaying: { borderColor: "var(--text-primary)", boxShadow: "0 0 0 1px var(--text-primary) inset" },
   label: {
-    fontSize: 12, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const,
+    fontSize: 12, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const,
     textShadow: "0 1px 2px rgba(0,0,0,0.6)",
   },
   emptyLabel: { fontSize: 11, lineHeight: 1.3 },
   bottom: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, fontSize: 11 },
   mode: { opacity: 0.85 },
-  left: { fontFamily: "var(--font-mono)", fontWeight: 600 },
+  left: { fontFamily: "var(--font-mono)", fontWeight: 500 },
   keyHint: {
-    position: "absolute" as const, top: 4, right: 5, fontSize: 10, opacity: 0.65,
+    position: "absolute" as const, top: 4, right: 5, fontSize: 11, opacity: 0.65,
     fontFamily: "var(--font-mono)",
   },
   progress: {
@@ -376,7 +377,7 @@ export default function CartGrid({ carts }: { carts: CartPlaying[] }) {
                 ...S.cell,
                 ...(button ? { background: button.color || "var(--bg-panel)" } : S.cellEmpty),
                 ...(cart ? S.cellPlaying : {}),
-                ...(dropSlot === slot ? { outline: "2px solid var(--accent)", outlineOffset: -2 } : {}),
+                ...(dropSlot === slot ? { outline: "2px solid var(--text-secondary)", outlineOffset: -2 } : {}),
               }}
               title={button ? button.label : t("live.emptyButton")}
               onClick={() => openButton(slot, button)}
@@ -387,7 +388,7 @@ export default function CartGrid({ carts }: { carts: CartPlaying[] }) {
               </span>
               <span style={S.bottom}>
                 <span style={S.mode}>
-                  {button?.mode === "Loop" ? "↻" : button?.mode === "Toggle" ? "⏯" : ""}
+                  {button?.mode === "Loop" ? <IconLoop /> : button?.mode === "Toggle" ? <IconToggle /> : null}
                 </span>
                 {cart && (
                   <span style={S.left}>

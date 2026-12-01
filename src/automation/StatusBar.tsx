@@ -20,7 +20,7 @@ function Cell({ ok, label, alarm }: { ok: boolean; label: string; alarm?: boolea
   return (
     <span style={S.cell}>
       <span style={{ ...S.dot, background: color }} aria-hidden />
-      <span style={alarm ? { color: "var(--red)", fontWeight: 600 } : undefined}>{label}</span>
+      <span style={alarm ? { color: "var(--red)", fontWeight: 500 } : undefined}>{label}</span>
     </span>
   );
 }

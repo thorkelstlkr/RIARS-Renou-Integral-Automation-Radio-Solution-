@@ -6,12 +6,12 @@ import { automation, AUTOMATION_EVENT, KIND_COLORS, timeOf, type AutomationEvent
 const S: Record<string, React.CSSProperties> = {
   wrap: { display: "flex", flexDirection: "column", height: "100%", minHeight: 0 },
   head: {
-    padding: "6px 12px", fontSize: 11, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase",
+    padding: "8px 12px", fontSize: 12, fontWeight: 500,
     color: "var(--text-secondary)", borderBottom: "1px solid var(--border)", borderTop: "1px solid var(--border)",
   },
-  list: { flex: 1, overflowY: "auto", fontSize: 11, fontFamily: "var(--font-mono)" },
-  row: { display: "flex", gap: 6, padding: "2px 12px", whiteSpace: "nowrap" },
-  time: { color: "var(--text-muted)" },
+  list: { flex: 1, overflowY: "auto", fontSize: 12, padding: "4px 0" },
+  row: { display: "flex", gap: 8, padding: "2px 12px", whiteSpace: "nowrap" },
+  time: { color: "var(--text-muted)", fontFamily: "var(--font-mono)", fontSize: 11 },
   text: { overflow: "hidden", textOverflow: "ellipsis" },
 };
 

@@ -35,8 +35,8 @@ import HelpDialog from "./help/HelpDialog";
 const APP_STYLES: Record<string, React.CSSProperties> = {
   app: { display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden" },
   header: {
-    display: "flex", alignItems: "center", gap: 16, padding: "6px 16px",
-    background: "var(--bg-secondary)", borderBottom: "1px solid var(--border)", minHeight: 48,
+    display: "flex", alignItems: "center", gap: 24, padding: "8px 16px",
+    background: "var(--bg-secondary)", borderBottom: "1px solid var(--border)", minHeight: 56,
   },
   main: { display: "flex", flex: 1, overflow: "hidden" },
   sidebar: {
@@ -50,17 +50,17 @@ const APP_STYLES: Record<string, React.CSSProperties> = {
     width: 260, minWidth: 200, borderLeft: "1px solid var(--border)",
     overflowY: "auto" as const, background: "var(--bg-secondary)", display: "flex", flexDirection: "column" as const,
   },
-  tabs: { display: "flex", gap: 2, padding: "6px 12px 0", borderBottom: "1px solid var(--border)", flexWrap: "wrap" as const },
+  tabs: { display: "flex", gap: 4, padding: "8px 12px 0", borderBottom: "1px solid var(--border)", flexWrap: "wrap" as const },
   tab: {
-    padding: "6px 12px", fontSize: 13, background: "transparent", color: "var(--text-secondary)",
+    padding: "8px 12px", fontSize: 13, background: "transparent", color: "var(--text-secondary)",
     borderBottom: "2px solid transparent", borderRadius: 0,
   },
-  tabActive: { color: "var(--text-primary)", borderBottom: "2px solid var(--accent)" },
-  separator: { width: 1, background: "var(--border)", margin: "4px 6px" },
+  tabActive: { color: "var(--text-primary)", borderBottom: "2px solid var(--text-primary)" },
+  separator: { width: 1, background: "var(--border)", margin: "8px 8px" },
   notice: {
     position: "fixed", bottom: 36, left: "50%", transform: "translateX(-50%)", zIndex: 950,
-    background: "var(--bg-panel)", border: "1px solid var(--border)", borderRadius: 6,
-    padding: "6px 14px", fontSize: 13, boxShadow: "0 6px 20px rgba(0,0,0,0.4)",
+    background: "var(--bg-raised)", border: "1px solid var(--border)", borderRadius: "var(--radius-card)",
+    padding: "8px 16px", fontSize: 13, boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
   },
 };
 
@@ -150,7 +150,7 @@ export default function App() {
     <div style={APP_STYLES.app}>
       <MenuBar menus={menus} onOpen={onMenuOpen} />
       <header style={APP_STYLES.header}>
-        <img src="/logo-horizontal-120.png" alt="RIARS" title={t("app.subtitle")} height={36}
+        <img src="/logo-horizontal-120.png" alt="RIARS" title={t("app.subtitle")} height={32}
           style={{ display: "block", width: "auto", flexShrink: 0 }} />
         <TransportControls volume={volume} onVolumeChange={setVolume} />
         <StreamStatus />

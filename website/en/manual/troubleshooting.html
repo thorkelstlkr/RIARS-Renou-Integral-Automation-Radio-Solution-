@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Troubleshooting — RIARS manual</title>
-  <meta name="description" content="Check the Vol slider and the Now Playing state. If it says STOPPED, click Play. If a track is loaded but the meter stays still, the file may be empty or…">
+  <meta name="description" content="Check the Vol slider and the Now Playing state. If it says Stopped, click Play. If a track is loaded but the meter stays still, the file may be empty or…">
   <meta name="theme-color" content="#0d1117">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Troubleshooting — RIARS manual">
-  <meta property="og:description" content="Check the Vol slider and the Now Playing state. If it says STOPPED, click Play. If a track is loaded but the meter stays still, the file may be empty or…">
+  <meta property="og:description" content="Check the Vol slider and the Now Playing state. If it says Stopped, click Play. If a track is loaded but the meter stays still, the file may be empty or…">
   <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/troubleshooting.html">
   <meta property="og:site_name" content="RIARS">
   <meta property="og:locale" content="en_GB">
@@ -43,15 +43,15 @@
         <p class="kicker"><a href="./">Manual</a> · Reference<a class="to-toc" href="#manual-toc">Contents</a></p>
         <h1 id="troubleshooting">Troubleshooting</h1>
 <h2 id="no-sound">No sound</h2>
-<p>Check the <strong>Vol</strong> slider and the <strong>Now Playing</strong> state. If it says <strong>STOPPED</strong>, click <strong>Play</strong>. If a track is loaded but the meter stays still, the file may be empty or corrupt: the silence detector will eventually skip it. On a server, the machine may have no sound card; <code>--no-sound-card</code> is for streaming only, and the stream requires a working audio output or the internal clock setup described in <a href="headless-server.html">Headless server</a>.</p>
+<p>Check the <strong>Vol</strong> slider and the <strong>Now Playing</strong> state. If it says <strong>Stopped</strong>, click <strong>Play</strong>. If a track is loaded but the meter stays still, the file may be empty or corrupt: the silence detector will eventually skip it. On a server, the machine may have no sound card; <code>--no-sound-card</code> is for streaming only, and the stream requires a working audio output or the internal clock setup described in <a href="headless-server.html">Headless server</a>.</p>
 <h2 id="silence-alarms">Silence alarms</h2>
-<p>A red <strong>SILENCE</strong> badge or <strong>SILENCE ON AIR</strong> means the output stayed below the threshold for longer than the limit. The default is -50 dBFS for 10 seconds. If quiet material triggers false alarms, lower the threshold or increase the time; if a bad file causes them, the <strong>Skip</strong> action is doing its job. See <a href="dead-air.html">Silence detector</a>.</p>
+<p>A red <strong>Silence</strong> badge or <strong>Silence on air</strong> means the output stayed below the threshold for longer than the limit. The default is -50 dBFS for 10 seconds. If quiet material triggers false alarms, lower the threshold or increase the time; if a bad file causes them, the <strong>Skip</strong> action is doing its job. See <a href="dead-air.html">Silence detector</a>.</p>
 <h2 id="the-stream-will-not-connect">The stream will not connect</h2>
-<p>Check <strong>Server</strong>, <strong>Port</strong>, <strong>Mount point</strong>, <strong>User</strong> and <strong>Password</strong>. A mount point can have only one source: if another encoder is connected, Icecast refuses it. <strong>STREAM ERROR</strong> shows the server's message. <strong>NO AUDIO</strong> means RIARS has no audio output to stream. After changing settings, disconnect and connect again. See <a href="streaming.html">Streaming</a>.</p>
+<p>Check <strong>Server</strong>, <strong>Port</strong>, <strong>Mount point</strong>, <strong>User</strong> and <strong>Password</strong>. A mount point can have only one source: if another encoder is connected, Icecast refuses it. <strong>Stream error</strong> shows the server's message. <strong>No audio</strong> means RIARS has no audio output to stream. After changing settings, disconnect and connect again. See <a href="streaming.html">Streaming</a>.</p>
 <h2 id="automation-adds-nothing">Automation adds nothing</h2>
 <p>Work through these in order:</p>
 <ol>
-<li>Is the <strong>Automation</strong> card <strong>ON</strong>?</li>
+<li>Is the <strong>Automation</strong> card <strong>On</strong>?</li>
 <li>Do the <a href="categories.html">categories</a> contain playable tracks, or does a smart filter match any?</li>
 <li>Does the <a href="clocks.html">clock</a> have slots, and do they reference existing categories?</li>
 <li>Does a <a href="grid.html">grid</a> rule cover this hour, or is a <strong>Default clock</strong> set in <a href="station-settings.html">Station settings</a>?</li>

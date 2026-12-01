@@ -114,20 +114,20 @@
     }
   },
   "nowPlaying": {
-    "onAir": "AUF SENDUNG",
-    "paused": "PAUSIERT",
-    "stopped": "GESTOPPT",
+    "onAir": "Auf Sendung",
+    "paused": "Pausiert",
+    "stopped": "Gestoppt",
     "noTrack": "Kein Titel geladen",
     "seekHint": "Klicken, um zu springen",
-    "deadAir": "STILLE",
+    "deadAir": "Stille",
     "deadAirHint": "Sendeloch: zu lange Stille ({{count}} bisher)"
   },
   "stream": {
-    "streaming": "LIVE",
-    "offline": "OFFLINE",
-    "connecting": "VERBINDE…",
-    "error": "STREAM-FEHLER",
-    "unavailable": "KEIN AUDIO",
+    "streaming": "Live",
+    "offline": "Offline",
+    "connecting": "Verbinde…",
+    "error": "Stream-Fehler",
+    "unavailable": "Kein Audio",
     "settings": "Streaming-Einstellungen",
     "noDevice": "Für das Streaming wird ein Audio-Ausgabegerät benötigt.",
     "host": "Server",
@@ -213,7 +213,7 @@
   },
   "vuMeter": {
     "title": "VU-Meter",
-    "clip": "CLIP",
+    "clip": "Übersteuert",
     "clipHint": "Der Ausgang hat in den letzten 2 Sekunden Vollaussteuerung (0 dBFS) erreicht"
   },
   "language": {
@@ -300,8 +300,8 @@
     },
     "card": {
       "title": "Automation",
-      "on": "AN",
-      "off": "AUS",
+      "on": "An",
+      "off": "Aus",
       "clock": "Uhr",
       "playlist": "Playlist",
       "period": "Wird erstellt",
@@ -313,7 +313,7 @@
       "empty": "Noch nichts gesendet."
     },
     "status": {
-      "silence": "STILLE AUF SENDUNG",
+      "silence": "Stille auf Sendung",
       "deadAirOn": "Stilleerkennung: an",
       "deadAirOff": "Stilleerkennung: aus",
       "autoOn": "Automation: an",
@@ -897,7 +897,7 @@
   "live": {
     "title": "Live",
     "mic": "MIKRO",
-    "onAir": "ON AIR",
+    "onAir": "Auf Sendung",
     "speaking": "Spricht",
     "micSettings": "Mikrofon…",
     "inputDevice": "Eingangskarte",

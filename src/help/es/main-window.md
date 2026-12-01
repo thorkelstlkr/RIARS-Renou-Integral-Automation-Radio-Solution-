@@ -37,7 +37,7 @@ Puedes ir a cada una con **Ctrl+1** … **Ctrl+8**:
 
 ## La tarjeta Automatización
 
-Muestra si la automatización está **ACTIVA** o **PARADA** (pulsa para cambiar), el **reloj** y la **regla de parrilla** que usa, y la franja que está **preparando**. Esa franja va por delante de lo que suena. El último aviso aparece en amarillo; pasa el ratón por encima para ver los anteriores.
+Muestra si la automatización está **Activa** o **Parada** (pulsa para cambiar), el **reloj** y la **regla de parrilla** que usa, y la franja que está **preparando**. Esa franja va por delante de lo que suena. El último aviso aparece en amarillo; pasa el ratón por encima para ver los anteriores.
 
 ## Actualizaciones
 

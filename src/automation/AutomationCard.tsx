@@ -2,12 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
 import { automation, AUTOMATION_EVENT, timeOf, type AutomationEvent, type AutomationStatus } from "./api";
+import { IconWarn } from "../components/icons";
 
 const S: Record<string, React.CSSProperties> = {
   wrap: { padding: "12px", borderBottom: "1px solid var(--border)", fontSize: 12 },
   head: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
-  title: { fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: "var(--text-secondary)" },
-  toggle: { padding: "3px 10px", borderRadius: 12, fontSize: 11, fontWeight: 700 },
+  title: { fontSize: 12, fontWeight: 500, color: "var(--text-secondary)" },
+  toggle: { padding: "4px 10px", borderRadius: 4, fontSize: 12, fontWeight: 500 },
   row: { display: "flex", justifyContent: "space-between", gap: 8, padding: "2px 0" },
   key: { color: "var(--text-muted)" },
   val: { fontFamily: "var(--font-mono)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
@@ -60,7 +61,7 @@ export default function AutomationCard() {
       <div style={S.head}>
         <span style={S.title}>{t("automation.card.title")}</span>
         <button onClick={toggle} aria-pressed={on}
-          style={{ ...S.toggle, background: on ? "var(--green)" : "var(--bg-input)", color: on ? "#0d1117" : "var(--text-secondary)" }}>
+          style={{ ...S.toggle, background: on ? "var(--green)" : "transparent", color: on ? "var(--on-primary)" : "var(--text-secondary)", boxShadow: on ? "none" : "inset 0 0 0 1px var(--border-strong)" }}>
           {on ? t("automation.card.on") : t("automation.card.off")}
         </button>
       </div>
@@ -85,7 +86,7 @@ export default function AutomationCard() {
       {on && !period && <div style={S.key}>{t("automation.card.starting")}</div>}
       {last && (
         <div style={S.warn} title={status!.warnings.map(([at, w]) => `${timeOf(at)} ${w}`).join("\n")}>
-          ⚠ {timeOf(last[0]).slice(0, 5)} {last[1]}
+          <IconWarn style={{ verticalAlign: -2, marginRight: 4 }} />{timeOf(last[0]).slice(0, 5)} {last[1]}
           {status!.warnings.length > 1 && ` (+${status!.warnings.length - 1})`}
         </div>
       )}

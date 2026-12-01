@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
+import { IconClose } from "./icons";
 
 // Serde's externally tagged enums, as the Rust side sends them.
 type Trigger =
@@ -192,7 +193,7 @@ export default function SchedulePanel() {
             <span style={S.name}>{ev.name}</span>
             <span style={S.when}>{describeTrigger(ev.trigger)}</span>
             <span style={S.what} title={JSON.stringify(ev.action)}>{describeAction(ev.action)}</span>
-            <button style={S.icon} title={t("schedule.remove")} onClick={() => run("schedule_remove", { id: ev.id })}>&#10005;</button>
+            <button style={S.icon} title={t("schedule.remove")} onClick={() => run("schedule_remove", { id: ev.id })}><IconClose /></button>
           </div>
         ))}
       </div>
@@ -258,7 +259,7 @@ export default function SchedulePanel() {
             <div style={S.field} title={t("schedule.timeFolderHelp")}>{t("schedule.timeFolder")}
               <span style={{ display: "flex", gap: 4 }}>
                 <button style={S.btn} onClick={pickTimeFolder} title={timeFolder}>{timeFolder ? fileName(timeFolder) : t("schedule.chooseFolder")}</button>
-                {timeFolder && <button style={S.icon} onClick={() => setTimeFolder("")} title={t("schedule.clearTimeFolder")}>&#10005;</button>}
+                {timeFolder && <button style={S.icon} onClick={() => setTimeFolder("")} title={t("schedule.clearTimeFolder")}><IconClose /></button>}
               </span>
             </div>
             <label style={S.field}>{t("schedule.mode")}

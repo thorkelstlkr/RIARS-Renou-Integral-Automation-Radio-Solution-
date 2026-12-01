@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { automation, slotKind } from "./api";
 import type { Anchor, Category, Clock, ClockSlot, SlotItem, SlotKind } from "./api";
 import ClockPie from "./ClockPie";
+import { IconClose, IconDown, IconUp } from "../components/icons";
 
 interface SavedPlaylist {
   id: string;
@@ -60,7 +61,7 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "center", gap: 8, padding: "10px 16px",
     borderBottom: "1px solid var(--border)",
   },
-  title: { fontSize: 14, fontWeight: 600, flex: 1 },
+  title: { fontSize: 14, fontWeight: 500, flex: 1 },
   body: { flex: 1, display: "flex", minHeight: 0 },
   side: {
     width: 250, flexShrink: 0, display: "flex", flexDirection: "column",
@@ -75,8 +76,8 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "center", gap: 8, width: "100%", textAlign: "left",
     padding: "8px 10px", borderBottom: "1px solid rgba(255,255,255,0.03)",
   },
-  active: { background: "var(--bg-panel)", borderLeft: "3px solid var(--accent)" },
-  dot: { width: 10, height: 10, borderRadius: 5, flexShrink: 0 },
+  active: { background: "var(--selected)", boxShadow: "inset 2px 0 0 var(--text-secondary)" },
+  dot: { width: 10, height: 10, borderRadius: 4, flexShrink: 0 },
   clockName: { flex: 1, fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   clockLen: { fontSize: 11, color: "var(--text-muted)", fontFamily: "var(--font-mono)" },
   main: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", overflow: "auto", padding: 12 },
@@ -90,25 +91,24 @@ const S: Record<string, React.CSSProperties> = {
   },
   btnPrimary: {
     padding: "4px 12px", borderRadius: "var(--radius)", fontSize: 12,
-    background: "var(--accent)", border: "1px solid var(--accent)", color: "#fff",
+    background: "var(--primary)", border: "1px solid var(--primary)", color: "var(--on-primary)",
   },
   error: { padding: "6px 16px", fontSize: 12, color: "var(--red)", borderBottom: "1px solid var(--border)" },
   slotsHeader: {
     display: "flex", alignItems: "center", gap: 8, marginTop: 16, marginBottom: 6,
   },
-  slotsTitle: { flex: 1, fontSize: 12, fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.5, color: "var(--text-muted)" },
+  slotsTitle: { flex: 1, fontSize: 12, fontWeight: 500, color: "var(--text-muted)" },
   // The pie goes under the table when both do not fit side by side.
   slotsBody: { display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-start" },
   tableWrap: { flex: "1 1 560px", overflowX: "auto", minWidth: 0 },
   table: { width: "100%", borderCollapse: "collapse", fontSize: 12 },
   th: {
-    textAlign: "left", padding: "4px 6px", fontSize: 10, fontWeight: 600,
-    textTransform: "uppercase", letterSpacing: 0.5, color: "var(--text-muted)",
+    textAlign: "left", padding: "4px 6px", fontSize: 11, fontWeight: 500, color: "var(--text-muted)",
     borderBottom: "1px solid var(--border)",
   },
   td: { padding: "4px 6px", borderBottom: "1px solid rgba(255,255,255,0.04)", verticalAlign: "top" },
   timeRow: { display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" },
-  miniCheck: { display: "flex", alignItems: "center", gap: 3, fontSize: 10, color: "var(--text-secondary)" },
+  miniCheck: { display: "flex", alignItems: "center", gap: 3, fontSize: 11, color: "var(--text-secondary)" },
   details: { display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" },
   icon: {
     padding: "0 5px", fontSize: 12, background: "transparent", color: "var(--text-muted)",
@@ -667,7 +667,7 @@ export default function ClocksPanel() {
                                   disabled={index === 0}
                                   onClick={() => moveSlot(index, -1)}
                                 >
-                                  ↑
+                                  <IconUp />
                                 </button>
                                 <button
                                   type="button" style={S.icon}
@@ -675,14 +675,14 @@ export default function ClocksPanel() {
                                   disabled={index === draft.slots.length - 1}
                                   onClick={() => moveSlot(index, 1)}
                                 >
-                                  ↓
+                                  <IconDown />
                                 </button>
                                 <button
                                   type="button" style={S.icon}
                                   title={t("automation.clocks.remove")}
                                   onClick={() => removeSlot(index)}
                                 >
-                                  ✕
+                                  <IconClose />
                                 </button>
                               </div>
                             </td>

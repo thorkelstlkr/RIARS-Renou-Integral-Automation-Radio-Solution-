@@ -11,13 +11,13 @@ type Focus = "crossfade" | "deadAir" | "normalization";
 
 const S: Record<string, React.CSSProperties> = {
   section: { marginBottom: 18 },
-  title: { fontSize: 12, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase", color: "var(--text-secondary)", marginBottom: 8 },
+  title: { fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 8 },
   row: { display: "flex", alignItems: "center", gap: 10, marginBottom: 8, fontSize: 13 },
   label: { width: 150, color: "var(--text-secondary)" },
   hint: { fontSize: 12, color: "var(--text-muted)", marginTop: 4 },
   actions: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 8 },
   btn: { padding: "6px 14px", borderRadius: "var(--radius)", background: "var(--bg-panel)", fontSize: 13 },
-  primary: { padding: "6px 14px", borderRadius: "var(--radius)", background: "var(--accent)", color: "#fff", fontSize: 13 },
+  primary: { padding: "6px 14px", borderRadius: "var(--radius)", background: "var(--primary)", color: "var(--on-primary)", fontSize: 13 },
   error: { color: "var(--red)", fontSize: 12, marginTop: 6 },
 };
 

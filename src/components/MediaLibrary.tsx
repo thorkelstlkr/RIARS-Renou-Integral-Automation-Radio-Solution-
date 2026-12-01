@@ -11,6 +11,7 @@ import MetadataDialog from "./MetadataDialog";
 import { startTrackDrag } from "./trackDrag";
 import { shownTab } from "./playlistTabs";
 import { useLibraryScan } from "./useLibraryScan";
+import { IconEdit } from "./icons";
 
 interface Track {
   id: number;
@@ -26,20 +27,20 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "center", justifyContent: "space-between",
     padding: "10px 12px", borderBottom: "1px solid var(--border)",
   },
-  title: { fontSize: 14, fontWeight: 600 },
+  title: { fontSize: 14, fontWeight: 500 },
   btn: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)" },
   tabs: { display: "flex", gap: 2, padding: "0 12px", borderBottom: "1px solid var(--border)" },
   tab: {
     padding: "8px 14px", fontSize: 12, color: "var(--text-muted)", background: "transparent",
     border: "none", borderBottom: "2px solid transparent", marginBottom: -1,
   },
-  tabActive: { color: "var(--text-primary)", borderBottom: "2px solid var(--accent)" },
+  tabActive: { color: "var(--text-primary)", borderBottom: "2px solid var(--text-primary)" },
   folderPane: { flex: 1, minHeight: 0, display: "flex", flexDirection: "column" },
   search: { padding: "8px 12px", borderBottom: "1px solid var(--border)" },
   input: { width: "100%", fontSize: 13 },
   notice: { padding: "6px 12px", fontSize: 12, borderBottom: "1px solid var(--border)", wordBreak: "break-word" },
   list: { flex: 1, overflowY: "auto", outline: "none" },
-  selected: { background: "rgba(233,69,96,0.18)" },
+  selected: { background: "var(--selected)" },
   count: { padding: "4px 12px", fontSize: 11, color: "var(--text-muted)", borderBottom: "1px solid var(--border)" },
   empty: { padding: "24px 12px", textAlign: "center", color: "var(--text-muted)", fontSize: 13 },
   track: {
@@ -480,7 +481,7 @@ export default function MediaLibrary() {
                 <button style={S.marks} title={t("analysis.media.marks")}
                   aria-label={t("analysis.media.marks")}
                   onClick={(e) => { e.stopPropagation(); setCueTrack(tr); }}
-                  onDoubleClick={(e) => e.stopPropagation()}>✎</button>
+                  onDoubleClick={(e) => e.stopPropagation()}><IconEdit /></button>
               </div>
             ))}
           </div>

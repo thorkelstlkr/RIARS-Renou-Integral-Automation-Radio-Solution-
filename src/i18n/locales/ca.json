@@ -114,20 +114,20 @@
     }
   },
   "nowPlaying": {
-    "onAir": "EN ANTENA",
-    "paused": "EN PAUSA",
-    "stopped": "ATURAT",
+    "onAir": "En antena",
+    "paused": "En pausa",
+    "stopped": "Aturat",
     "noTrack": "Cap pista carregada",
     "seekHint": "Fes clic per saltar",
-    "deadAir": "SILENCI",
+    "deadAir": "Silenci",
     "deadAirHint": "Silenci a l'antena massa llarg ({{count}} fins ara)"
   },
   "stream": {
-    "streaming": "EN DIRECTE",
-    "offline": "FORA DE LÍNIA",
-    "connecting": "CONNECTANT",
-    "error": "ERROR DE STREAM",
-    "unavailable": "SENSE ÀUDIO",
+    "streaming": "En directe",
+    "offline": "Fora de línia",
+    "connecting": "Connectant",
+    "error": "Error de stream",
+    "unavailable": "Sense àudio",
     "settings": "Configuració de streaming",
     "noDevice": "El streaming necessita un dispositiu de sortida d'àudio.",
     "host": "Servidor",
@@ -213,7 +213,7 @@
   },
   "vuMeter": {
     "title": "Mesurador VU",
-    "clip": "SATUR.",
+    "clip": "Saturació",
     "clipHint": "La sortida ha arribat al màxim (0 dBFS) en els últims 2 segons"
   },
   "language": {
@@ -300,8 +300,8 @@
     },
     "card": {
       "title": "Automatització",
-      "on": "ACTIVA",
-      "off": "ATURADA",
+      "on": "Activa",
+      "off": "Aturada",
       "clock": "Rellotge",
       "playlist": "Llista",
       "period": "Preparant",
@@ -313,7 +313,7 @@
       "empty": "Encara no ha sonat res."
     },
     "status": {
-      "silence": "SILENCI EN ANTENA",
+      "silence": "Silenci en antena",
       "deadAirOn": "Detector de silenci: activat",
       "deadAirOff": "Detector de silenci: desactivat",
       "autoOn": "Automatització: activada",
@@ -897,7 +897,7 @@
   "live": {
     "title": "En directe",
     "mic": "MIC",
-    "onAir": "EN L'AIRE",
+    "onAir": "En antena",
     "speaking": "Parlant",
     "micSettings": "Micròfon…",
     "inputDevice": "Targeta d'entrada",

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { IconClose } from "../components/icons";
 
 const S: Record<string, React.CSSProperties> = {
   backdrop: {
@@ -13,7 +14,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   head: {
     display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 16px",
-    borderBottom: "1px solid var(--border)", fontWeight: 600,
+    borderBottom: "1px solid var(--border)", fontWeight: 500,
   },
   close: { fontSize: 16, padding: "2px 8px", color: "var(--text-secondary)" },
   body: { padding: 16, overflowY: "auto" },
@@ -48,7 +49,7 @@ export default function Dialog({ title, width = 460, onClose, children }: {
       <div ref={box} role="dialog" aria-modal="true" aria-label={title} style={{ ...S.box, width }}>
         <div style={S.head}>
           <span>{title}</span>
-          <button style={S.close} onClick={onClose} aria-label={t("menu.close")}>✕</button>
+          <button style={S.close} onClick={onClose} aria-label={t("menu.close")}><IconClose size={16} /></button>
         </div>
         <div style={S.body}>{children}</div>
       </div>

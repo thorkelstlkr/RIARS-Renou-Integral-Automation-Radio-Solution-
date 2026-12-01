@@ -23,10 +23,10 @@ const S: Record<string, React.CSSProperties> = {
   range: { flex: 1 },
   value: { width: 64, textAlign: "right" as const, fontFamily: "var(--font-mono)", fontSize: 12 },
   swatches: { display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" as const },
-  swatch: { width: 24, height: 24, borderRadius: 5, border: "2px solid transparent", padding: 0 },
+  swatch: { width: 24, height: 24, borderRadius: 4, border: "2px solid transparent", padding: 0 },
   swatchOn: { borderColor: "var(--text-primary)" },
   none: {
-    width: 24, height: 24, borderRadius: 5, border: "1px solid var(--border)", background: "var(--bg-panel)",
+    width: 24, height: 24, borderRadius: 4, border: "1px solid var(--border)", background: "var(--bg-panel)",
     fontSize: 11, color: "var(--text-muted)", padding: 0,
   },
   file: {
@@ -48,7 +48,7 @@ const S: Record<string, React.CSSProperties> = {
   error: { color: "var(--red)", fontSize: 12, marginTop: 6, wordBreak: "break-word" as const },
   actions: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 8 },
   btn: { padding: "6px 14px", borderRadius: "var(--radius)", background: "var(--bg-panel)", fontSize: 13 },
-  primary: { padding: "6px 14px", borderRadius: "var(--radius)", background: "var(--accent)", color: "#fff", fontSize: 13 },
+  primary: { padding: "6px 14px", borderRadius: "var(--radius)", background: "var(--primary)", color: "var(--on-primary)", fontSize: 13 },
 };
 
 /** Assign or edit one button of the sound bank. */

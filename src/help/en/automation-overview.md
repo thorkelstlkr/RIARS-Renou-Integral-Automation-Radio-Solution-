@@ -19,7 +19,7 @@ All of this is stored in the library database. The schedule of events is separat
 
 ## Turning it on
 
-In the desktop app, click the **Automation** card toggle so it reads **ON**, use **Automation › Automation on/off**, or press **Ctrl+E**. In the browser panel, use the automation toggle. Turning automation on or off does not cut what is playing: the generator starts adding items behind the current one. Turning it off leaves the current playlist alone.
+In the desktop app, click the **Automation** card toggle so it reads **On**, use **Automation › Automation on/off**, or press **Ctrl+E**. In the browser panel, use the automation toggle. Turning automation on or off does not cut what is playing: the generator starts adding items behind the current one. Turning it off leaves the current playlist alone.
 
 The card shows the **Clock** or **Playlist** being prepared, the **Generating** period (`HH:MM–HH:MM`) and the **Grid rule**. Warnings appear in yellow and in the **Log** pane.
 
