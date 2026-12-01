@@ -62,7 +62,7 @@ export default function StatusBar() {
       <Cell ok={auto} label={auto ? t("automation.status.autoOn") : t("automation.status.autoOff")} />
       <Cell ok={events > 0} label={t("automation.status.events", { count: events })} />
       <span style={S.grow} />
-      <span style={{ ...S.cell, borderRight: "none", color: "var(--green)" }}>{t("app.version")}</span>
+      <span style={{ ...S.cell, borderRight: "none", color: "var(--text-primary)" }}>{t("app.version")}</span>
     </footer>
   );
 }
