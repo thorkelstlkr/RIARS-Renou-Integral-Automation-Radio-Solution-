@@ -8,6 +8,7 @@ import type {
 import TrackPicker from "./TrackPicker";
 import type { PickedTrack } from "./TrackPicker";
 import { KindBadge } from "./CategoriesPanel";
+import { IconClose } from "../components/icons";
 
 type Tab = "advertisers" | "campaigns" | "delivery";
 type SponsorMode = "none" | "clock" | "grid";
@@ -43,9 +44,9 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "center", gap: 8, padding: "8px 16px",
     borderBottom: "1px solid var(--border)",
   },
-  title: { fontSize: 14, fontWeight: 600, flex: 1 },
+  title: { fontSize: 14, fontWeight: 500, flex: 1 },
   tab: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "transparent", color: "var(--text-secondary)" },
-  tabActive: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--accent)", color: "#fff" },
+  tabActive: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--selected)", color: "var(--text-primary)", boxShadow: "inset 0 0 0 1px var(--border-strong)" },
   btn: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)" },
   body: { flex: 1, display: "flex", minHeight: 0 },
   left: {
@@ -62,7 +63,7 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", flexDirection: "column", gap: 2, padding: "6px 10px", cursor: "pointer",
     borderBottom: "1px solid rgba(255,255,255,0.03)", fontSize: 12,
   },
-  rowActive: { background: "var(--bg-panel)", borderLeft: "3px solid var(--accent)" },
+  rowActive: { background: "var(--selected)", boxShadow: "inset 2px 0 0 var(--text-secondary)" },
   rowTop: { display: "flex", alignItems: "center", gap: 6 },
   rowName: { flex: 1, fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
   rowMeta: { fontSize: 11, color: "var(--text-muted)", fontFamily: "var(--font-mono)" },
@@ -72,7 +73,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   section: { border: "1px solid var(--border)", borderRadius: "var(--radius)", padding: "10px 12px" },
   sectionTitle: {
-    fontSize: 11, fontWeight: 700, textTransform: "uppercase" as const, letterSpacing: 0.5,
+    fontSize: 11, fontWeight: 600,
     color: "var(--text-muted)", marginBottom: 8, display: "flex", alignItems: "center", gap: 6,
   },
   grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 8 },
@@ -92,17 +93,16 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" as const,
     padding: "6px 0", borderBottom: "1px solid rgba(255,255,255,0.05)", fontSize: 12,
   },
-  badge: { padding: "0 5px", borderRadius: 3, fontSize: 10, fontWeight: 700, lineHeight: "15px" },
+  badge: { padding: "0 5px", borderRadius: 4, fontSize: 11, fontWeight: 600, lineHeight: "15px" },
   tableWrap: { flex: 1, overflow: "auto", minHeight: 0 },
   table: { width: "100%", borderCollapse: "collapse" as const, fontSize: 12 },
   th: {
-    textAlign: "left" as const, padding: "5px 8px", fontSize: 10, fontWeight: 700,
-    textTransform: "uppercase" as const, letterSpacing: 0.5, color: "var(--text-muted)",
+    textAlign: "left" as const, padding: "5px 8px", fontSize: 11, fontWeight: 600, color: "var(--text-muted)",
     borderBottom: "1px solid var(--border)", position: "sticky" as const, top: 0,
     background: "var(--bg-primary)",
   },
   td: { padding: "4px 8px", borderBottom: "1px solid rgba(255,255,255,0.04)" },
-  tdBold: { padding: "4px 8px", fontWeight: 600, borderTop: "1px solid var(--border)" },
+  tdBold: { padding: "4px 8px", fontWeight: 500, borderTop: "1px solid var(--border)" },
   toolbarRow: {
     display: "flex", alignItems: "flex-end", gap: 8, padding: "8px 16px",
     borderBottom: "1px solid var(--border)", flexWrap: "wrap" as const,
@@ -584,7 +584,7 @@ export default function AdsPanel() {
                           onChange={(e) => patchDaypart(i, { end: hms(e.target.value) })} />
                       </label>
                       <button style={S.btn} aria-label={t("automation.ads.removeDaypart")}
-                        onClick={() => removeDaypart(i)}>&#10005;</button>
+                        onClick={() => removeDaypart(i)}><IconClose /></button>
                     </div>
                   ))}
                   <div style={S.actions}>
@@ -678,7 +678,7 @@ export default function AdsPanel() {
                               </td>
                               <td style={S.td}>
                                 <button style={S.btn} aria-label={t("automation.ads.removeSpot")}
-                                  onClick={() => removeSpot(i)}>&#10005;</button>
+                                  onClick={() => removeSpot(i)}><IconClose /></button>
                               </td>
                             </tr>
                           );

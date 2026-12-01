@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import ContextMenu, { type ContextEntry } from "../menu/ContextMenu";
 import { tabsApi, type PlaylistTab, type Tabs } from "./playlistTabs";
+import { IconClose } from "./icons";
 
 const S: Record<string, React.CSSProperties> = {
   bar: {
@@ -116,7 +117,7 @@ export default function PlaylistTabBar({ tabs, shown, onShow, onTabs, onError }:
             <span style={S.count}>{tab.items}</span>
             {!onAir && (
               <button style={S.close} title={t("playlist.tabs.close")} aria-label={t("playlist.tabs.close")}
-                onClick={(e) => { e.stopPropagation(); close(tab); }}>✕</button>
+                onClick={(e) => { e.stopPropagation(); close(tab); }}><IconClose size={12} /></button>
             )}
           </div>
         );

@@ -20,7 +20,7 @@ function Cell({ ok, label, alarm }: { ok: boolean; label: string; alarm?: boolea
   return (
     <span style={S.cell}>
       <span style={{ ...S.dot, background: color }} aria-hidden />
-      <span style={alarm ? { color: "var(--red)", fontWeight: 600 } : undefined}>{label}</span>
+      <span style={alarm ? { color: "var(--red)", fontWeight: 500 } : undefined}>{label}</span>
     </span>
   );
 }
@@ -62,7 +62,7 @@ export default function StatusBar() {
       <Cell ok={auto} label={auto ? t("automation.status.autoOn") : t("automation.status.autoOff")} />
       <Cell ok={events > 0} label={t("automation.status.events", { count: events })} />
       <span style={S.grow} />
-      <span style={{ ...S.cell, borderRight: "none", color: "var(--green)" }}>{t("app.version")}</span>
+      <span style={{ ...S.cell, borderRight: "none", color: "var(--text-primary)" }}>{t("app.version")}</span>
     </footer>
   );
 }

@@ -29,7 +29,7 @@ const S: Record<string, React.CSSProperties> = {
   warn: { fontSize: 12, color: "var(--text-secondary)", margin: "0 0 12px" },
   row: { display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" },
   btn: { padding: "6px 14px", borderRadius: "var(--radius)", fontSize: 13, background: "var(--bg-panel)" },
-  primary: { background: "var(--accent)", color: "#fff" },
+  primary: { background: "var(--primary)", color: "var(--on-primary)" },
   error: { fontSize: 12, color: "var(--red)", margin: "8px 0 0" },
 };
 
@@ -87,7 +87,7 @@ export default function UpdateDialog({ found, onClose }: { found?: UpdateInfo | 
           <p style={S.text}>{t("update.available", { version: info.version, current })}</p>
           {info.notes.trim() && (
             <>
-              <div style={{ fontSize: 12, fontWeight: 600 }}>{t("update.notes")}</div>
+              <div style={{ fontSize: 12, fontWeight: 500 }}>{t("update.notes")}</div>
               <div style={S.notes}>{info.notes.trim()}</div>
             </>
           )}

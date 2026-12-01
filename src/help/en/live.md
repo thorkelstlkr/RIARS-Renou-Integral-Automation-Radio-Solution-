@@ -12,7 +12,7 @@ The **On air** tab (**Ctrl+8**) brings together what a presenter needs: the **mi
 
 ## Microphone
 
-- The **MIC** button (or **F9** from any tab) opens and closes it, with a short fade so no click is heard. While it is open the button turns red and **ON AIR** shows.
+- The **MIC** button (or **F9** from any tab) opens and closes it, with a short fade so no click is heard. While it is open the button turns red and **On air** shows.
 - When it opens, the music **goes down by itself** (12 dB by default) and comes back when it closes. To lower it only while you speak, choose **While speaking** in the settings.
 - The meter shows the level even with the microphone closed, so you can check your voice before going on air. Keep the peaks in the green or yellow.
 - If the microphone's card fails or is unplugged, the microphone falls silent and the error shows in red. The broadcast goes on.

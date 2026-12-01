@@ -69,7 +69,7 @@ const ASCII_TEMPLATE = "PS={ps}\\r\\nRT={rt}\\r\\n";
 const S: Record<string, React.CSSProperties> = {
   section: { marginBottom: 16 },
   title: {
-    fontSize: 12, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase" as const,
+    fontSize: 12, fontWeight: 600,
     color: "var(--text-secondary)", marginBottom: 8,
   },
   row: { display: "flex", gap: 8, marginBottom: 8, alignItems: "flex-end" },

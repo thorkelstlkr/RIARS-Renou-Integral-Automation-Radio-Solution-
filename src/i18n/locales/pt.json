@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.4.0"
+    "version": "RIARS v0.5.0"
   },
   "transport": {
     "mute": "Silenciar os altifalantes do computador (a emissão continua)",
@@ -114,20 +114,20 @@
     }
   },
   "nowPlaying": {
-    "onAir": "NO AR",
-    "paused": "EM PAUSA",
-    "stopped": "PARADO",
+    "onAir": "No ar",
+    "paused": "Em pausa",
+    "stopped": "Parado",
     "noTrack": "Nenhuma faixa carregada",
     "seekHint": "Clique para saltar",
-    "deadAir": "SILÊNCIO",
+    "deadAir": "Silêncio",
     "deadAirHint": "Silêncio na emissão demasiado longo ({{count}} até agora)"
   },
   "stream": {
-    "streaming": "EM DIRETO",
-    "offline": "OFFLINE",
-    "connecting": "A LIGAR",
-    "error": "ERRO DE STREAM",
-    "unavailable": "SEM ÁUDIO",
+    "streaming": "Em direto",
+    "offline": "Offline",
+    "connecting": "A ligar",
+    "error": "Erro de stream",
+    "unavailable": "Sem áudio",
     "settings": "Definições de streaming",
     "noDevice": "O streaming precisa de um dispositivo de saída de áudio.",
     "host": "Servidor",
@@ -213,7 +213,7 @@
   },
   "vuMeter": {
     "title": "Medidor VU",
-    "clip": "SATUR.",
+    "clip": "Saturação",
     "clipHint": "A saída atingiu o máximo (0 dBFS) nos últimos 2 segundos"
   },
   "language": {
@@ -300,8 +300,8 @@
     },
     "card": {
       "title": "Automação",
-      "on": "ATIVA",
-      "off": "PARADA",
+      "on": "Ativa",
+      "off": "Parada",
       "clock": "Relógio",
       "playlist": "Playlist",
       "period": "A preparar",
@@ -313,7 +313,7 @@
       "empty": "Ainda não tocou nada."
     },
     "status": {
-      "silence": "SILÊNCIO NO AR",
+      "silence": "Silêncio no ar",
       "deadAirOn": "Detetor de silêncio: ativo",
       "deadAirOff": "Detetor de silêncio: inativo",
       "autoOn": "Automação: ativa",
@@ -897,7 +897,7 @@
   "live": {
     "title": "Em direto",
     "mic": "MIC",
-    "onAir": "NO AR",
+    "onAir": "No ar",
     "speaking": "A falar",
     "micSettings": "Microfone…",
     "inputDevice": "Placa de entrada",

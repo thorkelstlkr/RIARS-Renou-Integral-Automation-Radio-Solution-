@@ -13,6 +13,7 @@ import { usePlaylistDrop } from "./usePlaylistDrop";
 import { metadata, type TrackMetadata } from "./metadataReview";
 import PlaylistTabBar, { tabName } from "./PlaylistTabBar";
 import { plannedStarts, setShownTab, tabsApi, type TabList, type Tabs } from "./playlistTabs";
+import { IconClose, IconDown, IconMic, IconStopAfter, IconUp } from "./icons";
 
 interface Playlist {
   name?: string;
@@ -33,18 +34,19 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "center", gap: 8, padding: "10px 16px",
     borderBottom: "1px solid var(--border)",
   },
-  title: { fontSize: 14, fontWeight: 600, flex: 1 },
+  title: { fontSize: 14, fontWeight: 500, flex: 1 },
   btn: {
     padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12,
     background: "var(--bg-panel)",
   },
   hdr: {
-    display: "flex", padding: "6px 16px", fontSize: 11, fontWeight: 600,
-    color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.5,
-    borderBottom: "1px solid var(--border)",
+    display: "flex", padding: "8px 16px", fontSize: 12,
+    color: "var(--text-secondary)", borderBottom: "1px solid var(--border)",
   },
+  // Column titles in the interface font; only the figures below them are mono.
+  hcell: { fontFamily: "inherit", fontSize: 12, color: "var(--text-secondary)" },
   list: { flex: 1, overflowY: "auto", outline: "none" },
-  selected: { background: "rgba(233,69,96,0.18)" },
+  selected: { background: "var(--selected)" },
   empty: { padding: "24px 16px", textAlign: "center", color: "var(--text-muted)", fontSize: 13 },
   row: {
     display: "flex", alignItems: "center", padding: "8px 16px", cursor: "pointer", userSelect: "none",
@@ -70,21 +72,21 @@ const S: Record<string, React.CSSProperties> = {
     color: "var(--text-muted)",
   },
   badge: {
-    marginLeft: 6, padding: "0 4px", borderRadius: 3, border: "1px solid var(--yellow)",
-    color: "var(--yellow)", fontSize: 10, lineHeight: "15px", whiteSpace: "nowrap" as const, flexShrink: 0,
+    marginLeft: 6, padding: "0 4px", borderRadius: 4, border: "1px solid var(--yellow)",
+    color: "var(--yellow)", fontSize: 11, lineHeight: "15px", whiteSpace: "nowrap" as const, flexShrink: 0,
   },
   dur: { width: 70, textAlign: "right" as const, fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-secondary)" },
-  act: { width: 72, display: "flex", justifyContent: "flex-end", gap: 2 },
-  icon: { padding: "0 6px", fontSize: 12, background: "transparent", color: "var(--text-muted)" },
+  act: { width: 88, paddingLeft: 8, display: "flex", justifyContent: "flex-end", gap: 2, flexShrink: 0 },
+  icon: { width: 22, height: 20, display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: 4, background: "transparent", color: "var(--text-muted)" },
   menu: {
     display: "flex", alignItems: "center", gap: 8, padding: "8px 16px",
     borderBottom: "1px solid var(--border)", background: "var(--bg-secondary)",
   },
   foot: { padding: "6px 16px", fontSize: 12, color: "var(--text-muted)", borderTop: "1px solid var(--border)" },
   // Insertion line of a drag: above a row, or below the last one.
-  dropBefore: { boxShadow: "inset 0 2px 0 var(--accent)" },
-  dropAfter: { boxShadow: "inset 0 -2px 0 var(--accent)" },
-  dropEmpty: { outline: "2px dashed var(--accent)", outlineOffset: -8, color: "var(--text-primary)" },
+  dropBefore: { boxShadow: "inset 0 2px 0 var(--text-primary)" },
+  dropAfter: { boxShadow: "inset 0 -2px 0 var(--text-primary)" },
+  dropEmpty: { outline: "2px dashed var(--text-secondary)", outlineOffset: -8, color: "var(--text-primary)" },
 };
 
 const fmt = (ms: number) => {
@@ -640,23 +642,23 @@ export default function PlaylistPanel() {
               <span style={{ fontSize: 12, color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>
                 {t("playlist.itemCount", { count: p.items })} · {fmt(p.duration_ms)}
               </span>
-              <button style={S.icon} title={t("playlist.deleteSaved")} onClick={() => deletePlaylist(p.id)}>&#10005;</button>
+              <button style={S.icon} title={t("playlist.deleteSaved")} onClick={() => deletePlaylist(p.id)}><IconClose /></button>
             </div>
           ))}
         </div>
       )}
       <div style={S.hdr}>
-        <span style={S.num}>{t("playlist.headerNumber")}</span>
-        <span style={S.start}>{t("playlist.headerStart")}</span>
-        <span style={S.tit}>{t("playlist.headerTitle")}</span>
-        <span style={S.art}>{t("playlist.headerArtist")}</span>
-        <span style={S.alb}>{t("playlist.headerAlbum")}</span>
-        <span style={S.year}>{t("playlist.headerYear")}</span>
-        <span style={S.gen}>{t("playlist.headerGenre")}</span>
-        <span style={S.room}>{t("playlist.headerIntro")}</span>
-        <span style={S.room}>{t("playlist.headerOutro")}</span>
-        <span style={S.lufs}>{t("playlist.headerLufs")}</span>
-        <span style={S.dur}>{t("playlist.headerDuration")}</span>
+        <span style={{ ...S.num, ...S.hcell }}>{t("playlist.headerNumber")}</span>
+        <span style={{ ...S.start, ...S.hcell }}>{t("playlist.headerStart")}</span>
+        <span style={{ ...S.tit, ...S.hcell }}>{t("playlist.headerTitle")}</span>
+        <span style={{ ...S.art, ...S.hcell }}>{t("playlist.headerArtist")}</span>
+        <span style={{ ...S.alb, ...S.hcell }}>{t("playlist.headerAlbum")}</span>
+        <span style={{ ...S.year, ...S.hcell }}>{t("playlist.headerYear")}</span>
+        <span style={{ ...S.gen, ...S.hcell }}>{t("playlist.headerGenre")}</span>
+        <span style={{ ...S.room, ...S.hcell }}>{t("playlist.headerIntro")}</span>
+        <span style={{ ...S.room, ...S.hcell }}>{t("playlist.headerOutro")}</span>
+        <span style={{ ...S.lufs, ...S.hcell }}>{t("playlist.headerLufs")}</span>
+        <span style={{ ...S.dur, ...S.hcell }}>{t("playlist.headerDuration")}</span>
         <span style={S.act} />
       </div>
       {error && <div style={{ ...S.foot, color: "var(--red)", borderTop: "none" }}>{error}</div>}
@@ -696,11 +698,11 @@ export default function PlaylistPanel() {
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{item.title}</span>
                 {item.overlay && side && (
                   <span style={S.badge} title={item.overlay.item.title}>
-                    🎙︎ {side === "intro" ? t("playlist.overlayIntro") : t("playlist.overlayOutro")}
+                    <IconMic style={{ verticalAlign: -2, marginRight: 3 }} />{side === "intro" ? t("playlist.overlayIntro") : t("playlist.overlayOutro")}
                   </span>
                 )}
                 {item.stop_after && (
-                  <span style={S.badge} title={t("contextMenu.stopAfter")}>⏹</span>
+                  <span style={S.badge} title={t("contextMenu.stopAfter")}><IconStopAfter style={{ verticalAlign: -1 }} /></span>
                 )}
               </span>
               <span style={S.art}>{item.artist || t("library.unknownArtist")}</span>
@@ -715,11 +717,11 @@ export default function PlaylistPanel() {
               <span style={S.dur}>{fmt(item.duration_ms)}</span>
               <span style={S.act}>
                 <button style={S.icon} title={t("playlist.moveUp")} disabled={i === 0}
-                  onClick={(e) => { e.stopPropagation(); void run("playlist_move", { from: i, to: i - 1 }); }}>&#9650;</button>
+                  onClick={(e) => { e.stopPropagation(); void run("playlist_move", { from: i, to: i - 1 }); }}><IconUp /></button>
                 <button style={S.icon} title={t("playlist.moveDown")} disabled={i === items.length - 1}
-                  onClick={(e) => { e.stopPropagation(); void run("playlist_move", { from: i, to: i + 1 }); }}>&#9660;</button>
+                  onClick={(e) => { e.stopPropagation(); void run("playlist_move", { from: i, to: i + 1 }); }}><IconDown /></button>
                 <button style={S.icon} title={t("playlist.remove")}
-                  onClick={(e) => { e.stopPropagation(); void run("playlist_remove", { index: i }); }}>&#10005;</button>
+                  onClick={(e) => { e.stopPropagation(); void run("playlist_remove", { index: i }); }}><IconClose /></button>
               </span>
             </div>
           );

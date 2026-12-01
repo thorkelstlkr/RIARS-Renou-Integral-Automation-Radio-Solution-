@@ -67,7 +67,7 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "center", gap: 8, padding: "10px 16px",
     borderBottom: "1px solid var(--border)",
   },
-  title: { fontSize: 14, fontWeight: 600, flex: 1 },
+  title: { fontSize: 14, fontWeight: 500, flex: 1 },
   weekBar: { display: "flex", alignItems: "center", gap: 6, marginLeft: "auto", fontSize: 12 },
   month: {
     display: "flex", alignItems: "center", gap: 3, padding: "4px 10px", flexWrap: "wrap",
@@ -79,7 +79,7 @@ const S: Record<string, React.CSSProperties> = {
     background: "transparent", border: "1px solid transparent", color: "var(--text-secondary)",
   },
   monthDayInWeek: { background: "var(--bg-panel)", borderColor: "var(--border)" },
-  monthDayDated: { borderColor: "var(--accent)", color: "var(--text-primary)", fontWeight: 700 },
+  monthDayDated: { borderColor: "var(--text-secondary)", color: "var(--text-primary)", fontWeight: 500 },
   monthLegend: { marginLeft: 8, color: "var(--text-muted)" },
   error: { padding: "6px 16px", fontSize: 12, color: "var(--red)", borderBottom: "1px solid var(--border)" },
   weekWrap: { flex: 1, minHeight: 0, overflow: "auto" },
@@ -89,12 +89,12 @@ const S: Record<string, React.CSSProperties> = {
     background: "var(--bg-secondary)", borderBottom: "1px solid var(--border)",
   },
   dayHead: {
-    position: "sticky", top: 0, zIndex: 2, padding: "5px 4px", fontSize: 11, fontWeight: 600,
+    position: "sticky", top: 0, zIndex: 2, padding: "5px 4px", fontSize: 11, fontWeight: 500,
     background: "var(--bg-secondary)", borderBottom: "1px solid var(--border)",
     borderLeft: "1px solid rgba(255,255,255,0.04)",
   },
   hourCell: {
-    width: 48, padding: "0 6px", fontFamily: "var(--font-mono)", fontWeight: 400, fontSize: 10,
+    width: 48, padding: "0 6px", fontFamily: "var(--font-mono)", fontWeight: 400, fontSize: 11,
     textAlign: "right", color: "var(--text-muted)",
     borderBottom: "1px solid rgba(255,255,255,0.04)",
   },
@@ -103,8 +103,8 @@ const S: Record<string, React.CSSProperties> = {
     borderLeft: "1px solid rgba(255,255,255,0.04)", overflow: "hidden",
   },
   cellInner: { display: "flex", alignItems: "center", gap: 4, overflow: "hidden" },
-  cellDot: { width: 6, height: 6, borderRadius: 3, flexShrink: 0 },
-  cellText: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 10 },
+  cellDot: { width: 6, height: 6, borderRadius: 4, flexShrink: 0 },
+  cellText: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 11 },
   bottom: {
     flexShrink: 0, height: 320, maxHeight: "55%", display: "flex", minHeight: 0,
     borderTop: "1px solid var(--border)", background: "var(--bg-secondary)",
@@ -115,13 +115,12 @@ const S: Record<string, React.CSSProperties> = {
   },
   sectionHead: {
     display: "flex", alignItems: "center", gap: 8, padding: "8px 10px",
-    borderBottom: "1px solid var(--border)", fontSize: 12, fontWeight: 600,
+    borderBottom: "1px solid var(--border)", fontSize: 12, fontWeight: 500,
   },
   listScroll: { flex: 1, overflow: "auto", minHeight: 0 },
   ruleTable: { width: "100%", minWidth: 520, borderCollapse: "collapse", fontSize: 11 },
   th: {
-    textAlign: "left", padding: "4px 6px", fontSize: 10, fontWeight: 600,
-    textTransform: "uppercase", letterSpacing: 0.5, color: "var(--text-muted)",
+    textAlign: "left", padding: "4px 6px", fontSize: 11, fontWeight: 500, color: "var(--text-muted)",
     borderBottom: "1px solid var(--border)", whiteSpace: "nowrap",
   },
   td: {
@@ -138,7 +137,7 @@ const S: Record<string, React.CSSProperties> = {
   checks: { display: "flex", flexWrap: "wrap", gap: 6 },
   group: { marginTop: 10 },
   groupLabel: {
-    fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.5,
+    fontSize: 11, fontWeight: 500,
     color: "var(--text-muted)", marginBottom: 4,
   },
   check: { display: "flex", alignItems: "center", gap: 3, fontSize: 11, color: "var(--text-secondary)" },
@@ -150,7 +149,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   btnPrimary: {
     padding: "4px 12px", borderRadius: "var(--radius)", fontSize: 12,
-    background: "var(--accent)", border: "1px solid var(--accent)", color: "#fff",
+    background: "var(--primary)", border: "1px solid var(--primary)", color: "var(--on-primary)",
   },
   empty: { padding: "24px 16px", textAlign: "center", color: "var(--text-muted)", fontSize: 13 },
 };

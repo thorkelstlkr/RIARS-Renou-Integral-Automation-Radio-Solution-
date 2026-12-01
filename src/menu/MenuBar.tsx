@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { IconCheck, IconSubmenu } from "../components/icons";
 
 export interface MenuItem {
   label: string;
@@ -32,7 +33,7 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "center", width: "100%", padding: "5px 12px 5px 8px", gap: 8,
     textAlign: "left", fontSize: 13, color: "var(--text-primary)",
   },
-  itemActive: { background: "var(--accent)", color: "#fff" },
+  itemActive: { background: "var(--selected)", color: "var(--text-primary)" },
   check: { width: 16, textAlign: "center", fontSize: 12 },
   label: { flex: 1, whiteSpace: "nowrap" },
   shortcut: { fontSize: 11, opacity: 0.7, fontFamily: "var(--font-mono)", whiteSpace: "nowrap" },
@@ -58,10 +59,10 @@ function List({ items, active, onActive, onRun, sub, left }: {
             disabled={entry.disabled} tabIndex={-1}
             style={{ ...S.item, ...(i === active ? S.itemActive : {}), opacity: entry.disabled ? 0.45 : 1 }}
             onMouseEnter={() => onActive(i)} onClick={() => onRun(entry)}>
-            <span style={S.check}>{entry.checked ? "✓" : ""}</span>
+            <span style={S.check}>{entry.checked ? <IconCheck /> : null}</span>
             <span style={S.label}>{entry.label}</span>
             {entry.shortcut && <span style={S.shortcut}>{entry.shortcut}</span>}
-            {entry.submenu && <span style={S.shortcut}>▸</span>}
+            {entry.submenu && <span style={{ ...S.shortcut, display: "inline-flex" }}><IconSubmenu /></span>}
           </button>
           {entry.submenu && sub === i && (
             <div style={{ position: "absolute", top: -31, left: 0 }}>

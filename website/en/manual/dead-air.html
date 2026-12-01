@@ -55,7 +55,7 @@
 </table></div>
 <p>The level is measured before the volume control, so turning the studio monitors down does not count as silence. It is reset by sound or by stopping playback.</p>
 <h2 id="what-you-see">What you see</h2>
-<p>When silence passes the limit, the <strong>Now Playing</strong> card shows a red <strong>SILENCE</strong> badge and the bottom bar changes to <strong>SILENCE ON AIR</strong>. The badge tooltip gives the number of incidents since the engine started. In the browser panel, the header shows <strong>SILENCE</strong> and the automation log may show a warning.</p>
+<p>When silence passes the limit, the <strong>Now Playing</strong> card shows a red <strong>Silence</strong> badge and the bottom bar changes to <strong>Silence on air</strong>. The badge tooltip gives the number of incidents since the engine started. In the browser panel, the header shows <strong>Silence</strong> and the automation log may show a warning.</p>
 <p>With the <strong>Skip</strong> action, RIARS jumps to the next playlist item and marks the skipped item with the reason <strong>cut for silence</strong> in the proof-of-play log. With <strong>Alert</strong>, it only raises the alarm and keeps playing.</p>
 <h2 id="configure-it">Configure it</h2>
 <p>In the desktop app, open <strong>Playback › Silence detector…</strong>. In the API, use <code>GET</code> and <code>POST /api/v1/player/dead-air</code> with <code>enabled</code>, <code>threshold_db</code> (from -90 to 0), <code>seconds</code> (1 to 600) and <code>action</code> (<code>Skip</code> or <code>Alert</code>). The MCP tool <code>set_dead_air</code> exposes the same fields.</p>

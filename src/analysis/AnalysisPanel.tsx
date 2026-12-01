@@ -9,7 +9,7 @@ const S: Record<string, React.CSSProperties> = {
   panel: { padding: "10px 16px 16px", display: "flex", flexDirection: "column", gap: 8 },
   head: { display: "flex", alignItems: "center", gap: 10 },
   title: {
-    fontSize: 11, fontWeight: 700, textTransform: "uppercase" as const, letterSpacing: 0.5,
+    fontSize: 11, fontWeight: 600,
     color: "var(--text-muted)", flex: 1,
   },
   stats: { display: "flex", flexWrap: "wrap" as const, gap: "2px 16px", fontSize: 12, color: "var(--text-secondary)" },
@@ -20,7 +20,7 @@ const S: Record<string, React.CSSProperties> = {
     height: 8, background: "var(--bg-input)", border: "1px solid var(--border)",
     borderRadius: 4, overflow: "hidden",
   },
-  fill: { height: "100%", background: "var(--accent)", transition: "width 0.2s" },
+  fill: { height: "100%", background: "var(--text-secondary)" },
   progressInfo: {
     display: "flex", flexWrap: "wrap" as const, gap: "2px 14px", fontSize: 11, color: "var(--text-muted)",
   },

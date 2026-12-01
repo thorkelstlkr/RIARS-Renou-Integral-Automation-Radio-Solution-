@@ -7,6 +7,7 @@ import { preview } from "../analysis/api";
 import { useLibraryScan } from "./useLibraryScan";
 import { startTrackDrag } from "./trackDrag";
 import { shownTab } from "./playlistTabs";
+import { IconClose, IconCollapse, IconExpand } from "./icons";
 
 interface DirEntry {
   name: string;
@@ -82,7 +83,7 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8,
     padding: "10px 12px", borderBottom: "1px solid var(--border)",
   },
-  title: { fontSize: 14, fontWeight: 600, minWidth: 0 },
+  title: { fontSize: 14, fontWeight: 500, minWidth: 0 },
   headerButtons: { display: "flex", gap: 6, flexShrink: 0 },
   btn: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)" },
   notice: { padding: "6px 12px", fontSize: 12, borderBottom: "1px solid var(--border)", wordBreak: "break-word" },
@@ -95,7 +96,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   folderPath: { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
   folderName: { display: "block", overflow: "hidden", textOverflow: "ellipsis" },
-  folderParent: { display: "block", overflow: "hidden", textOverflow: "ellipsis", fontSize: 10, color: "var(--text-muted)" },
+  folderParent: { display: "block", overflow: "hidden", textOverflow: "ellipsis", fontSize: 11, color: "var(--text-muted)" },
   folderCount: { color: "var(--text-muted)", fontSize: 11, flexShrink: 0 },
   removeBtn: {
     padding: "0 6px", borderRadius: 4, fontSize: 12, color: "var(--text-muted)",
@@ -118,7 +119,7 @@ const S: Record<string, React.CSSProperties> = {
     flex: 1, minWidth: 0, padding: "1px 4px", borderRadius: 4, overflow: "hidden",
     textOverflow: "ellipsis", whiteSpace: "nowrap" as const, cursor: "pointer", userSelect: "none" as const,
   },
-  nodeSelected: { background: "rgba(233,69,96,0.18)" },
+  nodeSelected: { background: "var(--selected)" },
   nodeInfo: { fontSize: 11, color: "var(--text-muted)", padding: "1px 8px 3px 0" },
   nodeError: { fontSize: 11, color: "var(--red)", padding: "1px 8px 3px 0", wordBreak: "break-word" },
   files: {
@@ -128,7 +129,7 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "center", gap: 6, padding: "7px 12px", cursor: "pointer",
     userSelect: "none" as const, borderBottom: "1px solid rgba(255,255,255,0.03)",
   },
-  selected: { background: "rgba(233,69,96,0.18)" },
+  selected: { background: "var(--selected)" },
   dimmed: { opacity: 0.55 },
   fileBody: { flex: 1, minWidth: 0 },
   fileName: { fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
@@ -144,7 +145,7 @@ const S: Record<string, React.CSSProperties> = {
     minWidth: 340, maxWidth: 460, padding: 18, background: "var(--bg-panel)",
     border: "1px solid var(--border)", borderRadius: 8, boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
   },
-  dialogTitle: { fontSize: 14, fontWeight: 600, marginBottom: 8 },
+  dialogTitle: { fontSize: 14, fontWeight: 500, marginBottom: 8 },
   dialogText: { fontSize: 12, color: "var(--text-secondary)", marginBottom: 16, lineHeight: 1.4 },
   dialogButtons: { display: "flex", justifyContent: "flex-end", gap: 8, flexWrap: "wrap" as const },
   dangerBtn: { ...{ padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12 }, color: "var(--red)" },
@@ -490,7 +491,7 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
         <div style={S.node} data-testid="folder-node" data-path={path}>
           <span style={{ width: level * 14, flexShrink: 0 }} />
           <button type="button" style={S.expander} onClick={() => toggleExpand(path)}>
-            {isExpanded ? "▾" : "▸"}
+            {isExpanded ? <IconExpand /> : <IconCollapse />}
           </button>
           <input type="checkbox" style={S.checkbox}
             checked={checked} disabled={ancestor !== null}
@@ -544,7 +545,7 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
               aria-label={t("library.folders.removeTitle", { folder: folder.path })}
               title={t("library.folders.removeTitle", { folder: folder.path })}
               onClick={() => setRemoveTarget(folder.path)}>
-              ✕
+              <IconClose />
             </button>
           </div>
         ))}

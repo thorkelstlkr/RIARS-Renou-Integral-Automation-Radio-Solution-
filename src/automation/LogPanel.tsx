@@ -7,6 +7,7 @@ import {
 } from "./api";
 import type { AutomationEvent, ItemKind, PlayLogEntry } from "./api";
 import { KindBadge } from "./CategoriesPanel";
+import { IconCheck, IconClose } from "../components/icons";
 
 const LIMIT = 1000;
 
@@ -32,7 +33,7 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "flex-end", gap: 8, padding: "8px 16px",
     borderBottom: "1px solid var(--border)", flexWrap: "wrap" as const,
   },
-  title: { fontSize: 14, fontWeight: 600, alignSelf: "center", marginRight: 8 },
+  title: { fontSize: 14, fontWeight: 500, alignSelf: "center", marginRight: 8 },
   field: { display: "flex", flexDirection: "column", gap: 2, fontSize: 11, color: "var(--text-secondary)" },
   input: { fontSize: 12 },
   btn: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)" },
@@ -41,8 +42,7 @@ const S: Record<string, React.CSSProperties> = {
   tableWrap: { flex: 1, overflow: "auto", minHeight: 0 },
   table: { width: "100%", borderCollapse: "collapse" as const, fontSize: 12 },
   th: {
-    textAlign: "left" as const, padding: "5px 8px", fontSize: 10, fontWeight: 700,
-    textTransform: "uppercase" as const, letterSpacing: 0.5, color: "var(--text-muted)",
+    textAlign: "left" as const, padding: "5px 8px", fontSize: 11, fontWeight: 600, color: "var(--text-muted)",
     borderBottom: "1px solid var(--border)", position: "sticky" as const, top: 0,
     background: "var(--bg-primary)",
   },
@@ -188,10 +188,10 @@ export default function LogPanel() {
                 </td>
                 <td style={S.td}>
                   {entry.complete ? (
-                    <span style={S.ok} title={t("automation.log.complete")}>&#10003;</span>
+                    <span style={S.ok} title={t("automation.log.complete")}><IconCheck /></span>
                   ) : (
                     <span style={S.bad} title={t(`automation.log.reasons.${entry.reason}`, entry.reason)}>
-                      &#10007; {t(`automation.log.reasons.${entry.reason}`, entry.reason)}
+                      <IconClose style={{ verticalAlign: -2, marginRight: 2 }} />{t(`automation.log.reasons.${entry.reason}`, entry.reason)}
                     </span>
                   )}
                 </td>

@@ -21,7 +21,7 @@ const S: Record<string, React.CSSProperties> = {
   input: { fontSize: 13, fontFamily: "var(--font-mono)" },
   btn: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)" },
   status: { fontSize: 12, fontFamily: "var(--font-mono)" },
-  h: { fontSize: 12, fontWeight: 600, margin: "14px 0 4px" },
+  h: { fontSize: 12, fontWeight: 500, margin: "14px 0 4px" },
   code: {
     fontSize: 11, fontFamily: "var(--font-mono)", whiteSpace: "pre-wrap", wordBreak: "break-all",
     padding: 8, background: "var(--bg-primary)", border: "1px solid var(--border)", borderRadius: 4, margin: 0,
@@ -42,7 +42,7 @@ function Copyable({ text, label }: { text: string; label: string }) {
   return (
     <div>
       <div style={{ ...S.row, justifyContent: "space-between", margin: "14px 0 4px" }}>
-        <span style={{ fontSize: 12, fontWeight: 600 }}>{label}</span>
+        <span style={{ fontSize: 12, fontWeight: 500 }}>{label}</span>
         <button style={S.btn} onClick={copy}>{copied ? t("mcp.copied") : t("mcp.copy")}</button>
       </div>
       <pre style={S.code}>{text}</pre>
@@ -85,7 +85,7 @@ export default function McpDialog({ onClose }: { onClose: () => void }) {
       <label style={S.row}>
         <input type="checkbox" checked={view.enabled}
           onChange={(e) => void apply(invoke<McpView>("mcp_set_enabled", { enabled: e.target.checked }))} />
-        <span style={{ fontSize: 13, fontWeight: 600 }}>{t("mcp.enable")}</span>
+        <span style={{ fontSize: 13, fontWeight: 500 }}>{t("mcp.enable")}</span>
         <span style={{ ...S.status, color: view.running ? "var(--green)" : "var(--text-muted)" }}>
           {view.running ? t("mcp.running", { url: view.url }) : t("mcp.off")}
         </span>

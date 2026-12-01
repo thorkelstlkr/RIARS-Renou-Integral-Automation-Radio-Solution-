@@ -17,7 +17,7 @@ Playback controls are in the header and in the **Now Playing** card. They work t
 - **Stop** stops playback and resets the position.
 - **Next** jumps to the next item in the playlist.
 
-The **On air bar** calls the current item **On air**, or **Paused** when paused. The **Now Playing** card shows **ON AIR**, **PAUSED** or **STOPPED**, the track title and a progress bar.
+The **On air bar** calls the current item **On air**, or **Paused** when paused. The **Now Playing** card shows **On air**, **Paused** or **Stopped**, the track title and a progress bar.
 
 ## Volume and seek
 

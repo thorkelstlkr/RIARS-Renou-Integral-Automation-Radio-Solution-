@@ -35,7 +35,7 @@ Haz clic en la barra de progreso del panel **Al aire**, a la derecha, para salta
 
 ## El medidor VU
 
-Muestra el nivel de salida de cada canal en dBFS. **SATUR.** se enciende si la señal llega a 0 dBFS (saturación).
+Muestra el nivel de salida de cada canal en dBFS. **Saturación** se enciende si la señal llega a 0 dBFS.
 
 ## Sin tarjeta de sonido
 

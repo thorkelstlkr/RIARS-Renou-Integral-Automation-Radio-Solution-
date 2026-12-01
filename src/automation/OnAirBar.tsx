@@ -1,49 +1,57 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { KIND_COLORS, fmtDuration, type PlaylistItem } from "./api";
+import { fmtDuration, type PlaylistItem } from "./api";
 import { useOnAir } from "./useOnAir";
 
 const S: Record<string, React.CSSProperties> = {
   bar: {
-    display: "grid", gridTemplateColumns: "150px 1fr 1.3fr 1fr", gap: 6, padding: "6px 8px",
-    background: "var(--bg-secondary)", borderBottom: "1px solid var(--border)",
+    display: "grid", gridTemplateColumns: "148px 1fr 1.3fr 1fr", gap: 8, padding: 8,
+    background: "var(--bg-primary)", borderBottom: "1px solid var(--border)",
   },
   clock: {
-    background: "var(--bg-panel)", borderRadius: "var(--radius)", padding: "4px 8px",
-    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+    background: "var(--bg-secondary)", border: "1px solid var(--border)", borderRadius: "var(--radius-card)",
+    padding: "8px 12px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
   },
-  date: { fontSize: 11, color: "var(--text-secondary)", textTransform: "capitalize" },
-  time: { fontSize: 22, fontWeight: 700, fontFamily: "var(--font-mono)", lineHeight: 1.1 },
-  left: { fontSize: 13, fontFamily: "var(--font-mono)", color: "var(--green)" },
+  date: { fontSize: 11, color: "var(--text-secondary)" },
+  time: { fontSize: 24, fontWeight: 500, fontFamily: "var(--font-mono)", lineHeight: 1.1, color: "var(--text-primary)" },
+  left: { fontSize: 12, fontFamily: "var(--font-mono)", color: "var(--text-secondary)" },
+  // A neutral card; a stripe on the left says which one it is (RadioBOSS colours).
   box: {
-    borderRadius: "var(--radius)", padding: "4px 10px", minWidth: 0,
+    background: "var(--bg-secondary)", border: "1px solid var(--border)", borderLeftWidth: 3,
+    borderRadius: "0 var(--radius-card) var(--radius-card) 0", padding: "8px 12px", minWidth: 0,
     display: "flex", flexDirection: "column", justifyContent: "center",
   },
-  label: { fontSize: 10, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase", opacity: 0.75 },
-  title: { fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  sub: { fontSize: 11, opacity: 0.8, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  progress: { height: 4, background: "rgba(0,0,0,0.25)", borderRadius: 2, marginTop: 4, overflow: "hidden" },
-  times: { display: "flex", justifyContent: "space-between", fontSize: 10, fontFamily: "var(--font-mono)", opacity: 0.8 },
+  label: { fontSize: 12, display: "flex", alignItems: "center", gap: 6 },
+  title: { fontSize: 14, fontWeight: 500, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 2 },
+  sub: { fontSize: 12, color: "var(--text-secondary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+  progress: { height: 3, background: "var(--border-strong)", borderRadius: 2, marginTop: 8, overflow: "hidden" },
+  times: { display: "flex", justifyContent: "space-between", fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-secondary)", marginTop: 4 },
+  // The studio's ON AIR lamp: lit only while something plays.
+  lamp: { width: 8, height: 8, borderRadius: "50%", background: "var(--accent)", flexShrink: 0 },
 };
 
-// RadioBOSS-like colours: previous orange, on air green, next yellow (dark-theme tints).
+// RadioBOSS colours, kept as a stripe: previous orange, on air red (the lamp), next yellow.
 const BOX = {
-  prev: { background: "#3a2a1a", color: "#f0b27a", border: "1px solid #6b4423" },
-  air: { background: "#14321f", color: "#7ee2a0", border: "1px solid #2e7d4a" },
-  next: { background: "#33301a", color: "#f2e394", border: "1px solid #6b6123" },
+  prev: { borderLeftColor: "var(--orange)", label: "var(--orange)" },
+  air: { borderLeftColor: "var(--accent)", label: "var(--text-primary)" },
+  idle: { borderLeftColor: "var(--border-strong)", label: "var(--text-secondary)" },
+  next: { borderLeftColor: "var(--yellow)", label: "var(--yellow)" },
 };
 
-function Item({ label, item, style, children }: {
-  label: string; item?: PlaylistItem; style: React.CSSProperties; children?: React.ReactNode;
+function Item({ label, item, tone, lit, raised, children }: {
+  label: string; item?: PlaylistItem; tone: { borderLeftColor: string; label: string };
+  lit?: boolean; raised?: boolean; children?: React.ReactNode;
 }) {
   const { t } = useTranslation();
   const kind = item?.kind ?? "Music";
   return (
-    <div style={{ ...S.box, ...style }} aria-label={label}>
-      <span style={S.label}>
+    <div style={{ ...S.box, borderLeftColor: tone.borderLeftColor, ...(raised ? { background: "var(--bg-panel)" } : {}) }}
+      aria-label={label}>
+      <span style={{ ...S.label, color: tone.label }}>
+        {lit && <span style={S.lamp} aria-hidden />}
         {label}
         {item && kind !== "Music" && (
-          <span style={{ marginLeft: 6, color: KIND_COLORS[kind] }}>· {t(`automation.kinds.${kind}`)}</span>
+          <span style={{ color: "var(--text-secondary)" }}>· {t(`automation.kinds.${kind}`)}</span>
         )}
       </span>
       <span style={S.title} title={item?.track_path}>{item ? item.title : "—"}</span>
@@ -77,22 +85,25 @@ export default function OnAirBar() {
     <div style={S.bar}>
       <div style={S.clock}>
         <span style={S.date}>
-          {now.toLocaleDateString(i18n.language, { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" })}
+          {now.toLocaleDateString(i18n.language, { weekday: "short", day: "numeric", month: "short" })}
         </span>
         <span style={S.time}>{now.toLocaleTimeString(i18n.language, { hour12: false })}</span>
         <span style={S.left} title={t("automation.onAir.remaining")}>
           {engine.state !== "Stopped" ? `-${fmtDuration(remaining)}` : " "}
         </span>
       </div>
-      <Item label={t("automation.onAir.previous")} item={previous} style={BOX.prev} />
-      <Item label={engine.state === "Paused" ? t("nowPlaying.paused") : t("automation.onAir.onAir")} item={onAir} style={BOX.air}>
-        <div style={S.progress}><div style={{ width: `${pct}%`, height: "100%", background: "currentColor" }} /></div>
+      <Item label={t("automation.onAir.previous")} item={previous} tone={BOX.prev} />
+      <Item label={engine.state === "Paused" ? t("nowPlaying.paused") : t("automation.onAir.onAir")} item={onAir}
+        tone={engine.state === "Playing" ? BOX.air : BOX.idle} lit={engine.state === "Playing"} raised>
+        <div style={S.progress}>
+          <div style={{ width: `${pct}%`, height: "100%", background: engine.state === "Playing" ? "var(--accent)" : "var(--text-secondary)" }} />
+        </div>
         <div style={S.times}>
           <span>{fmtDuration(engine.position_ms)}</span>
           <span>{fmtDuration(engine.duration_ms)}</span>
         </div>
       </Item>
-      <Item label={t("automation.onAir.next")} item={next} style={BOX.next} />
+      <Item label={t("automation.onAir.next")} item={next} tone={BOX.next} />
     </div>
   );
 }

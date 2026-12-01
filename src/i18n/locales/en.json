@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.4.0"
+    "version": "RIARS v0.5.0"
   },
   "transport": {
     "mute": "Mute this computer's speakers (on air goes on)",
@@ -114,20 +114,20 @@
     }
   },
   "nowPlaying": {
-    "onAir": "ON AIR",
-    "paused": "PAUSED",
-    "stopped": "STOPPED",
+    "onAir": "On air",
+    "paused": "Paused",
+    "stopped": "Stopped",
     "noTrack": "No track loaded",
     "seekHint": "Click to jump",
-    "deadAir": "SILENCE",
+    "deadAir": "Silence",
     "deadAirHint": "Dead air: the output has been silent too long ({{count}} so far)"
   },
   "stream": {
-    "streaming": "STREAMING",
-    "offline": "OFFLINE",
-    "connecting": "CONNECTING",
-    "error": "STREAM ERROR",
-    "unavailable": "NO AUDIO",
+    "streaming": "Streaming",
+    "offline": "Offline",
+    "connecting": "Connecting",
+    "error": "Stream error",
+    "unavailable": "No audio",
     "settings": "Streaming settings",
     "noDevice": "Streaming needs an audio output device.",
     "host": "Server",
@@ -213,7 +213,7 @@
   },
   "vuMeter": {
     "title": "VU Meter",
-    "clip": "CLIP",
+    "clip": "Clip",
     "clipHint": "The output reached full scale (0 dBFS) in the last 2 seconds"
   },
   "language": {
@@ -300,8 +300,8 @@
     },
     "card": {
       "title": "Automation",
-      "on": "ON",
-      "off": "OFF",
+      "on": "On",
+      "off": "Off",
       "clock": "Clock",
       "playlist": "Playlist",
       "period": "Generating",
@@ -313,7 +313,7 @@
       "empty": "Nothing aired yet."
     },
     "status": {
-      "silence": "SILENCE ON AIR",
+      "silence": "Silence on air",
       "deadAirOn": "Silence detector: on",
       "deadAirOff": "Silence detector: off",
       "autoOn": "Automation: on",
@@ -899,7 +899,7 @@
   "live": {
     "title": "On air",
     "mic": "MIC",
-    "onAir": "ON AIR",
+    "onAir": "On air",
     "speaking": "Speaking",
     "micSettings": "Microphone…",
     "inputDevice": "Input card",

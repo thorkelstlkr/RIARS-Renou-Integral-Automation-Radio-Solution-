@@ -15,12 +15,12 @@ interface EngineState {
 
 const S: Record<string, React.CSSProperties> = {
   wrap: { padding: "16px 12px", borderBottom: "1px solid var(--border)" },
-  state: { display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: 1, marginBottom: 10 },
+  state: { display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 600, marginBottom: 10 },
   dot: { width: 8, height: 8, borderRadius: "50%", display: "inline-block" },
-  track: { fontSize: 15, fontWeight: 600, marginBottom: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
-  bar: { height: 8, background: "var(--bg-input)", borderRadius: 4, overflow: "hidden", marginBottom: 6, cursor: "pointer" },
-  fill: { height: "100%", background: "var(--accent)", borderRadius: 2 },
-  times: { display: "flex", justifyContent: "space-between", fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-muted)" },
+  track: { fontSize: 14, fontWeight: 500, marginBottom: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
+  bar: { height: 6, background: "var(--border-strong)", borderRadius: 3, overflow: "hidden", marginBottom: 6, cursor: "pointer" },
+  fill: { height: "100%", background: "var(--accent)" },
+  times: { display: "flex", justifyContent: "space-between", fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-secondary)" },
 };
 
 export default function NowPlaying() {
@@ -43,21 +43,23 @@ export default function NowPlaying() {
 
   const pct = es.duration_ms > 0 ? (es.position_ms / es.duration_ms) * 100 : 0;
   const label = es.state === "Playing" ? t("nowPlaying.onAir") : es.state === "Paused" ? t("nowPlaying.paused") : t("nowPlaying.stopped");
-  const color = es.state === "Playing" ? "var(--green)" : es.state === "Paused" ? "var(--yellow)" : "var(--text-muted)";
+  const color = es.state === "Playing" ? "var(--accent)" : es.state === "Paused" ? "var(--yellow)" : "var(--text-secondary)";
 
   return (
     <div style={S.wrap}>
-      <div style={{ ...S.state, color }}>
+      <div style={{ ...S.state, color: es.state === "Playing" ? "var(--text-primary)" : color }}>
         <span style={{ ...S.dot, background: color }} />
         {label}
         {es.dead_air && (
           <span data-testid="dead-air" title={t("nowPlaying.deadAirHint", { count: es.dead_air_count ?? 0 })}
-            style={{ marginLeft: 8, padding: "1px 6px", borderRadius: 3, background: "var(--red)", color: "#fff" }}>
+            style={{ marginLeft: 8, padding: "1px 6px", borderRadius: 4, background: "var(--red)", color: "#fff" }}>
             {t("nowPlaying.deadAir")}
           </span>
         )}
       </div>
-      <div style={S.track}>{es.current_track ?? t("nowPlaying.noTrack")}</div>
+      <div style={S.track} title={es.current_track ?? undefined}>
+        {es.current_track ? es.current_track.replace(/\.[a-z0-9]{2,4}$/i, "") : t("nowPlaying.noTrack")}
+      </div>
       <div style={S.bar} data-testid="progress" title={t("nowPlaying.seekHint")}
         onClick={(e) => {
           if (es.duration_ms <= 0) return;

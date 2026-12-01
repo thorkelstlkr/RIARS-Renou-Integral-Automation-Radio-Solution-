@@ -27,7 +27,7 @@ const S: Record<string, React.CSSProperties> = {
   spinner: { fontSize: 12, color: "var(--yellow)" },
   wave: { border: "1px solid var(--border)", borderRadius: "var(--radius)", marginBottom: 6 },
   stripWrap: { marginBottom: 10 },
-  stripLabel: { fontSize: 10, color: "var(--text-muted)", marginBottom: 3, textTransform: "uppercase", letterSpacing: 0.5 },
+  stripLabel: { fontSize: 11, color: "var(--text-muted)", marginBottom: 3 },
   strip: {
     display: "flex", height: 12, border: "1px solid var(--border)", borderRadius: 2,
     overflow: "hidden", background: "var(--bg-input)",
@@ -47,11 +47,11 @@ const S: Record<string, React.CSSProperties> = {
     marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)",
   },
   subtitle: {
-    fontSize: 11, fontWeight: 700, textTransform: "uppercase" as const, letterSpacing: 0.5,
+    fontSize: 11, fontWeight: 600,
     color: "var(--text-muted)", marginRight: 4,
   },
   btn: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)" },
-  btnPrimary: { padding: "4px 12px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--accent)", color: "#fff" },
+  btnPrimary: { padding: "4px 12px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--primary)", color: "var(--on-primary)" },
   hint: { fontSize: 11, color: "var(--text-muted)" },
   error: { fontSize: 12, color: "var(--red)", marginTop: 6, wordBreak: "break-word" as const },
   notice: { fontSize: 12, color: "var(--green)", marginTop: 6 },

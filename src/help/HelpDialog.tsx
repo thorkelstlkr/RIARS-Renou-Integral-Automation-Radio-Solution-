@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import Markdown from "./Markdown";
 import { SECTIONS, searchHelp, sectionTitle, topicsFor } from "./help";
+import { IconCollapse, IconExpand } from "../components/icons";
 
 interface HelpDialogProps {
   open: boolean;
@@ -47,12 +48,12 @@ const S: Record<string, React.CSSProperties> = {
     padding: "12px 14px",
     borderBottom: "1px solid var(--border)",
   },
-  title: { fontSize: 15, fontWeight: 700, color: "var(--accent)", letterSpacing: 0.2 },
+  title: { fontSize: 14, fontWeight: 600, color: "var(--text-primary)" },
   close: {
     width: 28,
     height: 28,
     borderRadius: 6,
-    fontSize: 18,
+    fontSize: 16,
     lineHeight: 1,
     color: "var(--text-secondary)",
   },
@@ -60,10 +61,8 @@ const S: Record<string, React.CSSProperties> = {
   search: { width: "100%", fontSize: 13 },
   contentsLabel: {
     padding: "10px 14px 4px",
-    fontSize: 10,
-    fontWeight: 700,
-    letterSpacing: 1,
-    textTransform: "uppercase",
+    fontSize: 11,
+    fontWeight: 600,
     color: "var(--text-muted)",
   },
   nav: { flex: 1, minHeight: 0, overflowY: "auto", padding: "4px 8px 16px" },
@@ -76,13 +75,11 @@ const S: Record<string, React.CSSProperties> = {
     borderRadius: 6,
     color: "var(--text-secondary)",
     fontSize: 11,
-    fontWeight: 700,
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
+    fontWeight: 600,
     textAlign: "left",
   },
-  sectionBtnActive: { color: "var(--accent)" },
-  chevron: { width: 10, fontSize: 9, color: "var(--text-muted)" },
+  sectionBtnActive: { color: "var(--text-primary)" },
+  chevron: { width: 10, fontSize: 11, color: "var(--text-muted)" },
   topicBtn: {
     width: "100%",
     display: "block",
@@ -96,7 +93,7 @@ const S: Record<string, React.CSSProperties> = {
   topicBtnActive: {
     background: "rgba(233, 69, 96, 0.12)",
     color: "var(--text-primary)",
-    boxShadow: "inset 2px 0 0 var(--accent)",
+    boxShadow: "inset 2px 0 0 var(--text-primary)",
   },
   results: { listStyle: "none", margin: 0, padding: 0 },
   result: {
@@ -109,11 +106,9 @@ const S: Record<string, React.CSSProperties> = {
     color: "var(--text-secondary)",
   },
   resultActive: { background: "var(--bg-input)", color: "var(--text-primary)" },
-  resultTitle: { fontSize: 13, fontWeight: 600, color: "var(--text-primary)" },
+  resultTitle: { fontSize: 13, fontWeight: 500, color: "var(--text-primary)" },
   resultSection: {
-    fontSize: 10,
-    textTransform: "uppercase",
-    letterSpacing: 0.6,
+    fontSize: 11,
     color: "var(--text-muted)",
     marginTop: 1,
   },
@@ -164,7 +159,7 @@ const S: Record<string, React.CSSProperties> = {
   crumbSep: { color: "var(--text-muted)" },
   crumbTitle: {
     color: "var(--text-primary)",
-    fontWeight: 600,
+    fontWeight: 500,
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
@@ -202,9 +197,7 @@ const S: Record<string, React.CSSProperties> = {
     textAlign: "left",
   },
   pagerLabel: {
-    fontSize: 10,
-    textTransform: "uppercase",
-    letterSpacing: 0.6,
+    fontSize: 11,
     color: "var(--text-muted)",
   },
   pagerTitle: {
@@ -516,7 +509,7 @@ export default function HelpDialog({ open, topic, onClose }: HelpDialogProps) {
                       onClick={() => toggleSection(section.id)}
                     >
                       <span style={S.chevron} aria-hidden>
-                        {isCollapsed ? "▶" : "▼"}
+                        {isCollapsed ? <IconCollapse /> : <IconExpand />}
                       </span>
                       <span>{sectionTitle(section.id, t)}</span>
                     </button>

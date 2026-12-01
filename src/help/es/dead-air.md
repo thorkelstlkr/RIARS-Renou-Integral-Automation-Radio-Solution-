@@ -23,7 +23,7 @@ Un silencio en antena («dead air») es lo peor que le puede pasar a una radio. 
 
 ## Cuándo avisa
 
-- La barra de estado muestra **SILENCIO EN ANTENA** en rojo.
+- La barra de estado muestra **Silencio en antena** en rojo.
 - En el panel **Al aire** aparece la marca de silencio, con cuántas veces ha ocurrido.
 - En el [registro de emisiones](topic:proof-of-play), la pista cortada queda con el motivo «cortada por silencio».
 

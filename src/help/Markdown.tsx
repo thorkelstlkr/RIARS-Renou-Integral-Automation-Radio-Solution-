@@ -7,9 +7,9 @@ interface MarkdownProps {
 
 const S: Record<string, React.CSSProperties> = {
   root: { color: "var(--text-primary)", fontSize: 14, lineHeight: 1.6, overflowWrap: "anywhere" },
-  h1: { fontSize: 26, lineHeight: 1.3, margin: "8px 0 14px", color: "var(--accent)", fontWeight: 700, letterSpacing: -0.3 },
-  h2: { fontSize: 20, lineHeight: 1.35, margin: "28px 0 10px", color: "var(--accent-hover)", fontWeight: 700 },
-  h3: { fontSize: 16, lineHeight: 1.4, margin: "22px 0 8px", color: "var(--text-primary)", fontWeight: 700 },
+  h1: { fontSize: 26, lineHeight: 1.3, margin: "8px 0 14px", color: "var(--text-primary)", fontWeight: 500, letterSpacing: -0.3 },
+  h2: { fontSize: 20, lineHeight: 1.35, margin: "28px 0 10px", color: "var(--accent-hover)", fontWeight: 600 },
+  h3: { fontSize: 16, lineHeight: 1.4, margin: "22px 0 8px", color: "var(--text-primary)", fontWeight: 600 },
   p: { margin: "0 0 14px" },
   list: { margin: "0 0 14px", paddingLeft: 22 },
   listItem: { margin: "2px 0" },
@@ -43,10 +43,10 @@ const S: Record<string, React.CSSProperties> = {
   quoteLine: { marginTop: 4 },
   tableWrap: { margin: "0 0 16px", overflowX: "auto" },
   table: { borderCollapse: "collapse", width: "100%", fontSize: 13 },
-  th: { padding: "6px 10px", border: "1px solid var(--border)", background: "var(--bg-secondary)", textAlign: "left", fontWeight: 600 },
+  th: { padding: "6px 10px", border: "1px solid var(--border)", background: "var(--bg-secondary)", textAlign: "left", fontWeight: 500 },
   td: { padding: "6px 10px", border: "1px solid var(--border)", verticalAlign: "top" },
   hr: { border: 0, borderTop: "1px solid var(--border)", margin: "24px 0" },
-  link: { color: "var(--accent)", textDecoration: "underline", cursor: "pointer" },
+  link: { color: "var(--blue)", textDecoration: "underline", cursor: "pointer" },
   url: { fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-secondary)", overflowWrap: "anywhere" },
 };
 

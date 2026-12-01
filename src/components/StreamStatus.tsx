@@ -50,7 +50,7 @@ const S: Record<string, React.CSSProperties> = {
     borderRadius: "var(--radius)", background: "var(--bg-input)", cursor: "pointer",
   },
   dot: { width: 8, height: 8, borderRadius: "50%" },
-  label: { fontSize: 11, fontWeight: 700, letterSpacing: 0.5 },
+  label: { fontSize: 11, fontWeight: 600 },
   panel: {
     position: "absolute", right: 0, top: "calc(100% + 6px)", zIndex: 10, width: 320,
     padding: 12, background: "var(--bg-secondary)", border: "1px solid var(--border)",

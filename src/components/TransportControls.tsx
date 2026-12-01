@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { IconNext, IconPause, IconPlay, IconStop } from "./icons";
 
 interface Props {
   volume: number;
@@ -11,12 +12,13 @@ interface Props {
 const S: Record<string, React.CSSProperties> = {
   wrap: { display: "flex", alignItems: "center", gap: 4 },
   btn: {
-    width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center",
-    borderRadius: "var(--radius)", fontSize: 18,
+    width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center",
+    borderRadius: "var(--radius)", color: "var(--text-primary)", background: "var(--bg-panel)",
   },
-  vol: { display: "flex", alignItems: "center", gap: 6, marginLeft: 12 },
+  vol: { display: "flex", alignItems: "center", gap: 8, marginLeft: 16 },
+  volLabel: { fontSize: 12, color: "var(--text-secondary)" },
   pct: { fontSize: 12, fontFamily: "var(--font-mono)", color: "var(--text-secondary)", minWidth: 36 },
-  mute: { width: 34, height: 30, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--radius)", fontSize: 16 },
+  mute: { width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--radius)", color: "var(--text-secondary)" },
   muted: { background: "var(--red)", color: "#fff" },
 };
 
@@ -63,14 +65,14 @@ export default function TransportControls({ volume, onVolumeChange }: Props) {
 
   return (
     <div style={S.wrap}>
-      <button style={S.btn} onClick={play} title={t("transport.play")}>&#9654;</button>
-      <button style={S.btn} onClick={pause} title={t("transport.pause")}>&#10074;&#10074;</button>
-      <button style={S.btn} onClick={stop} title={t("transport.stop")}>&#9724;</button>
-      <button style={S.btn} onClick={next} title={t("transport.next")}>&#9197;</button>
+      <button style={S.btn} onClick={play} title={t("transport.play")} aria-label={t("transport.play")}><IconPlay /></button>
+      <button style={S.btn} onClick={pause} title={t("transport.pause")} aria-label={t("transport.pause")}><IconPause /></button>
+      <button style={S.btn} onClick={stop} title={t("transport.stop")} aria-label={t("transport.stop")}><IconStop /></button>
+      <button style={S.btn} onClick={next} title={t("transport.next")} aria-label={t("transport.next")}><IconNext /></button>
       <div style={S.vol}>
-        <span style={{ fontSize: 14 }}>{t("transport.volume")}</span>
+        <span style={S.volLabel}>{t("transport.volume")}</span>
         <input type="range" min={0} max={1} step={0.01} value={volume} onChange={handleVolume}
-          style={{ width: 100, accentColor: "var(--accent)" }} />
+          style={{ width: 96 }} />
         <span style={S.pct}>{Math.round(volume * 100)}%</span>
         <button style={{ ...S.mute, ...(muted ? S.muted : {}) }} onClick={toggleMute} aria-pressed={muted}
           title={muted ? `${t("transport.muted")}. ${t("transport.unmute")}` : t("transport.mute")}

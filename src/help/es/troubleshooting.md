@@ -10,7 +10,7 @@ keywords: problemas, error, no suena, silencio, no conecta, avisos, ayuda, troub
 
 ## No suena nada
 
-- Comprueba que el estado sea **AL AIRE** y el volumen no esté a 0.
+- Comprueba que el estado sea **En el aire** y el volumen no esté a 0.
 - Si el medidor VU se mueve pero no oyes nada, el problema está en la salida del sistema (altavoces, mezclador, dispositivo de audio de Windows o macOS).
 - La lista puede estar vacía o acabada: añade pistas o activa la [automatización](topic:automation-overview).
 
@@ -21,14 +21,14 @@ keywords: problemas, error, no suena, silencio, no conecta, avisos, ayuda, troub
 
 ## La emisión por Internet no conecta
 
-- **ERROR DE STREAM**: revisa el servidor, el puerto, el punto de montaje, el usuario y la contraseña con tu proveedor.
+- **Error de stream**: revisa el servidor, el puerto, el punto de montaje, el usuario y la contraseña con tu proveedor.
 - Comprueba que el ordenador tiene salida de audio: en el escritorio, la emisión la necesita.
 - Prueba con 128 kbps.
 - Consulta [Emisión por Internet](topic:streaming).
 
 ## La automatización no añade nada
 
-1. ¿Está **ACTIVA** en la tarjeta *Automatización*?
+1. ¿Está **Activa** en la tarjeta *Automatización*?
 2. Mira el último aviso de la tarjeta y los avisos en rojo del **Registro**. Dicen la causa, por ejemplo «la categoría N no tiene nada que poner» o «el reloj X no existe».
 3. Comprueba que hay un **Reloj por defecto** o una regla de parrilla para la hora actual.
 4. Comprueba que las categorías del reloj tienen pistas (tabla **Pistas** en **Categorías**).

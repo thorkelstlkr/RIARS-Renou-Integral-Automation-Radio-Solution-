@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MenuEntry, MenuItem } from "./MenuBar";
+import { IconCheck } from "../components/icons";
 
 const S: Record<string, React.CSSProperties> = {
   overlay: { position: "fixed", inset: 0, zIndex: 1000 },
@@ -16,7 +17,7 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "center", width: "100%", padding: "5px 12px", gap: 12,
     textAlign: "left", fontSize: 13, color: "var(--text-primary)", background: "transparent",
   },
-  active: { background: "var(--accent)", color: "#fff" },
+  active: { background: "var(--selected)", color: "var(--text-primary)" },
   danger: { color: "var(--red)" },
   check: { width: 16, textAlign: "center" as const, fontSize: 12, flexShrink: 0 },
   label: { flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
@@ -113,7 +114,7 @@ export default function ContextMenu({ x, y, title, items, onClose }: {
               opacity: entry.disabled ? 0.45 : 1,
             }}
             onMouseEnter={() => setActive(entry.disabled ? -1 : i)} onClick={() => run(entry)}>
-            <span style={S.check}>{entry.checked ? "✓" : ""}</span>
+            <span style={S.check}>{entry.checked ? <IconCheck /> : null}</span>
             <span style={S.label}>{entry.label}</span>
             {entry.shortcut && <span style={S.shortcut}>{entry.shortcut}</span>}
           </button>
