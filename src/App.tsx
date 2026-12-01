@@ -28,6 +28,7 @@ import PreviewDialog from "./menu/PreviewDialog";
 import AboutDialog from "./menu/AboutDialog";
 import RdsDialog from "./menu/RdsDialog";
 import UpdateDialog, { skippedVersion, type UpdateInfo } from "./menu/UpdateDialog";
+import McpDialog from "./menu/McpDialog";
 import MicSettingsDialog from "./live/MicSettingsDialog";
 import HelpDialog from "./help/HelpDialog";
 
@@ -103,6 +104,37 @@ export default function App() {
     return () => clearTimeout(id);
   }, []);
 
+  // An AI agent changed something over MCP: reload the panels that show it. Not while
+  // a field has the focus (it would lose what is being typed): after it.
+  const [refresh, setRefresh] = useState(0);
+  const [libraryRefresh, setLibraryRefresh] = useState(0);
+  useEffect(() => {
+    let pending = false;
+    let library = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const typing = () => {
+      const el = document.activeElement;
+      return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
+    };
+    const reload = () => {
+      if (typing()) { pending = true; return; }
+      pending = false;
+      setRefresh((n) => n + 1);
+      // The library panel only when a tool touched the library (it keeps its scroll otherwise).
+      if (library) setLibraryRefresh((n) => n + 1);
+      library = false;
+    };
+    const onBlur = () => { if (pending) setTimeout(reload, 0); };
+    window.addEventListener("focusout", onBlur);
+    const off = listen<string>("mcp-changed", (e) => {
+      if (/folder|librar|track|metadata|tag|scan|analy/.test(e.payload)) library = true;
+      // Several tools in a row: one reload.
+      clearTimeout(timer);
+      timer = setTimeout(reload, 300);
+    });
+    return () => { clearTimeout(timer); window.removeEventListener("focusout", onBlur); off.then((f) => f()); };
+  }, []);
+
   const openHelp = useCallback((topic?: string) => setHelp({ open: true, topic }), []);
   const closeDialog = useCallback(() => setDialog(null), []);
   const { menus, onMenuOpen } = useAppMenus({ tab, setTab, openHelp, openDialog: setDialog, setNotice });
@@ -128,7 +160,7 @@ export default function App() {
 
       <main style={APP_STYLES.main}>
         <aside style={APP_STYLES.sidebar}>
-          <div style={APP_STYLES.library}><MediaLibrary /></div>
+          <div style={APP_STYLES.library}><MediaLibrary key={libraryRefresh} /></div>
         </aside>
         <section style={APP_STYLES.center}>
           <nav style={APP_STYLES.tabs} role="tablist">
@@ -143,7 +175,7 @@ export default function App() {
             ))}
           </nav>
           <div style={{ flex: 1, overflow: "hidden" }}>
-            <TabContent tab={tab} />
+            <TabContent key={refresh} tab={tab} />
           </div>
         </section>
         <aside style={APP_STYLES.right}>
@@ -166,6 +198,7 @@ export default function App() {
       {dialog === "rds" && <RdsDialog onClose={closeDialog} />}
       {dialog === "about" && <AboutDialog onClose={closeDialog} />}
       {dialog === "update" && <UpdateDialog onClose={closeDialog} />}
+      {dialog === "mcp" && <McpDialog onClose={closeDialog} />}
       {update && dialog !== "update" && <UpdateDialog found={update} onClose={() => setUpdate(null)} />}
       <HelpDialog open={help.open} topic={help.topic} onClose={() => setHelp({ open: false })} />
     </div>

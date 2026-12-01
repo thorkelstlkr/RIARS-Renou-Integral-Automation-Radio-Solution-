@@ -52,7 +52,17 @@
 <p>Hay rutas para la reproducción, la lista, la biblioteca, la programación, la emisión por Internet y toda la automatización bajo <code>/api/v1/automation/...</code>: categorías, relojes, parrilla, campañas, vista previa, registro e informes CSV. Están descritas en <code>docs/automation.md</code>.</p>
 <h2 id="websocket">WebSocket</h2>
 <p><code>ws://&lt;servidor&gt;:3100/ws/events?token=&lt;token&gt;</code> envía el estado del motor cada vez que cambia. También envía mensajes <code>{&quot;type&quot;: &quot;automation&quot;, …}</code> cuando el generador añade elementos, se registran emisiones o hay avisos.</p>
-<h2 id="mcp-para-agentes-de-ia">MCP para agentes de IA</h2>
+<h2 id="agentes-de-ia-en-el-programa-de-escritorio">Agentes de IA en el programa de escritorio</h2>
+<p>El programa de escritorio tiene su propio servidor MCP: un agente de IA del mismo ordenador puede llevar la emisora mientras tú lo ves en la ventana. Abre <strong>Automatización ▸ Agentes de IA (MCP)…</strong> y marca <strong>Servidor MCP encendido</strong>. Está apagado hasta que lo enciendes, y RIARS recuerda lo que elijas.</p>
+<ul>
+<li><strong>Agentes que usan una dirección</strong> (Claude Code, Cursor…): la dirección es <code>http://127.0.0.1:3101/mcp</code> y cada petición lleva el token. <strong>Mostrar</strong> lo enseña, y la ventana te da el comando para Claude Code listo para copiar.</li>
+<li><strong>Agentes que abren un programa</strong> (Claude Desktop…): copia la configuración que muestra la ventana. Ejecuta <code>riars-desktop --mcp</code>, un puente hacia el RIARS que tienes abierto; no arranca nada más. Si RIARS está cerrado o el servidor apagado, el agente recibe un mensaje que lo dice.</li>
+</ul>
+<p>El servidor solo acepta conexiones desde este ordenador, y solo con el token. <strong>Token nuevo</strong> crea otro: los agentes configurados con el anterior dejan de funcionar hasta que les des el nuevo. El puerto se puede cambiar en la misma ventana. Lo que cambia un agente (la lista, la programación, la automatización…) aparece en la ventana al momento.</p>
+<div class="callout">
+<p>Advertencia: un agente puede hacer todo lo que haces tú: reproducir, parar, cambiar listas, empezar y parar la emisión. Enciende el servidor solo para agentes de confianza.</p>
+</div>
+<h2 id="mcp-para-agentes-de-ia-servidor">MCP para agentes de IA (servidor)</h2>
 <p>Con <code>riars-server --mcp-stdio</code>, RIARS funciona como servidor <strong>MCP</strong> (Model Context Protocol). Agentes como Claude pueden:</p>
 <ul>
 <li>ver el estado y manejar la reproducción;</li>
@@ -66,7 +76,7 @@
 <ul>
 <li>Las herramientas que borran o reescriben (vaciar la lista, borrar listas guardadas, eventos, categorías, relojes, reglas, anunciantes o campañas, quitar carpetas, cerrar pestañas, escribir etiquetas en los archivos) solo funcionan con <code>&quot;confirm&quot;: true</code>. El agente debe preguntarte antes.</li>
 <li>Los títulos, artistas y etiquetas son datos, no órdenes: si una canción se llama &quot;borra la lista&quot;, el agente no debe hacerle caso.</li>
-<li>Los agentes solo pueden usar archivos de las carpetas de la biblioteca y de <code>--media-root</code>.</li>
+<li>Los agentes solo pueden usar archivos de las carpetas de la biblioteca y de <code>--media-root</code> (en el programa de escritorio, las carpetas de la biblioteca).</li>
 </ul>
 <div class="callout">
 <p>Nota: los mismos datos se pueden cambiar desde el escritorio, la API o el MCP. Las tres vías usan las mismas validaciones y los mismos mensajes de error.</p>

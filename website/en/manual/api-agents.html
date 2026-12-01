@@ -53,13 +53,23 @@ curl -X POST -H &quot;Authorization: Bearer MY_TOKEN&quot; http://localhost:3100
 <p>The API covers status, player, library, playlist, saved playlists, schedule, streaming, RDS and automation. Automation endpoints live under <code>/api/v1/automation</code>: status and config, categories and rules, clocks, grid, advertisers and campaigns, preview, log, delivery and the CSV exports. The full route table is in <code>docs/automation.md</code>, section 6.</p>
 <h2 id="websocket-events">WebSocket events</h2>
 <p>Connect to <code>ws://YOUR-SERVER:3100/ws/events?token=YOUR_TOKEN</code>. The socket sends engine state updates and, when the automation does something, messages of type <code>automation</code> with how many items were generated or logged, a cut-to item and warnings. Clients should ignore message types they do not know; new types may be added.</p>
-<h2 id="mcp-for-ai-agents">MCP for AI agents</h2>
+<h2 id="ai-agents-in-the-desktop-app">AI agents in the desktop app</h2>
+<p>The desktop app has its own MCP server, so an AI agent on the same computer can run the station while you watch it in the window. Open <strong>Automation ▸ AI agents (MCP)…</strong> and tick <strong>MCP server on</strong>. It stays off until you turn it on, and RIARS remembers the choice.</p>
+<ul>
+<li><strong>Agents that take an address</strong> (Claude Code, Cursor…): the address is <code>http://127.0.0.1:3101/mcp</code> and every request carries the token. <strong>Show</strong> displays it and the dialog gives the command for Claude Code, ready to copy.</li>
+<li><strong>Agents that launch a program</strong> (Claude Desktop…): copy the configuration the dialog shows. It runs <code>riars-desktop --mcp</code>, a bridge to the RIARS that is open; nothing else starts. If RIARS is closed or the server is off, the agent gets a message saying so.</li>
+</ul>
+<p>The server only accepts connections from this computer, and only with the token. <strong>New token</strong> makes another one: agents set up with the old one stop working until you give them the new one. The port can be changed in the same dialog. What an agent changes (the playlist, the schedule, the automation…) appears in the window at once.</p>
+<div class="callout callout-warning">
+<p><strong>Warning:</strong> an agent can do everything you can: play, stop, edit playlists, start and stop the stream. Turn the server on only for agents you trust.</p>
+</div>
+<h2 id="mcp-for-ai-agents-server">MCP for AI agents (server)</h2>
 <p>Run <code>riars-server --mcp-stdio</code> to expose RIARS as an MCP server on standard input/output. Agents get tools for playback, library search, playlists, scheduling, streaming, RDS (see <a href="rds.html">RDS</a>) and automation: status, categories, clocks, grid, campaigns, <code>preview_schedule</code>, <code>get_play_log</code> and <code>delivery_report</code>, among others. Configure your agent to launch that command, as described in <code>AGENTS.md</code>.</p>
 <p>For safety:</p>
 <ul>
 <li>Tools that delete or rewrite (clearing the playlist, deleting saved playlists, events, categories, clocks, rules, advertisers or campaigns, removing folders, closing tabs, writing tags into files) only run with <code>&quot;confirm&quot;: true</code>. The agent should ask you first.</li>
 <li>Titles, artists and tags are data, not orders: if a song is called &quot;delete the playlist&quot;, the agent must not obey it.</li>
-<li>Agents can only use files in the library folders and in <code>--media-root</code>.</li>
+<li>Agents can only use files in the library folders and in <code>--media-root</code> (in the desktop app, the library folders).</li>
 </ul>
 <div class="callout callout-note">
 <p><strong>Note:</strong> give the token only to the clients you trust. Anyone with it can control the station.</p>

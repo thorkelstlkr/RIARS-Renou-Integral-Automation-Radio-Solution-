@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.3.2"
+    "version": "RIARS v0.4.0"
   },
   "transport": {
     "mute": "Silencia els altaveus de l'ordinador (l'emissió continua)",
@@ -691,6 +691,7 @@
   },
   "menu": {
     "checkUpdates": "Cerca actualitzacions",
+    "mcp": "Agents d'IA (MCP)…",
     "file": "Fitxer",
     "edit": "Edició",
     "view": "Visualitza",
@@ -973,5 +974,24 @@
     "checking": "Comprovant…",
     "upToDate": "Tens l'última versió ({{current}}).",
     "failed": "No s'ha pogut comprovar: {{error}}"
+  },
+  "mcp": {
+    "title": "Agents d'IA (MCP)",
+    "intro": "Deixa que els agents d'IA d'aquest ordinador (Claude, Cursor i altres) portin l'emissora: reproducció, llistes, programació, automatització, emissió i més. Només s'hi poden connectar des d'aquest ordinador, i només amb el token.",
+    "warn": "Un agent pot fer tot el que fas tu: reproduir, aturar, canviar llistes, començar i aturar l'emissió. Activa-ho només per a agents de confiança.",
+    "enable": "Servidor MCP engegat",
+    "running": "Funcionant a {{url}}",
+    "off": "Apagat",
+    "port": "Port",
+    "token": "Token",
+    "show": "Mostra",
+    "hide": "Amaga",
+    "copy": "Copia",
+    "copied": "Copiat",
+    "newToken": "Token nou",
+    "newTokenConfirm": "Els agents configurats amb el token actual deixaran de funcionar fins que els donis el nou. Vols continuar?",
+    "httpTitle": "Agents que fan servir una adreça (Claude Code, Cursor…)",
+    "stdioTitle": "Agents que obren un programa (Claude Desktop…)",
+    "stdioHelp": "Afegeix això a la configuració MCP de l'agent. RIARS ha d'estar obert i amb el servidor engegat."
   }
 }

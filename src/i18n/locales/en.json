@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.3.2"
+    "version": "RIARS v0.4.0"
   },
   "transport": {
     "mute": "Mute this computer's speakers (on air goes on)",
@@ -691,6 +691,7 @@
   },
   "menu": {
     "checkUpdates": "Check for updates",
+    "mcp": "AI agents (MCP)…",
     "file": "File",
     "edit": "Edit",
     "view": "View",
@@ -1028,5 +1029,24 @@
     "checking": "Checking…",
     "upToDate": "You have the latest version ({{current}}).",
     "failed": "Could not check: {{error}}"
+  },
+  "mcp": {
+    "title": "AI agents (MCP)",
+    "intro": "Let AI agents on this computer (Claude, Cursor and others) run the station: playback, playlists, the schedule, automation, streaming and more. They can only connect from this computer, and only with the token.",
+    "warn": "An agent can do everything you can: play, stop, edit playlists, start and stop the stream. Turn it on only for agents you trust.",
+    "enable": "MCP server on",
+    "running": "Running at {{url}}",
+    "off": "Off",
+    "port": "Port",
+    "token": "Token",
+    "show": "Show",
+    "hide": "Hide",
+    "copy": "Copy",
+    "copied": "Copied",
+    "newToken": "New token",
+    "newTokenConfirm": "Agents set up with the current token will stop working until you give them the new one. Continue?",
+    "httpTitle": "Agents that take an address (Claude Code, Cursor…)",
+    "stdioTitle": "Agents that launch a program (Claude Desktop…)",
+    "stdioHelp": "Add this to the agent's MCP settings. RIARS must be open, with the server on."
   }
 }
