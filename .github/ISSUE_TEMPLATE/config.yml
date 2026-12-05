@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Preguntas y experiencias · Questions and stories
+    url: https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/discussions
+    about: Dudas de uso, ideas y cómo lo usa tu emisora · Usage questions, ideas and how your station uses it
+  - name: Manual
+    url: https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/
+    about: Manual de usuario en español e inglés · User manual in Spanish and English
