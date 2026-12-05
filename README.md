@@ -1,3 +1,5 @@
+<img src="website/img/logo-256.png" alt="Logo de RIARS" width="110" align="right">
+
 # RIARS — Renou Integral Automation Radio Solution
 
 [![Última versión](https://img.shields.io/github/v/release/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-?label=versi%C3%B3n)](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest)
