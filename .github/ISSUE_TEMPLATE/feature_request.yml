@@ -1,0 +1,21 @@
+name: Propuesta · Feature request
+description: Algo que tu emisora necesita · Something your station needs
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Qué necesitas · What you need
+      description: Cuéntalo desde el día a día de la emisora, no desde la solución · Describe it from the station's daily work, not the solution
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: Cómo lo resuelves hoy · How you handle it today
+      description: Con RIARS u otro programa · With RIARS or another program
+  - type: textarea
+    id: idea
+    attributes:
+      label: Cómo te lo imaginas · How you picture it
+      description: Opcional · Optional

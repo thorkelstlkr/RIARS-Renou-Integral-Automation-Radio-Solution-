@@ -1,10 +1,44 @@
 # RIARS — Renou Integral Automation Radio Solution
 
+[![Última versión](https://img.shields.io/github/v/release/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-?label=versi%C3%B3n)](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest)
+[![CI](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/actions/workflows/ci.yml/badge.svg)](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Automatización de radio completa, de la parrilla al transmisor. Gratis, open source y multiplataforma: lleva una emisora entera las 24 horas, emite por Internet y por FM con RDS, y si quieres, un asistente de IA puede manejarla contigo.
 
-Web: https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/
+**[Descargar](#descargar)** · **[Web](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/)** · **[Manual](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/)** · **[In English](#in-english)**
+
+![La ventana principal de RIARS: lo que suena, lo siguiente, la lista en antena, la biblioteca, el vúmetro y el estado de la automatización](website/img/screens/playlist-es-1600.jpg)
+
+## In English
+
+RIARS is free, open-source (MIT) radio automation that runs a whole station 24/7, from the schedule to the transmitter:
+
+- **Long-term automation**: format clocks, a weekly grid with date exceptions, and category rules that fill the playlist days or weeks ahead
+- **Ads**: advertisers, campaigns, dayparts, max per hour, sponsorships and proof-of-play reports
+- **Live**: microphone with automatic ducking, cart walls, automatic, assisted and manual modes
+- **Sound**: EBU R128 normalization, crossfades, silence detector, intro and outro detection
+- **Broadcast**: Icecast streaming, RDS (PS, RadioText, RT+) to external encoders, and a built-in FM stereo encoder that generates the full MPX signal with RDS on a 192 kHz sound card
+- **Control**: REST + WebSocket API, a web panel and an MCP server for AI agents such as Claude
+- **Platforms**: desktop app for Windows, macOS and Linux; headless server for Raspberry Pi and Linux servers
+
+[Download the latest release](#descargar) and read the [English manual](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/). Issues and discussions in English or Spanish are welcome.
+
+## Descargar
+
+Instaladores de la [última versión](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest):
+
+| Sistema | Descarga |
+|---------|----------|
+| **Windows** 10/11 (x64) | [RIARS-windows-x64-setup.exe](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-windows-x64-setup.exe) |
+| **macOS** (Intel y Apple Silicon) | [RIARS-macos-universal.dmg](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-macos-universal.dmg) |
+| **Linux** (x86_64), cualquier distribución | [RIARS-linux-x86_64.AppImage](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-linux-x86_64.AppImage) |
+| **Linux** Debian, Ubuntu, Mint | [RIARS-linux-amd64.deb](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-linux-amd64.deb) |
+| **Servidor sin pantalla**, Raspberry Pi 64 bits | [riars-server-linux-arm64.tar.gz](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-arm64.tar.gz) |
+| **Servidor sin pantalla**, Raspberry Pi 32 bits | [riars-server-linux-armv7.tar.gz](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-armv7.tar.gz) |
+| **Servidor sin pantalla**, Linux x86_64 | [riars-server-linux-x86_64.tar.gz](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-x86_64.tar.gz) |
+
+El AppImage se abre sin instalar: dale permiso de ejecución (`chmod +x`) y haz doble clic.
 
 ## Funcionalidades
 
@@ -30,7 +64,7 @@ Web: https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Soluti
 | **Linux** x86_64 / ARM | Desktop + Headless | GUI / Terminal |
 | **Windows** x86_64 | Desktop | GUI |
 | **macOS** Intel + Apple Silicon | Desktop | GUI |
-| **Raspberry Pi** (aarch64) | Headless | Terminal + API |
+| **Raspberry Pi** (aarch64 y armv7) | Headless | Terminal + API |
 | **Android** | App movil (planeada, aun sin empezar) | GUI |
 
 ## Arquitectura
@@ -71,7 +105,7 @@ Junto a `riars-core` hay tres crates con la parte de red: `riars-stream` (emisio
 | Desktop (Android planeado) | Tauri v2 |
 | Interfaz | React 19 + TypeScript + Vite |
 
-## Inicio rapido
+## Compilar desde el código
 
 ### Desktop (Linux / Windows / macOS)
 
@@ -156,6 +190,10 @@ RIARS esta diseñado para que agentes de IA puedan gestionar una emisora de radi
 - **Buscar en la biblioteca** — Encontrar canciones por genero, BPM, artista, duracion
 
 Los agentes se conectan via el servidor MCP (para Claude y compatibles) o via la API REST (para cualquier agente HTTP).
+
+## Participar
+
+¿Llevas una emisora y lo has probado? Cuéntalo en [Discussions](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/discussions). Los fallos y las peticiones van en [Issues](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/issues), y la guía para colaborar con código está en [CONTRIBUTING.md](CONTRIBUTING.md). Se puede escribir en español o en inglés.
 
 ## Licencia
 

@@ -1,0 +1,53 @@
+name: Fallo · Bug report
+description: Algo no funciona como debería · Something does not work as it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por avisar. Puedes escribir en español o en inglés.
+        Thanks for reporting. You can write in Spanish or English.
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué ha pasado · What happened
+      description: Qué esperabas y qué ha ocurrido · What you expected and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo · Steps to reproduce
+      placeholder: |
+        1. …
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de RIARS · RIARS version
+      description: Aparece abajo a la derecha de la ventana · Shown at the bottom right of the window
+      placeholder: v0.5.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Sistema · Platform
+      options:
+        - Windows
+        - macOS
+        - Linux (AppImage)
+        - Linux (.deb)
+        - Servidor sin pantalla · Headless server (Raspberry Pi)
+        - Servidor sin pantalla · Headless server (Linux x86_64)
+        - Compilado desde el código · Built from source
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Registro o capturas · Logs or screenshots
+      description: Opcional · Optional
+      render: text
