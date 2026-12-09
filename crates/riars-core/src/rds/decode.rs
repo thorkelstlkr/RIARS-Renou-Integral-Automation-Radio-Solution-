@@ -118,8 +118,8 @@ impl Decoded {
     pub fn rt_text(&self) -> Option<String> {
         let end = self.rt.iter().position(|b| *b == Some(0x0D)).unwrap_or(self.rt.len());
         let mut text = String::with_capacity(end);
-        for i in 0..end {
-            text.push(char::from(self.rt[i]?));
+        for byte in &self.rt[..end] {
+            text.push(char::from((*byte)?));
         }
         Some(text)
     }
