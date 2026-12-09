@@ -46,6 +46,7 @@
 <h2 id="arrancarlo">Arrancarlo</h2>
 <pre><code>riars-server --api-token MI_TOKEN --scan /home/pi/musica --bind 0.0.0.0</code></pre>
 <p>Sin <code>--bind</code>, el servidor solo acepta conexiones del propio equipo. Para usar el <a href="web-panel.html">panel web</a> desde el móvil u otro ordenador, pon <code>--bind 0.0.0.0</code>.</p>
+<p>Para pararlo, pulsa Ctrl+C o, en Linux y macOS, envíale SIGTERM (es lo que hacen <code>systemctl stop</code> y <code>docker stop</code>): da a las peticiones abiertas hasta 3 segundos para terminar, guarda la sesión y sale.</p>
 <h2 id="opciones">Opciones</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Opción</th><th>Para qué</th><th>Por defecto</th></tr></thead>

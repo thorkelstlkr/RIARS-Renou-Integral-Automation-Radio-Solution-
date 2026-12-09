@@ -20,6 +20,8 @@ riars-server --port 3100 --api-token MY_SECRET_TOKEN --bind 0.0.0.0
 
 Then open `http://YOUR-SERVER:3100/` in a browser and enter the token. Without `--bind`, the server only accepts connections from the same machine; `--bind 0.0.0.0` opens it to the network. If you do not give a token, RIARS generates one the first time and saves it in `riars_api_token`, next to the database.
 
+To stop it, press Ctrl+C or, on Linux and macOS, send it SIGTERM (as `systemctl stop` and `docker stop` do): it gives open requests up to 3 seconds to finish, saves the session and exits.
+
 ## Flags
 
 | Flag | Default | Purpose |

@@ -261,6 +261,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         riars_api::serve(state, addr, &cli.cors_origins, cli.remote_profile).await?;
+        // The session is saved. Exit now rather than wait for blocking work still running
+        // (a library scan, a metadata lookup): that would stretch the stop past its grace.
+        std::process::exit(0);
     }
 
     Ok(())

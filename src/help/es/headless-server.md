@@ -18,6 +18,8 @@ riars-server --api-token MI_TOKEN --scan /home/pi/musica --bind 0.0.0.0
 
 Sin `--bind`, el servidor solo acepta conexiones del propio equipo. Para usar el [panel web](topic:web-panel) desde el móvil u otro ordenador, pon `--bind 0.0.0.0`.
 
+Para pararlo, pulsa Ctrl+C o, en Linux y macOS, envíale SIGTERM (es lo que hacen `systemctl stop` y `docker stop`): da a las peticiones abiertas hasta 3 segundos para terminar, guarda la sesión y sale.
+
 ## Opciones
 
 | Opción | Para qué | Por defecto |

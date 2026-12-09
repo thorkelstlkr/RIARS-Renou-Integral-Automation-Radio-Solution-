@@ -52,15 +52,16 @@ Internet ──HTTPS──> Caddy ──> contenedor riarscast
 - **RIARSCast es el único punto de entrada.** Los `riars-server` escuchan solo en 127.0.0.1, con un token aleatorio por emisora que el navegador nunca ve. RIARSCast comprueba la sesión y el permiso del usuario y reenvía la petición a la API de esa emisora (`/api/stations/{slug}/v1/...` → `http://127.0.0.1:311xx/api/v1/...`), con una lista cerrada de rutas permitidas por rol. El WebSocket de eventos (`/api/stations/{slug}/ws/events`) se autentica con la cookie de sesión; la conexión con `riars-server` la abre RIARSCast con el token.
 - **Supervisor** (fase 1a, apartado 8.1). RIARSCast arranca, vigila y reinicia los `riars-server`, y los para al borrar o desactivar una emisora:
   - reinicia lo que se cae tras 1, 2, 4 y 8 segundos; con 5 fallos en 10 minutos deja la emisora parada y lo anota en el registro (el aviso en el panel llega con el panel);
-  - para con SIGTERM y espera (`--stop-grace`, 10 s) antes de matar. `riars-server` aún no atiende SIGTERM: termina en el acto y lo que salva la sesión es su guardado periódico. Atender SIGTERM (guardar la sesión y cerrar el servidor HTTP con orden) es un cambio de RIARS de la fase 1b;
+  - para con SIGTERM y espera (`--stop-grace`, 10 s) antes de matar. Desde la fase 1b, `riars-server` atiende SIGTERM y Ctrl+C: deja terminar las peticiones abiertas (3 s como mucho, porque los WebSocket no terminan solos), guarda la sesión y sale;
   - puertos del rango 31100–31999, el más bajo libre, guardados en `riarscast.db`, nunca dos iguales;
   - límites en la fase 1: número máximo de emisoras, rotación del registro (`riars-server.log` pasa a `.log.1` por encima de 10 MB, al arrancar la emisora) y cuota de disco, que llega con las subidas (fase 1g). Memoria y CPU por emisora se deciden con el aislamiento (apartado 6): un límite para todo el contenedor no protege a unas emisoras de otras;
   - borrar una emisora quita su registro pero conserva su carpeta; volver a crear el mismo slug reutiliza esa carpeta, su token y su base de datos.
-  - El supervisor corre en el mismo proceso que el panel. En Linux las emisoras mueren con él (`PR_SET_PDEATHSIG`), así no quedan procesos sin vigilar; a cambio, reiniciar o actualizar RIARSCast reinicia todas las emisoras (unos segundos de silencio). Apartado 9, punto 7.
-- **Icecast compartido**, con un punto de montaje por emisora. Cómo se le dan las credenciales está abierto hasta la prueba con la que empieza la fase 1b (apartado 9, punto 2):
-  - **A. Autenticación por URL** en un montaje por defecto: Icecast pregunta a RIARSCast, por la red interna y con un secreto compartido, si una fuente vale. No hay que reescribir `icecast.xml` ni recargarlo al crear emisoras, y los DJ de la fase 3 usan el mismo camino.
-  - **B. Montajes en `icecast.xml`** con usuario y contraseña de fuente propios, la contraseña global aleatoria y sin uso, y recarga al crear o borrar emisoras. Entre contenedores, RIARSCast no puede mandar SIGHUP a Icecast sin el socket de Docker, que no se le da nunca: haría falta un espacio de procesos compartido o la recarga por el admin de Icecast.
-  - Si ninguna sirve sin cortar las fuentes conectadas, se pasa a un Icecast por emisora.
+  - El supervisor corre en el mismo proceso que el panel. En Linux las emisoras reciben SIGTERM cuando él muere (`PR_SET_PDEATHSIG`) y se paran con orden, así no quedan procesos sin vigilar; a cambio, reiniciar o actualizar RIARSCast reinicia todas las emisoras (unos segundos de silencio). Apartado 9, punto 7.
+- **Icecast compartido**, con un punto de montaje por emisora y las credenciales de fuente por **autenticación por URL** (decidido con la prueba de la fase 1b, apartado 9, punto 2):
+  - `icecast.xml` tiene un solo montaje por defecto (`<mount type="default">`) con `stream_auth`: cuando una fuente conecta, Icecast pregunta a RIARSCast por la red interna, con un secreto en la URL, y RIARSCast responde con la cabecera `icecast-auth-user: 1` solo si el usuario y la contraseña son los de ese montaje. La configuración no cambia al crear o borrar emisoras, así que no hay que recargar Icecast, y los DJ de la fase 2 usan el mismo camino.
+  - La contraseña de fuente global es aleatoria, no sale de RIARSCast y no sirve: con el montaje por defecto, Icecast también la pasa por la autenticación.
+  - Resultado de la prueba (Icecast 2.5.0 de Ubuntu, dos fuentes): cada emisora entra con su contraseña; se rechazan la contraseña incorrecta, la global y la de una emisora en el montaje de otra.
+  - La alternativa, un montaje por emisora en `icecast.xml` y recargar con SIGHUP, también recargó sin cortar fuentes ni oyentes (60 s), pero dejaba entrar la contraseña global en cualquier montaje no declarado y obligaba a mandar señales a otro contenedor. Se descarta.
   - Icecast es un punto único de fallo para todas las emisoras: el contenedor se reinicia solo y RIARSCast vuelve a conectar las emisoras.
 - **La configuración del stream la fija RIARSCast.** Servidor, puerto, montaje, usuario y contraseña no los puede elegir ningún usuario: las rutas `/stream/*` que cambian algo no están en la lista del reenvío, y es RIARSCast quien llama a `POST /api/v1/stream/start` con sus datos. Además cada `riars-server` arranca con `--stream-host` (el de `riarscast run --stream-host`, por defecto `127.0.0.1:8000`; Docker pasa `icecast:8000`), así que ni con un fallo del reenvío puede emitir a otro servidor.
 - **El admin de Icecast no es de solo lectura**: la misma contraseña permite cortar fuentes. RIARSCast la usa solo para leer `/admin/stats`, por la red interna.
@@ -116,7 +117,8 @@ Lista hecha a partir de las funciones que AzuraCast anuncia; se revisará contra
 |---|---|---|
 | Varias emisoras por servidor | 1 | Un `riars-server` por emisora (hecho en la fase 1a) |
 | Usuarios, contraseñas y sesiones | 1 | Apartado 6 |
-| Roles globales y por emisora | 1 | Administrador; por emisora: gestor y solo lectura. El rol de DJ llega con los DJ (fase 2), y gestor se divide en director y programador cuando haga falta; con una sola función de autorización, añadir un rol es barato |
+| Roles globales y por emisora, con permisos granulares | 1 | Apartado 6, "Permisos". De serie: administrador global y, por emisora, gestor y solo lectura; el rol de DJ llega con los DJ (fase 2) |
+| Roles personalizados | 2 | El administrador crea roles marcando permisos (por ejemplo, "fin de semana: reproducción y cartas") |
 | Autenticación en dos pasos (TOTP) | 1 | Apartado 6 |
 | Icecast incluido y configurado | 1 | Compartido, un montaje por emisora |
 | Oyentes actuales por emisora en el panel | 1 | Leídos de `/admin/stats` |
@@ -156,7 +158,11 @@ Lo mínimo para dar por buena cada fase. Nada de esto es opcional. Los valores c
 
 **Permisos**
 - Cada petición pasa por una sola función de autorización: usuario, emisora y acción. Lo que no está en la lista, se rechaza.
-- La lista es una tabla de rutas (método y ruta) por rol, escrita en la especificación de la fase 1d, con reglas para los cuerpos que llevan rutas o direcciones (carpetas de la biblioteca, cartas, stream, RDS).
+- Permisos granulares; los roles son solo grupos de permisos con nombre. La tabla del reenvío asigna a cada ruta (método y ruta) un permiso, no un rol, y se escribe en la especificación de la fase 1d, con reglas para los cuerpos que llevan rutas o direcciones (carpetas de la biblioteca, cartas, stream, RDS).
+- Permisos de emisora (lista inicial; la 1d la cierra): ver la emisora, controlar la reproducción, editar listas, gestionar la biblioteca, subir música, automatización (relojes, parrilla, categorías), eventos programados, publicidad e informes, cartas, RDS, directo como DJ y gestionar los usuarios de la emisora.
+- Cada usuario tiene un rol por emisora (puede ser gestor en una y DJ en otra). No hay permisos sueltos por usuario: si alguien necesita algo distinto, se le crea un rol, así siempre se sabe quién puede hacer qué.
+- Lo que afecta al servidor nunca va en un rol de emisora: crear o borrar emisoras, usuarios globales, la configuración del stream e Icecast y los registros del sistema son solo del administrador global.
+- Los roles de serie (gestor, solo lectura y, en la fase 2, DJ) son grupos fijos; los roles personalizados llegan en la fase 2 sin cambiar la función de autorización.
 - Un usuario sin permiso en una emisora no puede saber si existe (404, no 403).
 
 **Aislamiento**
@@ -203,7 +209,7 @@ El punto 4 necesita código nuevo en RIARS, y no es poco: hoy `riars-stream` sol
 | Fase | Contenido | Toca RIARS |
 |---|---|---|
 | 1a | Registro de emisoras y supervisor, por línea de órdenes (hecha) | Sí, poco: `--remote-profile` en riars-server (hecho) |
-| 1b–1g | Icecast, usuarios, sesiones, roles, TOTP, reenvío a la API, panel mínimo, Docker + Caddy (apartado 8.2) | Sí, poco: SIGTERM ordenado en riars-server |
+| 1b–1g | Icecast, usuarios, sesiones, roles, TOTP, reenvío a la API, panel mínimo, Docker + Caddy (apartado 8.2) | Sí, poco: SIGTERM ordenado en riars-server (hecho en la 1b) |
 | 1g | Subida de música desde el navegador, con cuota por emisora | No |
 | 2 | DJ remotos básicos, importar de AzuraCast, auditoría consultable, copias, claves de API | Lista de destinos RDS en riars-server |
 | 3 | Directo dentro de RIARS, horario de DJ, web pública, widgets, historial de oyentes | Sí: entrada de directo en riars-stream |
@@ -231,9 +237,9 @@ Cada subfase empieza con una especificación que nombra los archivos, las firmas
 
 | Subfase | Contenido | La especificación fija |
 |---|---|---|
-| 1b | Prueba de Icecast (A o B del apartado 3, con dos fuentes conectadas durante 60 s) y su configuración; SIGTERM ordenado en `riars-server` | Versión e imagen de Icecast, volumen y permisos de su configuración, credenciales de fuente (dónde se generan, longitud, rotación), cuándo llama RIARSCast a `stream/start` y con qué datos |
+| 1b | Prueba de Icecast y SIGTERM ordenado en `riars-server` (hechos); generar `icecast.xml` y las credenciales de fuente | Versión e imagen de Icecast (la prueba usó 2.5.0), volumen y permisos de su configuración, credenciales de fuente (dónde se generan, longitud, rotación), la ruta de autenticación y su secreto, cuándo llama RIARSCast a `stream/start` y con qué datos |
 | 1c | Usuarios, Argon2, sesiones, TOTP, `create-admin` y `reset-totp`; esquema 2 de `riarscast.db` con su migración | Tiempos de sesión, límites de intentos, parámetros de Argon2 y TOTP, lista de contraseñas comunes |
-| 1d | Autorización y reenvío a la API, WebSocket incluido | La tabla de rutas por rol y las acciones propias del panel (usuarios, emisoras, roles); la prueba de la CI que clasifica todas las rutas |
+| 1d | Autorización y reenvío a la API, WebSocket incluido | La lista cerrada de permisos, la tabla de rutas por permiso, los permisos de los roles de serie, las acciones propias del panel (usuarios, emisoras, roles) y la prueba de la CI que clasifica todas las rutas |
 | 1e | Panel web (`riarscast-web/`) y servidor HTTP de RIARSCast | La API propia (rutas, cuerpos, errores), las pantallas, dónde escucha y cómo sirve el panel |
 | 1f | Imagen Docker, docker-compose y Caddyfile; un usuario del sistema por emisora | Dirección fija de Caddy, rutas que reenvía, límites por emisora |
 | 1g | Subida de música | Tamaño máximo, cuota, formatos, el proceso aparte que comprueba el archivo (apartado 6, "Subidas") |
@@ -245,7 +251,7 @@ Pruebas que no pueden faltar: un usuario sin permiso recibe 404 en una emisora q
 Aprobadas el 09-12-2026. Tras la revisión del mismo día: subida de música en la fase 1, solo Docker como formato oficial, dos roles por emisora en la fase 1, DJ básicos en la fase 2 e importación desde AzuraCast.
 
 1. Base de datos de RIARSCast: SQLite propia, `riarscast.db`, aparte de las de emisora. **Hecho.**
-2. Icecast: uno compartido, con las credenciales por URL (A) o por `icecast.xml` (B) según la prueba de la fase 1b; si ninguna sirve sin cortar fuentes, uno por emisora (más aislamiento y sin punto único de fallo, pero más puertos y más memoria). **Abierto hasta la prueba.**
+2. Icecast: uno compartido, con las credenciales de fuente por autenticación por URL (apartado 3). **Decidido con la prueba del 09-12-2026.**
 3. Panel: React nuevo en `riarscast-web/`, que reutiliza estilos y traducciones de `src/` pero no sus componentes: estos llaman a Tauri directamente, y adaptarlos cambiaría la app de escritorio. El panel de `riars-api` es para una sola emisora y sin usuarios, y no se amplía.
 4. Idiomas: los mismos seis de RIARS desde la fase 1.
 5. Licencia: la misma que RIARS.
