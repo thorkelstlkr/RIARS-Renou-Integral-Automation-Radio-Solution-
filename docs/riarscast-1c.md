@@ -92,11 +92,11 @@ CREATE TABLE sessions (                   -- la llena la 1e; aquí solo se borra
 
 ## Archivos y firmas
 
-Todos los tiempos son segundos Unix en `i64`, y las funciones los reciben como parámetro para poder probarlas. Los pasos TOTP son `u64` dentro de `totp.rs` y se guardan como `i64`. Los errores son `Result<_, String>`, como en el resto del crate.
+Todos los tiempos son segundos Unix en `i64`, y las funciones los reciben como parámetro para poder probarlas. Dentro de `totp.rs`, tiempos y pasos son `u64`; se guardan como `i64`. Los errores son `Result<_, String>`, como en el resto del crate.
 
-`accounts/password.rs`: `hash(&str) -> Result<String>`, `verify(&str, phc) -> bool`, `dummy_verify(&str)` (verifica contra un PHC fijo creado una vez, para la 1e) y `check_policy(username, password) -> Result<()>`. `normalize(&str) -> String` aplica NFC, y lo llaman quienes usan las otras funciones.
+`accounts/password.rs`: `hash(&str) -> Result<String>`, `verify(&str, phc) -> bool`, `dummy_verify(&str)` (exactamente una verificación contra un PHC fijo, con sal fija, para la 1e), `warm_up()` (lo crea por adelantado) y `check_policy(username, password) -> Result<()>`. `normalize(&str) -> String` aplica NFC, y lo llaman quienes usan las otras funciones.
 
-`accounts/totp.rs`: `new_secret() -> Result<String>`, `code_at(secret, step) -> Option<u32>` (`None` si el secreto no es Base32), `check(secret, code, now_secs, last_step) -> Option<u64>` y `uri(username, secret) -> String`.
+`accounts/totp.rs`: `new_secret() -> Result<String>`, `code_at(secret, step) -> Option<u32>` (`None` si el secreto no es Base32), `check(secret, code, now_secs: u64, last_step: u64) -> Option<u64>` y `uri(username, secret) -> String`.
 
 `accounts/recovery.rs`: `new_codes() -> Result<Vec<String>>`, `normalize(&str) -> Option<String>` y `hash_code(&str) -> String`.
 
@@ -119,7 +119,7 @@ impl Store {
     pub fn use_recovery_code(&self, user_id: i64, code_hash: &str) -> Result<bool, String>; // atómico
 }
 ```
-`store.rs`: la migración descrita arriba, `0600` en Unix y `pub(crate) fn now_secs()`.
+`store.rs`: la migración descrita arriba, `0600` en Unix (también `-wal`, `-shm` y `-journal`, y solo si el esquema se acepta) y `pub fn now_secs() -> Result<i64, String>`, que usa también la consola.
 
 ## Órdenes de consola
 
@@ -131,7 +131,7 @@ riarscast reset-totp <usuario>
 
 **Entrada.**
 - Las preguntas van a la salida de errores. A la salida estándar solo van los datos para el usuario: `secret: <BASE32>`, `uri: <otpauth://…>` y los códigos de recuperación, uno por línea. Se vacía la salida antes de leer el código.
-- Si la entrada es un terminal (`IsTerminal`), las contraseñas se leen con `rpassword`, sin eco, y se puede repetir 3 veces.
+- Si la entrada es un terminal (`IsTerminal`), las contraseñas se leen con `rpassword`, sin eco, y cada pregunta (contraseña y código) admite 3 intentos en total.
 - Si no lo es, se lee una línea por pregunta, sin el fin de línea, y no hay segundo intento. El fin de la entrada da "Unexpected end of input".
 
 **Orden de las preguntas y comprobaciones.**
@@ -151,7 +151,7 @@ Si algo falla (contraseñas distintas, política, código incorrecto), la orden 
 - usuario creado;
 - contraseña cambiada;
 - TOTP restablecido;
-- código de recuperación usado, con un aviso si quedan 2 o menos;
+- código de recuperación usado, con un aviso si quedan 2 o menos (este suceso lleva el identificador numérico del usuario, que es lo que recibe `use_recovery_code`);
 - inicios de sesión correctos y fallidos (1e).
 
 Nunca se registran contraseñas, secretos, códigos ni cadenas PHC.
