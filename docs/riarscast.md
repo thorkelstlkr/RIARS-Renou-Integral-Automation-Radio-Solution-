@@ -1,6 +1,6 @@
 # RIARSCast: panel de emisoras para servidores (diseño)
 
-Estado: **aprobado** (09-12-2026) con las decisiones del apartado 9, y revisado con ElephantGoldfish el mismo día. Implementado: perfil remoto de `riars-server` y fase 1a (registro de emisoras y supervisor, con línea de órdenes, apartado 8.1). Falta del resto de la fase 1: usuarios, panel web, reenvío a la API, Icecast y Docker (apartado 8.2).
+Estado: **aprobado** (09-12-2026) con las decisiones del apartado 9, y revisado con ElephantGoldfish el mismo día. Implementado: perfil remoto de `riars-server` y fase 1a (registro de emisoras y supervisor, con línea de órdenes, apartado 8.1). Falta del resto de la fase 1: Icecast, usuarios, reenvío a la API, panel web, Docker y subida de música (apartado 8.2).
 
 ## 1. Objetivo
 
@@ -28,11 +28,12 @@ Sale en las mismas versiones que RIARS. La CI compila y prueba RIARSCast junto c
 
 | | Soporte |
 |---|---|
-| Linux x86_64 y arm64 (VPS, servidores ARM, Raspberry Pi) | **Oficial**: imagen Docker y paquete `.deb` con servicio systemd |
+| Linux x86_64 y arm64 (VPS, servidores ARM, Raspberry Pi) | **Oficial**: imagen Docker |
+| Paquete `.deb` con servicio systemd | Más adelante, si hay demanda; necesitará su propio apartado de arquitectura (Icecast, TLS y límites sin Docker) |
 | Windows y macOS con Docker Desktop | Funciona con la misma imagen; se documenta, sin soporte propio |
 | `riarscast` nativo en Windows y macOS | Solo para desarrollo: compila y funciona, pero avisa al arrancar de que no es para producción |
 
-Motivo: casi todo el mercado de VPS es Linux, y lo que da seguridad a RIARSCast (permisos `0600`, usuarios del sistema, señales, emisoras que mueren con el supervisor, systemd) es de Linux. Repetirlo en Windows (Job Objects, ACL, servicio de Windows) costaría trabajo y pruebas en cada función para muy pocos usuarios; las radios pequeñas con Windows ya tienen la app de escritorio. El código sigue compilando en Windows, así que la puerta queda abierta si un día hay demanda real.
+Motivo: casi todo el mercado de VPS es Linux, y lo que da seguridad a RIARSCast (permisos `0600`, usuarios del sistema, señales, emisoras que mueren con el supervisor, systemd) es de Linux. Repetirlo en Windows (Job Objects, ACL, servicio de Windows) costaría trabajo y pruebas en cada función para muy pocos usuarios; las radios pequeñas con Windows ya tienen la app de escritorio. Un solo formato oficial al principio (revisión del 09-12-2026): todo el apartado 3 da por hecho Docker, y un `.deb` duplicaría la instalación y las pruebas. El código sigue compilando en Windows, así que la puerta queda abierta si un día hay demanda real.
 
 ## 3. Arquitectura
 
@@ -53,7 +54,7 @@ Internet ──HTTPS──> Caddy ──> contenedor riarscast
   - reinicia lo que se cae tras 1, 2, 4 y 8 segundos; con 5 fallos en 10 minutos deja la emisora parada y lo anota en el registro (el aviso en el panel llega con el panel);
   - para con SIGTERM y espera (`--stop-grace`, 10 s) antes de matar. `riars-server` aún no atiende SIGTERM: termina en el acto y lo que salva la sesión es su guardado periódico. Atender SIGTERM (guardar la sesión y cerrar el servidor HTTP con orden) es un cambio de RIARS de la fase 1b;
   - puertos del rango 31100–31999, el más bajo libre, guardados en `riarscast.db`, nunca dos iguales;
-  - límites en la fase 1: número máximo de emisoras y rotación del registro (`riars-server.log` pasa a `.log.1` por encima de 10 MB, al arrancar la emisora). La cuota de disco llega con las subidas (fase 2). Memoria y CPU por emisora se deciden con el aislamiento (apartado 6): un límite para todo el contenedor no protege a unas emisoras de otras;
+  - límites en la fase 1: número máximo de emisoras, rotación del registro (`riars-server.log` pasa a `.log.1` por encima de 10 MB, al arrancar la emisora) y cuota de disco, que llega con las subidas (fase 1g). Memoria y CPU por emisora se deciden con el aislamiento (apartado 6): un límite para todo el contenedor no protege a unas emisoras de otras;
   - borrar una emisora quita su registro pero conserva su carpeta; volver a crear el mismo slug reutiliza esa carpeta, su token y su base de datos.
   - El supervisor corre en el mismo proceso que el panel. En Linux las emisoras mueren con él (`PR_SET_PDEATHSIG`), así no quedan procesos sin vigilar; a cambio, reiniciar o actualizar RIARSCast reinicia todas las emisoras (unos segundos de silencio). Apartado 9, punto 7.
 - **Icecast compartido**, con un punto de montaje por emisora. Cómo se le dan las credenciales está abierto hasta la prueba con la que empieza la fase 1b (apartado 9, punto 2):
@@ -115,16 +116,18 @@ Lista hecha a partir de las funciones que AzuraCast anuncia; se revisará contra
 |---|---|---|
 | Varias emisoras por servidor | 1 | Un `riars-server` por emisora (hecho en la fase 1a) |
 | Usuarios, contraseñas y sesiones | 1 | Apartado 6 |
-| Roles globales y por emisora | 1 | Administrador; por emisora: director, programador, DJ, solo lectura |
+| Roles globales y por emisora | 1 | Administrador; por emisora: gestor y solo lectura. El rol de DJ llega con los DJ (fase 2), y gestor se divide en director y programador cuando haga falta; con una sola función de autorización, añadir un rol es barato |
 | Autenticación en dos pasos (TOTP) | 1 | Apartado 6 |
 | Icecast incluido y configurado | 1 | Compartido, un montaje por emisora |
 | Oyentes actuales por emisora en el panel | 1 | Leídos de `/admin/stats` |
 | Instalación con Docker y HTTPS | 1 | docker-compose con Caddy |
-| Subir música desde el navegador | 2 | Apartado 6, "Subidas". En la fase 1 la música la copia el administrador en `media/` y lanza `/library/rescan` |
+| Subir música desde el navegador | 1 | Apartado 6, "Subidas". Es lo primero que hace quien viene de AzuraCast |
+| Importar una emisora de AzuraCast | 2 | Música, listas de reproducción y ajustes básicos de la emisora y su montaje; la música entra por la misma vía que las subidas y `/library/rescan` |
 | Registro de auditoría consultable | 2 | Quién hizo qué y cuándo; en la fase 1 solo en el registro del proceso |
 | Copias de seguridad | 2 | Configuración y bases de datos; la música aparte |
 | Claves de API por usuario | 2 | Con los permisos de su dueño, revocables |
-| DJ remotos (BUTT, Mixxx…) | 3 | Apartado 7 |
+| DJ remotos básicos (BUTT, Mixxx…) | 2 | Apartado 7: Icecast pasa a los oyentes al montaje del DJ y los devuelve al acabar; sin cambios en RIARS |
+| Directo dentro de RIARS (fundido, automatización que se aparta) | 3 | Apartado 7 |
 | Horario de DJ y grabación de sus directos | 3 | |
 | Web pública por emisora | 3 | Reproductor, sonando ahora, historial, programación |
 | Widgets para incrustar y API pública de "sonando ahora" | 3 | Solo lectura, con límite de peticiones |
@@ -185,21 +188,25 @@ Lo mínimo para dar por buena cada fase. Nada de esto es opcional. Los valores c
 
 ## 7. DJ remotos
 
+En dos pasos. **Fase 2, básicos:** el montaje de la emisora tiene como sustituto (`fallback-override` de Icecast) el montaje de directo; cuando un DJ conecta, Icecast pasa a él a los oyentes y los devuelve a la emisora al desconectarse. Solo hacen falta los puntos 1 a 3. La emisora sigue sonando por debajo sin saberlo, así que el registro de emisiones no ve al DJ. La prueba de que Icecast cambia sin cortar a los oyentes se hace antes de empezar la fase 2. **Fase 3, completos:** el punto 4.
+
+
 1. Cada DJ tiene usuario y contraseña de fuente propios, distintos de los del panel.
 2. El DJ conecta su programa (BUTT, Mixxx, etc.) al montaje de directo de la emisora en Icecast (`/<slug>-live`), por TLS.
 3. Icecast pregunta a RIARSCast si la fuente es válida (autenticación por URL de Icecast, por la red interna y con un secreto compartido). RIARSCast comprueba la contraseña, el permiso y, si se configura, el horario del DJ.
 4. El `riars-server` de la emisora recibe esa señal como entrada de directo: la automatización se aparta con un fundido y vuelve cuando el DJ se desconecta. El título del stream pasa a ser el del DJ.
 
-El punto 4 necesita código nuevo en RIARS, y no es poco: hoy `riars-stream` solo envía audio a Icecast. Hay que escribir un lector que se conecte al montaje de directo como un oyente, decodifique el audio y lo entregue a riars-core por un búfer `rtrb`, como el micrófono, absorbiendo cortes y diferencias de reloj. Va en `riars-stream`, porque riars-core no puede tener dependencias de red. Antes se evaluará si basta con el `fallback-mount` de Icecast para casos simples. Es la parte más delicada (tiempo real y concurrencia) y se diseñará en un documento aparte antes de la fase 3.
+El punto 4 necesita código nuevo en RIARS, y no es poco: hoy `riars-stream` solo envía audio a Icecast. Hay que escribir un lector que se conecte al montaje de directo como un oyente, decodifique el audio y lo entregue a riars-core por un búfer `rtrb`, como el micrófono, absorbiendo cortes y diferencias de reloj. Va en `riars-stream`, porque riars-core no puede tener dependencias de red. Es la parte más delicada (tiempo real y concurrencia) y se diseñará en un documento aparte antes de la fase 3.
 
 ## 8. Fases
 
 | Fase | Contenido | Toca RIARS |
 |---|---|---|
 | 1a | Registro de emisoras y supervisor, por línea de órdenes (hecha) | Sí, poco: `--remote-profile` en riars-server (hecho) |
-| 1b–1f | Icecast, usuarios, sesiones, roles, TOTP, reenvío a la API, panel mínimo, Docker + Caddy (apartado 8.2) | Sí, poco: SIGTERM ordenado en riars-server |
-| 2 | Subida de música, auditoría consultable, copias, claves de API | Lista de destinos RDS en riars-server |
-| 3 | DJ remotos, horario de DJ, web pública, widgets, historial de oyentes | Sí: entrada de directo en riars-stream |
+| 1b–1g | Icecast, usuarios, sesiones, roles, TOTP, reenvío a la API, panel mínimo, Docker + Caddy (apartado 8.2) | Sí, poco: SIGTERM ordenado en riars-server |
+| 1g | Subida de música desde el navegador, con cuota por emisora | No |
+| 2 | DJ remotos básicos, importar de AzuraCast, auditoría consultable, copias, claves de API | Lista de destinos RDS en riars-server |
+| 3 | Directo dentro de RIARS, horario de DJ, web pública, widgets, historial de oyentes | Sí: entrada de directo en riars-stream |
 | 4 | Peticiones, webhooks, Web DJ, MCP por emisora | Sí: cola de peticiones en riars-core, MCP por HTTP en riars-server |
 | 5 | Varios montajes, HLS, podcasts, relays | Por ver |
 
@@ -229,12 +236,13 @@ Cada subfase empieza con una especificación que nombra los archivos, las firmas
 | 1d | Autorización y reenvío a la API, WebSocket incluido | La tabla de rutas por rol y las acciones propias del panel (usuarios, emisoras, roles); la prueba de la CI que clasifica todas las rutas |
 | 1e | Panel web (`riarscast-web/`) y servidor HTTP de RIARSCast | La API propia (rutas, cuerpos, errores), las pantallas, dónde escucha y cómo sirve el panel |
 | 1f | Imagen Docker, docker-compose y Caddyfile; un usuario del sistema por emisora | Dirección fija de Caddy, rutas que reenvía, límites por emisora |
+| 1g | Subida de música | Tamaño máximo, cuota, formatos, el proceso aparte que comprueba el archivo (apartado 6, "Subidas") |
 
 Pruebas que no pueden faltar: un usuario sin permiso recibe 404 en una emisora que existe; una ruta fuera de la lista da 404; `stream/start` desde el navegador no llega a la emisora; `X-Forwarded-For` de un origen que no es Caddy se ignora; un administrador sin TOTP no llega a ninguna API; una emisora no puede leer la carpeta de otra.
 
 ## 9. Decisiones
 
-Aprobadas el 09-12-2026.
+Aprobadas el 09-12-2026. Tras la revisión del mismo día: subida de música en la fase 1, solo Docker como formato oficial, dos roles por emisora en la fase 1, DJ básicos en la fase 2 e importación desde AzuraCast.
 
 1. Base de datos de RIARSCast: SQLite propia, `riarscast.db`, aparte de las de emisora. **Hecho.**
 2. Icecast: uno compartido, con las credenciales por URL (A) o por `icecast.xml` (B) según la prueba de la fase 1b; si ninguna sirve sin cortar fuentes, uno por emisora (más aislamiento y sin punto único de fallo, pero más puertos y más memoria). **Abierto hasta la prueba.**
