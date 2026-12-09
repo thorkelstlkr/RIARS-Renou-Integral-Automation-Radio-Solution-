@@ -76,7 +76,7 @@ pub fn resume(engine: &Mutex<AudioEngine>, state: &SessionState) -> Result<(), S
         engine.restore(state);
         engine.playlist().current_index
     };
-    let has_items = lock()?.playlist().len() > 0;
+    let has_items = !lock()?.playlist().is_empty();
     if !state.playing || !has_items {
         return Ok(());
     }
@@ -169,7 +169,7 @@ mod tests {
         state.save(&path).unwrap();
         let loaded_state = SessionState::load(&path).unwrap().unwrap();
         assert_eq!(loaded_state.position_ms, 12345);
-        assert_eq!(loaded_state.playing, true);
+        assert!(loaded_state.playing);
         assert_eq!(loaded_state.volume, Some(0.5));
         std::fs::remove_file(&path).unwrap();
     }

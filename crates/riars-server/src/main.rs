@@ -128,10 +128,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         AudioEngine::new()
     }
-    .expect(&t("engine_init_failed"));
+    .unwrap_or_else(|_| panic!("{}", t("engine_init_failed")));
     log::info!("Audio output: {}", engine.output_device().unwrap_or("none"));
     let stream = engine.take_stream_tap().map(riars_stream::StreamService::new);
-    let mut library = MediaLibrary::open(&cli.db_path).expect(&t("library_init_failed"));
+    let mut library = MediaLibrary::open(&cli.db_path).unwrap_or_else(|_| panic!("{}", t("library_init_failed")));
     // The schedule lives next to the library database.
     let schedule_path = std::path::Path::new(&cli.db_path).with_file_name("riars_schedule.json");
     let scheduler = Scheduler::load(&schedule_path).unwrap_or_else(|e| {
@@ -240,8 +240,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 move |path| {
                     let state = lookup_state.upgrade()?;
                     let library = state.library.lock().ok()?;
-                    let loudness = library.loudness_by_path(path).ok().flatten();
-                    loudness
+                    
+                    library.loudness_by_path(path).ok().flatten()
                 },
             ));
         }

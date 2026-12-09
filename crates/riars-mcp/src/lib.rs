@@ -19,6 +19,9 @@ use tools::handle_tool_call;
 
 /// Everything the tools act on. Shared (`Arc`), so a host that has its own state, like
 /// the desktop app, hands the tools the very same engine, library and services.
+/// Called with the tool name after a tool ran.
+pub type OnChange = Arc<dyn Fn(&str) + Send + Sync>;
+
 pub struct McpState {
     pub engine: Arc<Mutex<AudioEngine>>,
     pub library: Arc<Mutex<MediaLibrary>>,
@@ -36,7 +39,7 @@ pub struct McpState {
     #[cfg(not(test))]
     pub analysis: Arc<riars_core::analysis::BatchAnalyzer>,
     /// Called with the tool name after a tool ran, so a host with a window can refresh it.
-    pub on_change: Option<Arc<dyn Fn(&str) + Send + Sync>>,
+    pub on_change: Option<OnChange>,
 }
 
 impl McpState {

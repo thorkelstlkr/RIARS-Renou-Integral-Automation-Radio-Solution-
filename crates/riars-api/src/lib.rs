@@ -286,19 +286,6 @@ async fn run_automation(state: &Arc<AppState>) {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::constant_time_eq;
-
-    #[test]
-    fn token_comparison() {
-        assert!(constant_time_eq(b"abc123", b"abc123"));
-        assert!(!constant_time_eq(b"abc123", b"abc124"));
-        assert!(!constant_time_eq(b"abc", b"abc123"));
-        assert!(!constant_time_eq(b"", b"abc"));
-    }
-}
-
 /// Scheduled events, on a blocking thread because an action may decode a track.
 fn run_scheduler(state: &AppState) {
     let mut stream = |command| stream_command(state.stream.as_ref(), command);
@@ -335,5 +322,18 @@ async fn save_session(state: &Arc<AppState>) {
             }
         })
         .await;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::constant_time_eq;
+
+    #[test]
+    fn token_comparison() {
+        assert!(constant_time_eq(b"abc123", b"abc123"));
+        assert!(!constant_time_eq(b"abc123", b"abc124"));
+        assert!(!constant_time_eq(b"abc", b"abc123"));
+        assert!(!constant_time_eq(b"", b"abc"));
     }
 }

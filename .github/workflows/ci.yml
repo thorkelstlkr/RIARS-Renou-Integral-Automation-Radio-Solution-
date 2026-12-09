@@ -24,10 +24,13 @@ jobs:
       - name: System libraries (ALSA for cpal)
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
       - uses: Swatinem/rust-cache@v2
       # The desktop app needs WebKitGTK on Linux; everything else is tested here.
       # There is no sound card on the runner: the engine uses its internal clock.
       - run: cargo test --workspace --exclude riars-desktop
+      - run: cargo clippy --workspace --exclude riars-desktop --all-targets -- -D warnings
       - run: cargo build --release -p riars-server
 
   frontend:

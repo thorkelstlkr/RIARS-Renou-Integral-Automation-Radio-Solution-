@@ -1411,9 +1411,7 @@ mod tests {
         assert!(lib.list_grid_rules().unwrap().is_empty());
 
         assert_eq!(lib.automation_config().unwrap(), AutomationConfig::default());
-        let mut config = AutomationConfig::default();
-        config.enabled = true;
-        config.min_items_ahead = 7;
+        let config = AutomationConfig { enabled: true, min_items_ahead: 7, ..AutomationConfig::default() };
         lib.save_automation_config(&config).unwrap();
         assert_eq!(lib.automation_config().unwrap(), config);
         assert!(lib.kv_get("config").unwrap().is_some());
