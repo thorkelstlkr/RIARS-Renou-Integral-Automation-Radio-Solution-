@@ -2,7 +2,8 @@
 //!
 //! Once a second it reads the list of stations and makes the processes match it:
 //! starts what is missing, stops what was disabled or removed, restarts what changed
-//! (port or language) and what died. A station that dies too often is left stopped
+//! (port or language) and what died. Once a new process answers, it starts its stream
+//! (`stream.rs`). A station that dies too often is left stopped
 //! until `riarscast station enable` asks for it again, so a broken one cannot spin
 //! the CPU.
 //!
@@ -25,6 +26,10 @@ pub const MAX_FAILURES: usize = 5;
 pub const FAILURE_WINDOW: Duration = Duration::from_secs(10 * 60);
 /// The longest wait before a restart.
 pub const MAX_BACKOFF: Duration = Duration::from_secs(60);
+/// When to first ask a new riars-server to stream, how often to retry, and when to warn.
+const STREAM_FIRST_TRY: Duration = Duration::from_secs(1);
+const STREAM_RETRY: Duration = Duration::from_secs(3);
+const STREAM_WARN_AFTER: Duration = Duration::from_secs(30);
 /// A log longer than this is moved to `.log.1` when the station starts.
 const LOG_LIMIT: u64 = 10 * 1024 * 1024;
 
@@ -75,6 +80,11 @@ struct Slot {
     child: Option<Child>,
     next_start: Instant,
     restarts: Restarts,
+    /// When the running process started, whether RIARSCast has started its stream,
+    /// and when to try that again.
+    started_at: Instant,
+    stream_started: bool,
+    next_stream_try: Instant,
 }
 
 /// Count a failure: wait before the next start, or give up and say so.
@@ -162,10 +172,16 @@ fn reconcile(config: &Config, stations: &[Station], slots: &mut HashMap<String, 
             child: None,
             next_start: now,
             restarts: Restarts::default(),
+            started_at: now,
+            stream_started: false,
+            next_stream_try: now,
         });
         if let Some(child) = slot.child.as_mut() {
             match child.try_wait() {
-                Ok(None) => continue,
+                Ok(None) => {
+                    start_stream(config, station, slot, now);
+                    continue;
+                }
                 Ok(Some(status)) => log::warn!("Station {}: riars-server ended ({status})", station.slug),
                 Err(e) => {
                     // Do not lose track of a process that may still run: stop it first.
@@ -185,10 +201,41 @@ fn reconcile(config: &Config, stations: &[Station], slots: &mut HashMap<String, 
             Ok(child) => {
                 log::info!("Station {}: started on 127.0.0.1:{} (pid {})", station.slug, station.port, child.id());
                 slot.child = Some(child);
+                slot.started_at = now;
+                slot.stream_started = false;
+                slot.next_stream_try = now + STREAM_FIRST_TRY;
             }
             Err(e) => {
                 log::error!("Station {}: {e}", station.slug);
                 record_failure(slot, &station.slug, now);
+            }
+        }
+    }
+}
+
+/// Once a new riars-server answers, start its stream to the shared Icecast. Until then,
+/// try again every few seconds; say so once if it takes long.
+fn start_stream(config: &Config, station: &Station, slot: &mut Slot, now: Instant) {
+    if slot.stream_started || now < slot.next_stream_try {
+        return;
+    }
+    let result = (|| {
+        let dir = config.data.station(&station.slug)?;
+        let body = crate::stream::start_body(station, &config.stream_host, &dir.source_password()?)?;
+        crate::stream::post_start(station.port, &dir.token()?, &body)
+    })();
+    match result {
+        Ok(()) => {
+            slot.stream_started = true;
+            log::info!("Station {}: streaming to {}{}", station.slug, config.stream_host, station.mount());
+        }
+        Err(e) => {
+            slot.next_stream_try = now + STREAM_RETRY;
+            let waited = now.duration_since(slot.started_at);
+            if waited >= STREAM_WARN_AFTER && waited < STREAM_WARN_AFTER + STREAM_RETRY {
+                log::warn!("Station {}: cannot start its stream yet ({e}); still trying", station.slug);
+            } else {
+                log::debug!("Station {}: stream not started yet: {e}", station.slug);
             }
         }
     }
