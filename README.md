@@ -23,6 +23,7 @@ RIARS is free, open-source (MIT) radio automation that runs a whole station 24/7
 - **Broadcast**: Icecast streaming, RDS (PS, RadioText, RT+) to external encoders, and a built-in FM stereo encoder that generates the full MPX signal with RDS on a 192 kHz sound card
 - **Control**: REST + WebSocket API, a web panel and an MCP server for AI agents such as Claude
 - **Platforms**: desktop app for Windows, macOS and Linux; headless server for Raspberry Pi and Linux servers
+- **In development**: RIARSCast, many stations on one Linux streaming server with users, a web panel and remote DJs, as an alternative to AzuraCast (plan in Spanish: [docs/riarscast.md](docs/riarscast.md))
 
 [Download the latest release](#descargar) and read the [English manual](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/). Issues and discussions in English or Spanish are welcome.
 
@@ -68,6 +69,8 @@ El AppImage se abre sin instalar: dale permiso de ejecución (`chmod +x`) y haz 
 | **macOS** Intel + Apple Silicon | Desktop | GUI |
 | **Raspberry Pi** (aarch64 y armv7) | Headless | Terminal + API |
 | **Android** | App movil (planeada, aun sin empezar) | GUI |
+
+**RIARSCast** (en desarrollo): varias emisoras en un mismo servidor Linux con Icecast, con usuarios, panel web y DJ remotos, como alternativa a AzuraCast. Aún no se puede instalar; el plan está en [docs/riarscast.md](docs/riarscast.md).
 
 ## Arquitectura
 
@@ -177,6 +180,7 @@ crates/
   riars-api/                        API REST + WebSocket (axum) y panel web
   riars-mcp/                        Servidor MCP para agentes IA
   riars-server/                     Binario headless (Raspberry Pi, servidores)
+  riarscast/                        Varias emisoras en un servidor (en desarrollo)
 src-tauri/                          App Tauri (desktop; Android planeado)
 src/                                Frontend React/TypeScript
 ```
