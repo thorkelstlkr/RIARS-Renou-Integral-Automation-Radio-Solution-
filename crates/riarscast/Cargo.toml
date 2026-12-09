@@ -16,6 +16,10 @@ uuid = { workspace = true }
 tokio = { workspace = true }
 log = { workspace = true }
 env_logger = { workspace = true }
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "form"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

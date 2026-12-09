@@ -3373,12 +3373,14 @@ dependencies = [
 name = "riarscast"
 version = "0.5.0"
 dependencies = [
+ "axum",
  "clap",
  "env_logger",
  "libc",
  "log",
  "rusqlite",
  "tokio",
+ "tower",
  "uuid",
 ]
 

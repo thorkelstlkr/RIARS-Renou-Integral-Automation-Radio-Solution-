@@ -4,6 +4,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use clap::{Parser, Subcommand};
+use riarscast::icecast::{self, Secrets};
 use riarscast::paths::DataDir;
 use riarscast::station::NewStation;
 use riarscast::store::Store;
@@ -36,6 +37,36 @@ enum Command {
         /// Seconds a station has to stop by itself before it is killed
         #[arg(long, default_value_t = 10)]
         stop_grace: u64,
+        /// Where Icecast checks source passwords (its stream_auth URL points here);
+        /// in Docker, an address on the internal network only
+        #[arg(long, default_value = "127.0.0.1:31090")]
+        auth_listen: String,
+    },
+    /// Write icecast.xml for the shared Icecast (owner-only file; edits are lost)
+    IcecastConfig {
+        /// The file to write
+        #[arg(long)]
+        out: PathBuf,
+        /// Public host name of the server
+        #[arg(long, default_value = "localhost")]
+        hostname: String,
+        /// Address Icecast listens on
+        #[arg(long, default_value = "127.0.0.1")]
+        bind: String,
+        #[arg(long, default_value_t = 8000)]
+        port: u16,
+        /// How Icecast reaches `riarscast run --auth-listen`
+        #[arg(long, default_value = "http://127.0.0.1:31090")]
+        auth_base: String,
+        #[arg(long, default_value_t = 1000)]
+        max_listeners: u32,
+        #[arg(long, default_value_t = 100)]
+        max_sources: u32,
+        /// Icecast's own files (web/ and admin/)
+        #[arg(long, default_value = "/usr/share/icecast2")]
+        share_dir: String,
+        #[arg(long, default_value = "/var/log/icecast2")]
+        log_dir: String,
     },
 }
 
@@ -76,7 +107,33 @@ fn run(cli: Cli) -> Result<(), String> {
     let data = DataDir::open(&cli.data_dir)?;
     match cli.command {
         Command::Station(command) => station(&data, command),
-        Command::Run { riars_server, stream_host, stop_grace } => {
+        Command::IcecastConfig {
+            out,
+            hostname,
+            bind,
+            port,
+            auth_base,
+            max_listeners,
+            max_sources,
+            share_dir,
+            log_dir,
+        } => {
+            let secrets = Secrets::load_or_create(&data)?;
+            let options = icecast::Options {
+                hostname,
+                bind_address: bind,
+                port,
+                auth_base,
+                max_listeners,
+                max_sources,
+                share_dir,
+                log_dir,
+            };
+            icecast::write_config(&out, &icecast::render(&options, &secrets)?)?;
+            println!("Wrote {}", out.display());
+            Ok(())
+        }
+        Command::Run { riars_server, stream_host, stop_grace, auth_listen } => {
             if !cfg!(target_os = "linux") {
                 log::warn!(
                     "RIARSCast is supported on Linux only (docs/riarscast.md). Here it is for development: \
@@ -107,7 +164,8 @@ fn run(cli: Cli) -> Result<(), String> {
                 stream_host,
                 stop_grace: Duration::from_secs(stop_grace),
             };
-            let result = serve(config);
+            let secret = Secrets::load_or_create(&config.data)?.auth_secret;
+            let result = serve(config, &auth_listen, secret);
             drop(lock);
             result
         }
@@ -119,7 +177,9 @@ fn station(data: &DataDir, command: StationCommand) -> Result<(), String> {
     match command {
         StationCommand::Add { slug, name, lang, max_stations } => {
             let station = store.add(&NewStation { slug, name, lang }, max_stations)?;
-            data.station(&station.slug)?.create()?;
+            let dir = data.station(&station.slug)?;
+            dir.create()?;
+            dir.source_password()?;
             println!("Added {} on 127.0.0.1:{}, Icecast mount {}", station.slug, station.port, station.mount());
         }
         StationCommand::List => {
@@ -155,28 +215,47 @@ fn default_riars_server() -> Result<PathBuf, String> {
     Ok(exe.with_file_name(name))
 }
 
-/// The supervisor on its own thread; this one waits for Ctrl+C or SIGTERM.
-fn serve(config: supervisor::Config) -> Result<(), String> {
+/// The supervisor on its own thread; this one serves Icecast's auth route and waits
+/// for Ctrl+C or SIGTERM.
+fn serve(config: supervisor::Config, auth_listen: &str, secret: String) -> Result<(), String> {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| format!("Cannot start: {e}"))?;
+    // Bound before any station starts, so a busy port stops RIARSCast at once.
+    let listener = runtime
+        .block_on(tokio::net::TcpListener::bind(auth_listen))
+        .map_err(|e| format!("Cannot listen on {auth_listen} for Icecast: {e}"))?;
+    log::info!("Icecast source checks on {auth_listen}");
+    let auth_stop = Arc::new(tokio::sync::Notify::new());
+    let auth_signal = Arc::clone(&auth_stop);
+    let auth_data = config.data.clone();
+    let auth = runtime.spawn(async move {
+        if let Err(e) = riarscast::auth::serve(listener, auth_data, secret, async move { auth_signal.notified().await }).await {
+            log::error!("Icecast source checks stopped: {e}");
+        }
+    });
     let shutdown = Arc::new(AtomicBool::new(false));
     let flag = Arc::clone(&shutdown);
     let worker = std::thread::Builder::new()
         .name("riarscast-supervisor".into())
         .spawn(move || supervisor::run(&config, &flag))
         .map_err(|e| format!("Cannot start the supervisor: {e}"))?;
-    let runtime = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .map_err(|e| format!("Cannot start: {e}"))?;
     runtime.block_on(async {
         let mut done = tokio::task::spawn_blocking(move || worker.join());
-        tokio::select! {
+        let joined = tokio::select! {
             _ = stop_signal() => {
                 log::info!("Stopping");
                 shutdown.store(true, Ordering::SeqCst);
                 done.await
             }
             joined = &mut done => joined,
-        }
+        };
+        // After the stations: they keep their Icecast connection until they stop.
+        auth_stop.notify_one();
+        // An idle keep-alive connection from Icecast must not hold up the exit.
+        let _ = tokio::time::timeout(Duration::from_secs(2), auth).await;
+        joined
     })
     .map_err(|e| format!("The supervisor failed: {e}"))?
     .map_err(|_| "The supervisor panicked".to_string())?

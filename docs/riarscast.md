@@ -1,6 +1,6 @@
 # RIARSCast: panel de emisoras para servidores (diseño)
 
-Estado: **aprobado** (09-12-2026) con las decisiones del apartado 9, y revisado con ElephantGoldfish el mismo día. Implementado: perfil remoto de `riars-server` y fase 1a (registro de emisoras y supervisor, con línea de órdenes, apartado 8.1). Falta del resto de la fase 1: Icecast, usuarios, reenvío a la API, panel web, Docker y subida de música (apartado 8.2).
+Estado: **aprobado** (09-12-2026) con las decisiones del apartado 9, y revisado con ElephantGoldfish el mismo día. Implementado: perfil remoto de `riars-server` y fase 1a (registro de emisoras y supervisor, con línea de órdenes, apartado 8.1) y casi toda la 1b (`icecast.xml` y autenticación de fuentes). Falta del resto de la fase 1: arrancar el stream de cada emisora, usuarios, reenvío a la API, panel web, Docker y subida de música (apartado 8.2).
 
 ## 1. Objetivo
 
@@ -231,13 +231,28 @@ riarscast run [--riars-server <ruta>] [--stream-host 127.0.0.1:8000] [--stop-gra
 - `--max-stations` es hoy una opción de cada `station add`; con el panel pasa a ser un ajuste guardado.
 - Fuera de Linux, `run` avisa de que es solo para desarrollo.
 
+Hecho en la fase 1b:
+
+```
+riarscast icecast-config --out icecast.xml [--hostname localhost] [--bind 127.0.0.1] [--port 8000]
+    [--auth-base http://127.0.0.1:31090] [--max-listeners 1000] [--max-sources 100]
+    [--share-dir /usr/share/icecast2] [--log-dir /var/log/icecast2]
+riarscast run ... [--auth-listen 127.0.0.1:31090]
+```
+
+- `icecast-config` escribe `icecast.xml` solo para su dueño. Las contraseñas de Icecast (admin, fuente global, relé) y el secreto de la ruta de autenticación están en `<datos>/icecast_secrets`, también solo para su dueño, y se generan la primera vez con 64 caracteres hexadecimales.
+- Cada emisora tiene su contraseña de fuente en `icecast_source_password`, creada al añadirla. El usuario de fuente es el slug.
+- `run` atiende en `--auth-listen` la ruta `/icecast/auth/<secreto>`. Acepta solo el montaje `/<slug>.mp3` de una emisora activa, con su usuario y su contraseña, y también las peticiones de administración de ese montaje (la actualización de títulos de `riars-stream`). Compara sin atajos, no escribe contraseñas en el registro y rechaza cuerpos de más de 4 KiB. En Docker escuchará solo en la red interna.
+- La CI prueba todo con un Icecast real en Linux (`.github/scripts/riarscast-icecast.sh`).
+- Falta en la 1b: que RIARSCast llame a `stream/start` de cada emisora con sus datos, y la orden para cambiar la contraseña de fuente.
+
 ### 8.2 Resto de la fase 1
 
 Cada subfase empieza con una especificación que nombra los archivos, las firmas, las dependencias nuevas y las pruebas, y deja el proyecto compilando y probado.
 
 | Subfase | Contenido | La especificación fija |
 |---|---|---|
-| 1b | Prueba de Icecast y SIGTERM ordenado en `riars-server` (hechos); generar `icecast.xml` y las credenciales de fuente | Versión e imagen de Icecast (la prueba usó 2.5.0), volumen y permisos de su configuración, credenciales de fuente (dónde se generan, longitud, rotación), la ruta de autenticación y su secreto, cuándo llama RIARSCast a `stream/start` y con qué datos |
+| 1b | Prueba de Icecast, SIGTERM ordenado en `riars-server`, `icecast.xml` y la ruta de autenticación (hechos, apartado 8.1); que RIARSCast arranque el stream de cada emisora | Versión e imagen de Icecast (la prueba usó 2.5.0), volumen y permisos de su configuración, credenciales de fuente (dónde se generan, longitud, rotación), la ruta de autenticación y su secreto, cuándo llama RIARSCast a `stream/start` y con qué datos |
 | 1c | Usuarios, Argon2, sesiones, TOTP, `create-admin` y `reset-totp`; esquema 2 de `riarscast.db` con su migración | Tiempos de sesión, límites de intentos, parámetros de Argon2 y TOTP, lista de contraseñas comunes |
 | 1d | Autorización y reenvío a la API, WebSocket incluido | La lista cerrada de permisos, la tabla de rutas por permiso, los permisos de los roles de serie, las acciones propias del panel (usuarios, emisoras, roles) y la prueba de la CI que clasifica todas las rutas |
 | 1e | Panel web (`riarscast-web/`) y servidor HTTP de RIARSCast | La API propia (rutas, cuerpos, errores), las pantallas, dónde escucha y cómo sirve el panel |
