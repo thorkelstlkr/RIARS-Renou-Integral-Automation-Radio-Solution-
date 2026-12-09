@@ -89,6 +89,8 @@ struct Inner {
     status: Mutex<RdsStatus>,
     /// Where the settings are saved; `None` keeps them in memory (tests).
     path: Option<PathBuf>,
+    /// A remote server: network outputs only, no FM stereo encoder. Fixed at start.
+    remote: bool,
 }
 
 /// Owns the RDS thread. Update it from the control loops; set it from any thread.
@@ -104,12 +106,27 @@ fn unix(time: SystemTime) -> u64 {
 impl RdsService {
     /// Start with the settings saved at `path` (defaults when there are none).
     pub fn new(path: Option<PathBuf>) -> Self {
-        let config = path.as_deref().map_or_else(RdsConfig::default, |p| {
+        Self::start(path, false)
+    }
+
+    /// For a remote server (`riars-server --remote-profile`): only TCP and UDP outputs
+    /// may be on and the FM stereo encoder stays off, for the life of the service. Saved
+    /// settings that use more are switched off before the worker starts, so nothing local
+    /// is ever opened; the file is rewritten only when a client saves new settings.
+    pub fn new_remote(path: Option<PathBuf>) -> Self {
+        Self::start(path, true)
+    }
+
+    fn start(path: Option<PathBuf>, remote: bool) -> Self {
+        let mut config = path.as_deref().map_or_else(RdsConfig::default, |p| {
             rds::load(p).unwrap_or_else(|e| {
                 log::warn!("{e}; RDS starts with default settings");
                 RdsConfig::default()
             })
         });
+        if remote && config.restrict_to_remote() {
+            log::warn!("RDS: serial, file and FM encoder outputs are off on a remote server");
+        }
         if config.enabled {
             log::info!("RDS: {} outputs", config.outputs.iter().filter(|o| o.enabled).count());
         }
@@ -136,6 +153,7 @@ impl RdsService {
             wake: Condvar::new(),
             status: Mutex::new(status),
             path,
+            remote,
         });
         let worker = Arc::clone(&inner);
         let thread = std::thread::Builder::new()
@@ -153,6 +171,9 @@ impl RdsService {
     /// Check, save and apply new settings.
     pub fn set_config(&self, config: RdsConfig) -> Result<(), String> {
         config.validate()?;
+        if self.inner.remote {
+            config.validate_remote()?;
+        }
         if let Some(path) = &self.inner.path {
             rds::save(&config, path)?;
         }
@@ -195,16 +216,25 @@ impl RdsService {
     }
 
     /// Hand over the copy of the on-air audio for the FM stereo encoder (from
-    /// `AudioEngine::take_mpx_tap`). A new tap replaces the old one.
+    /// `AudioEngine::take_mpx_tap`). A new tap replaces the old one. A remote service
+    /// drops it: it has no FM stereo encoder.
     pub fn set_mpx_tap(&self, tap: StreamTap) {
+        if self.inner.remote {
+            log::warn!("RDS: no FM stereo encoder on a remote server; the audio copy is dropped");
+            return;
+        }
         let mut shared = self.lock();
         shared.mpx_in_rate = Some(tap.sample_rate);
         shared.mpx_tap = Some(tap);
         self.wake(shared);
     }
 
-    /// The sound cards that can play the MPX: they must run at four times the on-air rate.
+    /// The sound cards that can play the MPX: they must run at four times the on-air
+    /// rate. None on a remote server.
     pub fn mpx_devices(&self) -> Vec<String> {
+        if self.inner.remote {
+            return Vec::new();
+        }
         let rate = self.lock().mpx_in_rate.unwrap_or(48_000) * 4;
         riars_core::audio::mpx::devices_supporting(rate)
     }
@@ -414,6 +444,50 @@ mod tests {
             }
         }
         got
+    }
+
+    #[test]
+    fn a_remote_server_refuses_serial_file_and_mpx() {
+        let uecp = || RdsProtocol::Uecp { site: 0, encoder: 0 };
+        // Saved by a studio PC: a serial encoder and the FM encoder, both on.
+        let saved_path = std::env::temp_dir().join(format!("riars-rds-remote-{}.json", std::process::id()));
+        let mut studio = config(RdsTransport::Serial { port: "COM3".into(), baud: 9600 }, uecp());
+        studio.mpx.enabled = true;
+        rds::save(&studio, &saved_path).unwrap();
+
+        // Switched off before the worker starts, so the port is never opened; kept in the list.
+        let service = RdsService::new_remote(Some(saved_path.clone()));
+        let now = service.config();
+        assert_eq!(now.outputs.len(), 1);
+        assert!(!now.outputs[0].enabled);
+        assert!(!now.mpx.enabled);
+        assert!(service.mpx_devices().is_empty());
+        // The file keeps the studio settings until a client saves new ones.
+        assert_eq!(rds::load(&saved_path).unwrap(), studio);
+
+        let file_path = std::env::temp_dir().join("riars-rds-remote.txt").to_string_lossy().into_owned();
+        let file = config(
+            RdsTransport::File { path: file_path },
+            RdsProtocol::Ascii { template: DEFAULT_ASCII_TEMPLATE.into(), charset: RdsCharset::Utf8 },
+        );
+        file.validate().unwrap();
+        assert!(service.set_config(file).unwrap_err().contains("TCP or UDP"));
+        let mut serial = studio.clone();
+        serial.mpx.enabled = false;
+        assert!(service.set_config(serial).unwrap_err().contains("TCP or UDP"));
+        assert!(service.set_config(studio).unwrap_err().contains("FM stereo encoder"));
+
+        // Network outputs are fine, next to the old serial one switched off.
+        let mut tcp = now.clone();
+        tcp.outputs.push(RdsOutput {
+            name: "Encoder 2".into(),
+            enabled: true,
+            transport: RdsTransport::Tcp { host: "127.0.0.1".into(), port: 9 },
+            protocol: uecp(),
+        });
+        service.set_config(tcp.clone()).unwrap();
+        assert_eq!(rds::load(&saved_path).unwrap(), tcp);
+        let _ = std::fs::remove_file(saved_path);
     }
 
     #[test]
