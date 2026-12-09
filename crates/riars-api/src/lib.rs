@@ -180,23 +180,88 @@ pub async fn serve(
         );
     }
     log::info!("RIARS API server listening on {addr}");
-    tokio::spawn(auto_advance(Arc::clone(&state)));
+    let control_stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let control = tokio::spawn(auto_advance(Arc::clone(&state), Arc::clone(&control_stop)));
     let scheduler_state = Arc::clone(&state);
     std::thread::Builder::new()
         .name("riars-scheduler".into())
         .spawn(move || run_scheduler(&scheduler_state))?;
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    axum::serve(listener, app).await?;
-    Ok(())
+    let stopping = Arc::new(tokio::sync::Notify::new());
+    let signal = Arc::clone(&stopping);
+    let server = axum::serve(listener, app).with_graceful_shutdown(async move {
+        shutdown_signal().await;
+        log::info!("Stopping: finishing open requests and saving the session");
+        signal.notify_one();
+    });
+    // A long request must not hold the stop forever: give open requests a little time.
+    // (Requests still running after that may change the engine; the save below takes
+    // the state as it is then.)
+    let result = tokio::select! {
+        result = server => result,
+        _ = async {
+            stopping.notified().await;
+            tokio::time::sleep(SHUTDOWN_GRACE).await;
+        } => {
+            log::warn!("Requests still open after {} s; stopping anyway", SHUTDOWN_GRACE.as_secs());
+            Ok(())
+        }
+    };
+    // The control loop saves the session too: stop it first, so the save below is the last.
+    control_stop.store(true, std::sync::atomic::Ordering::SeqCst);
+    if tokio::time::timeout(SHUTDOWN_GRACE, control).await.is_err() {
+        log::warn!("The control loop did not stop in {} s", SHUTDOWN_GRACE.as_secs());
+    }
+    match state.session.lock() {
+        Ok(mut saver) => saver.force_next(),
+        Err(_) => log::warn!("Session saver lock poisoned; the last save may be skipped"),
+    }
+    save_session(&state).await;
+    log::info!("Session saved; stopped");
+    result.map_err(Into::into)
+}
+
+/// How long open connections may take to finish once a stop was asked for.
+const SHUTDOWN_GRACE: std::time::Duration = std::time::Duration::from_secs(3);
+
+/// Ctrl+C, or SIGTERM on Unix (sent by RIARSCast, systemd and `docker stop`).
+async fn shutdown_signal() {
+    let ctrl_c = async {
+        if let Err(e) = tokio::signal::ctrl_c().await {
+            log::warn!("Cannot listen for Ctrl+C: {e}");
+            std::future::pending::<()>().await;
+        }
+    };
+    #[cfg(unix)]
+    let terminate = async {
+        match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+            Ok(mut term) => {
+                term.recv().await;
+            }
+            Err(e) => {
+                log::warn!("Cannot listen for SIGTERM: {e}");
+                std::future::pending::<()>().await;
+            }
+        }
+    };
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+    tokio::select! {
+        _ = ctrl_c => {}
+        _ = terminate => {}
+    }
 }
 
 /// Move to the next playlist item when the current track ends. The desktop app does this
 /// from its UI polling; the headless server needs its own loop.
-async fn auto_advance(state: Arc<AppState>) {
+async fn auto_advance(state: Arc<AppState>, stop: Arc<std::sync::atomic::AtomicBool>) {
     let mut tick = tokio::time::interval(tokio::time::Duration::from_millis(250));
     let mut last_title = String::new();
     loop {
         tick.tick().await;
+        if stop.load(std::sync::atomic::Ordering::SeqCst) {
+            return;
+        }
         // A step stuck this long stalls playback: say which one, to find out why.
         let watch = Watchdog::new();
         save_session(&state).await;

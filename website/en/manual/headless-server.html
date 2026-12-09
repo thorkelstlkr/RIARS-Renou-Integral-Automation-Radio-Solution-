@@ -47,6 +47,7 @@
 <p>From a terminal:</p>
 <pre><code>riars-server --port 3100 --api-token MY_SECRET_TOKEN --bind 0.0.0.0</code></pre>
 <p>Then open <code>http://YOUR-SERVER:3100/</code> in a browser and enter the token. Without <code>--bind</code>, the server only accepts connections from the same machine; <code>--bind 0.0.0.0</code> opens it to the network. If you do not give a token, RIARS generates one the first time and saves it in <code>riars_api_token</code>, next to the database.</p>
+<p>To stop it, press Ctrl+C or, on Linux and macOS, send it SIGTERM (as <code>systemctl stop</code> and <code>docker stop</code> do): it gives open requests up to 3 seconds to finish, saves the session and exits.</p>
 <h2 id="flags">Flags</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Flag</th><th>Default</th><th>Purpose</th></tr></thead>
