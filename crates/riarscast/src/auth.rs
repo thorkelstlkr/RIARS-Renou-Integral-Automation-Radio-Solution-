@@ -76,7 +76,7 @@ async fn handle(
     .await;
     match decision {
         Ok(Ok(Ok(slug))) => {
-            log::info!("Icecast auth: source for {slug} accepted ({ip})");
+            log::info!("Icecast auth: source for {slug} accepted ({ip:?})");
             let mut response = StatusCode::OK.into_response();
             response
                 .headers_mut()
@@ -85,7 +85,7 @@ async fn handle(
         }
         Ok(Ok(Err((mount, why)))) => {
             // The mount comes from the network: show it escaped, never the password.
-            log::warn!("Icecast auth: source for {mount:?} refused ({ip}): {why}");
+            log::warn!("Icecast auth: source for {mount:?} refused ({ip:?}): {why}");
             StatusCode::OK.into_response()
         }
         Ok(Err(e)) => {
@@ -147,7 +147,8 @@ fn metadata_mount(uri: &str) -> Option<String> {
     let mut found = None;
     for pair in query.split('&') {
         let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
-        if percent_decode(key)? == "mount" {
+        // A key that does not decode is not `mount`, for Icecast either.
+        if percent_decode(key).as_deref() == Some("mount") {
             if found.is_some() {
                 return None;
             }
@@ -325,6 +326,7 @@ mod tests {
         let uri = "/admin/metadata?mount=%2Fradio-a.mp3&mode=updinfo&song=A+B";
         assert_eq!(check(&f, &title(uri, "radio-a", &f.pass_a)), Ok("radio-a".into()));
         assert_eq!(check(&f, &title("/admin/metadata?mode=updinfo&mount=/radio-a.mp3", "radio-a", &f.pass_a)), Ok("radio-a".into()));
+        assert_eq!(check(&f, &title("/admin/metadata?mount=/radio-a.mp3&%FF=x&song=a", "radio-a", &f.pass_a)), Ok("radio-a".into()));
         assert!(check(&f, &title(uri, "radio-b", &f.pass_b)).is_err());
         assert!(check(&f, &title(uri, "radio-a", &f.pass_b)).is_err());
         for bad in [
@@ -335,6 +337,7 @@ mod tests {
             "/admin/killsource?mount=/radio-a.mp3",
             "/admin/metadata.json?mount=/radio-a.mp3",
             "/admin/metadata?mount=%2",
+            "/admin/metadata?mount=/radio-a.mp3&mount=%2Fradio-b.mp3",
             "/admin/metadata?mount=%+2Fradio-a.mp3",
             "/radio-a.mp3",
         ] {

@@ -204,7 +204,8 @@ pub fn render(options: &Options, secrets: &Secrets) -> Result<String, String> {
     xml.push_str("  <logging>\n");
     xml.push_str("    <accesslog>access.log</accesslog>\n");
     xml.push_str("    <errorlog>error.log</errorlog>\n");
-    xml.push_str("    <loglevel>3</loglevel>\n");
+    // 2 = warnings: at 3 Icecast logs the auth URL, secret included, on every check.
+    xml.push_str("    <loglevel>2</loglevel>\n");
     xml.push_str("    <logsize>10000</logsize>\n");
     xml.push_str("  </logging>\n");
     xml.push_str("  <security>\n");
