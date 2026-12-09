@@ -34,6 +34,8 @@ RC=$!; sleep 3
 
 A=$(source_to radio-a "$PA" /radio-a.mp3); B=$(source_to radio-b "$PB" /radio-b.mp3); sleep 3
 expect "each station connects with its own password" "yes yes" "$(alive $A) $(alive $B)"
+curl -s -i -u "radio-a:$PA" "http://127.0.0.1:8000/admin/metadata?mount=/radio-a.mp3&mode=updinfo&song=Test" > metadata.txt 2>&1
+echo "--- metadata response"; head -20 metadata.txt
 expect "the station updates its metadata (riars-stream does)" "yes" \
   "$(curl -s -u "radio-a:$PA" "http://127.0.0.1:8000/admin/metadata?mount=/radio-a.mp3&mode=updinfo&song=Test" | grep -q successful && echo yes || echo no)"
 X=$(source_to radio-a wrong /radio-a.mp3?x); sleep 3
@@ -50,6 +52,8 @@ expect "the auth route with a wrong secret answers 404" "404" "$U"
 $R station disable radio-b >/dev/null
 V=$(source_to radio-b "$PB" /radio-b.mp3); sleep 3
 expect "a disabled station is refused" "no" "$(alive $V)"
+echo "--- source A still connected: $(alive $A)"
+curl -s -i -m 2 http://127.0.0.1:8000/radio-a.mp3 2>&1 | head -c 400 | strings | head -12
 expect "listeners hear station A" "yes" \
   "$( [ "$(curl -s -m 3 http://127.0.0.1:8000/radio-a.mp3 | wc -c)" -gt 10000 ] && echo yes || echo no)"
 expect "admin stats work with the admin password" "yes" \
@@ -58,5 +62,12 @@ expect "no password reaches the log" "0" "$(grep -c -e "$PA" -e "$PB" -e "$G" ri
 
 kill -TERM $RC; wait $RC; expect "riarscast run exits cleanly" "0" "$?"
 pkill -f "icecast://"; pkill icecast2
+if [ "$FAIL" != 0 ]; then
+  echo "--- diagnostics: $(icecast2 -v 2>&1 | head -1)"
+  echo "--- error.log"; tail -40 error.log
+  for f in $(grep -rl -i -E "stream_auth|role type" /usr/share/doc/icecast2 2>/dev/null | head -4); do
+    echo "== $f"; zcat -f "$f" | sed 's/<[^>]*>//g' | grep -i -n -B2 -A12 -E "stream_auth|role type|allow-method" | head -120
+  done
+fi
 echo "--- riarscast.log"; grep -i "icecast auth\|error" riarscast.log | head -20
 exit $FAIL
