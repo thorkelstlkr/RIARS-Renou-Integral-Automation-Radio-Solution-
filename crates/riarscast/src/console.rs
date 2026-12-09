@@ -1,0 +1,167 @@
+//! Account commands on the console: `create-admin`, `reset-password`, `reset-totp`
+//! (docs/riarscast-1c.md). Questions go to stderr; stdout carries only what the user
+//! must keep (`secret:`, `uri:` and the recovery codes). On a terminal, passwords are
+//! read without echo and each question allows 3 tries; with redirected input, one line
+//! per question and no second try.
+
+use std::io::{BufRead, IsTerminal, Write};
+
+use riarscast::accounts::users::{validate_username, NewUser};
+use riarscast::accounts::{password, recovery, totp};
+use riarscast::paths::DataDir;
+use riarscast::store::Store;
+
+const TRIES: usize = 3;
+
+struct Console {
+    tty: bool,
+}
+
+impl Console {
+    fn new() -> Self {
+        Self { tty: std::io::stdin().is_terminal() }
+    }
+
+    fn tries(&self) -> usize {
+        if self.tty {
+            TRIES
+        } else {
+            1
+        }
+    }
+
+    /// On a terminal, say why before asking again; otherwise the final error says it.
+    fn retry_note(&self, why: &str) {
+        if self.tty {
+            eprintln!("{why}");
+        }
+    }
+
+    fn line(&self, prompt: &str) -> Result<String, String> {
+        eprint!("{prompt}");
+        let _ = std::io::stderr().flush();
+        let mut line = String::new();
+        let read = std::io::stdin().lock().read_line(&mut line).map_err(|e| format!("Cannot read the input: {e}"))?;
+        if read == 0 {
+            return Err("Unexpected end of input".to_string());
+        }
+        Ok(line.trim_end_matches(['\r', '\n']).to_string())
+    }
+
+    fn secret(&self, prompt: &str) -> Result<String, String> {
+        if self.tty {
+            rpassword::prompt_password(prompt).map_err(|e| format!("Cannot read the password: {e}"))
+        } else {
+            self.line(prompt)
+        }
+    }
+
+    /// A new password that meets the policy, typed twice; NFC-normalized.
+    fn new_password(&self, username: &str) -> Result<String, String> {
+        let mut last = String::new();
+        for _ in 0..self.tries() {
+            let first = password::normalize(&self.secret("New password: ")?);
+            if let Err(e) = password::check_policy(username, &first) {
+                self.retry_note(&e);
+                last = e;
+                continue;
+            }
+            let again = password::normalize(&self.secret("Repeat the password: ")?);
+            if again != first {
+                last = "The passwords do not match".to_string();
+                self.retry_note(&last);
+                continue;
+            }
+            return Ok(first);
+        }
+        Err(last)
+    }
+
+    /// Show a new TOTP secret and read a code from the user's app; returns the secret
+    /// and the step the code confirmed.
+    fn new_totp(&self, username: &str) -> Result<(String, i64), String> {
+        let secret = totp::new_secret()?;
+        eprintln!("Add this account to your authenticator app (the URI works as a QR code):");
+        println!("secret: {secret}");
+        println!("uri: {}", totp::uri(username, &secret));
+        std::io::stdout().flush().map_err(|e| format!("Cannot write: {e}"))?;
+        for _ in 0..self.tries() {
+            let code = self.line("Code from the app: ")?;
+            let now = riarscast::store::now_secs()?;
+            match totp::check(&secret, code.trim(), now as u64, 0) {
+                Some(step) => return Ok((secret, step as i64)),
+                None => self.retry_note("That code is not right"),
+            }
+        }
+        Err("No valid code; nothing was changed".to_string())
+    }
+}
+
+/// New recovery codes: shown on stdout, returned as hashes to store.
+fn show_recovery_codes() -> Result<Vec<String>, String> {
+    let codes = recovery::new_codes()?;
+    eprintln!("Recovery codes: each works once if the app is lost. Keep them somewhere safe:");
+    for code in &codes {
+        println!("{code}");
+    }
+    let _ = std::io::stdout().flush();
+    codes
+        .iter()
+        .map(|c| recovery::normalize(c).map(|n| recovery::hash_code(&n)).ok_or_else(|| "Bad recovery code".to_string()))
+        .collect()
+}
+
+fn open(data: &DataDir) -> Result<Store, String> {
+    Store::open(&data.database().to_string_lossy())
+}
+
+pub fn create_admin(data: &DataDir, username: &str) -> Result<(), String> {
+    validate_username(username)?;
+    let mut store = open(data)?;
+    if store.get_user(username)?.is_some() {
+        return Err(format!("User \"{username}\" already exists"));
+    }
+    let console = Console::new();
+    let password = console.new_password(username)?;
+    let password_hash = password::hash(&password)?;
+    let (secret, step) = console.new_totp(username)?;
+    let recovery_hashes = show_recovery_codes()?;
+    let new = NewUser {
+        username: username.to_string(),
+        password_hash,
+        is_admin: true,
+        totp_secret: Some(secret),
+        totp_step: step,
+        recovery_hashes,
+    };
+    store
+        .create_user(&new, riarscast::store::now_secs()?)
+        .map_err(|e| format!("{e}; the codes shown above are not valid"))?;
+    eprintln!("Administrator {username} created");
+    Ok(())
+}
+
+pub fn reset_password(data: &DataDir, username: &str) -> Result<(), String> {
+    let mut store = open(data)?;
+    if store.get_user(username)?.is_none() {
+        return Err(format!("No user \"{username}\""));
+    }
+    let password = Console::new().new_password(username)?;
+    store.set_password(username, &password::hash(&password)?)?;
+    eprintln!("Password of {username} changed; their sessions were closed");
+    Ok(())
+}
+
+pub fn reset_totp(data: &DataDir, username: &str) -> Result<(), String> {
+    let mut store = open(data)?;
+    if store.get_user(username)?.is_none() {
+        return Err(format!("No user \"{username}\""));
+    }
+    let (secret, step) = Console::new().new_totp(username)?;
+    let recovery_hashes = show_recovery_codes()?;
+    store
+        .set_totp(username, &secret, step, &recovery_hashes)
+        .map_err(|e| format!("{e}; the codes shown above are not valid"))?;
+    eprintln!("TOTP of {username} replaced; their sessions were closed");
+    Ok(())
+}

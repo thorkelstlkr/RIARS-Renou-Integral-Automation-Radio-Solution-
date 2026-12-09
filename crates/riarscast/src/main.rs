@@ -4,6 +4,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use clap::{Parser, Subcommand};
+
+mod console;
 use riarscast::icecast::{self, Secrets};
 use riarscast::paths::DataDir;
 use riarscast::station::NewStation;
@@ -42,6 +44,12 @@ enum Command {
         #[arg(long, default_value = "127.0.0.1:31090")]
         auth_listen: String,
     },
+    /// Create an administrator: password, TOTP and recovery codes, asked on the console
+    CreateAdmin { username: String },
+    /// Set a new password for a user and close their sessions
+    ResetPassword { username: String },
+    /// Give a user a new TOTP and recovery codes and close their sessions
+    ResetTotp { username: String },
     /// Write icecast.xml for the shared Icecast (owner-only file; edits are lost)
     IcecastConfig {
         /// The file to write
@@ -109,6 +117,9 @@ fn run(cli: Cli) -> Result<(), String> {
     let data = DataDir::open(&cli.data_dir)?;
     match cli.command {
         Command::Station(command) => station(&data, command),
+        Command::CreateAdmin { username } => console::create_admin(&data, &username),
+        Command::ResetPassword { username } => console::reset_password(&data, &username),
+        Command::ResetTotp { username } => console::reset_totp(&data, &username),
         Command::IcecastConfig {
             out,
             hostname,

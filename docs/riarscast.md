@@ -1,6 +1,6 @@
 # RIARSCast: panel de emisoras para servidores (diseño)
 
-Estado: **aprobado** (09-12-2026) con las decisiones del apartado 9, y revisado con ElephantGoldfish el mismo día. Implementado: perfil remoto de `riars-server` y fase 1a (registro de emisoras y supervisor, con línea de órdenes, apartado 8.1) y 1b (Icecast: `icecast.xml`, autenticación de fuentes y arranque del stream de cada emisora). Falta del resto de la fase 1: usuarios, reenvío a la API, panel web, Docker y subida de música (apartado 8.2).
+Estado: **aprobado** (09-12-2026) con las decisiones del apartado 9, y revisado con ElephantGoldfish el mismo día. Implementado: perfil remoto de `riars-server` y fase 1a (registro de emisoras y supervisor, con línea de órdenes, apartado 8.1) y 1b (Icecast: `icecast.xml`, autenticación de fuentes y arranque del stream de cada emisora) y 1c (cuentas: contraseñas, TOTP y órdenes de consola). Falta del resto de la fase 1: sesiones, reenvío a la API, panel web, Docker y subida de música (apartado 8.2).
 
 ## 1. Objetivo
 
@@ -150,7 +150,7 @@ Lo mínimo para dar por buena cada fase. Nada de esto es opcional. Los valores c
 **Modelo de amenaza.** Se da por hecho que un `riars-server` puede quedar comprometido: decodifica audio que sube cualquiera y lee respuestas de servicios externos. Una emisora comprometida no debe llegar a las demás emisoras ni a los secretos del panel (contraseñas, TOTP, sesiones, tokens, admin de Icecast).
 
 **Cuentas y sesiones**
-- Contraseñas con Argon2id (crate `argon2`), mínimo 12 caracteres, comprobadas contra una lista de contraseñas comunes incluida en el binario.
+- Contraseñas con Argon2id (crate `argon2`), mínimo 12 caracteres, comprobadas con `zxcvbn`, que lleva dentro del binario sus listas de contraseñas comunes y detecta además teclados, repeticiones y sustituciones (detalle en `docs/riarscast-1c.md`).
 - Sesión en cookie `HttpOnly`, `Secure`, `SameSite=Strict`, con identificador aleatorio de 256 bits guardado como hash. Caduca por inactividad y por tiempo total. El identificador cambia al completar el inicio de sesión (contraseña y TOTP), y todas las sesiones de un usuario se cierran cuando cambia su contraseña o sus permisos.
 - Protección CSRF en todo lo que cambia algo (token por sesión en una cabecera, además de `SameSite`).
 - Límite de intentos por IP, y por cuenta con retraso creciente en lugar de bloqueo: un bloqueo por cuenta dejaría a cualquiera dejar fuera al administrador. La IP real se toma de `X-Forwarded-For` solo si la petición viene de la dirección fija de Caddy en la red interna, y Caddy sobrescribe esa cabecera en lugar de añadirle; de cualquier otro origen se ignora.
@@ -256,9 +256,9 @@ Cada subfase empieza con una especificación que nombra los archivos, las firmas
 | Subfase | Contenido | La especificación fija |
 |---|---|---|
 | 1b | Hecha: prueba de Icecast, SIGTERM ordenado en `riars-server` (apartado 3), `icecast.xml`, la ruta de autenticación y el arranque del stream de cada emisora (apartado 8.1) | Versión e imagen de Icecast (la prueba usó 2.5.0), volumen y permisos de su configuración, credenciales de fuente (dónde se generan, longitud, rotación), la ruta de autenticación y su secreto, cuándo llama RIARSCast a `stream/start` y con qué datos |
-| 1c | Usuarios, Argon2, sesiones, TOTP, `create-admin` y `reset-totp`; esquema 2 de `riarscast.db` con su migración | Tiempos de sesión, límites de intentos, parámetros de Argon2 y TOTP, lista de contraseñas comunes |
+| 1c | Hecha (`docs/riarscast-1c.md`): usuarios, Argon2id, política de contraseñas, TOTP, códigos de recuperación, `create-admin`, `reset-password` y `reset-totp`; esquema 2 de `riarscast.db` con su migración | Parámetros de Argon2 y TOTP, política de contraseñas, códigos de recuperación, migración |
 | 1d | Autorización y reenvío a la API, WebSocket incluido | La lista cerrada de permisos, la tabla de rutas por permiso, los permisos de los roles de serie, las acciones propias del panel (usuarios, emisoras, roles) y la prueba de la CI que clasifica todas las rutas |
-| 1e | Panel web (`riarscast-web/`) y servidor HTTP de RIARSCast | La API propia (rutas, cuerpos, errores), las pantallas, dónde escucha y cómo sirve el panel |
+| 1e | Panel web (`riarscast-web/`), servidor HTTP de RIARSCast, sesiones e inicio de sesión | La API propia (rutas, cuerpos, errores), las pantallas, dónde escucha y cómo sirve el panel, y las sesiones y los retrasos por intentos con los requisitos del final de `docs/riarscast-1c.md` |
 | 1f | Imagen Docker, docker-compose y Caddyfile; un usuario del sistema por emisora | Dirección fija de Caddy, rutas que reenvía, límites por emisora |
 | 1g | Subida de música | Tamaño máximo, cuota, formatos, el proceso aparte que comprueba el archivo (apartado 6, "Subidas") |
 

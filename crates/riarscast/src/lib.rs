@@ -4,6 +4,7 @@
 //! 127.0.0.1 with its own token and data folder. This crate keeps the list of stations
 //! (`store`), their folders (`paths`) and the processes (`supervisor`).
 
+pub mod accounts;
 pub mod auth;
 pub mod icecast;
 pub mod paths;
