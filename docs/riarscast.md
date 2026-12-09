@@ -24,6 +24,16 @@ docker/riarscast/     imagen y docker-compose (RIARSCast + Icecast + Caddy)
 
 Sale en las mismas versiones que RIARS. La CI compila y prueba RIARSCast junto con el resto, así un cambio en la API de `riars-server` que lo rompa no pasa.
 
+### Plataformas (decidido el 09-12-2026)
+
+| | Soporte |
+|---|---|
+| Linux x86_64 y arm64 (VPS, servidores ARM, Raspberry Pi) | **Oficial**: imagen Docker y paquete `.deb` con servicio systemd |
+| Windows y macOS con Docker Desktop | Funciona con la misma imagen; se documenta, sin soporte propio |
+| `riarscast` nativo en Windows y macOS | Solo para desarrollo: compila y funciona, pero avisa al arrancar de que no es para producción |
+
+Motivo: casi todo el mercado de VPS es Linux, y lo que da seguridad a RIARSCast (permisos `0600`, señales, emisoras que mueren con el supervisor, systemd) es de Linux. Repetirlo en Windows (Job Objects, ACL, servicio de Windows) costaría trabajo y pruebas en cada función para muy pocos usuarios; las radios pequeñas con Windows ya tienen la app de escritorio. El código sigue compilando en Windows, así que la puerta queda abierta si un día hay demanda real.
+
 ## 3. Arquitectura
 
 ```

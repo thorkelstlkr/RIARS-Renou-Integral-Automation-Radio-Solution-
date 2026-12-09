@@ -77,6 +77,13 @@ fn run(cli: Cli) -> Result<(), String> {
     match cli.command {
         Command::Station(command) => station(&data, command),
         Command::Run { riars_server, stream_host, stop_grace } => {
+            if !cfg!(target_os = "linux") {
+                log::warn!(
+                    "RIARSCast is supported on Linux only (docs/riarscast.md). Here it is for development: \
+                     if riarscast is killed, its stations keep running, and they are killed rather than stopped. \
+                     For a real server, use Linux or the Docker image."
+                );
+            }
             let riars_server = match riars_server {
                 Some(path) => path,
                 None => default_riars_server()?,
