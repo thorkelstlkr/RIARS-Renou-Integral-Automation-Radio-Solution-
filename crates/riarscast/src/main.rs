@@ -93,6 +93,8 @@ enum StationCommand {
     Disable { slug: String },
     /// Remove a station from the list; its folder and music are kept
     Remove { slug: String },
+    /// Give the station a new Icecast source password and restart it if it runs
+    NewSourcePassword { slug: String },
 }
 
 fn main() {
@@ -158,6 +160,7 @@ fn run(cli: Cli) -> Result<(), String> {
             if !riars_server.is_file() {
                 return Err(format!("riars-server not found at {} (see --riars-server)", riars_server.display()));
             }
+            riarscast::stream::split_host(&stream_host)?;
             let config = supervisor::Config {
                 riars_server,
                 data,
@@ -200,6 +203,14 @@ fn station(data: &DataDir, command: StationCommand) -> Result<(), String> {
         StationCommand::Disable { slug } => {
             store.set_enabled(&slug, false)?;
             println!("Disabled {slug}");
+        }
+        StationCommand::NewSourcePassword { slug } => {
+            if store.get(&slug)?.is_none() {
+                return Err(format!("No station \"{slug}\""));
+            }
+            data.station(&slug)?.new_source_password()?;
+            store.request_restart(&slug)?;
+            println!("New source password for {slug}; a running station restarts with it");
         }
         StationCommand::Remove { slug } => {
             store.remove(&slug)?;

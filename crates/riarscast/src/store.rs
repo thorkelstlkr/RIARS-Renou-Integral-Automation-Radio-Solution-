@@ -153,6 +153,19 @@ impl Store {
         Ok(())
     }
 
+    /// Ask the supervisor to restart a running station (after its source password
+    /// changed), without enabling a disabled one. Error "No station \"x\"" when it does not exist.
+    pub fn request_restart(&self, slug: &str) -> Result<(), String> {
+        let changed = self
+            .conn
+            .execute("UPDATE stations SET start_request = start_request + 1 WHERE slug = ?1", [slug])
+            .map_err(|e| format!("Cannot update station \"{slug}\": {e}"))?;
+        if changed == 0 {
+            return Err(format!("No station \"{slug}\""));
+        }
+        Ok(())
+    }
+
     /// Error "No station \"x\"" when it does not exist. Only the row: files are not touched.
     pub fn remove(&self, slug: &str) -> Result<(), String> {
         let changed = self
@@ -286,6 +299,18 @@ mod tests {
         store.set_enabled("aa", true).unwrap();
         store.set_enabled("aa", true).unwrap();
         assert_eq!(store.get("aa").unwrap().unwrap().start_request, 2);
+    }
+
+    #[test]
+    fn a_restart_request_keeps_the_station_disabled() {
+        let mut store = Store::open(":memory:").unwrap();
+        store.add(&new_station("aa"), 10).unwrap();
+        store.set_enabled("aa", false).unwrap();
+        store.request_restart("aa").unwrap();
+        let station = store.get("aa").unwrap().unwrap();
+        assert!(!station.enabled);
+        assert_eq!(station.start_request, 1);
+        assert_eq!(store.request_restart("bb").unwrap_err(), "No station \"bb\"");
     }
 
     #[test]

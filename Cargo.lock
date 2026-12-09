@@ -3379,6 +3379,7 @@ dependencies = [
  "libc",
  "log",
  "rusqlite",
+ "serde_json",
  "tokio",
  "tower",
  "uuid",

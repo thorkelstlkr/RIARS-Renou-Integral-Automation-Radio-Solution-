@@ -29,7 +29,9 @@ G=$(sed -n 's/^source=//p' data/icecast_secrets)
 ADMIN=$(sed -n 's/^admin=//p' data/icecast_secrets)
 
 icecast2 -c icecast.xml -b >/dev/null 2>&1; sleep 2
-$R run --riars-server "$BIN/riars-server" > riarscast.log 2>&1 &
+# Part 1: Icecast and the source checks, with ffmpeg as the sources. The stations
+# are a stand-in that never starts, so their mounts stay free.
+$R run --riars-server /bin/false > riarscast.log 2>&1 &
 RC=$!; sleep 3
 
 A=$(source_to radio-a "$PA" /radio-a.mp3); B=$(source_to radio-b "$PB" /radio-b.mp3); sleep 3
@@ -59,7 +61,32 @@ expect "admin stats work with the admin password" "yes" \
 expect "no password reaches the log" "0" "$(grep -c -e "$PA" -e "$PB" -e "$G" riarscast.log)"
 
 kill -TERM $RC; wait $RC; expect "riarscast run exits cleanly" "0" "$?"
+pkill -f "icecast://"; sleep 2
+
+# Part 2: the real stations start their own stream once riars-server answers.
+mounts() { curl -s -u "admin:$ADMIN" http://127.0.0.1:8000/admin/stats | grep -o '<source mount="[^"]*"' | sed 's/.*="//; s/"//' | sort | tr '
+' ' '; }
+$R station enable radio-b >/dev/null
+$R run --riars-server "$BIN/riars-server" > riarscast2.log 2>&1 &
+RC=$!
+for i in $(seq 1 30); do [ "$(mounts)" = "/radio-a.mp3 /radio-b.mp3 " ] && break; sleep 1; done
+expect "both stations stream by themselves" "/radio-a.mp3 /radio-b.mp3 " "$(mounts)"
+expect "listeners hear a station" "yes"   "$( [ "$(curl -s -m 3 http://127.0.0.1:8000/radio-b.mp3 | wc -c)" -gt 10000 ] && echo yes || echo no)"
+OLD=$PA
+$R station new-source-password radio-a >/dev/null
+PA=$(cat data/stations/radio-a/icecast_source_password)
+expect "the new source password differs" "yes" "$( [ "$PA" != "$OLD" ] && echo yes || echo no)"
+sleep 3
+for i in $(seq 1 30); do [ "$(grep -c 'radio-a: streaming to' riarscast2.log)" -ge 2 ] && break; sleep 1; done
+expect "station A streams again after the new password" "2" "$(grep -c 'radio-a: streaming to' riarscast2.log)"
+expect "station A is on its mount" "/radio-a.mp3 /radio-b.mp3 " "$(mounts)"
+AUTH=$(sed -n 's/^auth=//p' data/icecast_secrets)
+check_pass() { curl -s -i -X POST --data-urlencode "action=stream_auth" --data-urlencode "mount=/radio-a.mp3" --data-urlencode "user=radio-a" --data-urlencode "pass=$1" "http://127.0.0.1:31090/icecast/auth/$AUTH" | grep -qi '^icecast-auth-user: 1' && echo yes || echo no; }
+expect "the new password is accepted, the old one is not" "yes no" "$(check_pass "$PA") $(check_pass "$OLD")"
+expect "no password reaches the second log" "0" "$(grep -c -e "$PA" -e "$OLD" -e "$PB" riarscast2.log)"
+kill -TERM $RC; wait $RC; expect "riarscast run stops its stations cleanly" "0" "$?"
 pkill -f "icecast://"; pkill icecast2
+echo "--- riarscast2.log"; grep -i "station\|error" riarscast2.log | head -30
 echo "--- riarscast.log"; grep -i "icecast auth\|error" riarscast.log | head -20
 [ "$FAIL" = 0 ] || { echo "--- Icecast error.log"; grep -E "EROR|WARN" error.log | grep -v format | tail -20; }
 exit $FAIL

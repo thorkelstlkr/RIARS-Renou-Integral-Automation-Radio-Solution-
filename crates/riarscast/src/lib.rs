@@ -9,4 +9,5 @@ pub mod icecast;
 pub mod paths;
 pub mod station;
 pub mod store;
+pub mod stream;
 pub mod supervisor;
