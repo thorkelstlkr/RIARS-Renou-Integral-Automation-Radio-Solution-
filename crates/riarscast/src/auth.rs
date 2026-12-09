@@ -1,12 +1,12 @@
 //! The route Icecast calls when a source connects (URL authentication, docs/riarscast.md §3).
 //!
-//! `icecast.xml` has one default mount whose `stream_auth` points here, with a secret in
-//! the path. Icecast posts the mount, user and password of every source (and of mount
-//! admin requests such as metadata updates); this answers with the header
-//! `icecast-auth-user: 1` only when the mount is `/<slug>.mp3` of an enabled station,
-//! the user is its slug and the password is its source password. Anything else is
-//! refused, so the global source password, a wrong password or one station's password
-//! on another station's mount never get in.
+//! `icecast.xml` has one default mount whose URL roles point here, with a secret in the
+//! path. Icecast posts the mount, user and password of every source (`stream_auth`) and
+//! of every title update (`metadata_auth`, where `mount` is the request URI); this
+//! answers with the header `icecast-auth-user: 1` only when the mount is `/<slug>.mp3`
+//! of an enabled station, the user is its slug and the password is its source password.
+//! Anything else is refused, so the global source password, a wrong password or one
+//! station's password on another station's mount never get in.
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -18,7 +18,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use axum::{Form, Router};
 
-use crate::icecast::AUTH_PATH_PREFIX;
+use crate::icecast::{ACTION_METADATA, ACTION_SOURCE, AUTH_PATH_PREFIX};
 use crate::paths::DataDir;
 use crate::station::validate_slug;
 use crate::store::Store;
@@ -110,11 +110,12 @@ pub struct SourceAuth {
 
 /// The station's slug when the source may use the mount; otherwise why not.
 pub fn decide(data: &DataDir, store: &Store, request: &SourceAuth) -> Result<String, &'static str> {
-    if request.action != "stream_auth" {
-        return Err("not a source check");
-    }
-    let slug = request
-        .mount
+    let mount = match request.action.as_str() {
+        ACTION_SOURCE => request.mount.clone(),
+        ACTION_METADATA => metadata_mount(&request.mount).ok_or("not a title update of one mount")?,
+        _ => return Err("not a source check"),
+    };
+    let slug = mount
         .strip_prefix('/')
         .and_then(|m| m.strip_suffix(".mp3"))
         .ok_or("not a station mount")?;
@@ -123,7 +124,7 @@ pub fn decide(data: &DataDir, store: &Store, request: &SourceAuth) -> Result<Str
     if !station.enabled {
         return Err("station disabled");
     }
-    if station.mount() != request.mount {
+    if station.mount() != mount {
         return Err("not a station mount");
     }
     // Check the password even when the user is wrong, so both take the same time.
@@ -134,6 +135,55 @@ pub fn decide(data: &DataDir, store: &Store, request: &SourceAuth) -> Result<Str
         return Err("wrong user or password");
     }
     Ok(station.slug)
+}
+
+/// The mount a title update is for. For these, Icecast sends the request URI as
+/// `mount`: it must be `/admin/metadata` with exactly one `mount` parameter.
+fn metadata_mount(uri: &str) -> Option<String> {
+    let (path, query) = uri.split_once('?')?;
+    if path != "/admin/metadata" {
+        return None;
+    }
+    let mut found = None;
+    for pair in query.split('&') {
+        let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+        if percent_decode(key)? == "mount" {
+            if found.is_some() {
+                return None;
+            }
+            found = Some(percent_decode(value)?);
+        }
+    }
+    found
+}
+
+/// Decode `%XX` and `+`; `None` for a bad escape or text that is not UTF-8.
+fn percent_decode(text: &str) -> Option<String> {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'%' => {
+                let hex = bytes.get(i + 1..i + 3)?;
+                // from_str_radix alone would take "+5".
+                if !hex.iter().all(u8::is_ascii_hexdigit) {
+                    return None;
+                }
+                out.push(u8::from_str_radix(std::str::from_utf8(hex).ok()?, 16).ok()?);
+                i += 3;
+            }
+            b'+' => {
+                out.push(b' ');
+                i += 1;
+            }
+            byte => {
+                out.push(byte);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8(out).ok()
 }
 
 /// Compare without stopping at the first difference (the length may show).
@@ -263,6 +313,43 @@ mod tests {
         let response = post(&f, &"s".repeat(64), body).await;
         assert!(response.headers().get(ACCEPT_HEADER).is_none());
         assert_ne!(response.status(), StatusCode::OK);
+    }
+
+    fn title(uri: &str, user: &str, pass: &str) -> SourceAuth {
+        SourceAuth { action: ACTION_METADATA.into(), mount: uri.into(), user: user.into(), pass: pass.into() }
+    }
+
+    #[test]
+    fn title_updates_need_the_station_of_that_mount() {
+        let f = fixture("title");
+        let uri = "/admin/metadata?mount=%2Fradio-a.mp3&mode=updinfo&song=A+B";
+        assert_eq!(check(&f, &title(uri, "radio-a", &f.pass_a)), Ok("radio-a".into()));
+        assert_eq!(check(&f, &title("/admin/metadata?mode=updinfo&mount=/radio-a.mp3", "radio-a", &f.pass_a)), Ok("radio-a".into()));
+        assert!(check(&f, &title(uri, "radio-b", &f.pass_b)).is_err());
+        assert!(check(&f, &title(uri, "radio-a", &f.pass_b)).is_err());
+        for bad in [
+            "/admin/metadata?mount=/radio-a.mp3&mount=/radio-b.mp3",
+            "/admin/metadata?mo%75nt=/radio-b.mp3&mount=/radio-a.mp3",
+            "/admin/metadata?song=x",
+            "/admin/metadata",
+            "/admin/killsource?mount=/radio-a.mp3",
+            "/admin/metadata.json?mount=/radio-a.mp3",
+            "/admin/metadata?mount=%2",
+            "/admin/metadata?mount=%+2Fradio-a.mp3",
+            "/radio-a.mp3",
+        ] {
+            assert!(check(&f, &title(bad, "radio-a", &f.pass_a)).is_err(), "{bad}");
+        }
+        // A source check never takes a URI.
+        assert!(check(&f, &request(uri, "radio-a", &f.pass_a)).is_err());
+    }
+
+    #[test]
+    fn percent_decoding_is_strict() {
+        assert_eq!(percent_decode("%2Fa+b").as_deref(), Some("/a b"));
+        assert_eq!(percent_decode("%+5"), None);
+        assert_eq!(percent_decode("%4"), None);
+        assert_eq!(percent_decode("%ff"), None);
     }
 
     #[test]

@@ -1,6 +1,6 @@
-//! Generates `icecast.xml` for the shared Icecast (`docs/riarscast.md` §3): one default
-//! mount whose sources are checked by URL authentication against RIARSCast; the global
-//! source password is random and never given out.
+//! Generates `icecast.xml` for the shared Icecast 2.5 (`docs/riarscast.md` §3): one
+//! default mount whose sources and title updates are checked by URL authentication
+//! against RIARSCast; the global source password is random and never given out.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -9,6 +9,12 @@ use crate::paths::{write_private, DataDir};
 
 /// The path Icecast calls on RIARSCast for every source; the auth secret follows it.
 pub const AUTH_PATH_PREFIX: &str = "/icecast/auth/";
+
+/// The `action` Icecast sends when a source connects.
+pub const ACTION_SOURCE: &str = "stream_auth";
+/// The `action` Icecast sends for a title update (`/admin/metadata`) with credentials;
+/// its `mount` field is then the whole request URI.
+pub const ACTION_METADATA: &str = "metadata_auth";
 
 /// The shared Icecast's passwords and the secret in the URL its sources authenticate with.
 #[derive(Debug, Clone)]
@@ -170,10 +176,21 @@ pub fn render(options: &Options, secrets: &Secrets) -> Result<String, String> {
     let _ = writeln!(xml, "    <port>{port}</port>");
     let _ = writeln!(xml, "    <bind-address>{bind_address}</bind-address>");
     xml.push_str("  </listen-socket>\n");
+    // Icecast 2.5 roles, tried in order (tested with 2.5.0, docs/riarscast.md §3):
+    // sources (PUT, SOURCE) and title updates (/admin/metadata) are checked by
+    // RIARSCast; anyone may listen; everything else is refused.
     xml.push_str("  <mount type=\"default\">\n");
-    xml.push_str("    <authentication type=\"url\">\n");
-    let _ = writeln!(xml, "      <option name=\"stream_auth\" value=\"{auth_url}\"/>");
-    xml.push_str("      <option name=\"auth_header\" value=\"icecast-auth-user: 1\"/>\n");
+    xml.push_str("    <authentication>\n");
+    xml.push_str("      <role type=\"url\" match-method=\"source,put\" allow-method=\"source,put\" allow-web=\"*\" deny-admin=\"*\">\n");
+    let _ = writeln!(xml, "        <option name=\"client_add\" value=\"{auth_url}\"/>");
+    let _ = writeln!(xml, "        <option name=\"action_add\" value=\"{ACTION_SOURCE}\"/>");
+    xml.push_str("      </role>\n");
+    xml.push_str("      <role type=\"url\" match-method=\"get\" nomatch-web=\"*\" match-admin=\"metadata\" nomatch-admin=\"*\" allow-method=\"get,put\" deny-web=\"*\" allow-admin=\"metadata\" deny-admin=\"*\">\n");
+    let _ = writeln!(xml, "        <option name=\"client_add\" value=\"{auth_url}\"/>");
+    let _ = writeln!(xml, "        <option name=\"action_add\" value=\"{ACTION_METADATA}\"/>");
+    xml.push_str("      </role>\n");
+    xml.push_str("      <role type=\"anonymous\" match-method=\"get,head,options\" allow-method=\"get,head,options\" allow-web=\"*\" deny-admin=\"*\"/>\n");
+    xml.push_str("      <role type=\"anonymous\" deny-all=\"*\"/>\n");
     xml.push_str("    </authentication>\n");
     xml.push_str("  </mount>\n");
     xml.push_str("  <fileserve>1</fileserve>\n");
