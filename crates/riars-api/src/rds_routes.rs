@@ -140,4 +140,47 @@ mod tests {
         let _ = std::fs::remove_file(temp_path(".rds.json"));
         let _ = std::fs::remove_file(file);
     }
+
+    async fn status_of(router: &axum::Router, method: &str, path: &str, token: Option<&str>) -> axum::http::StatusCode {
+        use tower::ServiceExt;
+        let mut request = axum::http::Request::builder().method(method).uri(path);
+        if let Some(token) = token {
+            request = request.header("Authorization", format!("Bearer {token}"));
+        }
+        router.clone().oneshot(request.body(axum::body::Body::empty()).unwrap()).await.unwrap().status()
+    }
+
+    #[tokio::test]
+    async fn a_remote_server_hides_the_hardware_routes() {
+        use axum::http::StatusCode;
+        let state = test_state();
+        let remote = crate::create_router_with(Arc::clone(&state), true);
+        let local = crate::create_router(state);
+        // Each hidden route with the method it is served with: the list must name real routes.
+        let routes = [
+            ("GET", "/api/v1/audio/devices"),
+            ("POST", "/api/v1/player/monitor-mute"),
+            ("POST", "/api/v1/live/mic"),
+            ("GET", "/api/v1/live/mic/config"),
+            ("GET", "/api/v1/live/mic/devices"),
+            ("GET", "/api/v1/rds/mpx/devices"),
+        ];
+        assert_eq!(routes.map(|(_, path)| path), crate::LOCAL_ONLY_ROUTES);
+        for (method, path) in routes {
+            assert_ne!(status_of(&local, method, path, Some("t")).await, StatusCode::NOT_FOUND, "{method} {path}");
+            for any in ["GET", "POST", "PUT"] {
+                assert_eq!(status_of(&remote, any, path, Some("t")).await, StatusCode::NOT_FOUND, "{any} {path}");
+            }
+            // The token is still checked first: no answer tells a stranger what exists.
+            assert_eq!(status_of(&remote, method, path, None).await, StatusCode::UNAUTHORIZED, "{path}");
+        }
+        // Other spellings do not reach the handlers either.
+        for path in ["/api/v1/live/mic/", "/api/v1//live/mic", "/api/v1/live/%6Dic", "/API/v1/live/mic"] {
+            assert_eq!(status_of(&remote, "POST", path, Some("t")).await, StatusCode::NOT_FOUND, "{path}");
+        }
+        assert_eq!(status_of(&remote, "GET", "/api/v1/live/mic?x=1", Some("t")).await, StatusCode::NOT_FOUND);
+        // The rest of the API still works.
+        assert_eq!(status_of(&remote, "GET", "/api/v1/rds", Some("t")).await, StatusCode::OK);
+        assert_eq!(status_of(&remote, "GET", "/api/v1/live/status", Some("t")).await, StatusCode::OK);
+    }
 }

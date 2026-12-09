@@ -60,6 +60,7 @@
 <tr><td><code>--db-path</code></td><td><code>riars_library.db</code></td><td>Path to the library database</td></tr>
 <tr><td><code>--scan</code></td><td>none</td><td>Folder to add to the library; every library folder is rescanned in the background at startup</td></tr>
 <tr><td><code>--no-sound-card</code></td><td>off</td><td>Play on the internal clock, for servers that only stream</td></tr>
+<tr><td><code>--remote-profile</code></td><td>off</td><td>For a remote streaming server with no hardware of its own. Implies <code>--no-sound-card</code>, opens no microphone or FM encoder, sends RDS over TCP or UDP only, and the API answers 404 to those devices' features. Cannot be combined with <code>--device</code> or <code>--mcp-stdio</code></td></tr>
 <tr><td><code>--device</code></td><td>system default</td><td>On-air sound card by name; if it is missing, the system default is used</td></tr>
 <tr><td><code>--list-devices</code></td><td>—</td><td>List the sound cards and exit</td></tr>
 <tr><td><code>--no-resume</code></td><td>off</td><td>Start fresh instead of restoring the last session</td></tr>

@@ -59,6 +59,7 @@
 <tr><td><code>--db-path &lt;ruta&gt;</code></td><td>Base de datos de la biblioteca.</td><td><code>riars_library.db</code></td></tr>
 <tr><td><code>--scan &lt;carpeta&gt;</code></td><td>Añadir una carpeta a la biblioteca. Todas las carpetas de la biblioteca se reescanean en segundo plano al arrancar.</td><td>—</td></tr>
 <tr><td><code>--no-sound-card</code></td><td>No usar tarjeta de sonido; reproduce con un reloj interno, para servidores que solo emiten por Internet.</td><td>—</td></tr>
+<tr><td><code>--remote-profile</code></td><td>Para un servidor de streaming remoto, sin aparatos propios. Implica <code>--no-sound-card</code>, no abre micrófono ni codificador FM, envía el RDS solo por TCP o UDP y la API responde 404 a las funciones de esos aparatos. No se puede combinar con <code>--device</code> ni con <code>--mcp-stdio</code>.</td><td>—</td></tr>
 <tr><td><code>--device &lt;nombre&gt;</code></td><td>Tarjeta de sonido de antena, por su nombre. Si no está, se usa la del sistema.</td><td>la del sistema</td></tr>
 <tr><td><code>--list-devices</code></td><td>Mostrar las tarjetas de sonido y salir.</td><td>—</td></tr>
 <tr><td><code>--no-resume</code></td><td>Empezar de cero en vez de seguir donde se quedó.</td><td>—</td></tr>

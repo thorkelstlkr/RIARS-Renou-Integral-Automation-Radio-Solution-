@@ -51,6 +51,12 @@ struct Cli {
     #[arg(long)]
     no_sound_card: bool,
 
+    /// For a remote streaming server with no hardware of its own (RIARSCast): implies
+    /// --no-sound-card, opens no microphone or FM stereo encoder, sends RDS over TCP or
+    /// UDP only, and answers 404 to the API routes of those devices.
+    #[arg(long, conflicts_with_all = ["device", "mcp_stdio", "list_devices"])]
+    remote_profile: bool,
+
     /// On-air sound card by name (ignored with --no-sound-card)
     #[arg(long)]
     device: Option<String>,
@@ -115,7 +121,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // would write the same session, schedule and RDS files. Held until the process ends.
     let _instance = riars_core::instance::InstanceLock::acquire(std::path::Path::new(&cli.db_path))?;
 
-    let mut engine = if cli.no_sound_card {
+    let mut engine = if cli.no_sound_card || cli.remote_profile {
         AudioEngine::new_headless()
     } else if let Some(device) = cli.device.as_deref() {
         AudioEngine::with_device(device)
@@ -134,10 +140,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     log::info!("Schedule: {} ({} events)", schedule_path.display(), scheduler.events().len());
     let session_path = std::path::Path::new(&cli.db_path).with_file_name("riars_session.json");
-    let rds = riars_rds::RdsService::new(Some(std::path::Path::new(&cli.db_path).with_file_name("riars_rds.json")));
-    if let Some(tap) = engine.take_mpx_tap() {
-        rds.set_mpx_tap(tap);
-    }
+    let rds_path = std::path::Path::new(&cli.db_path).with_file_name("riars_rds.json");
+    let rds = if cli.remote_profile {
+        log::info!("Remote profile: no sound card, microphone or FM stereo encoder; RDS over TCP or UDP only");
+        riars_rds::RdsService::new_remote(Some(rds_path))
+    } else {
+        let rds = riars_rds::RdsService::new(Some(rds_path));
+        if let Some(tap) = engine.take_mpx_tap() {
+            rds.set_mpx_tap(tap);
+        }
+        rds
+    };
     let session = Mutex::new(riars_core::session::SessionSaver::new(session_path.clone()));
 
     // --scan adds a library folder; every library folder is rescanned in the
@@ -247,7 +260,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
         }
-        riars_api::serve(state, addr, &cli.cors_origins).await?;
+        riars_api::serve(state, addr, &cli.cors_origins, cli.remote_profile).await?;
     }
 
     Ok(())

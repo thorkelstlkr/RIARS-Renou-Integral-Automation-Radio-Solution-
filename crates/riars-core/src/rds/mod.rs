@@ -273,6 +273,37 @@ impl RdsConfig {
         }
         self.mpx.validate()
     }
+
+    /// What a remote server (`riars-server --remote-profile`) may switch on: outputs
+    /// over the network only, since it has no serial port and nobody reads its files,
+    /// and no FM stereo encoder, which needs a sound card at the transmitter. Outputs
+    /// that are off are kept, so settings brought from a studio PC stay editable.
+    pub fn validate_remote(&self) -> Result<(), String> {
+        if self.mpx.enabled {
+            return Err("The FM stereo encoder is not available on a remote server".to_string());
+        }
+        if let Some(output) = self.outputs.iter().find(|o| o.enabled && o.transport.is_local()) {
+            return Err(format!("Output \"{}\": a remote server sends RDS over TCP or UDP only", output.name));
+        }
+        Ok(())
+    }
+
+    /// Switch off what `validate_remote` refuses. Returns whether anything changed.
+    pub fn restrict_to_remote(&mut self) -> bool {
+        let mut changed = std::mem::replace(&mut self.mpx.enabled, false);
+        for output in self.outputs.iter_mut().filter(|o| o.enabled && o.transport.is_local()) {
+            output.enabled = false;
+            changed = true;
+        }
+        changed
+    }
+}
+
+impl RdsTransport {
+    /// A serial port or a file: hardware or readers on the same machine.
+    pub fn is_local(&self) -> bool {
+        matches!(self, RdsTransport::Serial { .. } | RdsTransport::File { .. })
+    }
 }
 
 impl RdsOutput {
@@ -493,6 +524,41 @@ mod tests {
 
     fn config() -> RdsConfig {
         RdsConfig { ps: "RENOU".into(), station_text: "Radio Renou 98.5".into(), ..RdsConfig::default() }
+    }
+
+    #[test]
+    fn a_remote_server_keeps_network_outputs_only() {
+        let output = |name: &str, transport| RdsOutput {
+            name: name.into(),
+            enabled: true,
+            transport,
+            protocol: RdsProtocol::Ascii { template: DEFAULT_ASCII_TEMPLATE.into(), charset: RdsCharset::Utf8 },
+        };
+        let mut remote = config();
+        remote.outputs = vec![
+            output("Tcp", RdsTransport::Tcp { host: "10.0.0.2".into(), port: 7000 }),
+            output("Udp", RdsTransport::Udp { host: "10.0.0.2".into(), port: 7001 }),
+        ];
+        assert_eq!(remote.validate_remote(), Ok(()));
+        assert!(!remote.clone().restrict_to_remote());
+
+        let mut studio = remote.clone();
+        studio.outputs.push(output("Serial", RdsTransport::Serial { port: "COM3".into(), baud: 9600 }));
+        studio.outputs.push(output("File", RdsTransport::File { path: "rds.txt".into() }));
+        studio.mpx.enabled = true;
+        assert!(studio.validate_remote().unwrap_err().contains("FM stereo encoder"));
+        studio.mpx.enabled = false;
+        assert!(studio.validate_remote().unwrap_err().contains("\"Serial\""));
+
+        studio.mpx.enabled = true;
+        assert!(studio.restrict_to_remote());
+        assert!(!studio.mpx.enabled);
+        let on: Vec<_> = studio.outputs.iter().filter(|o| o.enabled).map(|o| o.name.as_str()).collect();
+        assert_eq!(on, ["Tcp", "Udp"]);
+        // Kept, switched off: still valid, and a second pass changes nothing.
+        assert_eq!(studio.outputs.len(), 4);
+        assert_eq!(studio.validate_remote(), Ok(()));
+        assert!(!studio.restrict_to_remote());
     }
 
     #[test]

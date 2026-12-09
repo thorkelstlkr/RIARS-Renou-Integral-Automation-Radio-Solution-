@@ -31,6 +31,7 @@ Sin `--bind`, el servidor solo acepta conexiones del propio equipo. Para usar el
 | `--db-path <ruta>` | Base de datos de la biblioteca. | `riars_library.db` |
 | `--scan <carpeta>` | Añadir una carpeta a la biblioteca. Todas las carpetas de la biblioteca se reescanean en segundo plano al arrancar. | — |
 | `--no-sound-card` | No usar tarjeta de sonido; reproduce con un reloj interno, para servidores que solo emiten por Internet. | — |
+| `--remote-profile` | Para un servidor de streaming remoto, sin aparatos propios. Implica `--no-sound-card`, no abre micrófono ni codificador FM, envía el RDS solo por TCP o UDP y la API responde 404 a las funciones de esos aparatos. No se puede combinar con `--device` ni con `--mcp-stdio`. | — |
 | `--device <nombre>` | Tarjeta de sonido de antena, por su nombre. Si no está, se usa la del sistema. | la del sistema |
 | `--list-devices` | Mostrar las tarjetas de sonido y salir. | — |
 | `--no-resume` | Empezar de cero en vez de seguir donde se quedó. | — |

@@ -33,6 +33,7 @@ Then open `http://YOUR-SERVER:3100/` in a browser and enter the token. Without `
 | `--db-path` | `riars_library.db` | Path to the library database |
 | `--scan` | none | Folder to add to the library; every library folder is rescanned in the background at startup |
 | `--no-sound-card` | off | Play on the internal clock, for servers that only stream |
+| `--remote-profile` | off | For a remote streaming server with no hardware of its own. Implies `--no-sound-card`, opens no microphone or FM encoder, sends RDS over TCP or UDP only, and the API answers 404 to those devices' features. Cannot be combined with `--device` or `--mcp-stdio` |
 | `--device` | system default | On-air sound card by name; if it is missing, the system default is used |
 | `--list-devices` | — | List the sound cards and exit |
 | `--no-resume` | off | Start fresh instead of restoring the last session |

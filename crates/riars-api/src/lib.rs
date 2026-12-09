@@ -62,9 +62,33 @@ pub(crate) fn test_analyzer() -> &'static riars_core::analysis::BatchAnalyzer {
 }
 
 pub fn create_router(state: Arc<AppState>) -> Router {
-    Router::new()
+    create_router_with(state, false)
+}
+
+/// Routes that need hardware at the station: the sound cards, the monitor, the
+/// microphone and the FM stereo encoder's cards. A remote server answers 404, as if
+/// they did not exist. Paths are compared exactly: the router does not match other
+/// spellings either. The layer sits on the outer router, which sees the full path.
+/// A new route for a device must be added here (the test lists them).
+pub const LOCAL_ONLY_ROUTES: &[&str] = &[
+    "/api/v1/audio/devices",
+    "/api/v1/player/monitor-mute",
+    "/api/v1/live/mic",
+    "/api/v1/live/mic/config",
+    "/api/v1/live/mic/devices",
+    "/api/v1/rds/mpx/devices",
+];
+
+/// The router; with `remote_profile` (`riars-server --remote-profile`) without the
+/// routes in `LOCAL_ONLY_ROUTES`.
+pub fn create_router_with(state: Arc<AppState>, remote_profile: bool) -> Router {
+    let mut router = Router::new()
         .nest("/api/v1", routes::api_routes())
-        .nest("/ws", ws::ws_routes())
+        .nest("/ws", ws::ws_routes());
+    if remote_profile {
+        router = router.layer(middleware::from_fn(hide_local_only));
+    }
+    router
         .layer(middleware::from_fn_with_state(Arc::clone(&state), require_token))
         // Added after the auth layer: the page itself is public, everything it does
         // goes through the API with the token.
@@ -86,6 +110,17 @@ async fn panel() -> Response {
         PANEL_HTML,
     )
         .into_response()
+}
+
+async fn hide_local_only(req: Request, next: Next) -> Response {
+    if LOCAL_ONLY_ROUTES.contains(&req.uri().path()) {
+        return (
+            StatusCode::NOT_FOUND,
+            Json(serde_json::json!({ "error": "Not available on a remote server" })),
+        )
+            .into_response();
+    }
+    next.run(req).await
 }
 
 async fn require_token(State(state): State<Arc<AppState>>, req: Request, next: Next) -> Response {
@@ -123,12 +158,14 @@ fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
 
 /// Serve the API on `addr`. The panel is served from the same origin, so browsers
 /// from other origins get no CORS access unless listed in `cors_origins`.
+/// `remote_profile` hides the routes that need hardware (`create_router_with`).
 pub async fn serve(
     state: Arc<AppState>,
     addr: std::net::SocketAddr,
     cors_origins: &[String],
+    remote_profile: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let mut app = create_router(Arc::clone(&state));
+    let mut app = create_router_with(Arc::clone(&state), remote_profile);
     if !cors_origins.is_empty() {
         let origins = cors_origins
             .iter()
