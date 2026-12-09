@@ -77,13 +77,33 @@ struct Slot {
     restarts: Restarts,
 }
 
+/// Count a failure: wait before the next start, or give up and say so.
+fn record_failure(slot: &mut Slot, slug: &str, now: Instant) {
+    match slot.restarts.failed(now) {
+        Some(wait) => slot.next_start = now + wait,
+        None => log::error!(
+            "Station {slug}: failed {MAX_FAILURES} times in {} minutes; left stopped until `riarscast station enable` restarts it",
+            FAILURE_WINDOW.as_secs() / 60
+        ),
+    }
+}
+
 /// Run until `shutdown` is set, then stop every station.
 pub fn run(config: &Config, shutdown: &AtomicBool) -> Result<(), String> {
     let store = Store::open(&config.data.database().to_string_lossy())?;
     let mut slots: HashMap<String, Slot> = HashMap::new();
     while !shutdown.load(Ordering::SeqCst) {
         match store.list() {
-            Ok(stations) => reconcile(config, &stations, &mut slots),
+            // On Linux the stations die with the thread that started them (PR_SET_PDEATHSIG
+            // follows the thread, not the process), so a panic here must not end this thread.
+            Ok(stations) => {
+                let pass = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    reconcile(config, &stations, &mut slots)
+                }));
+                if pass.is_err() {
+                    log::error!("The supervisor failed in one pass; it carries on with the next");
+                }
+            }
             // Keep what runs: a locked or busy database is no reason to stop stations.
             Err(e) => log::warn!("Cannot read the stations: {e}"),
         }
@@ -156,14 +176,7 @@ fn reconcile(config: &Config, stations: &[Station], slots: &mut HashMap<String, 
                 }
             }
             slot.child = None;
-            match slot.restarts.failed(now) {
-                Some(wait) => slot.next_start = now + wait,
-                None => log::error!(
-                    "Station {}: failed {MAX_FAILURES} times in {} minutes; left stopped until `riarscast station enable` restarts it",
-                    station.slug,
-                    FAILURE_WINDOW.as_secs() / 60
-                ),
-            }
+            record_failure(slot, &station.slug, now);
         }
         if slot.restarts.given_up() || now < slot.next_start {
             continue;
@@ -175,9 +188,7 @@ fn reconcile(config: &Config, stations: &[Station], slots: &mut HashMap<String, 
             }
             Err(e) => {
                 log::error!("Station {}: {e}", station.slug);
-                if let Some(wait) = slot.restarts.failed(now) {
-                    slot.next_start = now + wait;
-                }
+                record_failure(slot, &station.slug, now);
             }
         }
     }
