@@ -186,8 +186,58 @@ pub async fn serve(
         .name("riars-scheduler".into())
         .spawn(move || run_scheduler(&scheduler_state))?;
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    axum::serve(listener, app).await?;
+    let stopping = Arc::new(tokio::sync::Notify::new());
+    let signal = Arc::clone(&stopping);
+    let server = axum::serve(listener, app).with_graceful_shutdown(async move {
+        shutdown_signal().await;
+        log::info!("Stopping: finishing open requests and saving the session");
+        signal.notify_one();
+    });
+    // WebSocket clients never finish on their own: wait for them a little, not forever.
+    tokio::select! {
+        result = server => result?,
+        _ = async {
+            stopping.notified().await;
+            tokio::time::sleep(SHUTDOWN_GRACE).await;
+        } => log::warn!("Connections still open after {} s; closing them", SHUTDOWN_GRACE.as_secs()),
+    }
+    if let Ok(mut saver) = state.session.lock() {
+        saver.force_next();
+    }
+    save_session(&state).await;
+    log::info!("Session saved; stopped");
     Ok(())
+}
+
+/// How long open connections may take to finish once a stop was asked for.
+const SHUTDOWN_GRACE: std::time::Duration = std::time::Duration::from_secs(3);
+
+/// Ctrl+C, or SIGTERM on Unix (sent by RIARSCast, systemd and `docker stop`).
+async fn shutdown_signal() {
+    let ctrl_c = async {
+        if let Err(e) = tokio::signal::ctrl_c().await {
+            log::warn!("Cannot listen for Ctrl+C: {e}");
+            std::future::pending::<()>().await;
+        }
+    };
+    #[cfg(unix)]
+    let terminate = async {
+        match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+            Ok(mut term) => {
+                term.recv().await;
+            }
+            Err(e) => {
+                log::warn!("Cannot listen for SIGTERM: {e}");
+                std::future::pending::<()>().await;
+            }
+        }
+    };
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+    tokio::select! {
+        _ = ctrl_c => {}
+        _ = terminate => {}
+    }
 }
 
 /// Move to the next playlist item when the current track ends. The desktop app does this

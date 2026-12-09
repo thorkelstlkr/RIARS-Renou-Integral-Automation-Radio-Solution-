@@ -146,6 +146,12 @@ impl SessionSaver {
         }
     }
 
+    /// Make the next `due` return the state even if nothing changed: for a last save
+    /// before the process ends.
+    pub fn force_next(&mut self) {
+        self.last_key = None;
+    }
+
     pub fn path(&self) -> &Path {
         &self.path
     }
