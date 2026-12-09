@@ -200,6 +200,8 @@ fn start(config: &Config, station: &Station) -> Result<Child, String> {
     let dir = config.data.station(&station.slug)?;
     dir.create()?;
     let token = dir.token()?;
+    // Stations added before phase 1b have none yet; Icecast refuses them until it exists.
+    dir.source_password()?;
     let log = open_log(&dir)?;
     let err = log.try_clone().map_err(|e| format!("Cannot open the log: {e}"))?;
     let mut command = Command::new(&config.riars_server);

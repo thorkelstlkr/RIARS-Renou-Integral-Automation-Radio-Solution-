@@ -1,6 +1,6 @@
 # RIARSCast: panel de emisoras para servidores (diseño)
 
-Estado: **aprobado** (09-12-2026) con las decisiones del apartado 9, y revisado con ElephantGoldfish el mismo día. Implementado: perfil remoto de `riars-server` y fase 1a (registro de emisoras y supervisor, con línea de órdenes, apartado 8.1). Falta del resto de la fase 1: Icecast, usuarios, reenvío a la API, panel web, Docker y subida de música (apartado 8.2).
+Estado: **aprobado** (09-12-2026) con las decisiones del apartado 9, y revisado con ElephantGoldfish el mismo día. Implementado: perfil remoto de `riars-server` y fase 1a (registro de emisoras y supervisor, con línea de órdenes, apartado 8.1) y casi toda la 1b (`icecast.xml` y autenticación de fuentes). Falta del resto de la fase 1: arrancar el stream de cada emisora, usuarios, reenvío a la API, panel web, Docker y subida de música (apartado 8.2).
 
 ## 1. Objetivo
 
@@ -58,7 +58,8 @@ Internet ──HTTPS──> Caddy ──> contenedor riarscast
   - borrar una emisora quita su registro pero conserva su carpeta; volver a crear el mismo slug reutiliza esa carpeta, su token y su base de datos.
   - El supervisor corre en el mismo proceso que el panel. En Linux las emisoras reciben SIGTERM cuando él muere (`PR_SET_PDEATHSIG`) y se paran con orden, así no quedan procesos sin vigilar; a cambio, reiniciar o actualizar RIARSCast reinicia todas las emisoras (unos segundos de silencio). Apartado 9, punto 7.
 - **Icecast compartido**, con un punto de montaje por emisora y las credenciales de fuente por **autenticación por URL** (decidido con la prueba de la fase 1b, apartado 9, punto 2):
-  - `icecast.xml` tiene un solo montaje por defecto (`<mount type="default">`) con `stream_auth`: cuando una fuente conecta, Icecast pregunta a RIARSCast por la red interna, con un secreto en la URL, y RIARSCast responde con la cabecera `icecast-auth-user: 1` solo si el usuario y la contraseña son los de ese montaje. La configuración no cambia al crear o borrar emisoras, así que no hay que recargar Icecast, y los DJ de la fase 2 usan el mismo camino.
+  - `icecast.xml` tiene un solo montaje por defecto (`<mount type="default">`) con los roles de Icecast 2.5, que se prueban en orden: un rol de URL para las fuentes (PUT y SOURCE), otro de URL solo para la orden de administración `metadata` (la actualización de títulos de `riars-stream`), uno anónimo que deja escuchar (GET, HEAD, OPTIONS) sin administración, y otro anónimo que lo rechaza todo. En los dos de URL, Icecast pregunta a RIARSCast por la red interna, con un secreto en la URL, y RIARSCast responde con la cabecera `icecast-auth-user: 1` solo si el usuario y la contraseña son los de ese montaje. La configuración no cambia al crear o borrar emisoras, así que no hay que recargar Icecast, y los DJ de la fase 2 usan el mismo camino.
+  - La forma antigua (`<authentication type="url">` con `stream_auth`) no sirve en 2.5: autentica a todos los clientes del montaje, así que los oyentes se quedan fuera, y no deja actualizar títulos con la contraseña de la emisora. Se comprobó en la CI el 10-12-2026.
   - La contraseña de fuente global es aleatoria, no sale de RIARSCast y no sirve: con el montaje por defecto, Icecast también la pasa por la autenticación.
   - Resultado de la prueba (Icecast 2.5.0 de Ubuntu, dos fuentes): cada emisora entra con su contraseña; se rechazan la contraseña incorrecta, la global y la de una emisora en el montaje de otra.
   - La alternativa, un montaje por emisora en `icecast.xml` y recargar con SIGHUP, también recargó sin cortar fuentes ni oyentes (60 s), pero dejaba entrar la contraseña global en cualquier montaje no declarado y obligaba a mandar señales a otro contenedor. Se descarta.
@@ -231,13 +232,28 @@ riarscast run [--riars-server <ruta>] [--stream-host 127.0.0.1:8000] [--stop-gra
 - `--max-stations` es hoy una opción de cada `station add`; con el panel pasa a ser un ajuste guardado.
 - Fuera de Linux, `run` avisa de que es solo para desarrollo.
 
+Hecho en la fase 1b:
+
+```
+riarscast icecast-config --out icecast.xml [--hostname localhost] [--bind 127.0.0.1] [--port 8000]
+    [--auth-base http://127.0.0.1:31090] [--max-listeners 1000] [--max-sources 100]
+    [--share-dir /usr/share/icecast2] [--log-dir /var/log/icecast2]
+riarscast run ... [--auth-listen 127.0.0.1:31090]
+```
+
+- `icecast-config` escribe `icecast.xml` solo para su dueño. Las contraseñas de Icecast (admin, fuente global, relé) y el secreto de la ruta de autenticación están en `<datos>/icecast_secrets`, también solo para su dueño. Los crean `icecast-config` o `run`, lo que llegue antes, con 64 caracteres hexadecimales; si falta uno o es demasiado corto, se crea de nuevo y se reescribe el archivo (entonces hay que volver a generar `icecast.xml`).
+- Cada emisora tiene su contraseña de fuente en `icecast_source_password`, creada al añadirla. El usuario de fuente es el slug.
+- `run` atiende en `--auth-listen` la ruta `/icecast/auth/<secreto>`. Acepta solo el montaje `/<slug>.mp3` de una emisora activa, con su usuario y su contraseña. Para una actualización de títulos, Icecast manda como montaje la petición entera: tiene que ser `/admin/metadata` con un solo parámetro `mount`, el de esa emisora. Compara sin atajos, no escribe contraseñas en el registro y rechaza cuerpos de más de 4 KiB. Icecast escribe solo avisos y errores: con más detalle, su `error.log` llevaría la URL de autenticación con el secreto. En Docker escuchará solo en la red interna.
+- La CI prueba con un Icecast real en Linux (`.github/scripts/riarscast-icecast.sh`): cada emisora entra con su contraseña y actualiza sus títulos, los oyentes escuchan sin contraseña; se rechazan el cambio de títulos de otra emisora, la contraseña incorrecta, la global, la de una emisora en el montaje de otra, una emisora desactivada y la ruta con un secreto incorrecto. El límite de 4 KiB y la comparación tienen pruebas unitarias en `auth.rs`.
+- Falta en la 1b: que RIARSCast llame a `stream/start` de cada emisora con sus datos, y la orden para cambiar la contraseña de fuente.
+
 ### 8.2 Resto de la fase 1
 
 Cada subfase empieza con una especificación que nombra los archivos, las firmas, las dependencias nuevas y las pruebas, y deja el proyecto compilando y probado.
 
 | Subfase | Contenido | La especificación fija |
 |---|---|---|
-| 1b | Prueba de Icecast y SIGTERM ordenado en `riars-server` (hechos); generar `icecast.xml` y las credenciales de fuente | Versión e imagen de Icecast (la prueba usó 2.5.0), volumen y permisos de su configuración, credenciales de fuente (dónde se generan, longitud, rotación), la ruta de autenticación y su secreto, cuándo llama RIARSCast a `stream/start` y con qué datos |
+| 1b | Prueba de Icecast, SIGTERM ordenado en `riars-server` (apartado 3), `icecast.xml` y la ruta de autenticación (apartado 8.1), hechos; que RIARSCast arranque el stream de cada emisora | Versión e imagen de Icecast (la prueba usó 2.5.0), volumen y permisos de su configuración, credenciales de fuente (dónde se generan, longitud, rotación), la ruta de autenticación y su secreto, cuándo llama RIARSCast a `stream/start` y con qué datos |
 | 1c | Usuarios, Argon2, sesiones, TOTP, `create-admin` y `reset-totp`; esquema 2 de `riarscast.db` con su migración | Tiempos de sesión, límites de intentos, parámetros de Argon2 y TOTP, lista de contraseñas comunes |
 | 1d | Autorización y reenvío a la API, WebSocket incluido | La lista cerrada de permisos, la tabla de rutas por permiso, los permisos de los roles de serie, las acciones propias del panel (usuarios, emisoras, roles) y la prueba de la CI que clasifica todas las rutas |
 | 1e | Panel web (`riarscast-web/`) y servidor HTTP de RIARSCast | La API propia (rutas, cuerpos, errores), las pantallas, dónde escucha y cómo sirve el panel |

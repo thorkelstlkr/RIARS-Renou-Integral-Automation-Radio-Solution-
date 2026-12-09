@@ -33,6 +33,17 @@ jobs:
       - run: cargo clippy --workspace --exclude riars-desktop --all-targets -- -D warnings
       - run: cargo build --release -p riars-server
 
+  riarscast-icecast:
+    name: RIARSCast with Icecast (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y icecast2 ffmpeg libasound2-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build -p riarscast -p riars-server
+      - run: bash .github/scripts/riarscast-icecast.sh
+
   frontend:
     name: Frontend types
     runs-on: ubuntu-latest

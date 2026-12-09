@@ -2,10 +2,12 @@
 //!
 //! ```text
 //! <data>/riarscast.db                  the list of stations
+//! <data>/icecast_secrets               Icecast's admin password and the auth secret (owner only)
 //! <data>/stations/<slug>/              one folder per station
 //!     riars_library.db, riars_*.json   riars-server's own files
 //!     media/                           the station's music (its --media-root)
 //!     riarscast_token                  the station's API token (owner only)
+//!     icecast_source_password          the station's Icecast source password (owner only)
 //!     riars-server.log                 the process output
 //! ```
 
@@ -44,6 +46,11 @@ impl DataDir {
         self.root.join("riarscast.lock")
     }
 
+    /// The shared Icecast's admin password, relay password and auth secret.
+    pub fn icecast_secrets(&self) -> PathBuf {
+        self.root.join("icecast_secrets")
+    }
+
     /// The station's folder. The slug is checked again here, so no path built from a
     /// slug can leave `<data>/stations`.
     pub fn station(&self, slug: &str) -> Result<StationDir, String> {
@@ -76,6 +83,10 @@ impl StationDir {
         self.0.join("riarscast_token")
     }
 
+    fn source_password_path(&self) -> PathBuf {
+        self.0.join("icecast_source_password")
+    }
+
     /// Create the folder and its media folder.
     pub fn create(&self) -> Result<(), String> {
         std::fs::create_dir_all(self.media()).map_err(|e| format!("Cannot create {}: {e}", self.0.display()))?;
@@ -86,22 +97,49 @@ impl StationDir {
     /// The station's API token, generated (owner-only file) the first time. It never
     /// leaves the server: RIARSCast passes it to riars-server in its environment.
     pub fn token(&self) -> Result<String, String> {
-        let path = self.token_path();
-        if let Ok(token) = std::fs::read_to_string(&path) {
-            let token = token.trim();
-            if token.len() >= 32 {
-                return Ok(token.to_string());
-            }
-        }
-        // Two v4 UUIDs: 244 random bits.
-        let token = format!("{}{}", uuid::Uuid::new_v4().simple(), uuid::Uuid::new_v4().simple());
-        write_private(&path, token.as_bytes())?;
-        Ok(token)
+        read_or_create_secret(&self.token_path())
+    }
+
+    /// The station's Icecast source password, generated (owner-only file) the first time.
+    pub fn source_password(&self) -> Result<String, String> {
+        read_or_create_secret(&self.source_password_path())
+    }
+
+    /// The source password if it was already made, without creating anything.
+    pub fn read_source_password(&self) -> Option<String> {
+        let password = std::fs::read_to_string(self.source_password_path()).ok()?;
+        let password = password.trim();
+        (password.len() >= 32).then(|| password.to_string())
+    }
+
+    /// Replace the source password with a fresh one, written owner-only.
+    pub fn new_source_password(&self) -> Result<String, String> {
+        let password = new_secret();
+        write_private(&self.source_password_path(), password.as_bytes())?;
+        Ok(password)
     }
 }
 
+/// Two v4 UUIDs: 244 random bits, 64 hex characters.
+fn new_secret() -> String {
+    format!("{}{}", uuid::Uuid::new_v4().simple(), uuid::Uuid::new_v4().simple())
+}
+
+/// Read a secret file, or make one (owner-only) if it is missing or too short.
+fn read_or_create_secret(path: &Path) -> Result<String, String> {
+    if let Ok(secret) = std::fs::read_to_string(path) {
+        let secret = secret.trim();
+        if secret.len() >= 32 {
+            return Ok(secret.to_string());
+        }
+    }
+    let secret = new_secret();
+    write_private(path, secret.as_bytes())?;
+    Ok(secret)
+}
+
 /// Write a file only its owner can read, replacing any old one.
-fn write_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
+pub(crate) fn write_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
     let tmp = path.with_extension("tmp");
     let _ = std::fs::remove_file(&tmp);
     let mut options = std::fs::OpenOptions::new();
@@ -165,6 +203,61 @@ mod tests {
         {
             use std::os::unix::fs::PermissionsExt;
             let mode = std::fs::metadata(station.token_path()).unwrap().permissions().mode();
+            assert_eq!(mode & 0o777, 0o600);
+        }
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn the_source_password_is_made_once_and_kept() {
+        let root = temp_root("source-password");
+        let data = DataDir::open(&root).unwrap();
+        let station = data.station("radio-1").unwrap();
+        station.create().unwrap();
+        let password = station.source_password().unwrap();
+        assert_eq!(password.len(), 64);
+        assert_eq!(station.source_password().unwrap(), password);
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn read_source_password_never_creates() {
+        let root = temp_root("read-source-password");
+        let data = DataDir::open(&root).unwrap();
+        let station = data.station("radio-1").unwrap();
+        station.create().unwrap();
+        assert!(station.read_source_password().is_none());
+        assert!(!station.source_password_path().exists());
+        let password = station.source_password().unwrap();
+        assert_eq!(station.read_source_password(), Some(password));
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn new_source_password_replaces_it() {
+        let root = temp_root("new-source-password");
+        let data = DataDir::open(&root).unwrap();
+        let station = data.station("radio-1").unwrap();
+        station.create().unwrap();
+        let old = station.source_password().unwrap();
+        let new = station.new_source_password().unwrap();
+        assert_eq!(new.len(), 64);
+        assert_ne!(new, old);
+        assert_eq!(station.read_source_password(), Some(new));
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn the_source_password_file_is_owner_only() {
+        let root = temp_root("source-password-mode");
+        let data = DataDir::open(&root).unwrap();
+        let station = data.station("radio-1").unwrap();
+        station.create().unwrap();
+        station.source_password().unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(station.source_password_path()).unwrap().permissions().mode();
             assert_eq!(mode & 0o777, 0o600);
         }
         let _ = std::fs::remove_dir_all(root);
