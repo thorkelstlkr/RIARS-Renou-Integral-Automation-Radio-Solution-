@@ -1,0 +1,304 @@
+//! Keeps one `riars-server --remote-profile` process per enabled station.
+//!
+//! Once a second it reads the list of stations and makes the processes match it:
+//! starts what is missing, stops what was disabled or removed, restarts what changed
+//! (port or language) and what died. A station that dies too often is left stopped
+//! until `riarscast station enable` asks for it again, so a broken one cannot spin
+//! the CPU.
+//!
+//! Meant for Linux (the Docker image). Elsewhere it works for tests, but a RIARSCast
+//! that is killed leaves its stations running, and they are killed, not stopped.
+
+use std::collections::{HashMap, VecDeque};
+use std::fs::File;
+use std::path::PathBuf;
+use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
+
+use crate::paths::{DataDir, StationDir};
+use crate::station::Station;
+use crate::store::Store;
+
+/// Failures within `FAILURE_WINDOW` that leave a station stopped.
+pub const MAX_FAILURES: usize = 5;
+pub const FAILURE_WINDOW: Duration = Duration::from_secs(10 * 60);
+/// The longest wait before a restart.
+pub const MAX_BACKOFF: Duration = Duration::from_secs(60);
+/// A log longer than this is moved to `.log.1` when the station starts.
+const LOG_LIMIT: u64 = 10 * 1024 * 1024;
+
+pub struct Config {
+    /// The riars-server binary.
+    pub riars_server: PathBuf,
+    pub data: DataDir,
+    /// Icecast as `host:port`: stations may stream there and nowhere else.
+    pub stream_host: String,
+    /// How long a station has to stop by itself before it is killed.
+    pub stop_grace: Duration,
+}
+
+/// Restarts of one station: when the next one may happen, and whether to give up.
+#[derive(Debug, Default)]
+pub struct Restarts {
+    failures: VecDeque<Instant>,
+    given_up: bool,
+}
+
+impl Restarts {
+    /// Count a failure at `now`; returns the wait before the next start, or `None`
+    /// when the station has failed `MAX_FAILURES` times within `FAILURE_WINDOW`.
+    pub fn failed(&mut self, now: Instant) -> Option<Duration> {
+        while self.failures.front().is_some_and(|&t| now.duration_since(t) > FAILURE_WINDOW) {
+            self.failures.pop_front();
+        }
+        self.failures.push_back(now);
+        if self.failures.len() >= MAX_FAILURES {
+            self.given_up = true;
+            return None;
+        }
+        // 1, 2, 4, 8... seconds.
+        let wait = Duration::from_secs(1 << (self.failures.len() - 1).min(6));
+        Some(wait.min(MAX_BACKOFF))
+    }
+
+    pub fn given_up(&self) -> bool {
+        self.given_up
+    }
+}
+
+struct Slot {
+    /// What the process was started with: a change restarts it.
+    port: u16,
+    lang: String,
+    start_request: i64,
+    child: Option<Child>,
+    next_start: Instant,
+    restarts: Restarts,
+}
+
+/// Run until `shutdown` is set, then stop every station.
+pub fn run(config: &Config, shutdown: &AtomicBool) -> Result<(), String> {
+    let store = Store::open(&config.data.database().to_string_lossy())?;
+    let mut slots: HashMap<String, Slot> = HashMap::new();
+    while !shutdown.load(Ordering::SeqCst) {
+        match store.list() {
+            Ok(stations) => reconcile(config, &stations, &mut slots),
+            // Keep what runs: a locked or busy database is no reason to stop stations.
+            Err(e) => log::warn!("Cannot read the stations: {e}"),
+        }
+        for _ in 0..10 {
+            if shutdown.load(Ordering::SeqCst) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    }
+    // All at once: stopping one by one would take up to the grace time per station.
+    let stopping: Vec<_> = slots
+        .into_iter()
+        .filter_map(|(slug, slot)| slot.child.map(|child| (slug, child)))
+        .map(|(slug, child)| {
+            let grace = config.stop_grace;
+            std::thread::spawn(move || stop(&slug, child, grace))
+        })
+        .collect();
+    log::info!("Stopping {} stations", stopping.len());
+    for handle in stopping {
+        let _ = handle.join();
+    }
+    Ok(())
+}
+
+fn reconcile(config: &Config, stations: &[Station], slots: &mut HashMap<String, Slot>) {
+    let now = Instant::now();
+    let wanted: HashMap<&str, &Station> =
+        stations.iter().filter(|s| s.enabled).map(|s| (s.slug.as_str(), s)).collect();
+
+    // Stop what is no longer wanted as it runs.
+    let gone: Vec<String> = slots
+        .iter()
+        .filter(|(slug, slot)| {
+            wanted.get(slug.as_str()).is_none_or(|s| {
+                s.port != slot.port || s.lang != slot.lang || s.start_request != slot.start_request
+            })
+        })
+        .map(|(slug, _)| slug.clone())
+        .collect();
+    for slug in gone {
+        if let Some(mut slot) = slots.remove(&slug) {
+            if let Some(child) = slot.child.take() {
+                log::info!("Station {slug}: stopping (disabled, removed, changed or restarted)");
+                stop(&slug, child, config.stop_grace);
+            }
+        }
+    }
+
+    for station in wanted.values() {
+        let slot = slots.entry(station.slug.clone()).or_insert_with(|| Slot {
+            port: station.port,
+            lang: station.lang.clone(),
+            start_request: station.start_request,
+            child: None,
+            next_start: now,
+            restarts: Restarts::default(),
+        });
+        if let Some(child) = slot.child.as_mut() {
+            match child.try_wait() {
+                Ok(None) => continue,
+                Ok(Some(status)) => log::warn!("Station {}: riars-server ended ({status})", station.slug),
+                Err(e) => {
+                    // Do not lose track of a process that may still run: stop it first.
+                    log::warn!("Station {}: cannot check riars-server ({e}); stopping it", station.slug);
+                    if let Some(child) = slot.child.take() {
+                        stop(&station.slug, child, config.stop_grace);
+                    }
+                }
+            }
+            slot.child = None;
+            match slot.restarts.failed(now) {
+                Some(wait) => slot.next_start = now + wait,
+                None => log::error!(
+                    "Station {}: failed {MAX_FAILURES} times in {} minutes; left stopped until `riarscast station enable` restarts it",
+                    station.slug,
+                    FAILURE_WINDOW.as_secs() / 60
+                ),
+            }
+        }
+        if slot.restarts.given_up() || now < slot.next_start {
+            continue;
+        }
+        match start(config, station) {
+            Ok(child) => {
+                log::info!("Station {}: started on 127.0.0.1:{} (pid {})", station.slug, station.port, child.id());
+                slot.child = Some(child);
+            }
+            Err(e) => {
+                log::error!("Station {}: {e}", station.slug);
+                if let Some(wait) = slot.restarts.failed(now) {
+                    slot.next_start = now + wait;
+                }
+            }
+        }
+    }
+}
+
+/// Start the station's riars-server. Arguments are passed one by one, never through a
+/// shell; the token goes in the environment, where other users cannot read it.
+fn start(config: &Config, station: &Station) -> Result<Child, String> {
+    let dir = config.data.station(&station.slug)?;
+    dir.create()?;
+    let token = dir.token()?;
+    let log = open_log(&dir)?;
+    let err = log.try_clone().map_err(|e| format!("Cannot open the log: {e}"))?;
+    let mut command = Command::new(&config.riars_server);
+    command
+        .arg("--remote-profile")
+        .args(["--bind", "127.0.0.1"])
+        .arg("--port")
+        .arg(station.port.to_string())
+        .arg("--db-path")
+        .arg(dir.library_db())
+        .arg("--media-root")
+        .arg(dir.media())
+        .arg("--stream-host")
+        .arg(&config.stream_host)
+        .arg("--lang")
+        .arg(&station.lang)
+        .env("RIARS_API_TOKEN", token)
+        .current_dir(dir.path())
+        .stdin(Stdio::null())
+        .stdout(log)
+        .stderr(err);
+    die_with_parent(&mut command);
+    command.spawn().map_err(|e| format!("Cannot start {}: {e}", config.riars_server.display()))
+}
+
+fn open_log(dir: &StationDir) -> Result<File, String> {
+    let path = dir.log();
+    if std::fs::metadata(&path).is_ok_and(|m| m.len() > LOG_LIMIT) {
+        let _ = std::fs::rename(&path, path.with_extension("log.1"));
+    }
+    std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)
+        .map_err(|e| format!("Cannot open {}: {e}", path.display()))
+}
+
+/// On Linux, the kernel stops the station if RIARSCast itself dies, so no orphan keeps
+/// the station's port and database lock.
+#[cfg(target_os = "linux")]
+fn die_with_parent(command: &mut Command) {
+    use std::os::unix::process::CommandExt;
+    // SAFETY: runs in the child between fork and exec; prctl is async-signal-safe and
+    // touches no memory of the parent.
+    unsafe {
+        command.pre_exec(|| {
+            if libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGTERM) == -1 {
+                return Err(std::io::Error::last_os_error());
+            }
+            Ok(())
+        });
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn die_with_parent(_command: &mut Command) {}
+
+/// Ask the process to end (SIGTERM on Unix), wait up to `grace`, then kill it.
+fn stop(slug: &str, mut child: Child, grace: Duration) {
+    #[cfg(unix)]
+    {
+        if let Ok(pid) = libc::pid_t::try_from(child.id()) {
+            // SAFETY: kill only sends a signal; the pid is our own child, not yet reaped.
+            unsafe {
+                libc::kill(pid, libc::SIGTERM);
+            }
+        }
+    }
+    // Windows has no polite stop for a console process: kill it now.
+    let grace = if cfg!(unix) { grace } else { Duration::ZERO };
+    let deadline = Instant::now() + grace;
+    while Instant::now() < deadline {
+        match child.try_wait() {
+            Ok(Some(_)) => return,
+            Ok(None) => std::thread::sleep(Duration::from_millis(100)),
+            Err(_) => break,
+        }
+    }
+    if !grace.is_zero() {
+        log::warn!("Station {slug}: did not stop in {grace:?}; killing it");
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn restarts_wait_longer_and_give_up() {
+        let mut restarts = Restarts::default();
+        let t0 = Instant::now();
+        let waits: Vec<_> = (0..4).map(|i| restarts.failed(t0 + Duration::from_secs(i)).unwrap().as_secs()).collect();
+        assert_eq!(waits, [1, 2, 4, 8]);
+        assert!(!restarts.given_up());
+        assert_eq!(restarts.failed(t0 + Duration::from_secs(5)), None);
+        assert!(restarts.given_up());
+    }
+
+    #[test]
+    fn old_failures_are_forgotten() {
+        let mut restarts = Restarts::default();
+        let t0 = Instant::now();
+        for i in 0..4 {
+            restarts.failed(t0 + Duration::from_secs(i));
+        }
+        // Eleven minutes later the four old failures no longer count.
+        let later = t0 + FAILURE_WINDOW + Duration::from_secs(60);
+        assert_eq!(restarts.failed(later), Some(Duration::from_secs(1)));
+        assert!(!restarts.given_up());
+    }
+}

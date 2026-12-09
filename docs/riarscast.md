@@ -1,6 +1,6 @@
 # RIARSCast: panel de emisoras para servidores (diseño)
 
-Estado: **aprobado** (09-12-2026) con las propuestas por defecto del apartado 9. Nada implementado.
+Estado: **aprobado** (09-12-2026) con las propuestas por defecto del apartado 9. Implementado: perfil remoto de `riars-server` y fase 1a (registro de emisoras y supervisor, con línea de órdenes). Falta del resto de la fase 1: usuarios, panel web, reenvío a la API, Icecast y Docker.
 
 ## 1. Objetivo
 
