@@ -1,0 +1,10 @@
+//! RIARSCast: many RIARS stations on one streaming server (`docs/riarscast.md`).
+//!
+//! Each station is its own `riars-server --remote-profile` process, listening on
+//! 127.0.0.1 with its own token and data folder. This crate keeps the list of stations
+//! (`store`), their folders (`paths`) and the processes (`supervisor`).
+
+pub mod paths;
+pub mod station;
+pub mod store;
+pub mod supervisor;

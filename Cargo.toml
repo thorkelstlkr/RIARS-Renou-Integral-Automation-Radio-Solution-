@@ -8,6 +8,7 @@ members = [
     "crates/riars-stream",
     "crates/riars-meta",
     "crates/riars-rds",
+    "crates/riarscast",
     "src-tauri",
 ]
 

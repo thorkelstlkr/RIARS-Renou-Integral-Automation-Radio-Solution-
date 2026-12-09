@@ -3370,6 +3370,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "riarscast"
+version = "0.5.0"
+dependencies = [
+ "clap",
+ "env_logger",
+ "libc",
+ "log",
+ "rusqlite",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
 name = "ring"
 version = "0.17.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
