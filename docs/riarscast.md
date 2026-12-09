@@ -1,6 +1,6 @@
 # RIARSCast: panel de emisoras para servidores (diseño)
 
-Estado: **borrador** (09-12-2026). Nada implementado. Las decisiones del apartado 9 esperan la aprobación del operador.
+Estado: **aprobado** (09-12-2026) con las propuestas por defecto del apartado 9. Nada implementado.
 
 ## 1. Objetivo
 
