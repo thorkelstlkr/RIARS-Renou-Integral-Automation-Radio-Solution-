@@ -287,8 +287,7 @@ mod tests {
         config.min_items_ahead = 51;
         assert!(validate_config(&config).is_err());
 
-        let mut config = AutomationConfig::default();
-        config.min_minutes_ahead = 0;
+        let mut config = AutomationConfig { min_minutes_ahead: 0, ..AutomationConfig::default() };
         assert_eq!(
             validate_config(&config).unwrap_err(),
             "min_minutes_ahead must be between 1 and 240"
@@ -296,12 +295,10 @@ mod tests {
         config.min_minutes_ahead = 241;
         assert!(validate_config(&config).is_err());
 
-        let mut config = AutomationConfig::default();
-        config.keep_played = 501;
+        let config = AutomationConfig { keep_played: 501, ..AutomationConfig::default() };
         assert_eq!(validate_config(&config).unwrap_err(), "keep_played must be at most 500");
 
-        let mut config = AutomationConfig::default();
-        config.ad_break_seconds = 9;
+        let mut config = AutomationConfig { ad_break_seconds: 9, ..AutomationConfig::default() };
         assert_eq!(
             validate_config(&config).unwrap_err(),
             "ad_break_seconds must be between 10 and 1800"

@@ -1103,7 +1103,7 @@ mod tests {
         /// Spot audio: `count` tracks of 30 s, ids from `first_id`.
         fn spots(&mut self, first_id: i64, count: i64) -> Vec<i64> {
             (first_id..first_id + count)
-                .map(|id| {
+                .inspect(|&id| {
                     self.by_id.insert(id, self.tracks.len());
                     self.tracks.push(Track {
                         id,
@@ -1116,7 +1116,6 @@ mod tests {
                         bpm: None,
                         sample_rate: 44100,
                     });
-                    id
                 })
                 .collect()
         }

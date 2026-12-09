@@ -221,7 +221,7 @@ mod tests {
         assert_eq!(lib.playlist_tabs().unwrap()[1].start_time.as_deref(), Some("10:00:00"));
         assert_eq!(lib.set_tab_start(&b.id, Some(" ")).unwrap(), None);
 
-        lib.order_tabs(&[b.id.clone()]).unwrap();
+        lib.order_tabs(std::slice::from_ref(&b.id)).unwrap();
         assert_eq!(lib.playlist_tabs().unwrap()[0].id, b.id);
 
         lib.rename_tab(&b.id, "Tarde").unwrap();

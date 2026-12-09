@@ -428,8 +428,7 @@ mod tests {
     #[tokio::test]
     async fn microphone_config_validation_rejects_bad_values() {
         let (state, path) = test_state("mic-config");
-        let mut config = MicConfig::default();
-        config.gain_db = 100.0;
+        let config = MicConfig { gain_db: 100.0, ..MicConfig::default() };
         let err = must_err(
             set_mic_config(State(Arc::clone(&state)), Json(config)).await,
         );

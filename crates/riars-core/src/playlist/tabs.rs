@@ -42,7 +42,7 @@ pub fn edit_list<R>(
 ) -> Result<(R, Playlist), String> {
     {
         let mut engine = lock(engine)?;
-        if tab.map_or(true, |id| id == engine.playlist().id) {
+        if tab.is_none_or(|id| id == engine.playlist().id) {
             let result = edit(engine.playlist_mut());
             return Ok((result, engine.playlist().clone()));
         }
@@ -209,7 +209,7 @@ mod tests {
 
         // Copy t1 from the air to the programme; ids differ.
         let t1 = lock(&engine).unwrap().playlist().items[1].id.clone();
-        let n = copy_items(&engine, &library, &[t1.clone()], None, Some(&programme.id), CopyTo::End, false).unwrap();
+        let n = copy_items(&engine, &library, std::slice::from_ref(&t1), None, Some(&programme.id), CopyTo::End, false).unwrap();
         assert_eq!(n, 1);
         let stored = lock(&library).unwrap().tab_playlist(&programme.id).unwrap();
         assert_eq!(titles(&stored), ["p", "t1"]);

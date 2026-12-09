@@ -545,14 +545,12 @@ impl AudioEngine {
     /// gaplessly) or after it ended. The caller decodes it and calls `queue_or_start`,
     /// or `end_advance` if nothing could be played.
     pub fn poll(&mut self) -> Option<usize> {
-        let (switches, finished, position_ms) = match &self.output {
-            Some(o) => (
-                o.shared.switches.load(Ordering::Relaxed),
-                o.shared.finished.load(Ordering::Relaxed),
-                o.shared.position_ms.load(Ordering::Relaxed),
-            ),
-            None => return None,
-        };
+        let o = self.output.as_ref()?;
+        let (switches, finished, position_ms) = (
+            o.shared.switches.load(Ordering::Relaxed),
+            o.shared.finished.load(Ordering::Relaxed),
+            o.shared.position_ms.load(Ordering::Relaxed),
+        );
         if let Some(output) = &self.output {
             output.collect_garbage();
         }
@@ -675,7 +673,7 @@ impl AudioEngine {
         if self
             .output
             .as_ref()
-            .map_or(true, |o| o.shared.finished.load(Ordering::Relaxed))
+            .is_none_or(|o| o.shared.finished.load(Ordering::Relaxed))
         {
             self.stop();
         }

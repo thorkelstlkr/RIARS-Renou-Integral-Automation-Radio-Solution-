@@ -10,6 +10,9 @@ use crate::library::db::MediaLibrary;
 
 use super::model::{Advertiser, Campaign, CampaignSpot, DeliveryRow};
 
+/// One campaign's plays on one day: complete, cut short, and seconds aired complete.
+type DailyDelivery = (i64, i64, i64);
+
 const DATETIME_FORMAT: &str = "%Y-%m-%d %H:%M:%S";
 const DATE_FORMAT: &str = "%Y-%m-%d";
 
@@ -508,7 +511,7 @@ impl MediaLibrary {
         &self,
         from: NaiveDate,
         to: NaiveDate,
-    ) -> Result<HashMap<(i64, String), (i64, i64, i64)>, String> {
+    ) -> Result<HashMap<(i64, String), DailyDelivery>, String> {
         let from = format_datetime(
             from.and_hms_opt(0, 0, 0)
                 .ok_or_else(|| "DB error: invalid start date".to_string())?,

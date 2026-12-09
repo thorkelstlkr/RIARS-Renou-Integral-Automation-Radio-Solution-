@@ -733,6 +733,7 @@ impl Decks {
     /// Fill `data` (interleaved, `channels` per frame) from the current track, crossfading
     /// into the queued one over its last `fade.duration`, or switching on the exact frame
     /// it ends when the fade is off. Real-time safe: replaced players go to `retire`.
+    #[allow(clippy::too_many_arguments)] // hot path: plain arguments, no struct to build per callback
     pub fn render<T: SizedSample + FromSample<f32>>(
         &mut self,
         data: &mut [T],
