@@ -40,9 +40,13 @@ X=$(source_to radio-a wrong /radio-a.mp3?x); sleep 3
 expect "a wrong password is refused" "no" "$(alive $X)"
 Y=$(source_to source "$G" /radio-c.mp3); sleep 3
 expect "the global source password is refused" "no" "$(alive $Y)"
-Z=$(source_to radio-a "$PA" /radio-b2.mp3); sleep 3
-expect "a station's password on another mount is refused" "no" "$(alive $Z)"
-kill $B; sleep 1
+kill $B; sleep 2
+Z=$(source_to radio-a "$PA" /radio-b.mp3); sleep 3
+expect "station A's credentials on station B's mount are refused" "no" "$(alive $Z)"
+Z2=$(source_to radio-b "$PA" /radio-b.mp3); sleep 3
+expect "station A's password as station B is refused" "no" "$(alive $Z2)"
+U=$(curl -s -o /dev/null -w '%{http_code}' -X POST -d "action=stream_auth&mount=/radio-a.mp3&user=radio-a&pass=$PA" http://127.0.0.1:31090/icecast/auth/wrongsecret)
+expect "the auth route with a wrong secret answers 404" "404" "$U"
 $R station disable radio-b >/dev/null
 V=$(source_to radio-b "$PB" /radio-b.mp3); sleep 3
 expect "a disabled station is refused" "no" "$(alive $V)"
