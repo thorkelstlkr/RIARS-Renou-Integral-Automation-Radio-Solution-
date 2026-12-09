@@ -44,13 +44,28 @@ pub fn verify(password: &str, phc: &str) -> bool {
     }
 }
 
-/// Spend the time of one verification, for a user that does not exist, so the
+/// A hash with the same parameters as real ones, made once from a fixed salt (no
+/// randomness, so it cannot fail).
+fn dummy_phc() -> &'static str {
+    static DUMMY: OnceLock<String> = OnceLock::new();
+    DUMMY.get_or_init(|| {
+        let salt = SaltString::from_b64("cmlhcnNjYXN0ZHVtbXlzYWx0").expect("fixed salt is valid Base64");
+        argon2()
+            .hash_password(b"riarscast dummy password, never used", &salt)
+            .expect("fixed Argon2 input is valid")
+            .to_string()
+    })
+}
+
+/// Build the dummy hash ahead of time, so the first `dummy_verify` is not slower.
+pub fn warm_up() {
+    let _ = dummy_phc();
+}
+
+/// Spend the time of exactly one verification, for a user that does not exist, so the
 /// answer takes as long as for one that does.
 pub fn dummy_verify(password: &str) {
-    static DUMMY: OnceLock<Option<String>> = OnceLock::new();
-    if let Some(phc) = DUMMY.get_or_init(|| hash("riarscast dummy password, never used").ok()) {
-        let _ = verify(password, phc);
-    }
+    let _ = verify(password, dummy_phc());
 }
 
 /// Refuse passwords that are short, too long, have control characters, or are easy to
@@ -85,6 +100,8 @@ mod tests {
         assert!(!verify("correct horse battery stapl", &phc));
         assert!(!verify("correct horse battery staple", "not a phc string"));
         assert_ne!(hash("correct horse battery staple").unwrap(), phc);
+        warm_up();
+        assert!(dummy_phc().starts_with("$argon2id$v=19$m=19456,t=2,p=1$"));
         dummy_verify("anything");
     }
 

@@ -6,7 +6,8 @@ use rusqlite::{params, OptionalExtension};
 
 use crate::store::Store;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// `Debug` hides the password hash and the TOTP secret.
+#[derive(Clone, PartialEq, Eq)]
 pub struct User {
     pub id: i64,
     pub username: String,
@@ -15,6 +16,19 @@ pub struct User {
     pub totp_secret: Option<String>,
     pub totp_last_step: i64,
     pub created_at: i64,
+}
+
+impl std::fmt::Debug for User {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("User")
+            .field("id", &self.id)
+            .field("username", &self.username)
+            .field("is_admin", &self.is_admin)
+            .field("has_totp", &self.totp_secret.is_some())
+            .field("totp_last_step", &self.totp_last_step)
+            .field("created_at", &self.created_at)
+            .finish_non_exhaustive()
+    }
 }
 
 /// What `create_user` stores. Administrators need a TOTP secret.
@@ -207,6 +221,14 @@ mod tests {
                 params![id, user_id],
             )
             .unwrap();
+    }
+
+    #[test]
+    fn debug_hides_the_secrets() {
+        let mut store = Store::open(":memory:").unwrap();
+        let user = store.create_user(&admin("admin"), 0).unwrap();
+        let shown = format!("{user:?}");
+        assert!(shown.contains("admin") && !shown.contains("GEZDGNBV") && !shown.contains("argon2"), "{shown}");
     }
 
     #[test]

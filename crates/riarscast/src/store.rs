@@ -62,7 +62,6 @@ impl Store {
     /// in one `BEGIN IMMEDIATE` transaction. A newer schema is refused untouched.
     pub fn open(path: &str) -> Result<Self, String> {
         let mut conn = Connection::open(path).map_err(|e| format!("Cannot open {path}: {e}"))?;
-        restrict_file(path)?;
         // The supervisor and the command line use the database at the same time.
         conn.busy_timeout(std::time::Duration::from_secs(5))
             .map_err(|e| format!("Cannot configure {path}: {e}"))?;
@@ -93,6 +92,8 @@ impl Store {
                 .map_err(|e| format!("Cannot set the schema version of {path}: {e}"))?;
             tx.commit().map_err(|e| format!("Cannot update the schema of {path}: {e}"))?;
         }
+        // Only once the schema is known: a database this build refuses is left as it was.
+        restrict_file(path)?;
 
         Ok(Self { conn })
     }
@@ -230,16 +231,21 @@ fn schema_version(conn: &Connection, path: &str) -> Result<i64, String> {
         .map_err(|e| format!("Cannot read the schema version of {path}: {e}"))
 }
 
-/// The database holds password hashes and TOTP secrets: owner only on Unix. SQLite
-/// gives its -wal and -shm files the permissions of the database file.
+/// The database holds password hashes and TOTP secrets: owner only on Unix, with its
+/// -wal, -shm and -journal files (made by older runs under another umask, maybe).
 #[cfg(unix)]
 fn restrict_file(path: &str) -> Result<(), String> {
     use std::os::unix::fs::PermissionsExt;
-    if path == ":memory:" {
+    if path == ":memory:" || path.starts_with("file:") {
         return Ok(());
     }
-    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))
-        .map_err(|e| format!("Cannot set the permissions of {path}: {e}"))
+    for file in [path.to_string(), format!("{path}-wal"), format!("{path}-shm"), format!("{path}-journal")] {
+        if std::path::Path::new(&file).exists() {
+            std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o600))
+                .map_err(|e| format!("Cannot set the permissions of {file}: {e}"))?;
+        }
+    }
+    Ok(())
 }
 
 #[cfg(not(unix))]
