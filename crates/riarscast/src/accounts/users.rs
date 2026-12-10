@@ -71,12 +71,19 @@ fn row_to_user(row: &rusqlite::Row<'_>) -> rusqlite::Result<User> {
 
 const USER_COLUMNS: &str = "id, username, password_hash, is_admin, totp_secret, totp_last_step, created_at";
 
+/// Log the user out everywhere: after a new password, TOTP or role.
+pub(crate) fn close_sessions(tx: &rusqlite::Transaction<'_>, user_id: i64) -> Result<(), String> {
+    tx.execute("DELETE FROM sessions WHERE user_id = ?1", [user_id])
+        .map(|_| ())
+        .map_err(|e| format!("Cannot close the sessions of user id {user_id}: {e}"))
+}
+
 impl Store {
     /// The user, its TOTP step and its recovery codes, in one transaction.
     pub fn create_user(&mut self, new: &NewUser, now: i64) -> Result<User, String> {
         validate_username(&new.username)?;
-        if new.is_admin && new.totp_secret.is_none() {
-            return Err("An administrator needs TOTP".to_string());
+        if new.totp_secret.is_none() {
+            return Err("Every user needs TOTP".to_string());
         }
         let tx = self.conn.transaction().map_err(|e| format!("Cannot start a transaction: {e}"))?;
         let exists: Option<i64> = tx
@@ -117,7 +124,7 @@ impl Store {
             .map_err(|e| format!("Cannot read user \"{username}\": {e}"))
     }
 
-    fn user_id(tx: &rusqlite::Transaction<'_>, username: &str) -> Result<i64, String> {
+    pub(crate) fn user_id(tx: &rusqlite::Transaction<'_>, username: &str) -> Result<i64, String> {
         tx.query_row("SELECT id FROM users WHERE username = ?1", [username], |r| r.get(0))
             .optional()
             .map_err(|e| format!("Cannot read user \"{username}\": {e}"))?
@@ -133,8 +140,7 @@ impl Store {
             params![phc, id],
         )
         .map_err(|e| format!("Cannot save the password of \"{username}\": {e}"))?;
-        tx.execute("DELETE FROM sessions WHERE user_id = ?1", [id])
-            .map_err(|e| format!("Cannot close the sessions of \"{username}\": {e}"))?;
+        close_sessions(&tx, id)?;
         tx.commit().map_err(|e| format!("Cannot save the password of \"{username}\": {e}"))?;
         log::info!("User {username}: password changed; sessions closed");
         Ok(())
@@ -153,8 +159,7 @@ impl Store {
             tx.execute("INSERT INTO recovery_codes (user_id, code_hash) VALUES (?1, ?2)", params![id, hash])
                 .map_err(|e| format!("Cannot save the recovery codes: {e}"))?;
         }
-        tx.execute("DELETE FROM sessions WHERE user_id = ?1", [id])
-            .map_err(|e| format!("Cannot close the sessions of \"{username}\": {e}"))?;
+        close_sessions(&tx, id)?;
         tx.commit().map_err(|e| format!("Cannot save the TOTP of \"{username}\": {e}"))?;
         log::info!("User {username}: TOTP and recovery codes replaced; sessions closed");
         Ok(())

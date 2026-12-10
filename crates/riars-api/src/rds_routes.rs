@@ -183,4 +183,35 @@ mod tests {
         assert_eq!(status_of(&remote, "GET", "/api/v1/rds", Some("t")).await, StatusCode::OK);
         assert_eq!(status_of(&remote, "GET", "/api/v1/live/status", Some("t")).await, StatusCode::OK);
     }
+
+    async fn post_json(router: &axum::Router, path: &str, body: serde_json::Value) -> axum::http::StatusCode {
+        use tower::ServiceExt;
+        let request = axum::http::Request::builder()
+            .method("POST")
+            .uri(path)
+            .header("Authorization", "Bearer t")
+            .header("Content-Type", "application/json")
+            .body(axum::body::Body::from(body.to_string()))
+            .unwrap();
+        router.clone().oneshot(request).await.unwrap().status()
+    }
+
+    #[tokio::test]
+    async fn a_remote_server_refuses_scheduled_stream_events() {
+        use axum::http::StatusCode;
+        let state = test_state();
+        let remote = crate::create_router_with(Arc::clone(&state), true);
+        let local = crate::create_router(Arc::clone(&state));
+        for action in ["StartStreaming", "StopStreaming"] {
+            let event = serde_json::json!({"name": "x", "trigger": {"Hourly": {"minute": 5}}, "action": action});
+            assert_eq!(post_json(&remote, "/api/v1/schedule/add", event.clone()).await, StatusCode::BAD_REQUEST, "{action}");
+            assert_eq!(post_json(&local, "/api/v1/schedule/add", event).await, StatusCode::OK, "{action}");
+        }
+        // One added locally and switched off cannot be switched back on remotely; off is fine.
+        let id = state.scheduler.lock().unwrap().events()[0].id.clone();
+        assert_eq!(post_json(&remote, "/api/v1/schedule/toggle", serde_json::json!({"id": id})).await, StatusCode::OK);
+        assert_eq!(post_json(&remote, "/api/v1/schedule/toggle", serde_json::json!({"id": id})).await, StatusCode::BAD_REQUEST);
+        assert_eq!(state.scheduler.lock().unwrap().disable_stream_events(), 1);
+        let _ = std::fs::remove_file(temp_path(".schedule.json"));
+    }
 }

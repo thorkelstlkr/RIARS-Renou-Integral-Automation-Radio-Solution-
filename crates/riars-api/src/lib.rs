@@ -86,7 +86,9 @@ pub fn create_router_with(state: Arc<AppState>, remote_profile: bool) -> Router 
         .nest("/api/v1", routes::api_routes())
         .nest("/ws", ws::ws_routes());
     if remote_profile {
-        router = router.layer(middleware::from_fn(hide_local_only));
+        router = router
+            .layer(axum::Extension(RemoteProfile))
+            .layer(middleware::from_fn(hide_local_only));
     }
     router
         .layer(middleware::from_fn_with_state(Arc::clone(&state), require_token))
@@ -111,6 +113,11 @@ async fn panel() -> Response {
     )
         .into_response()
 }
+
+/// Present (as a request extension) on a remote server, where RIARSCast or another
+/// supervisor manages the stream: scheduled events may not start or stop it.
+#[derive(Clone, Copy)]
+pub struct RemoteProfile;
 
 async fn hide_local_only(req: Request, next: Next) -> Response {
     if LOCAL_ONLY_ROUTES.contains(&req.uri().path()) {

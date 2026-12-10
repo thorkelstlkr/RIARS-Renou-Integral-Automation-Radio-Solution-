@@ -9,9 +9,9 @@ expect() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: want $2,
 R="$BIN/riarscast --data-dir $W/data"
 PW="violeta pez trompeta lunes"
 
-# $1 command, $2 user, $3 password or "" (none asked); prints stdout to out.txt, stderr to err.txt
+# $1 command (words split), $2 user, $3 password or "" (none asked); prints stdout to out.txt, stderr to err.txt
 drive() {
-  coproc P { $R "$1" "$2" 2>>err.txt; }
+  coproc P { $R $1 "$2" 2>>err.txt; }
   local pid=$P_PID in=${P[1]} outfd=${P[0]}
   : > out.txt
   if [ -n "$3" ]; then printf '%s\n%s\n' "$3" "$3" >&"$in"; fi
@@ -36,6 +36,22 @@ expect "reset-totp gives a new secret" "yes" "$( [ -n "$NEW" ] && [ "$NEW" != "$
 drive reset-password admin "otra frase distinta de palabras"; expect "reset-password works" "0" "$?"
 drive reset-password ghost "otra frase distinta de palabras"; expect "reset-password of a missing user fails" "1" "$?"
 printf 'x\n' | $R create-admin bob 2>/dev/null; expect "an unexpected end of input fails" "1" "$?"
+
+# Users and roles (phase 1d)
+$R station add uno --name Uno 2>>err.txt; $R station add dos --name Dos 2>>err.txt
+drive "user add" ana "$PW"; expect "user add works" "0" "$?"
+expect "user add shows a TOTP secret" "1" "$(grep -c '^secret: ' out.txt)"
+$R role grant ana uno viewer 2>>err.txt; expect "role grant works" "0" "$?"
+$R role grant ana dos manager 2>>err.txt; expect "a second role works" "0" "$?"
+expect "role list shows both" "$(printf 'ana	dos	manager
+ana	uno	viewer')" "$($R role list 2>>err.txt)"
+expect "role list of one station" "$(printf 'ana	uno	viewer')" "$($R role list uno 2>>err.txt)"
+$R role grant admin uno viewer 2>>err.txt; expect "an administrator gets no role" "1" "$?"
+$R role grant ana uno owner 2>>err.txt; expect "an unknown role is refused" "1" "$?"
+$R role revoke ana uno 2>>err.txt; expect "role revoke works" "0" "$?"
+$R role revoke ana uno 2>>err.txt; expect "revoking again fails" "1" "$?"
+$R station remove dos 2>>err.txt
+expect "removing a station removes its roles" "" "$($R role list 2>>err.txt)"
 expect "no secret or password on stderr" "0" "$(grep -c -e "$SECRET" -e "$NEW" -e "$PW" err.txt)"
 echo "--- stderr"; head -c 3000 err.txt
 exit $FAIL

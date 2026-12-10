@@ -269,7 +269,16 @@ async fn schedule_get(State(state): State<Arc<AppState>>) -> Result<Json<Vec<Sch
     Ok(Json(state.scheduler.lock().map_err(ApiError::internal)?.events().to_vec()))
 }
 
-async fn schedule_add(State(state): State<Arc<AppState>>, Json(req): Json<AddEventRequest>) -> Result<Json<ScheduledEvent>, ApiError> {
+const STREAM_MANAGED: &str = "Streaming is managed by the server";
+
+async fn schedule_add(
+    State(state): State<Arc<AppState>>,
+    remote: Option<axum::Extension<crate::RemoteProfile>>,
+    Json(req): Json<AddEventRequest>,
+) -> Result<Json<ScheduledEvent>, ApiError> {
+    if remote.is_some() && req.action.drives_stream() {
+        return Err(ApiError::from(STREAM_MANAGED.to_string()));
+    }
     let event = ScheduledEvent::new(req.name.trim().to_string(), req.trigger, req.action);
     event.validate()?;
     {
@@ -293,8 +302,17 @@ async fn schedule_remove(State(state): State<Arc<AppState>>, Json(req): Json<Eve
     Ok(Json(scheduler.events().to_vec()))
 }
 
-async fn schedule_toggle(State(state): State<Arc<AppState>>, Json(req): Json<EventIdRequest>) -> Result<Json<Vec<ScheduledEvent>>, ApiError> {
+async fn schedule_toggle(
+    State(state): State<Arc<AppState>>,
+    remote: Option<axum::Extension<crate::RemoteProfile>>,
+    Json(req): Json<EventIdRequest>,
+) -> Result<Json<Vec<ScheduledEvent>>, ApiError> {
     let mut scheduler = state.scheduler.lock().map_err(ApiError::internal)?;
+    // Switching one off is always fine; switching a stream event on is not, remotely.
+    let turns_on_stream = scheduler.events().iter().any(|e| e.id == req.id && !e.enabled && e.action.drives_stream());
+    if remote.is_some() && turns_on_stream {
+        return Err(ApiError::from(STREAM_MANAGED.to_string()));
+    }
     if scheduler.toggle_event(&req.id).is_some() {
         scheduler.save(&state.schedule_path)?;
         Ok(Json(scheduler.events().to_vec()))

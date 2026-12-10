@@ -3522,6 +3522,8 @@ dependencies = [
  "hmac",
  "libc",
  "log",
+ "regex",
+ "riars-api",
  "rpassword",
  "rusqlite",
  "serde_json",

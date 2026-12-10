@@ -40,7 +40,7 @@ Especificación de la subfase 1c del plan (`docs/riarscast.md`, apartados 6 y 8.
 - Un paso ya usado, o anterior a él, no vale. `totp_last_step` se guarda por usuario y se actualiza de forma atómica: `UPDATE … WHERE totp_last_step < ?`, y solo vale si cambia una fila.
 - Al crear o restablecer el TOTP se guarda como `totp_last_step` el paso del código con el que se confirmó. Así ese código no se puede volver a usar.
 - El URI es `otpauth://totp/RIARSCast:<usuario>?secret=…&issuer=RIARSCast&algorithm=SHA1&digits=6&period=30`. El usuario solo tiene caracteres que no hace falta codificar.
-- Es obligatorio para los administradores. Una restricción `CHECK` de la tabla lo garantiza. En la fase 1 solo hay administradores.
+- Es obligatorio para los administradores. Una restricción `CHECK` de la tabla lo garantiza. Desde la 1d (esquema 3) es obligatorio para todos los usuarios (`docs/riarscast-1d.md`).
 
 **Códigos de recuperación** (`accounts/recovery.rs`)
 - 10 códigos de 16 caracteres del alfabeto Base32 en minúsculas (80 bits cada uno), mostrados como `xxxx-xxxx-xxxx-xxxx`.
@@ -67,7 +67,7 @@ CREATE TABLE users (
   id INTEGER PRIMARY KEY,
   username TEXT NOT NULL UNIQUE,          -- validate_username
   password_hash TEXT NOT NULL,            -- PHC de Argon2id
-  is_admin INTEGER NOT NULL DEFAULT 0,    -- hasta la 1d, que lo sustituye por roles y permisos
+  is_admin INTEGER NOT NULL DEFAULT 0,    -- administrador global; los roles por emisora llegan en la 1d
   totp_secret TEXT,
   totp_last_step INTEGER NOT NULL DEFAULT 0,
   failed_logins INTEGER NOT NULL DEFAULT 0,   -- los usa la 1e

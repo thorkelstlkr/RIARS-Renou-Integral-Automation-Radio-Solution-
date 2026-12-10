@@ -134,10 +134,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut library = MediaLibrary::open(&cli.db_path).unwrap_or_else(|_| panic!("{}", t("library_init_failed")));
     // The schedule lives next to the library database.
     let schedule_path = std::path::Path::new(&cli.db_path).with_file_name("riars_schedule.json");
-    let scheduler = Scheduler::load(&schedule_path).unwrap_or_else(|e| {
+    let mut scheduler = Scheduler::load(&schedule_path).unwrap_or_else(|e| {
         log::warn!("{e}; starting with an empty schedule");
         Scheduler::new()
     });
+    if cli.remote_profile {
+        let off = scheduler.disable_stream_events();
+        if off > 0 {
+            log::warn!("Schedule: {off} events that start or stop the stream switched off (the server manages it)");
+            if let Err(e) = scheduler.save(&schedule_path) {
+                log::warn!("{e}");
+            }
+        }
+    }
     log::info!("Schedule: {} ({} events)", schedule_path.display(), scheduler.events().len());
     let session_path = std::path::Path::new(&cli.db_path).with_file_name("riars_session.json");
     let rds_path = std::path::Path::new(&cli.db_path).with_file_name("riars_rds.json");

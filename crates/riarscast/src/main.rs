@@ -28,6 +28,12 @@ enum Command {
     /// Add, list, enable, disable or remove stations
     #[command(subcommand)]
     Station(StationCommand),
+    /// Users without global rights
+    #[command(subcommand)]
+    User(UserCommand),
+    /// Roles of users in stations
+    #[command(subcommand)]
+    Role(RoleCommand),
     /// Run every enabled station until stopped (Ctrl+C or SIGTERM)
     Run {
         /// The riars-server binary; by default the one next to riarscast
@@ -79,6 +85,22 @@ enum Command {
 }
 
 #[derive(Subcommand)]
+enum UserCommand {
+    /// Create a user without global rights (password, TOTP and recovery codes)
+    Add { username: String },
+}
+
+#[derive(Subcommand)]
+enum RoleCommand {
+    /// Give a user a role in a station: manager or viewer (closes their sessions)
+    Grant { username: String, station: String, role: String },
+    /// Take a user's role in a station (closes their sessions)
+    Revoke { username: String, station: String },
+    /// List the roles, of one station or of all
+    List { station: Option<String> },
+}
+
+#[derive(Subcommand)]
 enum StationCommand {
     /// Add a station (enabled): `riarscast station add radio-1 --name "Radio 1"`
     Add {
@@ -117,6 +139,10 @@ fn run(cli: Cli) -> Result<(), String> {
     let data = DataDir::open(&cli.data_dir)?;
     match cli.command {
         Command::Station(command) => station(&data, command),
+        Command::User(UserCommand::Add { username }) => console::add_user(&data, &username),
+        Command::Role(RoleCommand::Grant { username, station, role }) => console::role_grant(&data, &username, &station, &role),
+        Command::Role(RoleCommand::Revoke { username, station }) => console::role_revoke(&data, &username, &station),
+        Command::Role(RoleCommand::List { station }) => console::role_list(&data, station.as_deref()),
         Command::CreateAdmin { username } => console::create_admin(&data, &username),
         Command::ResetPassword { username } => console::reset_password(&data, &username),
         Command::ResetTotp { username } => console::reset_totp(&data, &username),

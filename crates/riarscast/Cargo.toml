@@ -30,6 +30,8 @@ axum = { version = "0.8", default-features = false, features = ["http1", "tokio"
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
+riars-api = { path = "../riars-api" }
+regex = "1"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

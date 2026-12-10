@@ -102,11 +102,12 @@ pub fn validate_clock(clock: &Clock, library: &MediaLibrary) -> Result<(), Strin
                 }
             }
             SlotItem::Track { path } => {
+                // Clocks also come from remote clients: same limits as any other path,
+                // checked first so the answer says nothing about files outside them.
+                library.check_media_path(path)?;
                 if !std::path::Path::new(path).is_file() {
                     return Err(format!("No track file {path}"));
                 }
-                // Clocks also come from remote clients: same limits as any other path.
-                library.check_media_path(path)?;
             }
             _ => {}
         }
@@ -377,6 +378,25 @@ mod tests {
             vec![slot(SlotItem::Track { path: missing_file.to_string_lossy().into_owned() })],
         );
         assert!(validate_clock(&missing_track, &library).is_err());
+
+        // Outside the library (a server with a media root), the answer is the same
+        // whether the file exists or not.
+        let root = std::env::temp_dir().join(format!("riars-validate-{}-root", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        library.set_media_roots(&[root.to_string_lossy().into_owned()]).unwrap();
+        let outside = std::env::temp_dir().join(format!("riars-validate-{}-outside.mp3", std::process::id()));
+        std::fs::write(&outside, b"x").unwrap();
+        let errors: Vec<String> = [&outside, &missing_file]
+            .map(|p| {
+                let c = clock("c", "Clock", 60, vec![slot(SlotItem::Track { path: p.to_string_lossy().into_owned() })]);
+                validate_clock(&c, &library).unwrap_err()
+            })
+            .to_vec();
+        let _ = std::fs::remove_file(&outside);
+        let _ = std::fs::remove_dir(&root);
+        assert_eq!(errors[0], errors[1].replace("-missing.mp3", "-outside.mp3"));
+        assert!(!errors[0].starts_with("No track file"), "{}", errors[0]);
+        assert!(!errors[1].starts_with("No track file"), "{}", errors[1]);
 
         drop(library);
         remove_db_files(&path);

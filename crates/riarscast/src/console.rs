@@ -8,6 +8,7 @@ use std::io::{BufRead, IsTerminal, Write};
 
 use riarscast::accounts::users::{validate_username, NewUser};
 use riarscast::accounts::{password, recovery, totp};
+use riarscast::authz::Role;
 use riarscast::paths::DataDir;
 use riarscast::store::Store;
 
@@ -116,6 +117,20 @@ fn open(data: &DataDir) -> Result<Store, String> {
 }
 
 pub fn create_admin(data: &DataDir, username: &str) -> Result<(), String> {
+    new_user(data, username, true)?;
+    eprintln!("Administrator {username} created");
+    Ok(())
+}
+
+/// A user without global rights; roles per station come with `role grant`.
+pub fn add_user(data: &DataDir, username: &str) -> Result<(), String> {
+    new_user(data, username, false)?;
+    eprintln!("User {username} created");
+    Ok(())
+}
+
+/// Password, TOTP and recovery codes asked on the console; every user has TOTP.
+fn new_user(data: &DataDir, username: &str, is_admin: bool) -> Result<(), String> {
     validate_username(username)?;
     let mut store = open(data)?;
     if store.get_user(username)?.is_some() {
@@ -129,7 +144,7 @@ pub fn create_admin(data: &DataDir, username: &str) -> Result<(), String> {
     let new = NewUser {
         username: username.to_string(),
         password_hash,
-        is_admin: true,
+        is_admin,
         totp_secret: Some(secret),
         totp_step: step,
         recovery_hashes,
@@ -137,7 +152,32 @@ pub fn create_admin(data: &DataDir, username: &str) -> Result<(), String> {
     store
         .create_user(&new, riarscast::store::now_secs()?)
         .map_err(|e| format!("{e}; the codes shown above are not valid"))?;
-    eprintln!("Administrator {username} created");
+    Ok(())
+}
+
+pub fn role_grant(data: &DataDir, username: &str, slug: &str, role: &str) -> Result<(), String> {
+    let role = Role::parse(role).ok_or_else(|| format!("Unknown role \"{role}\": manager or viewer"))?;
+    open(data)?.set_station_role(username, slug, role)?;
+    eprintln!("{username} is now {} of {slug}; their sessions were closed", role.as_str());
+    Ok(())
+}
+
+pub fn role_revoke(data: &DataDir, username: &str, slug: &str) -> Result<(), String> {
+    if !open(data)?.remove_station_role(username, slug)? {
+        return Err(format!("\"{username}\" has no role in \"{slug}\""));
+    }
+    eprintln!("Role of {username} in {slug} removed; their sessions were closed");
+    Ok(())
+}
+
+pub fn role_list(data: &DataDir, slug: Option<&str>) -> Result<(), String> {
+    let roles = open(data)?.station_roles(slug)?;
+    if roles.is_empty() {
+        eprintln!("No roles");
+    }
+    for (user, station, role) in roles {
+        println!("{user}\t{station}\t{}", role.as_str());
+    }
     Ok(())
 }
 
