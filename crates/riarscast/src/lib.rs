@@ -6,6 +6,7 @@
 
 pub mod accounts;
 pub mod auth;
+pub mod authz;
 pub mod icecast;
 pub mod paths;
 pub mod station;

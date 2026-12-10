@@ -9,9 +9,10 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 2;
+pub const SCHEMA_VERSION: i64 = 3;
 
-/// Accounts (docs/riarscast-1c.md). `is_admin` lasts until 1d brings roles.
+/// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
+/// station come in schema 3.
 const SCHEMA_2: &str = "\
 CREATE TABLE users (
   id INTEGER PRIMARY KEY,
@@ -38,6 +39,21 @@ CREATE TABLE sessions (
   created_at INTEGER NOT NULL,
   last_seen INTEGER NOT NULL
 );";
+
+/// Roles per station, and TOTP for every user (docs/riarscast-1d.md). SQLite cannot
+/// add a CHECK to an existing table: the triggers do the same.
+const SCHEMA_3: &str = "\
+CREATE TABLE station_roles (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  station_id INTEGER NOT NULL REFERENCES stations(id) ON DELETE CASCADE,
+  role TEXT NOT NULL CHECK (role IN ('manager', 'viewer')),
+  PRIMARY KEY (user_id, station_id)
+);
+CREATE INDEX station_roles_station ON station_roles(station_id);
+CREATE TRIGGER users_need_totp_insert BEFORE INSERT ON users
+  WHEN NEW.totp_secret IS NULL BEGIN SELECT RAISE(ABORT, 'every user needs TOTP'); END;
+CREATE TRIGGER users_need_totp_update BEFORE UPDATE OF totp_secret ON users
+  WHEN NEW.totp_secret IS NULL BEGIN SELECT RAISE(ABORT, 'every user needs TOTP'); END;";
 
 const SCHEMA: &str = "\
 CREATE TABLE stations (
@@ -87,7 +103,13 @@ impl Store {
             }
             if version == 1 {
                 tx.execute_batch(SCHEMA_2).map_err(|e| format!("Cannot add the accounts to {path}: {e}"))?;
+                version = 2;
             }
+            if version == 2 {
+                tx.execute_batch(SCHEMA_3).map_err(|e| format!("Cannot add the station roles to {path}: {e}"))?;
+                version = 3;
+            }
+            debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))
                 .map_err(|e| format!("Cannot set the schema version of {path}: {e}"))?;
             tx.commit().map_err(|e| format!("Cannot update the schema of {path}: {e}"))?;
@@ -270,7 +292,7 @@ fn take_free_port(tx: &rusqlite::Transaction<'_>) -> Result<u16, String> {
         .ok_or_else(|| "No free port for a new station".to_string())
 }
 
-fn row_to_station(row: &rusqlite::Row<'_>) -> rusqlite::Result<Station> {
+pub(crate) fn row_to_station(row: &rusqlite::Row<'_>) -> rusqlite::Result<Station> {
     Ok(Station {
         id: row.get(0)?,
         slug: row.get(1)?,
@@ -458,12 +480,12 @@ mod tests {
         let (dir, path) = temp_db("newer");
         {
             let conn = Connection::open(&path).unwrap();
-            conn.execute_batch("PRAGMA user_version = 3;").unwrap();
+            conn.execute_batch("PRAGMA user_version = 4;").unwrap();
         }
         let err = Store::open(&path).err().unwrap();
-        assert_eq!(err, format!("{path} has schema version 3; this riarscast knows up to 2"));
+        assert_eq!(err, format!("{path} has schema version 4; this riarscast knows up to 3"));
         let conn = Connection::open(&path).unwrap();
-        assert_eq!(schema_version(&conn, &path).unwrap(), 3);
+        assert_eq!(schema_version(&conn, &path).unwrap(), 4);
         drop(conn);
         let _ = std::fs::remove_dir_all(dir);
     }

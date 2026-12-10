@@ -70,6 +70,11 @@ impl EventTrigger {
 }
 
 impl EventAction {
+    /// Starts or stops the stream (refused where a supervisor manages it).
+    pub fn drives_stream(&self) -> bool {
+        matches!(self, EventAction::StartStreaming | EventAction::StopStreaming)
+    }
+
     /// Files and folders the action reads, for the media-path check of API and MCP clients.
     pub fn media_paths(&self) -> Vec<&str> {
         match self {
@@ -199,6 +204,17 @@ impl Scheduler {
             e.enabled = !e.enabled;
             e.enabled
         })
+    }
+
+    /// Switch off every event that starts or stops the stream (a server where the
+    /// stream is managed outside: `riars-server --remote-profile`). Returns how many.
+    pub fn disable_stream_events(&mut self) -> usize {
+        let mut count = 0;
+        for event in self.events.iter_mut().filter(|e| e.enabled && e.action.drives_stream()) {
+            event.enabled = false;
+            count += 1;
+        }
+        count
     }
 
     pub fn events(&self) -> &[ScheduledEvent] {
