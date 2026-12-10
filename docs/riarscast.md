@@ -229,7 +229,7 @@ riarscast run [--riars-server <ruta>] [--stream-host 127.0.0.1:8000] [--stop-gra
 
 - Slug: 2 a 32 caracteres, `a-z`, `0-9` y `-`, empieza por letra, sin `-` al final ni `--`. Es la carpeta y el montaje (`/<slug>.mp3`). Nombre: 1 a 64 caracteres, sin caracteres de control.
 - `run` toma `riarscast.lock` (un supervisor por carpeta de datos) y compara cada segundo las emisoras de `riarscast.db` con los procesos que corren. `enable` pide un arranque nuevo, también de una emisora que el supervisor había dejado parada.
-- `--max-stations` es hoy una opción de cada `station add`; con el panel pasa a ser un ajuste guardado.
+- `--max-stations` es hoy una opción de cada `station add`; cuando el panel cree emisoras (1e-c) pasa a ser un ajuste guardado.
 - Fuera de Linux, `run` avisa de que es solo para desarrollo.
 
 Hecho en la fase 1b:
@@ -258,7 +258,7 @@ Cada subfase empieza con una especificación que nombra los archivos, las firmas
 | 1b | Hecha: prueba de Icecast, SIGTERM ordenado en `riars-server` (apartado 3), `icecast.xml`, la ruta de autenticación y el arranque del stream de cada emisora (apartado 8.1) | Versión e imagen de Icecast (la prueba usó 2.5.0), volumen y permisos de su configuración, credenciales de fuente (dónde se generan, longitud, rotación), la ruta de autenticación y su secreto, cuándo llama RIARSCast a `stream/start` y con qué datos |
 | 1c | Hecha (`docs/riarscast-1c.md`): usuarios, Argon2id, política de contraseñas, TOTP, códigos de recuperación, `create-admin`, `reset-password` y `reset-totp`; esquema 2 de `riarscast.db` con su migración | Parámetros de Argon2 y TOTP, política de contraseñas, códigos de recuperación, migración |
 | 1d | Especificada en `docs/riarscast-1d.md`, en dos PR. Hecha: 1d-a con permisos, roles por emisora (esquema 3), la tabla de rutas con la prueba que las clasifica todas, `user add` y `role`; 1d-b con el reenvío HTTP y del WebSocket (`proxy.rs`), que la 1e monta detrás de las sesiones | La lista cerrada de permisos, la tabla de rutas por permiso, los permisos de los roles de serie, las reglas de la API propia para la 1e y la prueba de la CI que clasifica todas las rutas |
-| 1e | Panel web (`riarscast-web/`), servidor HTTP de RIARSCast, sesiones e inicio de sesión | La API propia (rutas, cuerpos, errores), las pantallas, dónde escucha y cómo sirve el panel, y las sesiones y los retrasos por intentos con los requisitos del final de `docs/riarscast-1c.md` |
+| 1e | Especificada en `docs/riarscast-1e.md`, en tres PR: 1e-a con el servidor HTTP, sesiones, inicio de sesión, CSRF y lo mínimo de la API propia; 1e-b con el panel (`riarscast-web/`); 1e-c con crear usuarios y emisoras desde el panel | La API propia (rutas, cuerpos, errores), las pantallas, dónde escucha y cómo sirve el panel, y las sesiones y los retrasos por intentos con los requisitos del final de `docs/riarscast-1c.md` |
 | 1f | Imagen Docker, docker-compose y Caddyfile; un usuario del sistema por emisora | Dirección fija de Caddy, rutas que reenvía, límites por emisora |
 | 1g | Subida de música | Tamaño máximo, cuota, formatos, el proceso aparte que comprueba el archivo (apartado 6, "Subidas") |
 
