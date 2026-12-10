@@ -310,8 +310,8 @@ impl Store {
             .map_err(db)
     }
 
-    /// One more failure: the bucket waits `delay_after(failed, cap)`.
-    pub fn login_failed(&self, key: &str, cap: i64, now: i64) -> Result<(), String> {
+    /// One more failure: the bucket waits `delay_after(failed, cap)`. Returns `failed`.
+    pub fn login_failed(&self, key: &str, cap: i64, now: i64) -> Result<i64, String> {
         let failed: i64 = self
             .conn
             .query_row(
@@ -326,7 +326,7 @@ impl Store {
                 "UPDATE login_delays SET next_at = ?1 WHERE key = ?2",
                 params![now + delay_after(failed, cap), key],
             )
-            .map(|_| ())
+            .map(|_| failed)
             .map_err(db)
     }
 

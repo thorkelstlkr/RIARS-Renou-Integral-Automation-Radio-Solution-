@@ -1,0 +1,329 @@
+//! RIARSCast's own HTTP server (docs/riarscast-1e.md): sessions, sign-in, CSRF, the own
+//! API and the proxy of each station behind them.
+//!
+//! Every request goes through `session_layer`: it finds the session in the cookie,
+//! checks `Origin` and the CSRF token, and puts `Session`, `ClientIp` and, for a full
+//! session only, `proxy::CurrentUser` in the request. The own API checks what each
+//! route needs in one place (`api::API_ROUTES`).
+
+// Handlers answer early with a ready `Response` as their error: a cold path.
+#![allow(clippy::result_large_err)]
+
+pub mod api;
+pub mod limits;
+pub mod login;
+
+use std::net::{IpAddr, SocketAddr};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use axum::extract::{ConnectInfo, Request, State};
+use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode};
+use axum::middleware::Next;
+use axum::response::{IntoResponse, Response};
+use axum::Router;
+
+use crate::accounts::sessions::Session;
+use crate::proxy::{CurrentUser, ProxyState};
+use crate::store::Store;
+use crate::supervisor::Running;
+
+/// The session cookie and the known-device cookie.
+pub const SESSION_COOKIE: &str = "__Host-riarscast";
+pub const DEVICE_COOKIE: &str = "__Host-riarscast-device";
+
+/// What tests change: the clock and the size of the Argon2 semaphore.
+#[derive(Clone, Copy)]
+pub struct WebOptions {
+    pub now: fn() -> i64,
+    pub argon2_permits: usize,
+}
+
+impl Default for WebOptions {
+    fn default() -> Self {
+        Self {
+            now: || crate::store::now_secs().unwrap_or(0),
+            argon2_permits: std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1),
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct WebState(pub(crate) Arc<WebInner>);
+
+pub(crate) struct WebInner {
+    pub store: Arc<Mutex<Store>>,
+    pub running: Running,
+    pub proxy: ProxyState,
+    pub origin: String,
+    pub trusted_proxy: Option<IpAddr>,
+    pub login_key: [u8; 32],
+    pub now: fn() -> i64,
+    pub argon2: Arc<tokio::sync::Semaphore>,
+    /// Sign-in attempts per client: 10 a minute.
+    pub per_ip: Mutex<limits::Window>,
+    /// Role changes per user: 30 a minute.
+    pub role_changes: Mutex<limits::Window>,
+}
+
+impl WebState {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        store: Arc<Mutex<Store>>,
+        running: Running,
+        proxy: ProxyState,
+        origin: String,
+        trusted_proxy: Option<IpAddr>,
+        login_key: [u8; 32],
+        options: WebOptions,
+    ) -> Self {
+        Self(Arc::new(WebInner {
+            store,
+            running,
+            proxy,
+            origin,
+            trusted_proxy,
+            login_key,
+            now: options.now,
+            argon2: Arc::new(tokio::sync::Semaphore::new(options.argon2_permits)),
+            per_ip: Mutex::new(limits::Window::new(10, 60, 65_536)),
+            role_changes: Mutex::new(limits::Window::new(30, 60, 65_536)),
+        }))
+    }
+
+    pub(crate) fn now(&self) -> i64 {
+        (self.0.now)()
+    }
+
+    /// Run `f` with the store on a blocking thread.
+    pub(crate) async fn with_store<T, F>(&self, f: F) -> Result<T, String>
+    where
+        T: Send + 'static,
+        F: FnOnce(&mut Store) -> Result<T, String> + Send + 'static,
+    {
+        let store = Arc::clone(&self.0.store);
+        tokio::task::spawn_blocking(move || f(&mut store.lock().unwrap_or_else(|e| e.into_inner())))
+            .await
+            .map_err(|e| format!("A database task failed: {e}"))?
+    }
+}
+
+/// The client's address: the socket's, or `X-Forwarded-For` when the socket is the
+/// trusted proxy and the header holds exactly one address.
+#[derive(Clone, Copy, Debug)]
+pub struct ClientIp(pub IpAddr);
+
+/// The panel's router: the own API and the proxy of each station, behind the session
+/// layer.
+pub fn router(state: WebState) -> Router {
+    Router::new()
+        .merge(api::router(state.clone()))
+        .merge(crate::proxy::router(state.0.proxy.clone()))
+        .fallback(|| async { json_error(StatusCode::NOT_FOUND, "Not found") })
+        .layer(axum::middleware::from_fn_with_state(state, session_layer))
+}
+
+/// Serve `router(state)` on `listener` until `shutdown` turns true. Starts the clean-up
+/// of sessions and delays, at once and every 10 minutes.
+pub async fn serve(listener: tokio::net::TcpListener, state: WebState, mut shutdown: tokio::sync::watch::Receiver<bool>) -> Result<(), String> {
+    let cleaner = {
+        let state = state.clone();
+        tokio::spawn(async move {
+            let mut every = tokio::time::interval(Duration::from_secs(600));
+            loop {
+                every.tick().await;
+                let now = state.now();
+                match state.with_store(move |store| store.delete_expired(now)).await {
+                    Ok(n) if n > 0 => log::debug!("Removed {n} ran-out sessions and delays"),
+                    Ok(_) => {}
+                    Err(e) => log::warn!("Cannot clean up the sessions: {e}"),
+                }
+            }
+        })
+    };
+    let app = router(state).into_make_service_with_connect_info::<SocketAddr>();
+    let result = axum::serve(listener, app)
+        .with_graceful_shutdown(async move {
+            while !*shutdown.borrow() {
+                if shutdown.changed().await.is_err() {
+                    break;
+                }
+            }
+        })
+        .await
+        .map_err(|e| format!("The panel server failed: {e}"));
+    cleaner.abort();
+    result
+}
+
+async fn session_layer(State(state): State<WebState>, mut req: Request, next: Next) -> Response {
+    let ip = client_ip(&state, &req);
+    req.extensions_mut().insert(ClientIp(ip));
+
+    let session = match cookie(req.headers(), SESSION_COOKIE) {
+        Some(id) => {
+            let now = state.now();
+            match state.with_store(move |store| store.session(&id, now)).await {
+                Ok(session) => session,
+                Err(e) => {
+                    log::error!("Cannot read a session: {e}");
+                    return finish(json_error(StatusCode::INTERNAL_SERVER_ERROR, "Internal error"), true);
+                }
+            }
+        }
+        None => None,
+    };
+
+    let unsafe_method = !matches!(*req.method(), Method::GET | Method::HEAD | Method::OPTIONS);
+    let upgrade = req
+        .headers()
+        .get(header::UPGRADE)
+        .is_some_and(|v| v.as_bytes().eq_ignore_ascii_case(b"websocket"));
+    if unsafe_method || upgrade {
+        let origin_ok = req.headers().get(header::ORIGIN).is_some_and(|o| o.as_bytes() == state.0.origin.as_bytes());
+        let csrf_ok = match &session {
+            Some(s) if !s.pending_totp => req
+                .headers()
+                .get("x-csrf-token")
+                .and_then(|v| v.to_str().ok())
+                .is_some_and(|token| !token.is_empty() && crate::auth::same(token, &s.csrf_token)),
+            _ => true,
+        };
+        if !origin_ok || (unsafe_method && !csrf_ok) {
+            return finish(json_error(StatusCode::FORBIDDEN, "Forbidden"), true);
+        }
+    }
+
+    if let Some(session) = &session {
+        if !session.pending_totp {
+            req.extensions_mut().insert(CurrentUser {
+                id: session.user_id,
+                username: session.username.clone(),
+                session: session.id_hash.clone(),
+            });
+        }
+    }
+    if let Some(session) = session {
+        req.extensions_mut().insert(session);
+    }
+    let is_api = req.uri().path().starts_with("/api/");
+    finish(next.run(req).await, is_api)
+}
+
+/// The headers every answer carries.
+fn finish(mut response: Response, api: bool) -> Response {
+    let headers = response.headers_mut();
+    headers.insert(header::X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
+    headers.insert(header::REFERRER_POLICY, HeaderValue::from_static("no-referrer"));
+    headers.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
+    if api {
+        headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    }
+    response
+}
+
+fn client_ip(state: &WebState, req: &Request) -> IpAddr {
+    let socket = req
+        .extensions()
+        .get::<ConnectInfo<SocketAddr>>()
+        .map(|c| c.0.ip())
+        .unwrap_or(IpAddr::from([0, 0, 0, 0]));
+    if state.0.trusted_proxy != Some(socket.to_canonical()) {
+        return socket;
+    }
+    let forwarded = req.headers().get_all("x-forwarded-for").iter().collect::<Vec<_>>();
+    let parsed = match forwarded.as_slice() {
+        [one] => one.to_str().ok().and_then(|s| s.trim().parse::<IpAddr>().ok()),
+        _ => None,
+    };
+    parsed.unwrap_or_else(|| {
+        log::warn!("The proxy sent no single valid X-Forwarded-For address; using its own");
+        socket
+    })
+}
+
+/// The value of cookie `name`, if the request has exactly one.
+pub(crate) fn cookie(headers: &HeaderMap, name: &str) -> Option<String> {
+    let mut found = None;
+    for value in headers.get_all(header::COOKIE) {
+        let Ok(value) = value.to_str() else { continue };
+        for pair in value.split(';') {
+            if let Some((key, val)) = pair.trim().split_once('=') {
+                if key == name {
+                    if found.is_some() {
+                        return None;
+                    }
+                    found = Some(val.to_string());
+                }
+            }
+        }
+    }
+    found.filter(|v| !v.is_empty() && v.len() <= 64)
+}
+
+/// `Set-Cookie` for one of RIARSCast's cookies; `None` clears it.
+pub(crate) fn set_cookie(name: &str, value: Option<&str>, max_age: Option<i64>) -> HeaderValue {
+    let text = match value {
+        Some(value) => {
+            let age = max_age.map(|s| format!("; Max-Age={s}")).unwrap_or_default();
+            format!("{name}={value}; Path=/; Secure; HttpOnly; SameSite=Strict{age}")
+        }
+        None => format!("{name}=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0"),
+    };
+    HeaderValue::from_str(&text).expect("cookie values are Base64 URL")
+}
+
+pub(crate) fn json(status: StatusCode, body: &serde_json::Value) -> Response {
+    let mut response = (status, body.to_string()).into_response();
+    response
+        .headers_mut()
+        .insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
+    response
+}
+
+pub(crate) fn json_error(status: StatusCode, message: &str) -> Response {
+    json(status, &serde_json::json!({ "error": message }))
+}
+
+pub(crate) fn too_many(seconds: i64) -> Response {
+    let mut response = json_error(StatusCode::TOO_MANY_REQUESTS, "Too many attempts, wait");
+    response.headers_mut().insert(header::RETRY_AFTER, HeaderValue::from(seconds.max(1)));
+    response
+}
+
+pub(crate) fn internal(e: String) -> Response {
+    log::error!("{e}");
+    json_error(StatusCode::INTERNAL_SERVER_ERROR, "Internal error")
+}
+
+/// The session of the request, full or waiting for its code.
+pub(crate) fn session_of(req: &Request) -> Option<Session> {
+    req.extensions().get::<Session>().cloned()
+}
+
+/// Check `--origin`: `http(s)://host[:port]`, nothing after it. Returns it and whether
+/// the host is `localhost`.
+pub fn parse_origin(origin: &str) -> Result<(String, bool), String> {
+    let bad = || format!("Bad --origin \"{}\": use scheme://host[:port], like https://radio.example.com", origin.escape_debug());
+    let (scheme, rest) = origin.split_once("://").ok_or_else(bad)?;
+    if !matches!(scheme, "http" | "https") || rest.is_empty() {
+        return Err(bad());
+    }
+    if rest.contains(['/', '?', '#', '@', '\\']) || rest.chars().any(|c| c.is_control() || c.is_whitespace()) {
+        return Err(bad());
+    }
+    let host = match rest.rsplit_once(':') {
+        Some((host, port)) if !rest.ends_with(']') => {
+            port.parse::<u16>().map_err(|_| bad())?;
+            host
+        }
+        _ => rest,
+    };
+    if host.is_empty() || host.chars().any(|c| c.is_ascii_uppercase()) {
+        return Err(bad());
+    }
+    Ok((origin.to_string(), host == "localhost"))
+}
+
+#[cfg(test)]
+mod tests;

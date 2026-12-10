@@ -38,6 +38,8 @@ use crate::supervisor::Running;
 pub struct CurrentUser {
     pub id: i64,
     pub username: String,
+    /// The `id_hash` of the session: an open WebSocket closes when it ends.
+    pub session: String,
 }
 
 /// How much one user or station may use at once. Over the limit, the answer is 503
@@ -463,7 +465,7 @@ async fn relay(
                 _ => break,
             },
             _ = recheck.tick() => {
-                if !still_allowed(&state, user.id, &slug).await {
+                if !still_allowed(&state, &user, &slug).await {
                     log::info!("Proxy: events of {slug:?} closed for {}: no longer allowed or not running", user.username);
                     break;
                 }
@@ -474,13 +476,20 @@ async fn relay(
     let _ = tokio::time::timeout(SEND_TIMEOUT, to_station.close()).await;
 }
 
-async fn still_allowed(state: &ProxyState, user_id: i64, slug: &str) -> bool {
-    let (store, slug_owned) = (Arc::clone(&state.0.store), slug.to_string());
-    let access = tokio::task::spawn_blocking(move || store.lock().unwrap_or_else(|e| e.into_inner()).station_access(user_id, &slug_owned))
-        .await
-        .ok()
-        .and_then(Result::ok)
-        .flatten();
+async fn still_allowed(state: &ProxyState, user: &CurrentUser, slug: &str) -> bool {
+    let (store, slug_owned, user_id, session) = (Arc::clone(&state.0.store), slug.to_string(), user.id, user.session.clone());
+    let access = tokio::task::spawn_blocking(move || {
+        let store = store.lock().unwrap_or_else(|e| e.into_inner());
+        let now = crate::store::now_secs()?;
+        if !store.session_alive(&session, now)? {
+            return Ok(None);
+        }
+        store.station_access(user_id, &slug_owned)
+    })
+    .await
+    .ok()
+    .and_then(Result::ok)
+    .flatten();
     let viewable = access.is_some_and(|(station, access): (Station, Access)| {
         station.enabled && allows(access, Rule::Perm(Permission::View))
     });

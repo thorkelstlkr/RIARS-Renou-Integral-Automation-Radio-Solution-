@@ -20,7 +20,7 @@ No entra: Docker, Caddy y un usuario del sistema por emisora (1f); subida de mú
 | `--origin <url>` | `http://localhost:<puerto>` si `--listen` es de bucle local | El origen público del panel, con el que se compara `Origin`. Se valida como `esquema://anfitrión[:puerto]`, sin ruta ni `/` final. Si no es `localhost`, debe ser `https` y hace falta `--trusted-proxy`. Con el valor por defecto, el panel se abre en `localhost`, no en `127.0.0.1` |
 | `--trusted-proxy <ip>` | ninguna | La única dirección de la que se acepta `X-Forwarded-For` (Caddy). Obligatoria con un `--origin` que no es `localhost`: sin ella, todos los clientes llegarían con la dirección de Caddy y compartirían límites |
 
-**Proceso.** El runtime de tokio pasa de `current_thread` a `multi_thread` con 2 hilos (Argon2 va en `spawn_blocking`) y sirve el panel y, como ahora, el servidor de autenticación de Icecast. El supervisor sigue en su propio hilo; `Running` se clona antes de pasárselo. La señal de apagado pasa de `Notify` a `tokio::sync::watch`. Orden al apagar: el panel deja de aceptar conexiones y cierra las que tenga en 2 s (WebSocket incluidos); después se para el supervisor; después el servidor de autenticación, como ahora, para que las emisoras conserven Icecast hasta pararse.
+**Proceso.** El runtime de tokio pasa de `current_thread` a `multi_thread` con 2 hilos (Argon2 va en `spawn_blocking`) y sirve el panel y, como ahora, el servidor de autenticación de Icecast. El supervisor sigue en su propio hilo; `Running` se clona antes de pasárselo. El panel se para con un `tokio::sync::watch`; el servidor de autenticación sigue con su `Notify`. Orden al apagar: el panel deja de aceptar conexiones y cierra las que tenga en 2 s (WebSocket incluidos); después se para el supervisor; después el servidor de autenticación, como ahora, para que las emisoras conserven Icecast hasta pararse.
 
 **IP del cliente.** `serve` usa `into_make_service_with_connect_info::<SocketAddr>()`; las pruebas ponen `ConnectInfo` a mano. Es la dirección del socket. Solo si esa dirección es `--trusted-proxy` se toma `X-Forwarded-For`, que Caddy sobrescribe: debe ser una sola dirección IP válida; si no lo es, o trae varias, se usa la del socket y se registra un aviso. Para los límites, `client_key(ip)` aplica `to_canonical()` (una IPv4 escrita como IPv6 vuelve a IPv4) y cuenta una IPv6 por su prefijo `/64` y una IPv4 entera.
 
@@ -184,7 +184,7 @@ Con `Origin`; con una sesión completa, también con `X-CSRF-Token`. Vale con un
 pub struct WebOptions { pub now: fn() -> i64, pub argon2_permits: usize }   // las pruebas cambian el reloj y el semáforo
 pub struct WebState(Arc<WebInner>);
 impl WebState {
-    pub fn new(store: Arc<Mutex<Store>>, data: DataDir, running: Running, proxy: ProxyState,
+    pub fn new(store: Arc<Mutex<Store>>, running: Running, proxy: ProxyState,
                origin: String, trusted_proxy: Option<IpAddr>, login_key: [u8; 32], options: WebOptions) -> Self;
 }
 pub fn router(state: WebState) -> Router;
@@ -242,9 +242,9 @@ Pantallas:
 
 - `crates/riarscast/src/web/mod.rs` (estado, capas, `router`, `serve`, limpieza), `web/session.rs`, `web/login.rs`, `web/limits.rs`, `web/api.rs` (con `API_ROUTES`).
 - `accounts/sessions.rs` (sesiones, dispositivos y `login_delays`), `store.rs` (esquema 4), `accounts/users.rs` (`set_password` y `set_totp` con lo de arriba), `authz/roles.rs` (`stations_for` y las versiones `_by`), `paths.rs` (`login_key`).
-- `main.rs`: las tres opciones de `run`, la señal con `watch`, el orden de apagado y `unlock`; `reset-password` y `reset-totp` llaman a `unlock`.
+- `main.rs`: las tres opciones de `run`, la señal del panel con `watch`, el orden de apagado y `unlock`; `reset-password` y `reset-totp` llaman a `unlock`.
 - `proxy.rs` y `proxy/tests.rs`: `CurrentUser.session` y `session_alive`.
-- `Cargo.toml`: `serde = { workspace = true }` y las funciones `json` y `query` de `axum`. Ninguna dependencia nueva (`hmac` y `sha2` ya están). En 1e-b, `react`, `react-dom`, `vite` y `typescript`, ya usadas por la app de escritorio.
+- `Cargo.toml`: `serde = { workspace = true }`; los cuerpos JSON se leen con `serde_json`, sin las funciones `json` y `query` de `axum`. Ninguna dependencia nueva (`hmac` y `sha2` ya están). En 1e-b, `react`, `react-dom`, `vite` y `typescript`, ya usadas por la app de escritorio.
 
 ## Pruebas (1e-a)
 
