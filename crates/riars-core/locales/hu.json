@@ -1,1 +1,21 @@
-{}
+{
+  "playback_started": "Lejátszás elindítva",
+  "playback_paused": "Lejátszás szüneteltetve",
+  "playback_stopped": "Lejátszás leállítva",
+  "skipped_next": "Ugrás a következő számra",
+  "volume_set": "Hangerő beállítva:",
+  "loaded_track": "Szám betöltve",
+  "scanned_folder": "Mappa beolvasva",
+  "tracks_added": "új szám hozzáadva",
+  "unknown_tool": "Ismeretlen eszköz",
+  "missing_level": "Hiányzik a 'level' paraméter",
+  "missing_path": "Hiányzik a 'path' paraméter",
+  "missing_query": "Hiányzik a 'query' paraméter",
+  "server_starting": "A RIARS-szerver indul",
+  "auto_scanned": "Automatikusan beolvasva",
+  "scan_failed": "A beolvasás nem sikerült",
+  "mcp_started": "Az MCP-szerver elindult (stdio-átvitel)",
+  "api_listening": "A RIARS API-szerver figyel:",
+  "engine_init_failed": "Nem sikerült elindítani a hangmotort",
+  "library_init_failed": "Nem sikerült megnyitni a médiakönyvtárat"
+}
