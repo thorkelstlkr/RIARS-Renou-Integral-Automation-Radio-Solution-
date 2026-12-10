@@ -9,7 +9,8 @@
     "stations": "Emissores",
     "account": "El meu compte",
     "sign_out": "Surt",
-    "language": "Idioma"
+    "language": "Idioma",
+    "users": "Usuaris"
   },
   "login": {
     "title": "Entra",
@@ -78,5 +79,60 @@
     "mismatch": "Les contrasenyes noves no coincideixen",
     "changed": "Contrasenya canviada. Torna a entrar",
     "wrong_current": "La contrasenya actual no és correcta"
+  },
+  "admin": {
+    "title": "Usuaris",
+    "you": "(tu)",
+    "invite_title": "Convida algú",
+    "username_hint": "De 3 a 32 minúscules, xifres, punts, guions o guions baixos, començant per una lletra",
+    "invite": "Convida",
+    "invite_link": "Envia aquest enllaç a {{username}}. Funciona una sola vegada, fins al {{date}}, i només es mostra ara",
+    "pending": "Invitacions pendents",
+    "no_pending": "No hi ha invitacions pendents",
+    "expires": "Fins al {{date}}",
+    "cancel_invite": "Anul·la la invitació",
+    "exists": "Ja hi ha un usuari amb aquest nom",
+    "too_many": "Hi ha massa invitacions pendents",
+    "last_admin": "Hi ha d'haver almenys un administrador"
+  },
+  "invite": {
+    "title": "Crea el teu compte",
+    "for": "Compte de {{username}}",
+    "invalid": "Aquesta invitació no funciona: ja s'ha fet servir, s'ha anul·lat o ha caducat",
+    "step_app": "1. Afegeix el compte a la teua app d'autenticació",
+    "step_password": "2. Tria la contrasenya",
+    "step_code": "3. Escriu el codi que mostra ara l'app",
+    "repeat": "Repeteix la contrasenya",
+    "mismatch": "Les contrasenyes no coincideixen",
+    "create": "Crea el compte",
+    "wrong_code": "El codi no coincideix. Comprova que l'hora del mòbil és correcta i torna-ho a provar",
+    "done": "El teu compte ja està a punt",
+    "sign_in": "Entra"
+  },
+  "secrets": {
+    "open_app": "Obre a l'app d'autenticació",
+    "type_key": "O escriu aquesta clau a l'app:",
+    "copy": "Copia",
+    "copied": "Copiat",
+    "recovery_title": "Codis de recuperació",
+    "recovery_hint": "Cada codi et deixa entrar una vegada si perds el mòbil. Desa'ls en un lloc segur: només es mostren ara",
+    "copy_codes": "Copia els codis"
+  },
+  "new_station": {
+    "title": "Emissora nova",
+    "slug": "Nom curt",
+    "slug_hint": "De 2 a 32 minúscules, xifres i guions, començant per una lletra. També és l'adreça del stream",
+    "name": "Nom",
+    "lang": "Idioma dels seus missatges",
+    "create": "Crea l'emissora",
+    "exists": "Ja hi ha una emissora amb aquest nom curt"
+  },
+  "totp": {
+    "title": "App d'autenticació",
+    "hint": "Passa els codis a un altre mòbil o una altra app. Els codis de recuperació es canvien i hauràs de tornar a entrar",
+    "start": "Canvia d'app d'autenticació",
+    "code": "Codi de l'app nova",
+    "confirm": "Confirma",
+    "changed": "App d'autenticació canviada. Entra amb un codi de la nova"
   }
 }

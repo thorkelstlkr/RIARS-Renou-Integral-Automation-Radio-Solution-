@@ -9,7 +9,8 @@
     "stations": "İstasyonlar",
     "account": "Hesabım",
     "sign_out": "Oturumu kapat",
-    "language": "Dil"
+    "language": "Dil",
+    "users": "Kullanıcılar"
   },
   "login": {
     "title": "Oturum aç",
@@ -78,5 +79,60 @@
     "mismatch": "Yeni parolalar eşleşmiyor",
     "changed": "Parola değiştirildi. Yeniden oturum açın",
     "wrong_current": "Geçerli parola yanlış"
+  },
+  "admin": {
+    "title": "Kullanıcılar",
+    "you": "(siz)",
+    "invite_title": "Birini davet edin",
+    "username_hint": "Harfle başlayan, 3 ile 32 arasında küçük harf, rakam, nokta, kısa çizgi veya alt çizgi",
+    "invite": "Davet et",
+    "invite_link": "Bu bağlantıyı {{username}} kullanıcısına gönderin. Bir kez, {{date}} tarihine kadar geçerlidir ve yalnızca şimdi gösterilir",
+    "pending": "Bekleyen davetler",
+    "no_pending": "Bekleyen davet yok",
+    "expires": "{{date}} tarihine kadar",
+    "cancel_invite": "Daveti iptal et",
+    "exists": "Bu adda bir kullanıcı zaten var",
+    "too_many": "Bekleyen davet sayısı çok fazla",
+    "last_admin": "En az bir yönetici kalmalı"
+  },
+  "invite": {
+    "title": "Hesabınızı oluşturun",
+    "for": "{{username}} hesabı",
+    "invalid": "Bu davet geçersiz: kullanılmış, iptal edilmiş veya süresi dolmuş",
+    "step_app": "1. Hesabı kimlik doğrulama uygulamanıza ekleyin",
+    "step_password": "2. Parolanızı seçin",
+    "step_code": "3. Uygulamanın şu anda gösterdiği kodu girin",
+    "repeat": "Parolayı yineleyin",
+    "mismatch": "Parolalar eşleşmiyor",
+    "create": "Hesap oluştur",
+    "wrong_code": "Kod eşleşmiyor. Telefonunuzun saatinin doğru olduğunu denetleyip yeniden deneyin",
+    "done": "Hesabınız hazır",
+    "sign_in": "Oturum aç"
+  },
+  "secrets": {
+    "open_app": "Kimlik doğrulama uygulamasında aç",
+    "type_key": "Ya da bu anahtarı uygulamaya yazın:",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "recovery_title": "Kurtarma kodları",
+    "recovery_hint": "Telefonunuzu kaybederseniz her kod bir kez oturum açmanızı sağlar. Bunları güvenli bir yerde saklayın: yalnızca şimdi gösterilir",
+    "copy_codes": "Kodları kopyala"
+  },
+  "new_station": {
+    "title": "Yeni istasyon",
+    "slug": "Kısa ad",
+    "slug_hint": "Harfle başlayan, 2 ile 32 arasında küçük harf, rakam ve kısa çizgi. Yayın akışının adresi de budur",
+    "name": "Ad",
+    "lang": "İletilerinin dili",
+    "create": "İstasyon oluştur",
+    "exists": "Bu kısa adla bir istasyon zaten var"
+  },
+  "totp": {
+    "title": "Kimlik doğrulama uygulaması",
+    "hint": "Kodlarınızı başka bir telefona veya uygulamaya taşıyın. Kurtarma kodlarınız değişir ve yeniden oturum açmanız gerekir",
+    "start": "Kimlik doğrulama uygulamasını değiştir",
+    "code": "Yeni uygulamadaki kod",
+    "confirm": "Onayla",
+    "changed": "Kimlik doğrulama uygulaması değişti. Yenisindeki bir kodla oturum açın"
   }
 }

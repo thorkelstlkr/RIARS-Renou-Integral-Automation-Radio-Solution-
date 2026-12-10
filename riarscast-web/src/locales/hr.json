@@ -9,7 +9,8 @@
     "stations": "Postaje",
     "account": "Moj račun",
     "sign_out": "Odjava",
-    "language": "Jezik"
+    "language": "Jezik",
+    "users": "Korisnici"
   },
   "login": {
     "title": "Prijava",
@@ -78,5 +79,60 @@
     "mismatch": "Nove lozinke se ne podudaraju",
     "changed": "Lozinka je promijenjena. Ponovno se prijavite",
     "wrong_current": "Trenutna lozinka nije točna"
+  },
+  "admin": {
+    "title": "Korisnici",
+    "you": "(vi)",
+    "invite_title": "Pozovite nekoga",
+    "username_hint": "Od 3 do 32 mala slova, znamenke, točke, crtice ili podvlake, na početku slovo",
+    "invite": "Pozovi",
+    "invite_link": "Pošaljite ovu poveznicu korisniku {{username}}. Vrijedi jednom, do {{date}}, i prikazuje se samo sada",
+    "pending": "Pozivnice na čekanju",
+    "no_pending": "Nema pozivnica na čekanju",
+    "expires": "Do {{date}}",
+    "cancel_invite": "Poništi pozivnicu",
+    "exists": "Korisnik s tim imenom već postoji",
+    "too_many": "Previše pozivnica na čekanju",
+    "last_admin": "Mora ostati barem jedan administrator"
+  },
+  "invite": {
+    "title": "Izradite račun",
+    "for": "Račun za {{username}}",
+    "invalid": "Ova pozivnica ne vrijedi: već je iskorištena, poništena ili je istekla",
+    "step_app": "1. Dodajte račun u aplikaciju za autentifikaciju",
+    "step_password": "2. Odaberite lozinku",
+    "step_code": "3. Unesite kôd koji aplikacija sada prikazuje",
+    "repeat": "Ponovite lozinku",
+    "mismatch": "Lozinke se ne podudaraju",
+    "create": "Izradi račun",
+    "wrong_code": "Kôd se ne podudara. Provjerite je li vrijeme na mobitelu točno i pokušajte ponovno",
+    "done": "Vaš je račun spreman",
+    "sign_in": "Prijava"
+  },
+  "secrets": {
+    "open_app": "Otvori u aplikaciji za autentifikaciju",
+    "type_key": "Ili u aplikaciju unesite ovaj ključ:",
+    "copy": "Kopiraj",
+    "copied": "Kopirano",
+    "recovery_title": "Kôdovi za oporavak",
+    "recovery_hint": "Svaki kôd vas jednom prijavljuje ako izgubite mobitel. Spremite ih na sigurno mjesto: prikazuju se samo sada",
+    "copy_codes": "Kopiraj kôdove"
+  },
+  "new_station": {
+    "title": "Nova postaja",
+    "slug": "Kratko ime",
+    "slug_hint": "Od 2 do 32 mala slova, znamenke i crtice, na početku slovo. To je i adresa streama",
+    "name": "Naziv",
+    "lang": "Jezik njezinih poruka",
+    "create": "Izradi postaju",
+    "exists": "Postaja s tim kratkim imenom već postoji"
+  },
+  "totp": {
+    "title": "Aplikacija za autentifikaciju",
+    "hint": "Prenesite kôdove na drugi mobitel ili u drugu aplikaciju. Kôdovi za oporavak zamjenjuju se i morat ćete se ponovno prijaviti",
+    "start": "Promijeni aplikaciju za autentifikaciju",
+    "code": "Kôd iz nove aplikacije",
+    "confirm": "Potvrdi",
+    "changed": "Aplikacija za autentifikaciju promijenjena. Prijavite se kôdom iz nove"
   }
 }

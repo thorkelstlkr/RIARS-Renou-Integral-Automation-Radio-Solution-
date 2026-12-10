@@ -9,7 +9,8 @@
     "stations": "Stasjoner",
     "account": "Min konto",
     "sign_out": "Logg ut",
-    "language": "Språk"
+    "language": "Språk",
+    "users": "Brukere"
   },
   "login": {
     "title": "Logg inn",
@@ -78,5 +79,60 @@
     "mismatch": "De nye passordene er ikke like",
     "changed": "Passordet er endret. Logg inn på nytt",
     "wrong_current": "Det nåværende passordet er feil"
+  },
+  "admin": {
+    "title": "Brukere",
+    "you": "(deg)",
+    "invite_title": "Inviter noen",
+    "username_hint": "3 til 32 små bokstaver, sifre, punktum, bindestreker eller understreker, som begynner med en bokstav",
+    "invite": "Inviter",
+    "invite_link": "Send denne lenken til {{username}}. Den virker én gang, frem til {{date}}, og vises bare nå",
+    "pending": "Ventende invitasjoner",
+    "no_pending": "Ingen ventende invitasjoner",
+    "expires": "Frem til {{date}}",
+    "cancel_invite": "Trekk tilbake invitasjonen",
+    "exists": "Det finnes allerede en bruker med det navnet",
+    "too_many": "For mange ventende invitasjoner",
+    "last_admin": "Det må være minst én administrator"
+  },
+  "invite": {
+    "title": "Opprett kontoen din",
+    "for": "Konto for {{username}}",
+    "invalid": "Denne invitasjonen virker ikke: Den er brukt, trukket tilbake eller utløpt",
+    "step_app": "1. Legg til kontoen i autentiseringsappen",
+    "step_password": "2. Velg passord",
+    "step_code": "3. Skriv inn koden appen viser nå",
+    "repeat": "Gjenta passordet",
+    "mismatch": "Passordene er ikke like",
+    "create": "Opprett konto",
+    "wrong_code": "Koden stemmer ikke. Sjekk at klokken på telefonen er riktig, og prøv igjen",
+    "done": "Kontoen din er klar",
+    "sign_in": "Logg inn"
+  },
+  "secrets": {
+    "open_app": "Åpne i autentiseringsappen",
+    "type_key": "Eller skriv inn denne nøkkelen i appen:",
+    "copy": "Kopier",
+    "copied": "Kopiert",
+    "recovery_title": "Gjenopprettingskoder",
+    "recovery_hint": "Hver kode lar deg logge inn én gang hvis du mister telefonen. Oppbevar dem et trygt sted: De vises bare nå",
+    "copy_codes": "Kopier kodene"
+  },
+  "new_station": {
+    "title": "Ny stasjon",
+    "slug": "Kortnavn",
+    "slug_hint": "2 til 32 små bokstaver, sifre og bindestreker, som begynner med en bokstav. Det er også adressen til strømmen",
+    "name": "Navn",
+    "lang": "Språk for meldingene",
+    "create": "Opprett stasjon",
+    "exists": "Det finnes allerede en stasjon med det kortnavnet"
+  },
+  "totp": {
+    "title": "Autentiseringsapp",
+    "hint": "Flytt kodene dine til en annen telefon eller app. Gjenopprettingskodene byttes ut, og du må logge inn på nytt",
+    "start": "Bytt autentiseringsapp",
+    "code": "Kode fra den nye appen",
+    "confirm": "Bekreft",
+    "changed": "Autentiseringsappen er byttet. Logg inn med en kode fra den nye"
   }
 }

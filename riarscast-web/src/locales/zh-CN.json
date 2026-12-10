@@ -9,7 +9,8 @@
     "stations": "电台",
     "account": "我的账户",
     "sign_out": "退出登录",
-    "language": "语言"
+    "language": "语言",
+    "users": "用户"
   },
   "login": {
     "title": "登录",
@@ -78,5 +79,60 @@
     "mismatch": "两次输入的新密码不一致",
     "changed": "密码已更改。请重新登录",
     "wrong_current": "当前密码不正确"
+  },
+  "admin": {
+    "title": "用户",
+    "you": "（你）",
+    "invite_title": "邀请他人",
+    "username_hint": "3 到 32 个小写字母、数字、点、连字符或下划线，以字母开头",
+    "invite": "邀请",
+    "invite_link": "把这个链接发给 {{username}}。它只能用一次，有效期至 {{date}}，且只在此刻显示",
+    "pending": "待接受的邀请",
+    "no_pending": "没有待接受的邀请",
+    "expires": "有效期至 {{date}}",
+    "cancel_invite": "取消邀请",
+    "exists": "已有同名用户",
+    "too_many": "待接受的邀请太多",
+    "last_admin": "至少要保留一名管理员"
+  },
+  "invite": {
+    "title": "创建你的账号",
+    "for": "{{username}} 的账号",
+    "invalid": "此邀请无效：已被使用、已取消或已过期",
+    "step_app": "1. 在身份验证器应用中添加此账号",
+    "step_password": "2. 设置密码",
+    "step_code": "3. 输入应用当前显示的验证码",
+    "repeat": "再次输入密码",
+    "mismatch": "两次输入的密码不一致",
+    "create": "创建账号",
+    "wrong_code": "验证码不匹配。请检查手机时间是否准确，然后重试",
+    "done": "你的账号已准备好",
+    "sign_in": "登录"
+  },
+  "secrets": {
+    "open_app": "在身份验证器应用中打开",
+    "type_key": "或在应用中输入此密钥：",
+    "copy": "复制",
+    "copied": "已复制",
+    "recovery_title": "恢复码",
+    "recovery_hint": "手机丢失时，每个恢复码可登录一次。请妥善保存：它们只在此刻显示",
+    "copy_codes": "复制恢复码"
+  },
+  "new_station": {
+    "title": "新建电台",
+    "slug": "简称",
+    "slug_hint": "2 到 32 个小写字母、数字和连字符，以字母开头。它也是流的地址",
+    "name": "名称",
+    "lang": "消息语言",
+    "create": "创建电台",
+    "exists": "已有使用此简称的电台"
+  },
+  "totp": {
+    "title": "身份验证器应用",
+    "hint": "把验证码转移到另一部手机或另一个应用。恢复码将被替换，你需要重新登录",
+    "start": "更换身份验证器应用",
+    "code": "新应用中的验证码",
+    "confirm": "确认",
+    "changed": "身份验证器应用已更换。请用新应用的验证码登录"
   }
 }

@@ -9,7 +9,8 @@
     "stations": "Stotys",
     "account": "Mano paskyra",
     "sign_out": "Atsijungti",
-    "language": "Kalba"
+    "language": "Kalba",
+    "users": "Naudotojai"
   },
   "login": {
     "title": "Prisijungti",
@@ -78,5 +79,60 @@
     "mismatch": "Nauji slaptažodžiai nesutampa",
     "changed": "Slaptažodis pakeistas. Prisijunkite iš naujo",
     "wrong_current": "Dabartinis slaptažodis neteisingas"
+  },
+  "admin": {
+    "title": "Naudotojai",
+    "you": "(jūs)",
+    "invite_title": "Pakviesti ką nors",
+    "username_hint": "Nuo 3 iki 32 mažųjų raidžių, skaitmenų, taškų, brūkšnelių ar pabraukimų, pradedant raide",
+    "invite": "Pakviesti",
+    "invite_link": "Nusiųskite šią nuorodą naudotojui {{username}}. Ji veikia vieną kartą, iki {{date}}, ir rodoma tik dabar",
+    "pending": "Laukiantys kvietimai",
+    "no_pending": "Laukiančių kvietimų nėra",
+    "expires": "Iki {{date}}",
+    "cancel_invite": "Atšaukti kvietimą",
+    "exists": "Naudotojas tokiu vardu jau yra",
+    "too_many": "Per daug laukiančių kvietimų",
+    "last_admin": "Turi likti bent vienas administratorius"
+  },
+  "invite": {
+    "title": "Susikurkite paskyrą",
+    "for": "Paskyra naudotojui {{username}}",
+    "invalid": "Šis kvietimas negalioja: jis jau panaudotas, atšauktas arba baigė galioti",
+    "step_app": "1. Pridėkite paskyrą į autentifikavimo programą",
+    "step_password": "2. Pasirinkite slaptažodį",
+    "step_code": "3. Įveskite kodą, kurį dabar rodo programa",
+    "repeat": "Pakartokite slaptažodį",
+    "mismatch": "Slaptažodžiai nesutampa",
+    "create": "Sukurti paskyrą",
+    "wrong_code": "Kodas nesutampa. Patikrinkite, ar teisingas telefono laikas, ir bandykite dar kartą",
+    "done": "Jūsų paskyra paruošta",
+    "sign_in": "Prisijungti"
+  },
+  "secrets": {
+    "open_app": "Atverti autentifikavimo programoje",
+    "type_key": "Arba įveskite šį raktą programoje:",
+    "copy": "Kopijuoti",
+    "copied": "Nukopijuota",
+    "recovery_title": "Atkūrimo kodai",
+    "recovery_hint": "Kiekvienu kodu galėsite prisijungti vieną kartą, jei pamesite telefoną. Laikykite juos saugioje vietoje: jie rodomi tik dabar",
+    "copy_codes": "Kopijuoti kodus"
+  },
+  "new_station": {
+    "title": "Nauja stotis",
+    "slug": "Trumpas pavadinimas",
+    "slug_hint": "Nuo 2 iki 32 mažųjų raidžių, skaitmenų ir brūkšnelių, pradedant raide. Tai ir srauto adresas",
+    "name": "Pavadinimas",
+    "lang": "Jos pranešimų kalba",
+    "create": "Sukurti stotį",
+    "exists": "Stotis tokiu trumpu pavadinimu jau yra"
+  },
+  "totp": {
+    "title": "Autentifikavimo programa",
+    "hint": "Perkelkite kodus į kitą telefoną ar programą. Atkūrimo kodai bus pakeisti ir reikės prisijungti iš naujo",
+    "start": "Keisti autentifikavimo programą",
+    "code": "Kodas iš naujos programos",
+    "confirm": "Patvirtinti",
+    "changed": "Autentifikavimo programa pakeista. Prisijunkite nauja programa sugeneruotu kodu"
   }
 }

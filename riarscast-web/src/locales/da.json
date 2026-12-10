@@ -9,7 +9,8 @@
     "stations": "Stationer",
     "account": "Min konto",
     "sign_out": "Log ud",
-    "language": "Sprog"
+    "language": "Sprog",
+    "users": "Brugere"
   },
   "login": {
     "title": "Log ind",
@@ -78,5 +79,60 @@
     "mismatch": "De nye adgangskoder er ikke ens",
     "changed": "Adgangskoden er skiftet. Log ind igen",
     "wrong_current": "Den nuværende adgangskode er forkert"
+  },
+  "admin": {
+    "title": "Brugere",
+    "you": "(dig)",
+    "invite_title": "Invitér en person",
+    "username_hint": "3 til 32 små bogstaver, tal, punktummer, bindestreger eller understreger, begyndende med et bogstav",
+    "invite": "Invitér",
+    "invite_link": "Send dette link til {{username}}. Det virker én gang, indtil {{date}}, og vises kun nu",
+    "pending": "Ventende invitationer",
+    "no_pending": "Ingen ventende invitationer",
+    "expires": "Indtil {{date}}",
+    "cancel_invite": "Annullér invitation",
+    "exists": "Der findes allerede en bruger med det navn",
+    "too_many": "For mange ventende invitationer",
+    "last_admin": "Der skal være mindst én administrator"
+  },
+  "invite": {
+    "title": "Opret din konto",
+    "for": "Konto til {{username}}",
+    "invalid": "Denne invitation virker ikke: Den er brugt, annulleret eller udløbet",
+    "step_app": "1. Tilføj kontoen i din godkendelsesapp",
+    "step_password": "2. Vælg din adgangskode",
+    "step_code": "3. Skriv den kode, appen viser nu",
+    "repeat": "Gentag adgangskoden",
+    "mismatch": "Adgangskoderne er ikke ens",
+    "create": "Opret konto",
+    "wrong_code": "Koden passer ikke. Tjek, at klokken på din telefon er rigtig, og prøv igen",
+    "done": "Din konto er klar",
+    "sign_in": "Log ind"
+  },
+  "secrets": {
+    "open_app": "Åbn i godkendelsesappen",
+    "type_key": "Eller skriv denne nøgle i appen:",
+    "copy": "Kopiér",
+    "copied": "Kopieret",
+    "recovery_title": "Gendannelseskoder",
+    "recovery_hint": "Hver kode lader dig logge ind én gang, hvis du mister din telefon. Gem dem et sikkert sted: De vises kun nu",
+    "copy_codes": "Kopiér koderne"
+  },
+  "new_station": {
+    "title": "Ny station",
+    "slug": "Kort navn",
+    "slug_hint": "2 til 32 små bogstaver, tal og bindestreger, begyndende med et bogstav. Det er også streamens adresse",
+    "name": "Navn",
+    "lang": "Sprog for dens meddelelser",
+    "create": "Opret station",
+    "exists": "Der findes allerede en station med det korte navn"
+  },
+  "totp": {
+    "title": "Godkendelsesapp",
+    "hint": "Flyt dine koder til en anden telefon eller app. Dine gendannelseskoder udskiftes, og du skal logge ind igen",
+    "start": "Skift godkendelsesapp",
+    "code": "Kode fra den nye app",
+    "confirm": "Bekræft",
+    "changed": "Godkendelsesappen er skiftet. Log ind med en kode fra den nye"
   }
 }

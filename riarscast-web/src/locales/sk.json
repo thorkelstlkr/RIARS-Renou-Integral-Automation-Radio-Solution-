@@ -9,7 +9,8 @@
     "stations": "Stanice",
     "account": "Môj účet",
     "sign_out": "Odhlásiť sa",
-    "language": "Jazyk"
+    "language": "Jazyk",
+    "users": "Používatelia"
   },
   "login": {
     "title": "Prihlásenie",
@@ -78,5 +79,60 @@
     "mismatch": "Nové heslá sa nezhodujú",
     "changed": "Heslo zmenené. Prihláste sa znova",
     "wrong_current": "Súčasné heslo je nesprávne"
+  },
+  "admin": {
+    "title": "Používatelia",
+    "you": "(vy)",
+    "invite_title": "Pozvať niekoho",
+    "username_hint": "3 až 32 malých písmen, číslic, bodiek, spojovníkov alebo podčiarkovníkov, na začiatku písmeno",
+    "invite": "Pozvať",
+    "invite_link": "Pošlite tento odkaz používateľovi {{username}}. Platí raz, do {{date}}, a zobrazí sa len teraz",
+    "pending": "Čakajúce pozvánky",
+    "no_pending": "Žiadne čakajúce pozvánky",
+    "expires": "Do {{date}}",
+    "cancel_invite": "Zrušiť pozvánku",
+    "exists": "Používateľ s týmto menom už existuje",
+    "too_many": "Priveľa čakajúcich pozvánok",
+    "last_admin": "Musí zostať aspoň jeden administrátor"
+  },
+  "invite": {
+    "title": "Vytvorte si účet",
+    "for": "Účet pre {{username}}",
+    "invalid": "Táto pozvánka neplatí: už bola použitá, zrušená alebo vypršala",
+    "step_app": "1. Pridajte účet do overovacej aplikácie",
+    "step_password": "2. Zvoľte si heslo",
+    "step_code": "3. Zadajte kód, ktorý aplikácia práve ukazuje",
+    "repeat": "Zopakujte heslo",
+    "mismatch": "Heslá sa nezhodujú",
+    "create": "Vytvoriť účet",
+    "wrong_code": "Kód nesedí. Skontrolujte, či máte v telefóne správny čas, a skúste to znova",
+    "done": "Váš účet je pripravený",
+    "sign_in": "Prihlásiť sa"
+  },
+  "secrets": {
+    "open_app": "Otvoriť v overovacej aplikácii",
+    "type_key": "Alebo zadajte do aplikácie tento kľúč:",
+    "copy": "Kopírovať",
+    "copied": "Skopírované",
+    "recovery_title": "Kódy na obnovenie",
+    "recovery_hint": "Každý kód vás raz prihlási, ak stratíte telefón. Uložte ich na bezpečné miesto: zobrazia sa len teraz",
+    "copy_codes": "Kopírovať kódy"
+  },
+  "new_station": {
+    "title": "Nová stanica",
+    "slug": "Krátky názov",
+    "slug_hint": "2 až 32 malých písmen, číslic a spojovníkov, na začiatku písmeno. Je to aj adresa streamu",
+    "name": "Názov",
+    "lang": "Jazyk jej správ",
+    "create": "Vytvoriť stanicu",
+    "exists": "Stanica s týmto krátkym názvom už existuje"
+  },
+  "totp": {
+    "title": "Overovacia aplikácia",
+    "hint": "Preneste kódy do iného telefónu alebo aplikácie. Kódy na obnovenie sa vymenia a budete sa musieť znova prihlásiť",
+    "start": "Zmeniť overovaciu aplikáciu",
+    "code": "Kód z novej aplikácie",
+    "confirm": "Potvrdiť",
+    "changed": "Overovacia aplikácia zmenená. Prihláste sa kódom z novej"
   }
 }

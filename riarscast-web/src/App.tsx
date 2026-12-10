@@ -7,12 +7,16 @@ import Stations from "./screens/Stations";
 import Station from "./screens/Station";
 import StationUsers from "./screens/StationUsers";
 import Account from "./screens/Account";
+import Invite from "./screens/Invite";
+import Users from "./screens/Users";
 
 type Route =
   | { kind: "stations" }
   | { kind: "station"; slug: string }
   | { kind: "users"; slug: string }
-  | { kind: "account" };
+  | { kind: "account" }
+  | { kind: "admin" }
+  | { kind: "invite" };
 
 function parseRoute(): { route: Route; known: boolean } {
   const raw = location.hash.replace(/^#/, "");
@@ -35,12 +39,30 @@ function parseRoute(): { route: Route; known: boolean } {
     if (parts.length === 3 && parts[2] === "users") return { route: { kind: "users", slug }, known: true };
   }
   if (parts[0] === "account" && parts.length === 1) return { route: { kind: "account" }, known: true };
+  if (parts[0] === "users" && parts.length === 1) return { route: { kind: "admin" }, known: true };
+  if (parts[0] === "invite" && parts.length <= 2) return { route: { kind: "invite" }, known: true };
 
   return { route: { kind: "stations" }, known: false };
 }
 
+/**
+ * The token of an invitation link (`#/invite/<token>`), taken out of the address at once so it
+ * stays in neither the history nor a screenshot of the address bar.
+ */
+function takeInviteToken(): string | null {
+  const match = /^#\/invite\/([^/]+)$/.exec(location.hash);
+  if (!match) return null;
+  history.replaceState(null, "", `${location.pathname}${location.search}#/invite`);
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
   const { t, i18n } = useTranslation();
+  const [inviteToken, setInviteToken] = useState(takeInviteToken);
   const [route, setRoute] = useState<Route>(() => parseRoute().route);
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
@@ -48,6 +70,9 @@ export default function App() {
 
   useEffect(() => {
     const sync = () => {
+      // A link pasted into a panel already open arrives as a hash change, not a page load.
+      const token = takeInviteToken();
+      if (token !== null) setInviteToken(token);
       const next = parseRoute();
       setRoute(next.route);
       if (!next.known) location.hash = "#/";
@@ -117,6 +142,18 @@ export default function App() {
     location.hash = `#/s/${encodeURIComponent(slug)}/users`;
   };
 
+  if (route.kind === "invite") {
+    return (
+      <Invite
+        key={inviteToken ?? ""}
+        token={inviteToken}
+        onDone={() => {
+          location.hash = "#/";
+        }}
+      />
+    );
+  }
+
   if (checking) {
     return (
       <div className="app">
@@ -131,8 +168,9 @@ export default function App() {
     return <Login notice={notice} onSignedIn={handleSignedIn} />;
   }
 
-  const stationsActive = route.kind !== "account";
+  const stationsActive = route.kind === "stations" || route.kind === "station" || route.kind === "users";
   const accountActive = route.kind === "account";
+  const adminActive = route.kind === "admin";
 
   return (
     <div className="app">
@@ -142,6 +180,11 @@ export default function App() {
           <a className={`nav-link${stationsActive ? " is-active" : ""}`} href="#/">
             {t("nav.stations")}
           </a>
+          {session.is_admin && (
+            <a className={`nav-link${adminActive ? " is-active" : ""}`} href="#/users">
+              {t("nav.users")}
+            </a>
+          )}
           <a className={`nav-link${accountActive ? " is-active" : ""}`} href="#/account">
             {t("nav.account")}
           </a>
@@ -188,6 +231,7 @@ export default function App() {
             }}
           />
         )}
+        {route.kind === "admin" && session.is_admin && <Users session={session} />}
         {route.kind === "account" && (
           <Account onSignedOut={handleSignedOut} onSignOut={() => void signOut()} />
         )}

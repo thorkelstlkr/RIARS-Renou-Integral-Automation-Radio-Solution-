@@ -9,7 +9,8 @@
     "stations": "Zenders",
     "account": "Mijn account",
     "sign_out": "Afmelden",
-    "language": "Taal"
+    "language": "Taal",
+    "users": "Gebruikers"
   },
   "login": {
     "title": "Aanmelden",
@@ -78,5 +79,60 @@
     "mismatch": "De nieuwe wachtwoorden komen niet overeen",
     "changed": "Wachtwoord gewijzigd. Meld u opnieuw aan",
     "wrong_current": "Het huidige wachtwoord is onjuist"
+  },
+  "admin": {
+    "title": "Gebruikers",
+    "you": "(u)",
+    "invite_title": "Iemand uitnodigen",
+    "username_hint": "3 tot 32 kleine letters, cijfers, punten, streepjes of liggende streepjes, te beginnen met een letter",
+    "invite": "Uitnodigen",
+    "invite_link": "Stuur deze link naar {{username}}. Hij werkt één keer, tot {{date}}, en wordt alleen nu getoond",
+    "pending": "Openstaande uitnodigingen",
+    "no_pending": "Geen openstaande uitnodigingen",
+    "expires": "Tot {{date}}",
+    "cancel_invite": "Uitnodiging intrekken",
+    "exists": "Er is al een gebruiker met die naam",
+    "too_many": "Te veel openstaande uitnodigingen",
+    "last_admin": "Er moet minstens één beheerder blijven"
+  },
+  "invite": {
+    "title": "Maak uw account aan",
+    "for": "Account voor {{username}}",
+    "invalid": "Deze uitnodiging werkt niet: ze is al gebruikt, ingetrokken of verlopen",
+    "step_app": "1. Voeg het account toe aan uw authenticator-app",
+    "step_password": "2. Kies uw wachtwoord",
+    "step_code": "3. Voer de code in die de app nu toont",
+    "repeat": "Herhaal het wachtwoord",
+    "mismatch": "De wachtwoorden komen niet overeen",
+    "create": "Account aanmaken",
+    "wrong_code": "De code klopt niet. Controleer of de tijd op uw telefoon juist is en probeer het opnieuw",
+    "done": "Uw account is klaar",
+    "sign_in": "Aanmelden"
+  },
+  "secrets": {
+    "open_app": "Openen in de authenticator-app",
+    "type_key": "Of voer deze sleutel in de app in:",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "recovery_title": "Herstelcodes",
+    "recovery_hint": "Met elke code kunt u zich één keer aanmelden als u uw telefoon kwijt bent. Bewaar ze op een veilige plek: ze worden alleen nu getoond",
+    "copy_codes": "Codes kopiëren"
+  },
+  "new_station": {
+    "title": "Nieuwe zender",
+    "slug": "Korte naam",
+    "slug_hint": "2 tot 32 kleine letters, cijfers en streepjes, te beginnen met een letter. Het is ook het adres van de stream",
+    "name": "Naam",
+    "lang": "Taal van de meldingen",
+    "create": "Zender aanmaken",
+    "exists": "Er is al een zender met die korte naam"
+  },
+  "totp": {
+    "title": "Authenticator-app",
+    "hint": "Zet uw codes over naar een andere telefoon of app. Uw herstelcodes worden vervangen en u moet zich opnieuw aanmelden",
+    "start": "Andere authenticator-app",
+    "code": "Code uit de nieuwe app",
+    "confirm": "Bevestigen",
+    "changed": "Authenticator-app gewijzigd. Meld u aan met een code uit de nieuwe"
   }
 }

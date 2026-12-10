@@ -9,7 +9,8 @@
     "stations": "Đài",
     "account": "Tài khoản của tôi",
     "sign_out": "Đăng xuất",
-    "language": "Ngôn ngữ"
+    "language": "Ngôn ngữ",
+    "users": "Người dùng"
   },
   "login": {
     "title": "Đăng nhập",
@@ -78,5 +79,60 @@
     "mismatch": "Mật khẩu mới không khớp",
     "changed": "Đã đổi mật khẩu. Hãy đăng nhập lại",
     "wrong_current": "Mật khẩu hiện tại không đúng"
+  },
+  "admin": {
+    "title": "Người dùng",
+    "you": "(bạn)",
+    "invite_title": "Mời người khác",
+    "username_hint": "Từ 3 đến 32 chữ thường, chữ số, dấu chấm, gạch ngang hoặc gạch dưới, bắt đầu bằng chữ cái",
+    "invite": "Mời",
+    "invite_link": "Gửi liên kết này cho {{username}}. Liên kết dùng được một lần, đến {{date}}, và chỉ hiện lúc này",
+    "pending": "Lời mời đang chờ",
+    "no_pending": "Không có lời mời đang chờ",
+    "expires": "Đến {{date}}",
+    "cancel_invite": "Hủy lời mời",
+    "exists": "Đã có người dùng tên này",
+    "too_many": "Quá nhiều lời mời đang chờ",
+    "last_admin": "Phải còn ít nhất một quản trị viên"
+  },
+  "invite": {
+    "title": "Tạo tài khoản",
+    "for": "Tài khoản của {{username}}",
+    "invalid": "Lời mời này không dùng được: đã được dùng, đã bị hủy hoặc đã hết hạn",
+    "step_app": "1. Thêm tài khoản vào ứng dụng xác thực",
+    "step_password": "2. Chọn mật khẩu",
+    "step_code": "3. Nhập mã ứng dụng đang hiển thị",
+    "repeat": "Nhập lại mật khẩu",
+    "mismatch": "Mật khẩu không khớp",
+    "create": "Tạo tài khoản",
+    "wrong_code": "Mã không khớp. Hãy kiểm tra giờ trên điện thoại rồi thử lại",
+    "done": "Tài khoản của bạn đã sẵn sàng",
+    "sign_in": "Đăng nhập"
+  },
+  "secrets": {
+    "open_app": "Mở trong ứng dụng xác thực",
+    "type_key": "Hoặc nhập khóa này vào ứng dụng:",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "recovery_title": "Mã khôi phục",
+    "recovery_hint": "Mỗi mã cho phép bạn đăng nhập một lần nếu mất điện thoại. Hãy cất ở nơi an toàn: các mã chỉ hiện lúc này",
+    "copy_codes": "Sao chép các mã"
+  },
+  "new_station": {
+    "title": "Đài mới",
+    "slug": "Tên ngắn",
+    "slug_hint": "Từ 2 đến 32 chữ thường, chữ số và gạch ngang, bắt đầu bằng chữ cái. Đây cũng là địa chỉ luồng phát",
+    "name": "Tên",
+    "lang": "Ngôn ngữ thông báo của đài",
+    "create": "Tạo đài",
+    "exists": "Đã có đài với tên ngắn này"
+  },
+  "totp": {
+    "title": "Ứng dụng xác thực",
+    "hint": "Chuyển mã sang điện thoại hoặc ứng dụng khác. Mã khôi phục sẽ được thay và bạn cần đăng nhập lại",
+    "start": "Đổi ứng dụng xác thực",
+    "code": "Mã từ ứng dụng mới",
+    "confirm": "Xác nhận",
+    "changed": "Đã đổi ứng dụng xác thực. Hãy đăng nhập bằng mã từ ứng dụng mới"
   }
 }

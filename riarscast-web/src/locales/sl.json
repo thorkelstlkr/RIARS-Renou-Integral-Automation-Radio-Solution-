@@ -9,7 +9,8 @@
     "stations": "Postaje",
     "account": "Moj račun",
     "sign_out": "Odjava",
-    "language": "Jezik"
+    "language": "Jezik",
+    "users": "Uporabniki"
   },
   "login": {
     "title": "Prijava",
@@ -78,5 +79,60 @@
     "mismatch": "Novi gesli se ne ujemata",
     "changed": "Geslo je spremenjeno. Znova se prijavite",
     "wrong_current": "Trenutno geslo je napačno"
+  },
+  "admin": {
+    "title": "Uporabniki",
+    "you": "(vi)",
+    "invite_title": "Povabite nekoga",
+    "username_hint": "Od 3 do 32 malih črk, števk, pik, vezajev ali podčrtajev, na začetku črka",
+    "invite": "Povabi",
+    "invite_link": "Pošljite to povezavo uporabniku {{username}}. Deluje enkrat, do {{date}}, in je prikazana samo zdaj",
+    "pending": "Čakajoča povabila",
+    "no_pending": "Ni čakajočih povabil",
+    "expires": "Do {{date}}",
+    "cancel_invite": "Prekliči povabilo",
+    "exists": "Uporabnik s tem imenom že obstaja",
+    "too_many": "Preveč čakajočih povabil",
+    "last_admin": "Ostati mora vsaj en skrbnik"
+  },
+  "invite": {
+    "title": "Ustvarite račun",
+    "for": "Račun za {{username}}",
+    "invalid": "To povabilo ne deluje: je že bilo uporabljeno, preklicano ali je poteklo",
+    "step_app": "1. Dodajte račun v aplikacijo za preverjanje pristnosti",
+    "step_password": "2. Izberite geslo",
+    "step_code": "3. Vnesite kodo, ki jo aplikacija kaže zdaj",
+    "repeat": "Ponovite geslo",
+    "mismatch": "Gesli se ne ujemata",
+    "create": "Ustvari račun",
+    "wrong_code": "Koda se ne ujema. Preverite, ali je ura na telefonu pravilna, in poskusite znova",
+    "done": "Vaš račun je pripravljen",
+    "sign_in": "Prijava"
+  },
+  "secrets": {
+    "open_app": "Odpri v aplikaciji za preverjanje pristnosti",
+    "type_key": "Ali pa v aplikacijo vnesite ta ključ:",
+    "copy": "Kopiraj",
+    "copied": "Kopirano",
+    "recovery_title": "Obnovitvene kode",
+    "recovery_hint": "Vsaka koda vas enkrat prijavi, če izgubite telefon. Shranite jih na varno mesto: prikazane so samo zdaj",
+    "copy_codes": "Kopiraj kode"
+  },
+  "new_station": {
+    "title": "Nova postaja",
+    "slug": "Kratko ime",
+    "slug_hint": "Od 2 do 32 malih črk, števk in vezajev, na začetku črka. Je tudi naslov pretoka",
+    "name": "Ime",
+    "lang": "Jezik njenih sporočil",
+    "create": "Ustvari postajo",
+    "exists": "Postaja s tem kratkim imenom že obstaja"
+  },
+  "totp": {
+    "title": "Aplikacija za preverjanje pristnosti",
+    "hint": "Prenesite kode v drug telefon ali aplikacijo. Obnovitvene kode se zamenjajo in znova se boste morali prijaviti",
+    "start": "Zamenjaj aplikacijo za preverjanje pristnosti",
+    "code": "Koda iz nove aplikacije",
+    "confirm": "Potrdi",
+    "changed": "Aplikacija za preverjanje pristnosti je zamenjana. Prijavite se s kodo iz nove"
   }
 }

@@ -9,7 +9,8 @@
     "stations": "Stesen",
     "account": "Akaun saya",
     "sign_out": "Log keluar",
-    "language": "Bahasa"
+    "language": "Bahasa",
+    "users": "Pengguna"
   },
   "login": {
     "title": "Log masuk",
@@ -78,5 +79,60 @@
     "mismatch": "Kata laluan baharu tidak sepadan",
     "changed": "Kata laluan ditukar. Sila log masuk semula",
     "wrong_current": "Kata laluan semasa tidak betul"
+  },
+  "admin": {
+    "title": "Pengguna",
+    "you": "(anda)",
+    "invite_title": "Jemput seseorang",
+    "username_hint": "3 hingga 32 huruf kecil, digit, titik, tanda sempang atau garis bawah, bermula dengan huruf",
+    "invite": "Jemput",
+    "invite_link": "Hantar pautan ini kepada {{username}}. Ia berfungsi sekali, sehingga {{date}}, dan hanya dipaparkan sekarang",
+    "pending": "Jemputan menunggu",
+    "no_pending": "Tiada jemputan menunggu",
+    "expires": "Sehingga {{date}}",
+    "cancel_invite": "Batalkan jemputan",
+    "exists": "Sudah ada pengguna dengan nama itu",
+    "too_many": "Terlalu banyak jemputan menunggu",
+    "last_admin": "Mesti ada sekurang-kurangnya seorang pentadbir"
+  },
+  "invite": {
+    "title": "Cipta akaun anda",
+    "for": "Akaun untuk {{username}}",
+    "invalid": "Jemputan ini tidak sah: sudah digunakan, dibatalkan atau tamat tempoh",
+    "step_app": "1. Tambah akaun dalam aplikasi pengesah anda",
+    "step_password": "2. Pilih kata laluan anda",
+    "step_code": "3. Masukkan kod yang dipaparkan aplikasi sekarang",
+    "repeat": "Ulang kata laluan",
+    "mismatch": "Kata laluan tidak sepadan",
+    "create": "Cipta akaun",
+    "wrong_code": "Kod tidak sepadan. Pastikan jam telefon anda tepat dan cuba lagi",
+    "done": "Akaun anda sudah sedia",
+    "sign_in": "Log masuk"
+  },
+  "secrets": {
+    "open_app": "Buka dalam aplikasi pengesah",
+    "type_key": "Atau taip kunci ini dalam aplikasi:",
+    "copy": "Salin",
+    "copied": "Disalin",
+    "recovery_title": "Kod pemulihan",
+    "recovery_hint": "Setiap kod membolehkan anda log masuk sekali jika telefon hilang. Simpan di tempat selamat: kod hanya dipaparkan sekarang",
+    "copy_codes": "Salin kod"
+  },
+  "new_station": {
+    "title": "Stesen baharu",
+    "slug": "Nama pendek",
+    "slug_hint": "2 hingga 32 huruf kecil, digit dan tanda sempang, bermula dengan huruf. Ia juga alamat strim",
+    "name": "Nama",
+    "lang": "Bahasa mesejnya",
+    "create": "Cipta stesen",
+    "exists": "Sudah ada stesen dengan nama pendek itu"
+  },
+  "totp": {
+    "title": "Aplikasi pengesah",
+    "hint": "Pindahkan kod anda ke telefon atau aplikasi lain. Kod pemulihan akan diganti dan anda perlu log masuk semula",
+    "start": "Tukar aplikasi pengesah",
+    "code": "Kod daripada aplikasi baharu",
+    "confirm": "Sahkan",
+    "changed": "Aplikasi pengesah ditukar. Log masuk dengan kod daripada aplikasi baharu"
   }
 }

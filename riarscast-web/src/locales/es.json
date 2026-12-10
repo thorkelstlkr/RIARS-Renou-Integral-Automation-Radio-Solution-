@@ -9,7 +9,8 @@
     "stations": "Emisoras",
     "account": "Mi cuenta",
     "sign_out": "Salir",
-    "language": "Idioma"
+    "language": "Idioma",
+    "users": "Usuarios"
   },
   "login": {
     "title": "Entrar",
@@ -78,5 +79,60 @@
     "mismatch": "Las contraseñas nuevas no coinciden",
     "changed": "Contraseña cambiada. Vuelve a entrar",
     "wrong_current": "La contraseña actual no es correcta"
+  },
+  "admin": {
+    "title": "Usuarios",
+    "you": "(tú)",
+    "invite_title": "Invitar a alguien",
+    "username_hint": "De 3 a 32 minúsculas, cifras, puntos, guiones o guiones bajos, empezando por una letra",
+    "invite": "Invitar",
+    "invite_link": "Envía este enlace a {{username}}. Sirve una sola vez, hasta el {{date}}, y solo se muestra ahora",
+    "pending": "Invitaciones pendientes",
+    "no_pending": "No hay invitaciones pendientes",
+    "expires": "Hasta el {{date}}",
+    "cancel_invite": "Anular invitación",
+    "exists": "Ya hay un usuario con ese nombre",
+    "too_many": "Hay demasiadas invitaciones pendientes",
+    "last_admin": "Tiene que quedar al menos un administrador"
+  },
+  "invite": {
+    "title": "Crea tu cuenta",
+    "for": "Cuenta de {{username}}",
+    "invalid": "Esta invitación no sirve: ya se usó, se anuló o ha caducado",
+    "step_app": "1. Añade la cuenta a tu app de autenticación",
+    "step_password": "2. Elige tu contraseña",
+    "step_code": "3. Escribe el código que muestra ahora la app",
+    "repeat": "Repite la contraseña",
+    "mismatch": "Las contraseñas no coinciden",
+    "create": "Crear la cuenta",
+    "wrong_code": "El código no coincide. Comprueba que la hora del móvil es correcta y vuelve a probar",
+    "done": "Tu cuenta está lista",
+    "sign_in": "Entrar"
+  },
+  "secrets": {
+    "open_app": "Abrir en la app de autenticación",
+    "type_key": "O escribe esta clave en la app:",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "recovery_title": "Códigos de recuperación",
+    "recovery_hint": "Cada código te deja entrar una vez si pierdes el móvil. Guárdalos en un lugar seguro: solo se muestran ahora",
+    "copy_codes": "Copiar los códigos"
+  },
+  "new_station": {
+    "title": "Emisora nueva",
+    "slug": "Nombre corto",
+    "slug_hint": "De 2 a 32 minúsculas, cifras y guiones, empezando por una letra. Es también la dirección del stream",
+    "name": "Nombre",
+    "lang": "Idioma de sus mensajes",
+    "create": "Crear la emisora",
+    "exists": "Ya hay una emisora con ese nombre corto"
+  },
+  "totp": {
+    "title": "App de autenticación",
+    "hint": "Pasa tus códigos a otro móvil u otra app. Los códigos de recuperación se cambian y tendrás que volver a entrar",
+    "start": "Cambiar de app de autenticación",
+    "code": "Código de la app nueva",
+    "confirm": "Confirmar",
+    "changed": "App de autenticación cambiada. Entra con un código de la nueva"
   }
 }

@@ -9,7 +9,8 @@
     "stations": "Stazioni",
     "account": "Il mio account",
     "sign_out": "Esci",
-    "language": "Lingua"
+    "language": "Lingua",
+    "users": "Utenti"
   },
   "login": {
     "title": "Accedi",
@@ -78,5 +79,60 @@
     "mismatch": "Le nuove password non coincidono",
     "changed": "Password cambiata. Accedi di nuovo",
     "wrong_current": "La password attuale non è corretta"
+  },
+  "admin": {
+    "title": "Utenti",
+    "you": "(tu)",
+    "invite_title": "Invita qualcuno",
+    "username_hint": "Da 3 a 32 lettere minuscole, cifre, punti, trattini o trattini bassi, iniziando con una lettera",
+    "invite": "Invita",
+    "invite_link": "Invia questo link a {{username}}. Funziona una sola volta, fino al {{date}}, e viene mostrato solo ora",
+    "pending": "Inviti in sospeso",
+    "no_pending": "Nessun invito in sospeso",
+    "expires": "Fino al {{date}}",
+    "cancel_invite": "Annulla l'invito",
+    "exists": "Esiste già un utente con questo nome",
+    "too_many": "Troppi inviti in sospeso",
+    "last_admin": "Deve restare almeno un amministratore"
+  },
+  "invite": {
+    "title": "Crea il tuo account",
+    "for": "Account di {{username}}",
+    "invalid": "Questo invito non funziona: è già stato usato, è stato annullato o è scaduto",
+    "step_app": "1. Aggiungi l'account alla tua app di autenticazione",
+    "step_password": "2. Scegli la password",
+    "step_code": "3. Inserisci il codice che l'app mostra ora",
+    "repeat": "Ripeti la password",
+    "mismatch": "Le password non coincidono",
+    "create": "Crea l'account",
+    "wrong_code": "Il codice non corrisponde. Controlla che l'ora del telefono sia giusta e riprova",
+    "done": "Il tuo account è pronto",
+    "sign_in": "Accedi"
+  },
+  "secrets": {
+    "open_app": "Apri nell'app di autenticazione",
+    "type_key": "Oppure inserisci questa chiave nell'app:",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "recovery_title": "Codici di recupero",
+    "recovery_hint": "Ogni codice ti permette di accedere una volta se perdi il telefono. Conservali in un posto sicuro: vengono mostrati solo ora",
+    "copy_codes": "Copia i codici"
+  },
+  "new_station": {
+    "title": "Nuova stazione",
+    "slug": "Nome breve",
+    "slug_hint": "Da 2 a 32 lettere minuscole, cifre e trattini, iniziando con una lettera. È anche l'indirizzo dello stream",
+    "name": "Nome",
+    "lang": "Lingua dei suoi messaggi",
+    "create": "Crea la stazione",
+    "exists": "Esiste già una stazione con questo nome breve"
+  },
+  "totp": {
+    "title": "App di autenticazione",
+    "hint": "Sposta i codici su un altro telefono o un'altra app. I codici di recupero vengono sostituiti e dovrai accedere di nuovo",
+    "start": "Cambia app di autenticazione",
+    "code": "Codice della nuova app",
+    "confirm": "Conferma",
+    "changed": "App di autenticazione cambiata. Accedi con un codice della nuova"
   }
 }
