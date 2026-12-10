@@ -131,7 +131,8 @@ impl Store {
             .ok_or_else(|| format!("No user \"{username}\""))
     }
 
-    /// New password hash; clears the failed-login delay and closes the user's sessions.
+    /// New password hash; clears the failed-login delay and the TOTP counter, forgets the
+    /// user's known devices and closes the user's sessions.
     pub fn set_password(&mut self, username: &str, phc: &str) -> Result<(), String> {
         let tx = self.conn.transaction().map_err(|e| format!("Cannot start a transaction: {e}"))?;
         let id = Self::user_id(&tx, username)?;
@@ -140,6 +141,7 @@ impl Store {
             params![phc, id],
         )
         .map_err(|e| format!("Cannot save the password of \"{username}\": {e}"))?;
+        crate::accounts::sessions::clear_user_delays(&tx, id, true)?;
         close_sessions(&tx, id)?;
         tx.commit().map_err(|e| format!("Cannot save the password of \"{username}\": {e}"))?;
         log::info!("User {username}: password changed; sessions closed");
@@ -147,7 +149,7 @@ impl Store {
     }
 
     /// New TOTP secret, confirmed at `step`, and new recovery codes (the old ones go);
-    /// closes the user's sessions.
+    /// clears the TOTP counter and closes the user's sessions.
     pub fn set_totp(&mut self, username: &str, secret: &str, step: i64, recovery_hashes: &[String]) -> Result<(), String> {
         let tx = self.conn.transaction().map_err(|e| format!("Cannot start a transaction: {e}"))?;
         let id = Self::user_id(&tx, username)?;
@@ -159,6 +161,7 @@ impl Store {
             tx.execute("INSERT INTO recovery_codes (user_id, code_hash) VALUES (?1, ?2)", params![id, hash])
                 .map_err(|e| format!("Cannot save the recovery codes: {e}"))?;
         }
+        crate::accounts::sessions::clear_user_delays(&tx, id, false)?;
         close_sessions(&tx, id)?;
         tx.commit().map_err(|e| format!("Cannot save the TOTP of \"{username}\": {e}"))?;
         log::info!("User {username}: TOTP and recovery codes replaced; sessions closed");

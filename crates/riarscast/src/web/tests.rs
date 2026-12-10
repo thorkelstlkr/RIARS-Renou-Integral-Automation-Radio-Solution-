@@ -1,0 +1,484 @@
+//! The panel's server in memory: sign-in, delays, CSRF, the own API and the proxy behind
+//! the sessions. The clock is a thread-local the tests move (the runtime of
+//! `#[tokio::test]` runs on the test's thread).
+
+use std::cell::Cell;
+use std::net::SocketAddr;
+use std::sync::{Arc, Mutex, OnceLock};
+
+use axum::body::Body;
+use axum::extract::ConnectInfo;
+use axum::http::{HeaderMap, Request, StatusCode};
+use tower::ServiceExt;
+
+use super::*;
+use crate::accounts::users::NewUser;
+use crate::accounts::{password, recovery, totp};
+use crate::authz::Role;
+use crate::station::NewStation;
+
+const ORIGIN: &str = "http://localhost:8080";
+const PASSWORD: &str = "a long and quiet harbour 1984";
+const SECRET: &str = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+const T0: i64 = 2_000_000_000;
+
+thread_local! {
+    static CLOCK: Cell<i64> = const { Cell::new(T0) };
+}
+
+fn clock() -> i64 {
+    CLOCK.with(|c| c.get())
+}
+
+fn advance(seconds: i64) {
+    CLOCK.with(|c| c.set(c.get() + seconds));
+}
+
+fn hash() -> &'static str {
+    static HASH: OnceLock<String> = OnceLock::new();
+    HASH.get_or_init(|| password::hash(PASSWORD).unwrap())
+}
+
+struct World {
+    state: WebState,
+    store: Arc<Mutex<Store>>,
+    root: std::path::PathBuf,
+    recovery: Vec<String>,
+}
+
+impl Drop for World {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.root);
+    }
+}
+
+fn world(name: &str, permits: usize, trusted_proxy: Option<IpAddr>) -> World {
+    CLOCK.with(|c| c.set(T0));
+    let root = std::env::temp_dir().join(format!("riarscast-web-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let data = crate::paths::DataDir::open(&root).unwrap();
+    let mut store = Store::open(":memory:").unwrap();
+    let recovery = recovery::new_codes().unwrap();
+    for (user, admin) in [("root", true), ("boss", false), ("ana", false), ("bob", false)] {
+        let hashes = if user == "ana" {
+            recovery.iter().map(|c| recovery::hash_code(&recovery::normalize(c).unwrap())).collect()
+        } else {
+            vec![]
+        };
+        let new = NewUser {
+            username: user.into(),
+            password_hash: hash().into(),
+            is_admin: admin,
+            totp_secret: Some(SECRET.into()),
+            totp_step: 0,
+            recovery_hashes: hashes,
+        };
+        store.create_user(&new, 0).unwrap();
+    }
+    store.add(&NewStation { slug: "uno".into(), name: "Uno".into(), lang: "es".into() }, 10).unwrap();
+    store.add(&NewStation { slug: "dos".into(), name: "Dos".into(), lang: "es".into() }, 10).unwrap();
+    store.set_station_role("boss", "uno", Role::Manager).unwrap();
+    store.set_station_role("ana", "uno", Role::Viewer).unwrap();
+    let store = Arc::new(Mutex::new(store));
+    let running = Running::default();
+    let proxy = ProxyState::new(Arc::clone(&store), data, running.clone(), crate::proxy::Limits::default());
+    let options = WebOptions { now: clock, argon2_permits: permits };
+    let state = WebState::new(Arc::clone(&store), running, proxy, ORIGIN.into(), trusted_proxy, [3; 32], options);
+    World { state, store, root, recovery }
+}
+
+#[derive(Default, Clone)]
+struct Call {
+    cookies: Vec<String>,
+    csrf: Option<String>,
+    ip: Option<&'static str>,
+    origin: Option<&'static str>,
+    headers: Vec<(&'static str, String)>,
+}
+
+struct Answer {
+    status: StatusCode,
+    headers: HeaderMap,
+    body: serde_json::Value,
+    raw: String,
+}
+
+impl Answer {
+    /// The value of a cookie this answer sets.
+    fn cookie(&self, name: &str) -> Option<String> {
+        self.headers.get_all("set-cookie").iter().find_map(|v| {
+            let v = v.to_str().ok()?;
+            let (pair, _) = v.split_once(';')?;
+            let (key, value) = pair.split_once('=')?;
+            (key == name).then(|| value.to_string())
+        })
+    }
+}
+
+impl World {
+    async fn call(&self, method: &str, path: &str, body: &str, call: &Call) -> Answer {
+        let mut req = Request::builder().method(method).uri(path);
+        let origin = call.origin.unwrap_or(ORIGIN);
+        if !origin.is_empty() {
+            req = req.header("origin", origin);
+        }
+        if !call.cookies.is_empty() {
+            req = req.header("cookie", call.cookies.join("; "));
+        }
+        if let Some(csrf) = &call.csrf {
+            req = req.header("x-csrf-token", csrf);
+        }
+        for (name, value) in &call.headers {
+            req = req.header(*name, value);
+        }
+        let mut req = req.body(Body::from(body.to_string())).unwrap();
+        let ip: IpAddr = call.ip.unwrap_or("10.0.0.1").parse().unwrap();
+        req.extensions_mut().insert(ConnectInfo(SocketAddr::new(ip, 40000)));
+        let response = router(self.state.clone()).oneshot(req).await.unwrap();
+        let (parts, body) = response.into_parts();
+        let bytes = axum::body::to_bytes(body, usize::MAX).await.unwrap();
+        let raw = String::from_utf8_lossy(&bytes).into_owned();
+        Answer { status: parts.status, headers: parts.headers, body: serde_json::from_str(&raw).unwrap_or_default(), raw }
+    }
+
+    async fn password(&self, user: &str, password: &str, call: &Call) -> Answer {
+        let body = serde_json::json!({ "username": user, "password": password }).to_string();
+        self.call("POST", "/api/login", &body, call).await
+    }
+
+    async fn code(&self, pending: &str, code: &str, call: &Call) -> Answer {
+        let mut call = call.clone();
+        call.cookies.push(format!("{SESSION_COOKIE}={pending}"));
+        self.call("POST", "/api/login/totp", &serde_json::json!({ "code": code }).to_string(), &call).await
+    }
+
+    /// Password and code: the full session's call (cookie and CSRF) and the device cookie.
+    async fn sign_in(&self, user: &str, call: &Call) -> (Call, String) {
+        let answer = self.password(user, PASSWORD, call).await;
+        assert_eq!(answer.status, StatusCode::OK, "{}", answer.raw);
+        let pending = answer.cookie(SESSION_COOKIE).unwrap();
+        let answer = self.code(&pending, &code_now(), call).await;
+        assert_eq!(answer.status, StatusCode::OK, "{}", answer.raw);
+        let full = answer.cookie(SESSION_COOKIE).unwrap();
+        assert_ne!(full, pending);
+        let device = answer.cookie(DEVICE_COOKIE).unwrap_or_default();
+        let signed = Call {
+            cookies: vec![format!("{SESSION_COOKIE}={full}")],
+            csrf: Some(answer.body["csrf"].as_str().unwrap().to_string()),
+            ip: call.ip,
+            ..Call::default()
+        };
+        (signed, device)
+    }
+
+    fn delay_rows(&self) -> i64 {
+        let store = self.store.lock().unwrap();
+        store.conn.query_row("SELECT COUNT(*) FROM login_delays", [], |r| r.get(0)).unwrap()
+    }
+}
+
+/// A code for the current step that has not been used: the clock moves to the next step.
+fn code_now() -> String {
+    advance(30);
+    format!("{:06}", totp::code_at(SECRET, u64::try_from(clock()).unwrap() / 30).unwrap())
+}
+
+fn at(ip: &'static str) -> Call {
+    Call { ip: Some(ip), ..Call::default() }
+}
+
+#[tokio::test]
+async fn a_full_sign_in_gives_a_new_session_and_safe_cookies() {
+    let w = world("full", 2, None);
+    let answer = w.password("ana", PASSWORD, &Call::default()).await;
+    assert_eq!((answer.status, answer.body.clone()), (StatusCode::OK, serde_json::json!({ "totp": true })));
+    let cookie = answer.headers["set-cookie"].to_str().unwrap();
+    for part in ["__Host-riarscast=", "Path=/", "Secure", "HttpOnly", "SameSite=Strict"] {
+        assert!(cookie.contains(part), "{cookie}");
+    }
+    // Waiting for the code: nothing but the code.
+    let pending = answer.cookie(SESSION_COOKIE).unwrap();
+    let waiting = Call { cookies: vec![format!("{SESSION_COOKIE}={pending}")], ..Call::default() };
+    assert_eq!(w.call("GET", "/api/session", "", &waiting).await.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(w.call("GET", "/api/stations/uno/v1/status", "", &waiting).await.status, StatusCode::UNAUTHORIZED);
+
+    let (signed, device) = w.sign_in("ana", &Call::default()).await;
+    assert!(!device.is_empty());
+    let answer = w.call("GET", "/api/session", "", &signed).await;
+    assert_eq!(answer.body["username"], "ana");
+    assert_eq!(answer.body["is_admin"], false);
+    for (name, value) in [("x-content-type-options", "nosniff"), ("referrer-policy", "no-referrer"), ("x-frame-options", "DENY"), ("cache-control", "no-store")] {
+        assert_eq!(answer.headers[name], value);
+    }
+    // The proxy sees the user: the station is not running, which is not a 401.
+    assert_eq!(w.call("GET", "/api/stations/uno/v1/status", "", &signed).await.status, StatusCode::SERVICE_UNAVAILABLE);
+    // Signing out ends the session.
+    assert_eq!(w.call("POST", "/api/logout", "", &signed).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(w.call("GET", "/api/session", "", &signed).await.status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn codes_work_once_and_three_wrong_ones_end_the_wait() {
+    let w = world("codes", 2, None);
+    let pending = w.password("ana", PASSWORD, &Call::default()).await.cookie(SESSION_COOKIE).unwrap();
+    let code = code_now();
+    assert_eq!(w.code(&pending, &code, &Call::default()).await.status, StatusCode::OK);
+    // The same code again, in a new sign-in.
+    let pending = w.password("ana", PASSWORD, &Call::default()).await.cookie(SESSION_COOKIE).unwrap();
+    assert_eq!(w.code(&pending, &code, &Call::default()).await.status, StatusCode::UNAUTHORIZED);
+    // A recovery code, once.
+    advance(3600);
+    let pending = w.password("ana", PASSWORD, &Call::default()).await.cookie(SESSION_COOKIE).unwrap();
+    assert_eq!(w.code(&pending, &w.recovery[0], &Call::default()).await.status, StatusCode::OK);
+    let pending = w.password("ana", PASSWORD, &Call::default()).await.cookie(SESSION_COOKIE).unwrap();
+    assert_eq!(w.code(&pending, &w.recovery[0], &Call::default()).await.status, StatusCode::UNAUTHORIZED);
+    // Three wrong codes (waiting out the delays) end the waiting session.
+    advance(3600);
+    let pending = w.password("ana", PASSWORD, &Call::default()).await.cookie(SESSION_COOKIE).unwrap();
+    for _ in 0..3 {
+        let _ = w.code(&pending, "000000", &Call::default()).await;
+        advance(60);
+    }
+    advance(3600);
+    assert_eq!(w.code(&pending, &code_now(), &Call::default()).await.status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn wrong_passwords_delay_that_client_only_and_unknown_names_look_the_same() {
+    let w = world("delays", 2, None);
+    for _ in 0..3 {
+        assert_eq!(w.password("ana", "wrong", &at("10.0.0.5")).await.status, StatusCode::UNAUTHORIZED);
+        assert_eq!(w.password("ghost", "wrong", &at("10.0.0.6")).await.status, StatusCode::UNAUTHORIZED);
+    }
+    let known = w.password("ana", "wrong", &at("10.0.0.5")).await;
+    let unknown = w.password("ghost", "wrong", &at("10.0.0.6")).await;
+    assert_eq!(known.status, StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!((known.status, known.raw.clone()), (unknown.status, unknown.raw.clone()));
+    assert_eq!(known.headers["retry-after"], unknown.headers["retry-after"]);
+    assert_eq!(w.delay_rows(), 2);
+    // Another client of the same name is not delayed.
+    assert_eq!(w.password("ana", PASSWORD, &at("10.0.0.7")).await.status, StatusCode::OK);
+    // Nor is the owner's own browser, from the attacker's address.
+    let (_, device) = w.sign_in("ana", &at("10.0.0.8")).await;
+    let with_device = Call { cookies: vec![format!("{DEVICE_COOKIE}={device}")], ip: Some("10.0.0.5"), ..Call::default() };
+    assert_eq!(w.password("ana", PASSWORD, &with_device).await.status, StatusCode::OK);
+    // Another user's device cookie is just a client.
+    let bob = w.password("bob", "wrong", &with_device).await;
+    assert_eq!(bob.status, StatusCode::UNAUTHORIZED);
+    // The delay never passes 60 s.
+    for _ in 0..20 {
+        advance(61);
+        assert_eq!(w.password("ghost", "wrong", &at("10.0.0.6")).await.status, StatusCode::UNAUTHORIZED);
+    }
+    let last = w.password("ghost", "wrong", &at("10.0.0.6")).await;
+    assert!(last.headers["retry-after"].to_str().unwrap().parse::<i64>().unwrap() <= 60);
+}
+
+#[tokio::test]
+async fn wrong_codes_after_a_good_password_slow_new_browsers_not_known_ones() {
+    let w = world("totp", 2, None);
+    let (_, device) = w.sign_in("ana", &at("10.0.0.9")).await;
+    for ip in ["10.0.1.1", "10.0.1.2", "10.0.1.3"] {
+        advance(3600);
+        let pending = w.password("ana", PASSWORD, &at(ip)).await.cookie(SESSION_COOKIE).unwrap();
+        assert_eq!(w.code(&pending, "000000", &at(ip)).await.status, StatusCode::UNAUTHORIZED);
+    }
+    // From a new address the account's counter now asks to wait...
+    let answer = w.password("ana", PASSWORD, &at("10.0.1.4")).await;
+    assert_eq!(answer.status, StatusCode::TOO_MANY_REQUESTS);
+    // ...but the known browser gets in.
+    let known = Call { cookies: vec![format!("{DEVICE_COOKIE}={device}")], ip: Some("10.0.1.4"), ..Call::default() };
+    let answer = w.password("ana", PASSWORD, &known).await;
+    assert_eq!(answer.status, StatusCode::OK);
+    let pending = answer.cookie(SESSION_COOKIE).unwrap();
+    assert_eq!(w.code(&pending, &code_now(), &known).await.status, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn a_second_waiting_session_without_a_device_ends_the_first() {
+    let w = world("one-pending", 2, None);
+    let first = w.password("ana", PASSWORD, &at("10.0.2.1")).await.cookie(SESSION_COOKIE).unwrap();
+    let _second = w.password("ana", PASSWORD, &at("10.0.2.2")).await.cookie(SESSION_COOKIE).unwrap();
+    assert_eq!(w.code(&first, &code_now(), &at("10.0.2.1")).await.status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn a_full_semaphore_is_503_and_gives_the_reservation_back() {
+    let w = world("busy", 0, None);
+    for _ in 0..2 {
+        let answer = w.password("ana", PASSWORD, &Call::default()).await;
+        assert_eq!(answer.status, StatusCode::SERVICE_UNAVAILABLE, "{}", answer.raw);
+    }
+}
+
+#[tokio::test]
+async fn ten_attempts_a_minute_per_client_and_the_proxy_address_only_from_the_proxy() {
+    let w = world("per-ip", 2, Some("10.9.9.9".parse().unwrap()));
+    for i in 0..10 {
+        let answer = w.password(&format!("user{i}"), "wrong", &at("10.0.3.1")).await;
+        assert_eq!(answer.status, StatusCode::UNAUTHORIZED);
+    }
+    assert_eq!(w.password("other", "wrong", &at("10.0.3.1")).await.status, StatusCode::TOO_MANY_REQUESTS);
+    // A forwarded address from anyone but the proxy is ignored...
+    let spoofed = Call { ip: Some("10.0.3.1"), headers: vec![("x-forwarded-for", "10.0.3.2".into())], ..Call::default() };
+    assert_eq!(w.password("other", "wrong", &spoofed).await.status, StatusCode::TOO_MANY_REQUESTS);
+    // ...and believed from the proxy.
+    let forwarded = Call { ip: Some("10.9.9.9"), headers: vec![("x-forwarded-for", "10.0.3.1".into())], ..Call::default() };
+    assert_eq!(w.password("other", "wrong", &forwarded).await.status, StatusCode::TOO_MANY_REQUESTS);
+    let fresh = Call { ip: Some("10.9.9.9"), headers: vec![("x-forwarded-for", "10.0.3.3".into())], ..Call::default() };
+    assert_eq!(w.password("other", "wrong", &fresh).await.status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn changes_need_the_origin_and_the_csrf_token_also_through_the_proxy() {
+    let w = world("csrf", 2, None);
+    let (signed, _) = w.sign_in("boss", &Call::default()).await;
+    let path = "/api/stations/uno/roles/bob";
+    let body = r#"{"role":"viewer"}"#;
+    let no_origin = Call { origin: Some(""), ..signed.clone() };
+    let other_origin = Call { origin: Some("https://evil.example"), ..signed.clone() };
+    let no_token = Call { csrf: None, ..signed.clone() };
+    let bad_token = Call { csrf: Some("x".repeat(43)), ..signed.clone() };
+    for call in [&no_origin, &other_origin, &no_token, &bad_token] {
+        assert_eq!(w.call("PUT", path, body, call).await.status, StatusCode::FORBIDDEN);
+        assert_eq!(w.call("POST", "/api/stations/uno/v1/player/play", "{}", call).await.status, StatusCode::FORBIDDEN);
+    }
+    assert_eq!(w.call("PUT", path, body, &signed).await.status, StatusCode::NO_CONTENT);
+    // Sign-in itself checks the origin.
+    let body = serde_json::json!({ "username": "ana", "password": PASSWORD }).to_string();
+    assert_eq!(w.call("POST", "/api/login", &body, &Call { origin: Some(""), ..Call::default() }).await.status, StatusCode::FORBIDDEN);
+    // A WebSocket from another page.
+    let upgrade = Call {
+        origin: Some("https://evil.example"),
+        headers: vec![("upgrade", "websocket".into()), ("connection", "upgrade".into())],
+        ..signed.clone()
+    };
+    assert_eq!(w.call("GET", "/api/stations/uno/ws/events", "", &upgrade).await.status, StatusCode::FORBIDDEN);
+}
+
+#[tokio::test]
+async fn sessions_run_out_when_idle() {
+    let w = world("idle", 2, None);
+    let (signed, _) = w.sign_in("ana", &Call::default()).await;
+    advance(29 * 60);
+    assert_eq!(w.call("GET", "/api/session", "", &signed).await.status, StatusCode::OK);
+    advance(30 * 60);
+    assert_eq!(w.call("GET", "/api/session", "", &signed).await.status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn a_new_password_closes_every_session_and_forgets_devices() {
+    let w = world("password", 2, None);
+    let (first, device) = w.sign_in("ana", &at("10.0.4.1")).await;
+    let (second, _) = w.sign_in("ana", &at("10.0.4.2")).await;
+    let weak = serde_json::json!({ "current": PASSWORD, "new": "short" }).to_string();
+    assert_eq!(w.call("POST", "/api/account/password", &weak, &first).await.status, StatusCode::BAD_REQUEST);
+    let wrong = serde_json::json!({ "current": "nope", "new": "another quiet harbour at dawn 77" }).to_string();
+    assert_eq!(w.call("POST", "/api/account/password", &wrong, &first).await.status, StatusCode::UNAUTHORIZED);
+    let good = serde_json::json!({ "current": PASSWORD, "new": "another quiet harbour at dawn 77" }).to_string();
+    let answer = w.call("POST", "/api/account/password", &good, &first).await;
+    assert_eq!(answer.status, StatusCode::NO_CONTENT, "{}", answer.raw);
+    for call in [&first, &second] {
+        assert_eq!(w.call("GET", "/api/session", "", call).await.status, StatusCode::UNAUTHORIZED);
+    }
+    let id = w.store.lock().unwrap().get_user("ana").unwrap().unwrap().id;
+    let hash = crate::accounts::sessions::hash_id(&device);
+    assert!(!w.store.lock().unwrap().device_for(&hash, id, clock()).unwrap());
+}
+
+#[tokio::test]
+async fn roles_go_through_the_table_and_nobody_changes_their_own() {
+    let w = world("roles", 2, None);
+    let (boss, _) = w.sign_in("boss", &Call::default()).await;
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let viewer = r#"{"role":"viewer"}"#;
+    assert_eq!(w.call("PUT", "/api/stations/uno/roles/boss", viewer, &boss).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(w.call("PUT", "/api/stations/uno/roles/bob", viewer, &ana).await.status, StatusCode::FORBIDDEN);
+    let unknown = w.call("PUT", "/api/stations/uno/roles/ghost", viewer, &boss).await;
+    let admin = w.call("PUT", "/api/stations/uno/roles/root", viewer, &boss).await;
+    let none = w.call("DELETE", "/api/stations/uno/roles/bob", "", &boss).await;
+    assert_eq!(unknown.status, StatusCode::NOT_FOUND);
+    assert_eq!((&unknown.raw, &admin.raw), (&none.raw, &none.raw));
+    // A station the user cannot see is the same as one that does not exist.
+    let hidden = w.call("PUT", "/api/stations/dos/roles/bob", viewer, &boss).await;
+    let missing = w.call("PUT", "/api/stations/nope/roles/bob", viewer, &boss).await;
+    assert_eq!((hidden.status, hidden.raw), (missing.status, missing.raw));
+    assert_eq!(w.call("PUT", "/api/stations/uno/roles/bob", r#"{"role":"owner"}"#, &boss).await.status, StatusCode::BAD_REQUEST);
+    assert_eq!(w.call("PUT", "/api/stations/uno/roles/bob", viewer, &boss).await.status, StatusCode::NO_CONTENT);
+    let list = w.call("GET", "/api/stations/uno/roles", "", &boss).await;
+    assert_eq!(list.body.as_array().unwrap().len(), 3);
+    // Only administrators enable, disable and restart.
+    assert_eq!(w.call("POST", "/api/stations/uno/restart", "", &boss).await.status, StatusCode::FORBIDDEN);
+}
+
+#[tokio::test]
+async fn each_user_sees_only_their_stations() {
+    let w = world("stations", 2, None);
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let (root, _) = w.sign_in("root", &Call::default()).await;
+    let list = w.call("GET", "/api/stations", "", &ana).await.body;
+    assert_eq!(list, serde_json::json!([{ "slug": "uno", "name": "Uno", "lang": "es", "enabled": true, "running": false, "role": "viewer" }]));
+    let list = w.call("GET", "/api/stations", "", &root).await.body;
+    assert_eq!(list.as_array().unwrap().len(), 2);
+    assert_eq!(w.call("POST", "/api/stations/uno/disable", "", &root).await.status, StatusCode::NO_CONTENT);
+    let restart = w.call("POST", "/api/stations/uno/restart", "", &root).await;
+    assert_eq!((restart.status, restart.body["error"].clone()), (StatusCode::CONFLICT, "The station is disabled".into()));
+    assert_eq!(w.call("POST", "/api/stations/nope/enable", "", &root).await.status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn every_route_in_the_table_answers_and_nothing_else_does() {
+    let w = world("table", 2, None);
+    let (root, _) = w.sign_in("root", &Call::default()).await;
+    let routes = api::api_routes();
+    let mut seen = std::collections::HashSet::new();
+    for route in &routes {
+        assert!(seen.insert((route.method.clone(), route.path)), "{} {} twice", route.method, route.path);
+    }
+    for route in routes.iter().filter(|r| r.path != "/api/logout") {
+        let path = route.path.replace("{slug}", "uno").replace("{username}", "ana");
+        let answer = w.call(route.method.as_str(), &path, "{}", &root).await;
+        assert!(
+            answer.status != StatusCode::NOT_FOUND && answer.status != StatusCode::METHOD_NOT_ALLOWED,
+            "{} {path}: {}",
+            route.method,
+            answer.status
+        );
+    }
+    for (method, path) in [("GET", "/api/nothing"), ("GET", "/api/users"), ("POST", "/api/session"), ("PATCH", "/api/stations")] {
+        let answer = w.call(method, path, "", &root).await;
+        assert_eq!(answer.status, StatusCode::NOT_FOUND, "{method} {path}");
+        assert_eq!(answer.body["error"], "Not found");
+    }
+}
+
+#[tokio::test]
+async fn bad_bodies_get_json_errors() {
+    let w = world("bodies", 2, None);
+    let answer = w.call("POST", "/api/login", "{not json", &Call::default()).await;
+    assert_eq!(answer.status, StatusCode::BAD_REQUEST);
+    assert!(answer.body["error"].is_string());
+    let big = format!(r#"{{"username":"{}","password":"x"}}"#, "a".repeat(api::MAX_BODY));
+    let answer = w.call("POST", "/api/login", &big, &Call::default()).await;
+    assert_eq!(answer.status, StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(answer.body["error"], "Request too large");
+}
+
+#[tokio::test]
+async fn nothing_secret_comes_back() {
+    let w = world("secrets", 2, None);
+    let answer = w.password("ana", PASSWORD, &Call::default()).await;
+    assert!(!answer.raw.contains(PASSWORD) && !answer.raw.contains(SECRET));
+    let (signed, _) = w.sign_in("ana", &Call::default()).await;
+    let answer = w.call("GET", "/api/session", "", &signed).await;
+    assert!(!answer.raw.contains(SECRET) && !answer.raw.contains("argon2"));
+}
+
+#[test]
+fn origins_are_checked() {
+    assert_eq!(parse_origin("https://radio.example.com").unwrap(), ("https://radio.example.com".into(), false));
+    assert!(parse_origin("http://localhost:8080").unwrap().1);
+    for bad in ["radio.example.com", "ftp://x", "https://x/", "https://x/path", "https://a@x", "https://x:99999", "https://X.com", "https://"] {
+        assert!(parse_origin(bad).is_err(), "{bad}");
+    }
+}

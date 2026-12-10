@@ -61,6 +61,43 @@ $R role revoke ana uno 2>>err.txt; expect "role revoke works" "0" "$?"
 $R role revoke ana uno 2>>err.txt; expect "revoking again fails" "1" "$?"
 $R station remove dos 2>>err.txt
 expect "removing a station removes its roles" "" "$($R role list 2>>err.txt)"
+# The panel: sign-in over HTTP, CSRF and the proxy (phase 1e-a)
+PW2="otra frase distinta de palabras"
+P=http://127.0.0.1:18080
+$R run --listen 127.0.0.1:18080 --auth-listen 127.0.0.1:31091 >run.log 2>&1 &
+RUN=$!
+for i in $(seq 1 30); do curl -s -o /dev/null "$P/api/session" && break; sleep 1; done
+O="Origin: http://localhost:18080"
+# $@ curl arguments; headers to hdr.txt, body to body.txt, prints the status
+req() { curl -s -D hdr.txt -o body.txt -w '%{http_code}' "$@"; }
+cookie() { tr -d '\r' < hdr.txt | sed -n "s/^[Ss]et-[Cc]ookie: $1=\([^;]*\);.*/\1/p" | head -1; }
+J="Content-Type: application/json"
+expect "sign-in without Origin is refused" "403" "$(req -H "$J" -d "{\"username\":\"admin\",\"password\":\"$PW2\"}" "$P/api/login")"
+expect "a wrong password is refused" "401" "$(req -H "$O" -H "$J" -d '{"username":"admin","password":"nope"}' "$P/api/login")"
+expect "the right password asks for the code" "200" "$(req -H "$O" -H "$J" -d "{\"username\":\"admin\",\"password\":\"$PW2\"}" "$P/api/login")"
+PENDING=$(cookie __Host-riarscast)
+expect "the session cookie is Secure, HttpOnly and SameSite=Strict" "1" \
+  "$(grep -i '^set-cookie: __Host-riarscast=' hdr.txt | grep -c 'Secure; HttpOnly; SameSite=Strict')"
+# reset-totp used the code of its step: wait for a step not used yet.
+S=$(( $(date +%s) / 30 )); while [ $(( $(date +%s) / 30 )) -eq $S ]; do sleep 1; done
+CODE=$(oathtool --totp -b "$NEW")
+expect "the code completes sign-in" "200" \
+  "$(req -H "$O" -H "$J" -H "Cookie: __Host-riarscast=$PENDING" -d "{\"code\":\"$CODE\"}" "$P/api/login/totp")"
+SESSION=$(cookie __Host-riarscast); CSRF=$(sed -n 's/.*"csrf":"\([^"]*\)".*/\1/p' body.txt)
+C="Cookie: __Host-riarscast=$SESSION"
+expect "sign-in gives a new session id" "yes" "$( [ -n "$SESSION" ] && [ "$SESSION" != "$PENDING" ] && echo yes || echo no)"
+req -H "$C" "$P/api/session" >/dev/null
+expect "the session knows the user" "admin" "$(sed -n 's/.*"username":"\([^"]*\)".*/\1/p' body.txt)"
+expect "the administrator sees the station" "1" "$(req -H "$C" "$P/api/stations" >/dev/null; grep -c '"slug":"uno"' body.txt)"
+ST=000; for i in $(seq 1 30); do ST=$(req -H "$C" "$P/api/stations/uno/v1/status"); [ "$ST" = 200 ] && break; sleep 1; done
+expect "the proxy reaches the station" "200" "$ST"
+expect "the station's token never reaches the browser" "0" "$(grep -ci 'authorization' hdr.txt)"
+expect "without a session the proxy says 401" "401" "$(req "$P/api/stations/uno/v1/status")"
+expect "a change without the CSRF token is refused" "403" "$(req -X POST -H "$O" -H "$C" "$P/api/logout")"
+expect "sign-out with the token works" "204" "$(req -X POST -H "$O" -H "$C" -H "X-CSRF-Token: $CSRF" "$P/api/logout")"
+expect "the session is gone" "401" "$(req -H "$C" "$P/api/session")"
+kill -TERM $RUN; wait $RUN; expect "riarscast run with the panel exits cleanly" "0" "$?"
+expect "no secret or password in the log" "0" "$(grep -c -e "$NEW" -e "$PW2" -e "$SESSION" -e "$CSRF" run.log)"
 expect "no secret or password on stderr" "0" "$(grep -c -e "$SECRET" -e "$NEW" -e "$PW" err.txt)"
-echo "--- stderr"; head -c 3000 err.txt
+echo "--- stderr"; head -c 3000 err.txt; echo "--- run.log"; tail -c 3000 run.log
 exit $FAIL

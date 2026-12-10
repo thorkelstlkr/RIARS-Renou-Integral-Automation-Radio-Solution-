@@ -9,7 +9,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 3;
+pub const SCHEMA_VERSION: i64 = 4;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -54,6 +54,29 @@ CREATE TRIGGER users_need_totp_insert BEFORE INSERT ON users
   WHEN NEW.totp_secret IS NULL BEGIN SELECT RAISE(ABORT, 'every user needs TOTP'); END;
 CREATE TRIGGER users_need_totp_update BEFORE UPDATE OF totp_secret ON users
   WHEN NEW.totp_secret IS NULL BEGIN SELECT RAISE(ABORT, 'every user needs TOTP'); END;";
+
+/// Sessions, known devices and the sign-in delays (docs/riarscast-1e.md).
+const SCHEMA_4: &str = "\
+ALTER TABLE sessions ADD COLUMN totp_failures INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE sessions ADD COLUMN bucket TEXT NOT NULL DEFAULT '';
+ALTER TABLE sessions ADD COLUMN by_device INTEGER NOT NULL DEFAULT 0;
+CREATE INDEX sessions_user ON sessions(user_id);
+CREATE TABLE devices (
+  id_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  last_used INTEGER NOT NULL
+);
+CREATE INDEX devices_user ON devices(user_id);
+CREATE TABLE login_delays (
+  key TEXT PRIMARY KEY,
+  name_key TEXT,
+  failed INTEGER NOT NULL DEFAULT 0,
+  next_at INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX login_delays_name ON login_delays(name_key);
+CREATE INDEX login_delays_updated ON login_delays(updated_at);";
 
 const SCHEMA: &str = "\
 CREATE TABLE stations (
@@ -108,6 +131,10 @@ impl Store {
             if version == 2 {
                 tx.execute_batch(SCHEMA_3).map_err(|e| format!("Cannot add the station roles to {path}: {e}"))?;
                 version = 3;
+            }
+            if version == 3 {
+                tx.execute_batch(SCHEMA_4).map_err(|e| format!("Cannot add the sessions to {path}: {e}"))?;
+                version = 4;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))
@@ -480,12 +507,12 @@ mod tests {
         let (dir, path) = temp_db("newer");
         {
             let conn = Connection::open(&path).unwrap();
-            conn.execute_batch("PRAGMA user_version = 4;").unwrap();
+            conn.execute_batch("PRAGMA user_version = 5;").unwrap();
         }
         let err = Store::open(&path).err().unwrap();
-        assert_eq!(err, format!("{path} has schema version 4; this riarscast knows up to 3"));
+        assert_eq!(err, format!("{path} has schema version 5; this riarscast knows up to 4"));
         let conn = Connection::open(&path).unwrap();
-        assert_eq!(schema_version(&conn, &path).unwrap(), 4);
+        assert_eq!(schema_version(&conn, &path).unwrap(), 5);
         drop(conn);
         let _ = std::fs::remove_dir_all(dir);
     }

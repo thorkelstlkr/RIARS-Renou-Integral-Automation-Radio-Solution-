@@ -20,7 +20,7 @@ No entra: Docker, Caddy y un usuario del sistema por emisora (1f); subida de mú
 | `--origin <url>` | `http://localhost:<puerto>` si `--listen` es de bucle local | El origen público del panel, con el que se compara `Origin`. Se valida como `esquema://anfitrión[:puerto]`, sin ruta ni `/` final. Si no es `localhost`, debe ser `https` y hace falta `--trusted-proxy`. Con el valor por defecto, el panel se abre en `localhost`, no en `127.0.0.1` |
 | `--trusted-proxy <ip>` | ninguna | La única dirección de la que se acepta `X-Forwarded-For` (Caddy). Obligatoria con un `--origin` que no es `localhost`: sin ella, todos los clientes llegarían con la dirección de Caddy y compartirían límites |
 
-**Proceso.** El runtime de tokio pasa de `current_thread` a `multi_thread` con 2 hilos (Argon2 va en `spawn_blocking`) y sirve el panel y, como ahora, el servidor de autenticación de Icecast. El supervisor sigue en su propio hilo; `Running` se clona antes de pasárselo. La señal de apagado pasa de `Notify` a `tokio::sync::watch`. Orden al apagar: el panel deja de aceptar conexiones y cierra las que tenga en 2 s (WebSocket incluidos); después se para el supervisor; después el servidor de autenticación, como ahora, para que las emisoras conserven Icecast hasta pararse.
+**Proceso.** El runtime de tokio pasa de `current_thread` a `multi_thread` con 2 hilos (Argon2 va en `spawn_blocking`) y sirve el panel y, como ahora, el servidor de autenticación de Icecast. El supervisor sigue en su propio hilo; `Running` se clona antes de pasárselo. El panel se para con un `tokio::sync::watch`; el servidor de autenticación sigue con su `Notify`. Orden al apagar: el panel deja de aceptar conexiones y cierra las que tenga en 2 s (WebSocket incluidos); después se para el supervisor; después el servidor de autenticación, como ahora, para que las emisoras conserven Icecast hasta pararse.
 
 **IP del cliente.** `serve` usa `into_make_service_with_connect_info::<SocketAddr>()`; las pruebas ponen `ConnectInfo` a mano. Es la dirección del socket. Solo si esa dirección es `--trusted-proxy` se toma `X-Forwarded-For`, que Caddy sobrescribe: debe ser una sola dirección IP válida; si no lo es, o trae varias, se usa la del socket y se registra un aviso. Para los límites, `client_key(ip)` aplica `to_canonical()` (una IPv4 escrita como IPv6 vuelve a IPv4) y cuenta una IPv6 por su prefijo `/64` y una IPv4 entera.
 
@@ -63,7 +63,7 @@ CREATE INDEX login_delays_updated ON login_delays(updated_at);
 
 ## Sesiones
 
-`crates/riarscast/src/web/session.rs`, y en `Store`, `accounts/sessions.rs`.
+`crates/riarscast/src/web/mod.rs` (`session_layer`), y en `Store`, `accounts/sessions.rs`.
 
 - Identificador de 32 bytes de `getrandom`, en Base64 URL sin relleno. Se guarda su SHA-256 en hexadecimal (`id_hash`).
 - Cookie: `__Host-riarscast=<id>; Path=/; Secure; HttpOnly; SameSite=Strict`, sin `Max-Age`.
@@ -176,7 +176,7 @@ Con `Origin`; con una sesión completa, también con `X-CSRF-Token`. Vale con un
 - `CurrentUser` se pone solo con una sesión completa. Una a medias solo sirve para `login/totp` y `logout`.
 - En todas las respuestas: `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`. En las de `/api`, `Cache-Control: no-store`. Las del reenvío mantienen además las suyas (1d). La CSP del panel la fija la 1e-b.
 
-**Una sola tabla para la API propia** (`web/api.rs`, `API_ROUTES`): cada ruta con lo que necesita (`Anyone`, `Session`, `Admin` o `Station(Permission)`), y el router de `/api` se construye recorriéndola; lo que no está en ella da 404. `Station(p)` usa `station_access` y `allows` de la 1d. Prueba: una petición a cada entrada, con lo que necesita, no da 404 ni 405, y una ruta de `/api` que no está en la tabla da 404.
+**Una sola tabla para la API propia** (`web/api.rs`, `api_routes()`): cada ruta con lo que necesita (`Anyone`, `Session`, `Admin` o `Station(Permission)`), y el router de `/api` se construye recorriéndola; lo que no está en ella da 404. `Station(p)` usa `station_access` y `allows` de la 1d. Prueba: una petición a cada entrada, con lo que necesita, no da 404 ni 405, y una ruta de `/api` que no está en la tabla da 404.
 
 **Roles.** `set_station_role_by(actor_id, username, slug, role)` y `remove_station_role_by(actor_id, username, slug)`, en `authz/roles.rs`, hacen todo en una transacción: comprueban con esa transacción que el actor sigue teniendo `Users` en la emisora, que no es él mismo y que el destino existe y no es administrador; escriben; y cierran las sesiones del destino solo si pierde permisos (de `manager` a `viewer`, o quitarle el rol). Dar un rol no cierra nada: el reenvío comprueba en cada petición. Devuelven `RoleChange { Done, Forbidden, NotFound }`. Las versiones de la consola siguen como están. Un gestor puede probar nombres de usuario en estas rutas; se acepta, porque tiene que poder dar roles por nombre. Límite: 30 cambios de rol por minuto y actor, en memoria; pasado, 429.
 
@@ -184,7 +184,7 @@ Con `Origin`; con una sesión completa, también con `X-CSRF-Token`. Vale con un
 pub struct WebOptions { pub now: fn() -> i64, pub argon2_permits: usize }   // las pruebas cambian el reloj y el semáforo
 pub struct WebState(Arc<WebInner>);
 impl WebState {
-    pub fn new(store: Arc<Mutex<Store>>, data: DataDir, running: Running, proxy: ProxyState,
+    pub fn new(store: Arc<Mutex<Store>>, running: Running, proxy: ProxyState,
                origin: String, trusted_proxy: Option<IpAddr>, login_key: [u8; 32], options: WebOptions) -> Self;
 }
 pub fn router(state: WebState) -> Router;
@@ -240,11 +240,11 @@ Pantallas:
 
 ## Archivos (1e-a)
 
-- `crates/riarscast/src/web/mod.rs` (estado, capas, `router`, `serve`, limpieza), `web/session.rs`, `web/login.rs`, `web/limits.rs`, `web/api.rs` (con `API_ROUTES`).
+- `crates/riarscast/src/web/mod.rs` (estado, `session_layer`, `router`, `serve`, limpieza), `web/login.rs`, `web/limits.rs`, `web/api.rs` (con `api_routes()` y `dispatch`).
 - `accounts/sessions.rs` (sesiones, dispositivos y `login_delays`), `store.rs` (esquema 4), `accounts/users.rs` (`set_password` y `set_totp` con lo de arriba), `authz/roles.rs` (`stations_for` y las versiones `_by`), `paths.rs` (`login_key`).
-- `main.rs`: las tres opciones de `run`, la señal con `watch`, el orden de apagado y `unlock`; `reset-password` y `reset-totp` llaman a `unlock`.
+- `main.rs`: las tres opciones de `run`, la señal del panel con `watch`, el orden de apagado y la orden `unlock`; `console.rs`: `unlock`, y `reset-password` y `reset-totp` llaman a `Store::unlock`.
 - `proxy.rs` y `proxy/tests.rs`: `CurrentUser.session` y `session_alive`.
-- `Cargo.toml`: `serde = { workspace = true }` y las funciones `json` y `query` de `axum`. Ninguna dependencia nueva (`hmac` y `sha2` ya están). En 1e-b, `react`, `react-dom`, `vite` y `typescript`, ya usadas por la app de escritorio.
+- `Cargo.toml`: `serde = { workspace = true }`; los cuerpos JSON se leen con `serde_json`, sin las funciones `json` y `query` de `axum`. Ninguna dependencia nueva (`hmac` y `sha2` ya están). En 1e-b, `react`, `react-dom`, `vite` y `typescript`, ya usadas por la app de escritorio.
 
 ## Pruebas (1e-a)
 
@@ -271,7 +271,7 @@ Con el router en memoria (`tower::ServiceExt::oneshot`, `ConnectInfo` a mano, re
 - nadie cambia su propio rol; un usuario que no existe, un administrador y un rol que no estaba dan el mismo 404;
 - un gestor al que quitan `Users` antes de la escritura no cambia el rol;
 - `GET /api/stations` solo lista las emisoras que el usuario ve; `PUT …/roles/…` en una que no ve da 404;
-- cada entrada de `API_ROUTES` responde, y una ruta de `/api` que no está da 404;
+- cada entrada de `api_routes()` responde, y una ruta de `/api` que no está da 404;
 - un JSON mal formado y un cuerpo de más de 16 KiB dan 400 y 413 con cuerpo JSON;
 - las cookies llevan `__Host-`, `Secure`, `HttpOnly` y `SameSite=Strict`, y las respuestas llevan sus cabeceras de seguridad;
 - `unlock` pone a cero los retrasos de ese usuario, de todas sus IP;
@@ -287,4 +287,4 @@ La prueba de extremo a extremo de la CI gana un paso: crea un administrador con 
 - Un usuario creado desde el panel no queda con factores que conozca el administrador: entra con una invitación de un solo uso que caduca, y elige él su contraseña y configura su TOTP y sus códigos.
 - Cambiar el propio TOTP y los códigos de recuperación pide la contraseña actual y CSRF.
 - Nombrar o quitar administradores: nadie a sí mismo; la cuenta de administradores y el cambio van en una sola transacción, para que dos a la vez no dejen ninguno; quitarlo cierra sus sesiones (y con ellas sus WebSocket) en la misma transacción.
-- Las rutas nuevas entran en `API_ROUTES`.
+- Las rutas nuevas entran en `api_routes()`.

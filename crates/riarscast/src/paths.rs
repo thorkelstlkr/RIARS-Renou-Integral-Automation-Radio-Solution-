@@ -47,6 +47,41 @@ impl DataDir {
     }
 
     /// The shared Icecast's admin password, relay password and auth secret.
+    /// The key of the sign-in delays (docs/riarscast-1e.md): 32 random bytes, owner-only,
+    /// made once. Made with `create_new`, so the console and the server never make two.
+    pub fn login_key(&self) -> Result<[u8; 32], String> {
+        let path = self.root.join("login.key");
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        match options.open(&path) {
+            Ok(mut file) => {
+                let mut key = [0u8; 32];
+                getrandom::getrandom(&mut key).map_err(|e| format!("No random numbers: {e}"))?;
+                file.write_all(&key)
+                    .and_then(|_| file.sync_all())
+                    .map_err(|e| format!("Cannot write {}: {e}", path.display()))?;
+                Ok(key)
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                // Another process may be writing it right now.
+                for _ in 0..20 {
+                    let bytes = std::fs::read(&path).map_err(|e| format!("Cannot read {}: {e}", path.display()))?;
+                    if let Ok(key) = <[u8; 32]>::try_from(bytes.as_slice()) {
+                        return Ok(key);
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(50));
+                }
+                Err(format!("{} is not 32 bytes long; delete it to make a new one", path.display()))
+            }
+            Err(e) => Err(format!("Cannot create {}: {e}", path.display())),
+        }
+    }
+
     pub fn icecast_secrets(&self) -> PathBuf {
         self.root.join("icecast_secrets")
     }

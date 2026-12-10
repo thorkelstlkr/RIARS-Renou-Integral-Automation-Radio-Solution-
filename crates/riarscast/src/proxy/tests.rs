@@ -49,7 +49,9 @@ fn user(store: &mut Store, name: &str, admin: bool) -> CurrentUser {
         recovery_hashes: vec![],
     };
     let id = store.create_user(&new, 0).unwrap().id;
-    CurrentUser { id, username: name.into() }
+    let now = crate::store::now_secs().unwrap();
+    let (_, session) = store.create_session(id, false, "c:test", false, now).unwrap();
+    CurrentUser { id, username: name.into(), session: session.id_hash }
 }
 
 async fn fake_http(axum::extract::State(fake): axum::extract::State<Arc<Mutex<Fake>>>, req: Request<Body>) -> Response {

@@ -181,6 +181,13 @@ pub fn role_list(data: &DataDir, slug: Option<&str>) -> Result<(), String> {
     Ok(())
 }
 
+pub fn unlock(data: &DataDir, username: &str) -> Result<(), String> {
+    let store = open(data)?;
+    store.unlock(&data.login_key()?, username)?;
+    eprintln!("Sign-in delays of {} cleared", username.escape_debug());
+    Ok(())
+}
+
 pub fn reset_password(data: &DataDir, username: &str) -> Result<(), String> {
     let mut store = open(data)?;
     if store.get_user(username)?.is_none() {
@@ -188,6 +195,7 @@ pub fn reset_password(data: &DataDir, username: &str) -> Result<(), String> {
     }
     let password = Console::new().new_password(username)?;
     store.set_password(username, &password::hash(&password)?)?;
+    store.unlock(&data.login_key()?, username)?;
     eprintln!("Password of {username} changed; their sessions were closed");
     Ok(())
 }
@@ -202,6 +210,7 @@ pub fn reset_totp(data: &DataDir, username: &str) -> Result<(), String> {
     store
         .set_totp(username, &secret, step, &recovery_hashes)
         .map_err(|e| format!("{e}; the codes shown above are not valid"))?;
+    store.unlock(&data.login_key()?, username)?;
     eprintln!("TOTP of {username} replaced; their sessions were closed");
     Ok(())
 }

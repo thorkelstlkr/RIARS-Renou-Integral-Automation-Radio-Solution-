@@ -49,7 +49,20 @@ enum Command {
         /// in Docker, an address on the internal network only
         #[arg(long, default_value = "127.0.0.1:31090")]
         auth_listen: String,
+        /// The panel and its API (plain HTTP: put a TLS proxy such as Caddy in front)
+        #[arg(long, default_value = "127.0.0.1:8080")]
+        listen: std::net::SocketAddr,
+        /// The panel's public origin, like https://radio.example.com; by default
+        /// http://localhost:<port> when --listen is a loopback address
+        #[arg(long)]
+        origin: Option<String>,
+        /// The only address whose X-Forwarded-For is believed (Caddy); needed with an
+        /// --origin that is not localhost
+        #[arg(long)]
+        trusted_proxy: Option<std::net::IpAddr>,
     },
+    /// Clear a user's sign-in delays, from every address and device
+    Unlock { username: String },
     /// Create an administrator: password, TOTP and recovery codes, asked on the console
     CreateAdmin { username: String },
     /// Set a new password for a user and close their sessions
@@ -146,6 +159,7 @@ fn run(cli: Cli) -> Result<(), String> {
         Command::CreateAdmin { username } => console::create_admin(&data, &username),
         Command::ResetPassword { username } => console::reset_password(&data, &username),
         Command::ResetTotp { username } => console::reset_totp(&data, &username),
+        Command::Unlock { username } => console::unlock(&data, &username),
         Command::IcecastConfig {
             out,
             hostname,
@@ -172,7 +186,8 @@ fn run(cli: Cli) -> Result<(), String> {
             println!("Wrote {}", out.display());
             Ok(())
         }
-        Command::Run { riars_server, stream_host, stop_grace, auth_listen } => {
+        Command::Run { riars_server, stream_host, stop_grace, auth_listen, listen, origin, trusted_proxy } => {
+            let panel = panel_options(listen, origin, trusted_proxy)?;
             if !cfg!(target_os = "linux") {
                 log::warn!(
                     "RIARSCast is supported on Linux only (docs/riarscast.md). Here it is for development: \
@@ -206,7 +221,7 @@ fn run(cli: Cli) -> Result<(), String> {
                 running: supervisor::Running::default(),
             };
             let secret = Secrets::load_or_create(&config.data)?.auth_secret;
-            let result = serve(config, &auth_listen, secret);
+            let result = serve(config, &auth_listen, secret, panel);
             drop(lock);
             result
         }
@@ -264,13 +279,75 @@ fn default_riars_server() -> Result<PathBuf, String> {
     Ok(exe.with_file_name(name))
 }
 
-/// The supervisor on its own thread; this one serves Icecast's auth route and waits
-/// for Ctrl+C or SIGTERM.
-fn serve(config: supervisor::Config, auth_listen: &str, secret: String) -> Result<(), String> {
-    let runtime = tokio::runtime::Builder::new_current_thread()
+/// Where the panel listens and who may call it (docs/riarscast-1e.md, "Dónde escucha").
+struct PanelOptions {
+    listen: std::net::SocketAddr,
+    origin: String,
+    trusted_proxy: Option<std::net::IpAddr>,
+}
+
+fn panel_options(
+    listen: std::net::SocketAddr,
+    origin: Option<String>,
+    trusted_proxy: Option<std::net::IpAddr>,
+) -> Result<PanelOptions, String> {
+    let origin = match origin {
+        Some(origin) => origin,
+        None if listen.ip().is_loopback() => format!("http://localhost:{}", listen.port()),
+        None => return Err("--listen is not a loopback address: give the panel's public --origin".to_string()),
+    };
+    let (origin, localhost) = riarscast::web::parse_origin(&origin)?;
+    if !localhost {
+        if !origin.starts_with("https://") {
+            return Err(format!("--origin {origin} must use https: browsers drop the session cookie otherwise"));
+        }
+        if trusted_proxy.is_none() {
+            return Err(
+                "--origin is not localhost: give --trusted-proxy, the address of the TLS proxy, or every \
+                 client would share its limits"
+                    .to_string(),
+            );
+        }
+    }
+    Ok(PanelOptions { listen, origin, trusted_proxy })
+}
+
+/// The supervisor on its own thread; this one serves the panel and Icecast's auth route
+/// and waits for Ctrl+C or SIGTERM.
+fn serve(config: supervisor::Config, auth_listen: &str, secret: String, panel: PanelOptions) -> Result<(), String> {
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
         .enable_all()
         .build()
         .map_err(|e| format!("Cannot start: {e}"))?;
+    let store = Arc::new(std::sync::Mutex::new(Store::open(&config.data.database().to_string_lossy())?));
+    let login_key = config.data.login_key()?;
+    riarscast::accounts::password::warm_up();
+    let proxy = riarscast::proxy::ProxyState::new(
+        Arc::clone(&store),
+        config.data.clone(),
+        config.running.clone(),
+        riarscast::proxy::Limits::default(),
+    );
+    let web_state = riarscast::web::WebState::new(
+        store,
+        config.running.clone(),
+        proxy,
+        panel.origin.clone(),
+        panel.trusted_proxy,
+        login_key,
+        riarscast::web::WebOptions::default(),
+    );
+    let web_listener = runtime
+        .block_on(tokio::net::TcpListener::bind(panel.listen))
+        .map_err(|e| format!("Cannot listen on {} for the panel: {e}", panel.listen))?;
+    log::info!("Panel on {} for {}", panel.listen, panel.origin);
+    let (web_stop, web_signal) = tokio::sync::watch::channel(false);
+    let web = runtime.spawn(async move {
+        if let Err(e) = riarscast::web::serve(web_listener, web_state, web_signal).await {
+            log::error!("{e}");
+        }
+    });
     // Bound before any station starts, so a busy port stops RIARSCast at once.
     let listener = runtime
         .block_on(tokio::net::TcpListener::bind(auth_listen))
@@ -295,6 +372,9 @@ fn serve(config: supervisor::Config, auth_listen: &str, secret: String) -> Resul
         let joined = tokio::select! {
             _ = stop_signal() => {
                 log::info!("Stopping");
+                // The panel first, with its open connections (WebSockets too) given 2 s.
+                let _ = web_stop.send(true);
+                let _ = tokio::time::timeout(Duration::from_secs(2), web).await;
                 shutdown.store(true, Ordering::SeqCst);
                 done.await
             }
