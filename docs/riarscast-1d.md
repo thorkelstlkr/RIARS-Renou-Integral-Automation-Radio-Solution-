@@ -164,9 +164,11 @@ La URL que va a la emisora se construye con esa misma cadena ya validada, nunca 
 
 ```rust
 pub struct CurrentUser { pub id: i64, pub username: String }   // extensión que pone la 1e
-pub struct Running(Arc<RwLock<HashMap<String, SocketAddr>>>);  // slug → dirección, lo publica el supervisor
-pub struct ProxyState { pub store: Arc<Mutex<Store>>, pub data: DataDir, pub running: Running, pub limits: Limits }
+pub struct ProxyState(Arc<Inner>);                              // campos privados
+impl ProxyState { pub fn new(store: Arc<Mutex<Store>>, data: DataDir, running: Running, limits: Limits) -> Self }
 pub fn router(state: ProxyState) -> axum::Router
+// en supervisor.rs: slug → dirección, lo publica el supervisor
+pub struct Running(Arc<RwLock<HashMap<String, SocketAddr>>>);
 ```
 
 Rutas: `/api/stations/{slug}/v1/{*rest}` y `/api/stations/{slug}/v1/` (la API `GET /`) para HTTP, y `/api/stations/{slug}/ws/events` para el WebSocket. La ruta de la emisora es `/api/v1/` + `rest`, sacada de la URI cruda, no del extractor `Path`, que decodifica.
@@ -182,19 +184,19 @@ Rutas: `/api/stations/{slug}/v1/{*rest}` y `/api/stations/{slug}/v1/` (la API `G
 3. `station_access(user.id, slug)` (con el `Mutex` de `Store` dentro de `spawn_blocking`, sin mantenerlo en ningún `.await`) → `None` es 404.
 4. `match_route` → `None` o `Hidden` es 404.
 5. `allows` falla → 403 (el usuario ya sabe que la emisora existe).
-6. Emisora desactivada, o no está en `Running` → 503.
-7. Límites: consulta de más de 2048 bytes → 414; `Content-Length` de más de 1 MiB → 413; un cuerpo sin longitud se lee contando y a 1 MiB se corta con 413; leerlo tiene el mismo tiempo máximo que la respuesta (pasado, 408 `Request too slow`). Cupo de peticiones a la vez (abajo) agotado → 503.
+6. Emisora desactivada, no está en `Running` o sin token legible → 503. Si falla la lectura de la base de datos, 500.
+7. Límites, en este orden: consulta de más de 2048 bytes → 414; `Content-Length` de más de 1 MiB → 413; cupo de peticiones a la vez (abajo) agotado → 503; luego se lee el cuerpo contando, y a 1 MiB se corta con 413; leerlo tiene el mismo tiempo máximo que la respuesta (pasado, 408).
 8. Petición a `Running[slug]`, con solo `Content-Type`, `Accept` y `Authorization: Bearer <token>` (el `Content-Length` lo pone el cliente). Sin cookies ni `X-Forwarded-*`.
 9. Tiempo máximo, de la petición entera con su respuesta: 30 s; 300 s para `POST …/library/scan`, `…/library/rescan`, `…/library/folders`, `…/library/metadata/apply`, `…/tracks/{id}/analyze` y `…/player/load`. Pasado → 504.
 10. Respuesta:
     - un 3xx, un 401 o un fallo de conexión de la emisora → 502 (el 401 se registra como aviso);
     - el cuerpo se lee contando, como mucho 16 MiB (más → 502);
     - `Content-Type` debe ser `application/json`, `text/csv` o `text/plain` (con o sin `charset`); otro, o ninguno → 502;
-    - se devuelve el código, ese `Content-Type` y el cuerpo, con `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox` y `Cache-Control: no-store`; para `text/csv`, `Content-Disposition: attachment; filename="<último segmento de la ruta>"`. Ninguna otra cabecera de la emisora pasa.
+    - se devuelve el código, ese `Content-Type` y el cuerpo, con `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox` y `Cache-Control: no-store`; para `text/csv`, `Content-Disposition: attachment; filename="<último segmento de la ruta, solo con letras, cifras, ., _ y ->"`. Ninguna otra cabecera de la emisora pasa.
 
-Todos los errores propios van como JSON `{"error": "..."}`: 401 `Not signed in`, 403 `You do not have permission for this`, 404 `Not found`, 413 `Request too large`, 414 `Query too long`, 502 `The station gave an invalid answer`, 503 `The station is not running` (o `Too many requests, try again`), 504 `The station took too long`.
+Todos los errores propios van como JSON `{"error": "..."}`: 401 `Not signed in`, 403 `You do not have permission for this`, 404 `Not found`, 408 `Request too slow`, 413 `Request too large`, 414 `Query too long`, 500 `Internal error`, 502 `The station gave an invalid answer`, 503 `The station is not running` (o `Too many requests, try again`), 504 `The station took too long`.
 
-**Límites (`Limits`, con estos valores por defecto):** 32 peticiones a la vez en total, 8 por emisora y 4 por usuario (semáforos; sin espera, se rechaza); 4 WebSocket por usuario y 32 por emisora. El límite de frecuencia por usuario llega con la 1e, junto a los de inicio de sesión.
+**Límites (`Limits`, con estos valores por defecto):** comprobación de los WebSocket cada 15 s (`recheck`); 32 peticiones a la vez en total, 8 por emisora y 4 por usuario (contadores; sin espera, se rechaza); 4 WebSocket por usuario y 32 por emisora. El límite de frecuencia por usuario llega con la 1e, junto a los de inicio de sesión.
 
 **Registro:** con `info`, una línea por petición denegada en los pasos 3 a 5 y por petición reenviada que no es `GET`:
 
@@ -237,16 +239,20 @@ En `main.rs`, `Command::User(UserCommand::Add { username })` y `Command::Role(Ro
 
 1d-b, contra una emisora de prueba (un `axum::Router` en un puerto libre que registra lo que recibe, metido a mano en `Running`; las pruebas de WebSocket levantan también el router de RIARSCast en un `TcpListener`):
 
-- un usuario sin rol recibe 404 en una emisora que existe, igual que en una que no;
+- sin usuario, 401;
+- un usuario sin rol recibe 404 en una emisora que existe, igual que en una que no, también en el WebSocket;
+- rutas ocultas o desconocidas, `%2e`, `//`, `/` final, `v2` y un slug en mayúsculas dan 404, también a un administrador;
 - un `viewer` recibe 200 en `GET …/status` y 403 en `POST …/player/play`;
 - `POST …/stream/start` da 404 a un administrador, y la emisora de prueba no recibe nada;
 - la emisora recibe el token y no recibe cookies, `X-Forwarded-For` ni otras cabeceras;
-- 1 MiB + 1 da 413 sin llegar a la emisora;
-- una emisora fuera de `Running` da 503;
+- 1 MiB + 1 da 413 sin llegar a la emisora, con `Content-Length` y sin él; una consulta larga da 414;
+- una emisora fuera de `Running`, o desactivada, da 503;
+- con el cupo agotado, 503; los cupos se devuelven al acabar cada petición;
 - un 302, un 401 y un `text/html` de la emisora llegan como 502, y tras el 302 no hay segunda petición;
 - la respuesta lleva `nosniff` y la CSP, y un CSV lleva `attachment`;
-- el quinto WebSocket de un usuario se rechaza;
-- WebSocket: un mensaje de la emisora llega; uno del navegador no; tras quitar el rol, la conexión se cierra en menos de 20 s.
+- con un cupo de 1, el segundo WebSocket de un usuario se rechaza con 503;
+- WebSocket: un mensaje de la emisora llega; uno del navegador no; con la comprobación cada 200 ms, tras quitar el rol la conexión se cierra en menos de 5 s;
+- el supervisor no arranca una emisora en un puerto que tiene otro programa, ni le crea token.
 
 ## Dependencias nuevas
 

@@ -1,6 +1,6 @@
 # RIARSCast: panel de emisoras para servidores (diseño)
 
-Estado: **aprobado** (09-12-2026) con las decisiones del apartado 9, y revisado con ElephantGoldfish el mismo día. Implementado: perfil remoto de `riars-server` y fase 1a (registro de emisoras y supervisor, con línea de órdenes, apartado 8.1) y 1b (Icecast: `icecast.xml`, autenticación de fuentes y arranque del stream de cada emisora) y 1c (cuentas: contraseñas, TOTP y órdenes de consola) y 1d (permisos, roles por emisora, la tabla de rutas y el reenvío a la API de cada emisora, WebSocket incluido). Falta del resto de la fase 1: sesiones, panel web, Docker y subida de música (apartado 8.2).
+Estado: **aprobado** (09-12-2026) con las decisiones del apartado 9, y revisado con ElephantGoldfish el mismo día. Implementado: perfil remoto de `riars-server` y fase 1a (registro de emisoras y supervisor, con línea de órdenes, apartado 8.1) y 1b (Icecast: `icecast.xml`, autenticación de fuentes y arranque del stream de cada emisora) y 1c (cuentas: contraseñas, TOTP y órdenes de consola) y 1d (permisos, roles por emisora, la tabla de rutas y el reenvío a la API de cada emisora, WebSocket incluido, que se monta con las sesiones de la 1e). Falta del resto de la fase 1: sesiones, panel web, Docker y subida de música (apartado 8.2).
 
 ## 1. Objetivo
 
