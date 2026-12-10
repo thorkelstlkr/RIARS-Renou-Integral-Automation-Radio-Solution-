@@ -1,12 +1,43 @@
 //! The list of stations, in RIARSCast's own SQLite database (`riarscast.db`).
 
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 
 use crate::station::{NewStation, Station};
 
 /// The first and last port RIARSCast hands out to a station.
 pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
+
+/// The schema this build knows; `open` brings older databases up to it.
+pub const SCHEMA_VERSION: i64 = 2;
+
+/// Accounts (docs/riarscast-1c.md). `is_admin` lasts until 1d brings roles.
+const SCHEMA_2: &str = "\
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  is_admin INTEGER NOT NULL DEFAULT 0,
+  totp_secret TEXT,
+  totp_last_step INTEGER NOT NULL DEFAULT 0,
+  failed_logins INTEGER NOT NULL DEFAULT 0,
+  next_login_at INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL,
+  CHECK (is_admin = 0 OR totp_secret IS NOT NULL)
+);
+CREATE TABLE recovery_codes (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  code_hash TEXT NOT NULL,
+  PRIMARY KEY (user_id, code_hash)
+);
+CREATE TABLE sessions (
+  id_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  pending_totp INTEGER NOT NULL,
+  csrf_token TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  last_seen INTEGER NOT NULL
+);";
 
 const SCHEMA: &str = "\
 CREATE TABLE stations (
@@ -21,15 +52,16 @@ CREATE TABLE stations (
 );";
 
 pub struct Store {
-    conn: Connection,
+    pub(crate) conn: Connection,
 }
 
 impl Store {
     /// Open or create the database at `path` (":memory:" in tests). Sets
-    /// `PRAGMA foreign_keys=ON`, `journal_mode=WAL` (ignore failure on :memory:),
-    /// creates the schema when `PRAGMA user_version` is 0 and sets it to 1.
+    /// `PRAGMA foreign_keys=ON` and `journal_mode=WAL` (ignore failure on :memory:),
+    /// makes the file owner-only on Unix and brings the schema up to `SCHEMA_VERSION`
+    /// in one `BEGIN IMMEDIATE` transaction. A newer schema is refused untouched.
     pub fn open(path: &str) -> Result<Self, String> {
-        let conn = Connection::open(path).map_err(|e| format!("Cannot open {path}: {e}"))?;
+        let mut conn = Connection::open(path).map_err(|e| format!("Cannot open {path}: {e}"))?;
         // The supervisor and the command line use the database at the same time.
         conn.busy_timeout(std::time::Duration::from_secs(5))
             .map_err(|e| format!("Cannot configure {path}: {e}"))?;
@@ -38,15 +70,30 @@ impl Store {
         // WAL is meaningless (and may fail) on :memory:, so the result is ignored.
         let _ = conn.execute_batch("PRAGMA journal_mode=WAL;");
 
-        let version: i64 = conn
-            .query_row("PRAGMA user_version", [], |row| row.get(0))
-            .map_err(|e| format!("Cannot read the schema version of {path}: {e}"))?;
-        if version == 0 {
-            conn.execute_batch(SCHEMA)
-                .map_err(|e| format!("Cannot create the schema in {path}: {e}"))?;
-            conn.execute_batch("PRAGMA user_version = 1;")
+        if schema_version(&conn, path)? != SCHEMA_VERSION {
+            // Read again inside the transaction: another process may have just done it.
+            let tx = conn
+                .transaction_with_behavior(TransactionBehavior::Immediate)
+                .map_err(|e| format!("Cannot lock {path}: {e}"))?;
+            let mut version = schema_version(&tx, path)?;
+            if version > SCHEMA_VERSION {
+                return Err(format!(
+                    "{path} has schema version {version}; this riarscast knows up to {SCHEMA_VERSION}"
+                ));
+            }
+            if version == 0 {
+                tx.execute_batch(SCHEMA).map_err(|e| format!("Cannot create the schema in {path}: {e}"))?;
+                version = 1;
+            }
+            if version == 1 {
+                tx.execute_batch(SCHEMA_2).map_err(|e| format!("Cannot add the accounts to {path}: {e}"))?;
+            }
+            tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))
                 .map_err(|e| format!("Cannot set the schema version of {path}: {e}"))?;
+            tx.commit().map_err(|e| format!("Cannot update the schema of {path}: {e}"))?;
         }
+        // Only once the schema is known: a database this build refuses is left as it was.
+        restrict_file(path)?;
 
         Ok(Self { conn })
     }
@@ -179,6 +226,33 @@ impl Store {
     }
 }
 
+fn schema_version(conn: &Connection, path: &str) -> Result<i64, String> {
+    conn.query_row("PRAGMA user_version", [], |row| row.get(0))
+        .map_err(|e| format!("Cannot read the schema version of {path}: {e}"))
+}
+
+/// The database holds password hashes and TOTP secrets: owner only on Unix, with its
+/// -wal, -shm and -journal files (made by older runs under another umask, maybe).
+#[cfg(unix)]
+fn restrict_file(path: &str) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+    if path == ":memory:" || path.starts_with("file:") {
+        return Ok(());
+    }
+    for file in [path.to_string(), format!("{path}-wal"), format!("{path}-shm"), format!("{path}-journal")] {
+        if std::path::Path::new(&file).exists() {
+            std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o600))
+                .map_err(|e| format!("Cannot set the permissions of {file}: {e}"))?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(not(unix))]
+fn restrict_file(_path: &str) -> Result<(), String> {
+    Ok(())
+}
+
 /// The lowest port in PORT_MIN..=PORT_MAX no station uses.
 fn take_free_port(tx: &rusqlite::Transaction<'_>) -> Result<u16, String> {
     let mut stmt = tx
@@ -209,7 +283,8 @@ fn row_to_station(row: &rusqlite::Row<'_>) -> rusqlite::Result<Station> {
     })
 }
 
-fn now_secs() -> Result<i64, String> {
+/// Seconds since 1970.
+pub fn now_secs() -> Result<i64, String> {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs() as i64)
@@ -341,6 +416,71 @@ mod tests {
         let added = store.add(&new, 10).unwrap();
         assert_eq!(added.name, "Ràdio Renou");
         assert_eq!(store.get("aa").unwrap().unwrap().name, "Ràdio Renou");
+    }
+
+    fn temp_db(name: &str) -> (std::path::PathBuf, String) {
+        let dir = std::env::temp_dir().join(format!("riarscast-store-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("riarscast.db").to_str().unwrap().to_string();
+        (dir, path)
+    }
+
+    #[test]
+    fn a_schema_1_database_is_migrated_with_its_stations() {
+        let (dir, path) = temp_db("migrate");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(SCHEMA).unwrap();
+            conn.execute_batch("PRAGMA user_version = 1;").unwrap();
+            conn.execute(
+                "INSERT INTO stations (slug, name, lang, port, enabled, created_at) VALUES ('aa', 'A', 'en', 31100, 1, 0)",
+                [],
+            )
+            .unwrap();
+        }
+        let store = Store::open(&path).unwrap();
+        assert_eq!(schema_version(&store.conn, &path).unwrap(), SCHEMA_VERSION);
+        assert_eq!(store.get("aa").unwrap().unwrap().port, 31100);
+        let users: i64 = store.conn.query_row("SELECT COUNT(*) FROM users", [], |r| r.get(0)).unwrap();
+        assert_eq!(users, 0);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
+        }
+        drop(store);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_newer_schema_is_refused_untouched() {
+        let (dir, path) = temp_db("newer");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch("PRAGMA user_version = 3;").unwrap();
+        }
+        let err = Store::open(&path).err().unwrap();
+        assert_eq!(err, format!("{path} has schema version 3; this riarscast knows up to 2"));
+        let conn = Connection::open(&path).unwrap();
+        assert_eq!(schema_version(&conn, &path).unwrap(), 3);
+        drop(conn);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn two_opens_of_a_new_database_at_once_both_work() {
+        let (dir, path) = temp_db("race");
+        let threads: Vec<_> = (0..4)
+            .map(|_| {
+                let path = path.clone();
+                std::thread::spawn(move || Store::open(&path).map(|_| ()))
+            })
+            .collect();
+        for t in threads {
+            t.join().unwrap().unwrap();
+        }
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]

@@ -34,15 +34,16 @@ jobs:
       - run: cargo build --release -p riars-server
 
   riarscast-icecast:
-    name: RIARSCast with Icecast (Linux)
+    name: RIARSCast end to end (Linux)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y icecast2 ffmpeg libasound2-dev pkg-config
+      - run: sudo apt-get update && sudo apt-get install -y icecast2 ffmpeg oathtool libasound2-dev pkg-config
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build -p riarscast -p riars-server
       - run: bash .github/scripts/riarscast-icecast.sh
+      - run: bash .github/scripts/riarscast-accounts.sh
 
   frontend:
     name: Frontend types
