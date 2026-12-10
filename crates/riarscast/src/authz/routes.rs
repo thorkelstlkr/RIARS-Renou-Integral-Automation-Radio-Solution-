@@ -352,8 +352,8 @@ mod tests {
         }
     }
 
-    /// Every `.route("...", get(..).post(..))` of `riars-api/src`, except `lib.rs`, as
-    /// full station paths.
+    /// Every `.route("...", get(..).post(..))` of `riars-api/src` as full station paths;
+    /// `lib.rs` is only checked to hold the nests and the panel this test expects.
     fn api_pairs() -> BTreeSet<(String, String)> {
         let dir = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../riars-api/src"));
         let route_re = Regex::new(
@@ -365,14 +365,33 @@ mod tests {
         let mut pairs = BTreeSet::new();
         for entry in std::fs::read_dir(&dir).unwrap() {
             let file = entry.unwrap().path();
+            // A module in a subfolder would have routes this test never reads.
+            assert!(!file.is_dir(), "{} is a folder: teach this test to read it", file.display());
             if file.extension().and_then(|ext| ext.to_str()) != Some("rs") {
                 continue;
             }
             let name = file.file_name().unwrap().to_str().unwrap().to_string();
+            let text = std::fs::read_to_string(&file).unwrap();
             if name == "lib.rs" {
+                // Only the two nests this test knows and the HTML panel, which is not
+                // part of the API and RIARSCast never forwards.
+                let calls: Vec<&str> = text
+                    .lines()
+                    .map(str::trim)
+                    .filter(|l| l.starts_with(".route(") || l.starts_with(".nest(") || l.starts_with(".merge("))
+                    .collect();
+                assert_eq!(
+                    calls,
+                    [
+                        ".nest(\"/api/v1\", routes::api_routes())",
+                        ".nest(\"/ws\", ws::ws_routes());",
+                        ".route(\"/\", axum::routing::get(panel))",
+                    ],
+                    "riars-api/src/lib.rs builds its router differently: update this test"
+                );
+                assert_eq!(text.matches(".route(").count(), 1, "lib.rs: a route this test does not know");
                 continue;
             }
-            let text = std::fs::read_to_string(&file).unwrap();
             for unsupported in [".nest(", ".route_service(", ".fallback("] {
                 assert!(
                     !text.contains(unsupported),
@@ -380,6 +399,13 @@ mod tests {
                 );
             }
             let prefix = if name == "ws.rs" { "/ws" } else { "/api/v1" };
+            // Every `.route(` must be one the expression understands (a method this
+            // test does not know, such as `any(`, would otherwise go unseen).
+            assert_eq!(
+                route_re.captures_iter(&text).count(),
+                text.matches(".route(").count(),
+                "{name} has a .route( call this test cannot parse"
+            );
             for capture in route_re.captures_iter(&text) {
                 let route = &capture[1];
                 let methods = &capture[2];

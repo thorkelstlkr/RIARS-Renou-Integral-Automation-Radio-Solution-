@@ -107,7 +107,9 @@ impl Store {
             }
             if version == 2 {
                 tx.execute_batch(SCHEMA_3).map_err(|e| format!("Cannot add the station roles to {path}: {e}"))?;
+                version = 3;
             }
+            debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))
                 .map_err(|e| format!("Cannot set the schema version of {path}: {e}"))?;
             tx.commit().map_err(|e| format!("Cannot update the schema of {path}: {e}"))?;

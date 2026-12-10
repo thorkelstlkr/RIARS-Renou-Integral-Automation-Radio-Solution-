@@ -65,32 +65,22 @@ impl Store {
     /// when the station or the user does not exist, or the user has no role there: the
     /// three look the same, so nobody learns which stations exist.
     pub fn station_access(&self, user_id: i64, slug: &str) -> Result<Option<(Station, Access)>, String> {
-        let station = match self
+        // One query for every case, so a missing station costs the same as no role.
+        let row = self
             .conn
             .query_row(
-                "SELECT id, slug, name, lang, port, enabled, created_at, start_request FROM stations WHERE slug = ?1",
-                [slug],
-                row_to_station,
+                "SELECT s.id, s.slug, s.name, s.lang, s.port, s.enabled, s.created_at, s.start_request,                  u.is_admin, r.role FROM stations s                  LEFT JOIN users u ON u.id = ?1                  LEFT JOIN station_roles r ON r.user_id = u.id AND r.station_id = s.id                  WHERE s.slug = ?2",
+                params![user_id, slug],
+                |r| Ok((row_to_station(r)?, r.get::<_, Option<i64>>(8)?, r.get::<_, Option<String>>(9)?)),
             )
             .optional()
-            .map_err(|e| format!("Cannot read station \"{slug}\": {e}"))?
-        {
-            Some(s) => s,
-            None => return Ok(None),
+            .map_err(|e| format!("Cannot read the access of user id {user_id} to \"{slug}\": {e}"))?;
+        let Some((station, is_admin, role)) = row else {
+            return Ok(None);
         };
-        let row: Option<(i64, Option<String>)> = self
-            .conn
-            .query_row(
-                "SELECT u.is_admin, r.role FROM users u \
-                 LEFT JOIN station_roles r ON r.user_id = u.id AND r.station_id = ?2 WHERE u.id = ?1",
-                params![user_id, station.id],
-                |r| Ok((r.get(0)?, r.get(1)?)),
-            )
-            .optional()
-            .map_err(|e| format!("Cannot read the access of user id {user_id}: {e}"))?;
-        let access = match row {
-            Some((admin, _)) if admin != 0 => Access::Admin,
-            Some((_, Some(role))) => match Role::parse(&role) {
+        let access = match (is_admin, role) {
+            (Some(admin), _) if admin != 0 => Access::Admin,
+            (Some(_), Some(role)) => match Role::parse(&role) {
                 Some(role) => Access::Role(role),
                 None => return Err(format!("Unknown role \"{role}\" in the database")),
             },
