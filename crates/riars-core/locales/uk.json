@@ -1,1 +1,21 @@
-{}
+{
+  "playback_started": "Відтворення почалося",
+  "playback_paused": "Відтворення призупинено",
+  "playback_stopped": "Відтворення зупинено",
+  "skipped_next": "Перехід до наступного треку",
+  "volume_set": "Гучність встановлено на",
+  "loaded_track": "Трек завантажено",
+  "scanned_folder": "Теку проскановано",
+  "tracks_added": "нових треків додано",
+  "unknown_tool": "Невідомий інструмент",
+  "missing_level": "Бракує параметра 'level'",
+  "missing_path": "Бракує параметра 'path'",
+  "missing_query": "Бракує параметра 'query'",
+  "server_starting": "Сервер RIARS запускається",
+  "auto_scanned": "Автоматично проскановано",
+  "scan_failed": "Сканування не вдалося",
+  "mcp_started": "Сервер MCP запущено (stdio)",
+  "api_listening": "API-сервер RIARS слухає на",
+  "engine_init_failed": "Не вдалося запустити аудіорушій",
+  "library_init_failed": "Не вдалося відкрити медіабібліотеку"
+}

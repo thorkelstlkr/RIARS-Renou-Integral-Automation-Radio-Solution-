@@ -1,1 +1,82 @@
-{}
+{
+  "common": {
+    "loading": "Yükleniyor…",
+    "error": "Bir sorun oluştu",
+    "save": "Kaydet",
+    "cancel": "İptal"
+  },
+  "nav": {
+    "stations": "İstasyonlar",
+    "account": "Hesabım",
+    "sign_out": "Oturumu kapat",
+    "language": "Dil"
+  },
+  "login": {
+    "title": "Oturum aç",
+    "username": "Kullanıcı adı",
+    "password": "Parola",
+    "submit": "Oturum aç",
+    "code": "Kod",
+    "code_hint": "Kimlik doğrulama uygulamanızdaki 6 haneli kod ya da bir kurtarma kodu",
+    "verify": "Doğrula",
+    "back": "Geri",
+    "wrong_password": "Kullanıcı adı ya da parola yanlış",
+    "wrong_code": "Kod yanlış",
+    "wait": "Çok fazla deneme. {{seconds}} sn sonra yeniden deneyin",
+    "busy": "Sunucu meşgul. Biraz sonra yeniden deneyin"
+  },
+  "stations": {
+    "title": "İstasyonlar",
+    "none": "Henüz istasyonunuz yok",
+    "running": "Çalışıyor",
+    "stopped": "Durduruldu",
+    "disabled": "Devre dışı",
+    "enable": "Etkinleştir",
+    "disable": "Devre dışı bırak",
+    "restart": "Yeniden başlat",
+    "not_found": "İstasyon bulunamadı",
+    "role": "Rol"
+  },
+  "roles": {
+    "admin": "Yönetici",
+    "manager": "Sorumlu",
+    "viewer": "İzleyici"
+  },
+  "station": {
+    "now_playing": "Şimdi çalıyor",
+    "nothing": "Yayında bir şey yok",
+    "playing": "Çalıyor",
+    "paused": "Duraklatıldı",
+    "stopped": "Durduruldu",
+    "dead_air": "Yayında sessizlik",
+    "play": "Çal",
+    "pause": "Duraklat",
+    "stop": "Durdur",
+    "next": "Sonraki",
+    "playlist": "Çalma listesi",
+    "empty": "Çalma listesi boş",
+    "not_running": "İstasyon çalışmıyor",
+    "users": "Kullanıcılar",
+    "back": "İstasyonlara dön"
+  },
+  "users": {
+    "title": "İstasyonun kullanıcıları",
+    "username": "Kullanıcı adı",
+    "role": "Rol",
+    "save": "Kaydet",
+    "remove": "Kaldır",
+    "none": "Bu istasyonda kimsenin rolü yok",
+    "forbidden": "Bu istasyonun kullanıcılarını değiştiremezsiniz",
+    "not_found": "Bu kullanıcı yok ya da burada rolü yok"
+  },
+  "account": {
+    "title": "Hesabım",
+    "current": "Geçerli parola",
+    "new": "Yeni parola",
+    "repeat": "Yeni parolayı yineleyin",
+    "change": "Parolayı değiştir",
+    "mismatch": "Yeni parolalar eşleşmiyor",
+    "changed": "Parola değiştirildi. Yeniden oturum açın",
+    "wrong_current": "Geçerli parola yanlış"
+  }
+}
