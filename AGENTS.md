@@ -20,6 +20,8 @@ There are three hosts: the API server, the MCP server and the desktop app. Each 
 
 Frontend: React 19 + TypeScript + Vite in `src/`.
 
+Interface languages: the 39 of `src/i18n/languages.ts` (English is bundled, the others load when chosen; Arabic, Hebrew and Persian are right to left through `dir` and logical CSS). Each has a file in four folders: `src/i18n/locales/` (desktop app), `riarscast-web/src/locales/` (RIARSCast panel), `crates/riars-core/locales/` (messages from the core, `SUPPORTED_LANGUAGES`) and `crates/riars-api/src/panel-locales/` (the web panel of riars-api). A new text goes into all four's English file first; `node scripts/check-locales.mjs` (in CI) checks the others, and a missing key shows in English.
+
 ## Platform targets
 
 | Platform | Binary | GUI |

@@ -29,7 +29,7 @@ RIARS is free, open-source (MIT) radio automation that runs a whole station 24/7
 
 ## Descargar
 
-Versión actual: **0.5.0 beta**. Tiene todas sus funciones, pero aún le falta rodaje en emisoras reales.
+Versión actual: **0.6.0 beta**. Tiene todas sus funciones, pero aún le falta rodaje en emisoras reales.
 
 Instaladores de la [última versión](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest):
 
