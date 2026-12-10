@@ -4,7 +4,7 @@
 //! Every request goes through `session_layer`: it finds the session in the cookie,
 //! checks `Origin` and the CSRF token, and puts `Session`, `ClientIp` and, for a full
 //! session only, `proxy::CurrentUser` in the request. The own API checks what each
-//! route needs in one place (`api::API_ROUTES`).
+//! route needs in one place (`api::dispatch`, from the table in `api::api_routes`).
 
 // Handlers answer early with a ready `Response` as their error: a cold path.
 #![allow(clippy::result_large_err)]
