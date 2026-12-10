@@ -1,1 +1,82 @@
-{}
+{
+  "common": {
+    "loading": "Ladataan…",
+    "error": "Jokin meni vikaan",
+    "save": "Tallenna",
+    "cancel": "Peruuta"
+  },
+  "nav": {
+    "stations": "Asemat",
+    "account": "Oma tili",
+    "sign_out": "Kirjaudu ulos",
+    "language": "Kieli"
+  },
+  "login": {
+    "title": "Kirjaudu sisään",
+    "username": "Käyttäjänimi",
+    "password": "Salasana",
+    "submit": "Kirjaudu sisään",
+    "code": "Koodi",
+    "code_hint": "Todennussovelluksen 6-numeroinen koodi tai palautuskoodi",
+    "verify": "Vahvista",
+    "back": "Takaisin",
+    "wrong_password": "Väärä käyttäjänimi tai salasana",
+    "wrong_code": "Väärä koodi",
+    "wait": "Liian monta yritystä. Yritä uudelleen {{seconds}} s kuluttua",
+    "busy": "Palvelin on varattu. Yritä hetken kuluttua uudelleen"
+  },
+  "stations": {
+    "title": "Asemat",
+    "none": "Sinulla ei ole vielä asemia",
+    "running": "Käynnissä",
+    "stopped": "Pysäytetty",
+    "disabled": "Poistettu käytöstä",
+    "enable": "Ota käyttöön",
+    "disable": "Poista käytöstä",
+    "restart": "Käynnistä uudelleen",
+    "not_found": "Asemaa ei löytynyt",
+    "role": "Rooli"
+  },
+  "roles": {
+    "admin": "Ylläpitäjä",
+    "manager": "Vastaava",
+    "viewer": "Katselija"
+  },
+  "station": {
+    "now_playing": "Nyt soi",
+    "nothing": "Ei mitään lähetyksessä",
+    "playing": "Soi",
+    "paused": "Tauolla",
+    "stopped": "Pysäytetty",
+    "dead_air": "Hiljaisuus lähetyksessä",
+    "play": "Toista",
+    "pause": "Tauko",
+    "stop": "Pysäytä",
+    "next": "Seuraava",
+    "playlist": "Soittolista",
+    "empty": "Soittolista on tyhjä",
+    "not_running": "Asema ei ole käynnissä",
+    "users": "Käyttäjät",
+    "back": "Takaisin asemiin"
+  },
+  "users": {
+    "title": "Aseman käyttäjät",
+    "username": "Käyttäjänimi",
+    "role": "Rooli",
+    "save": "Tallenna",
+    "remove": "Poista",
+    "none": "Kenelläkään ei ole roolia tällä asemalla",
+    "forbidden": "Et voi muuttaa tämän aseman käyttäjiä",
+    "not_found": "Käyttäjää ei ole olemassa tai hänellä ei ole roolia täällä"
+  },
+  "account": {
+    "title": "Oma tili",
+    "current": "Nykyinen salasana",
+    "new": "Uusi salasana",
+    "repeat": "Toista uusi salasana",
+    "change": "Vaihda salasana",
+    "mismatch": "Uudet salasanat eivät täsmää",
+    "changed": "Salasana vaihdettu. Kirjaudu uudelleen sisään",
+    "wrong_current": "Nykyinen salasana on väärä"
+  }
+}

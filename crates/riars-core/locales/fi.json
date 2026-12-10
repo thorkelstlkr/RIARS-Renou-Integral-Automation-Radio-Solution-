@@ -1,1 +1,21 @@
-{}
+{
+  "playback_started": "Toisto aloitettu",
+  "playback_paused": "Toisto keskeytetty",
+  "playback_stopped": "Toisto pysäytetty",
+  "skipped_next": "Siirrytty seuraavaan kappaleeseen",
+  "volume_set": "Äänenvoimakkuudeksi asetettu",
+  "loaded_track": "Kappale ladattu",
+  "scanned_folder": "Kansio skannattu",
+  "tracks_added": "uutta kappaletta lisätty",
+  "unknown_tool": "Tuntematon työkalu",
+  "missing_level": "Parametri 'level' puuttuu",
+  "missing_path": "Parametri 'path' puuttuu",
+  "missing_query": "Parametri 'query' puuttuu",
+  "server_starting": "RIARS-palvelin käynnistyy",
+  "auto_scanned": "Skannattu automaattisesti",
+  "scan_failed": "Skannaus epäonnistui",
+  "mcp_started": "MCP-palvelin käynnistetty (stdio)",
+  "api_listening": "RIARS API -palvelin kuuntelee osoitteessa",
+  "engine_init_failed": "Äänimoottoria ei voitu käynnistää",
+  "library_init_failed": "Mediakirjastoa ei voitu avata"
+}
