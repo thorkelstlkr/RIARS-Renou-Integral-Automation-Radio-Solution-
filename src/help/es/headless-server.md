@@ -37,7 +37,7 @@ Para pararlo, pulsa Ctrl+C o, en Linux y macOS, envíale SIGTERM (es lo que hace
 | `--device <nombre>` | Tarjeta de sonido de antena, por su nombre. Si no está, se usa la del sistema. | la del sistema |
 | `--list-devices` | Mostrar las tarjetas de sonido y salir. | — |
 | `--no-resume` | Empezar de cero en vez de seguir donde se quedó. | — |
-| `--lang <idioma>` | Idioma de los mensajes: en, es, fr, de, pt, ca. | en |
+| `--lang <idioma>` | Idioma de los mensajes: uno de los 39 de la interfaz, por su código (en, es, pt-BR, zh-CN…; la lista completa aparece si se da un código que no existe). | en |
 | `--mcp-stdio` | Funcionar como servidor MCP por la entrada estándar, para agentes de IA. | — |
 
 ## Archivos

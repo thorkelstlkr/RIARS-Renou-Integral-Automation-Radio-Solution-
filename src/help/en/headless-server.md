@@ -40,7 +40,7 @@ To stop it, press Ctrl+C or, on Linux and macOS, send it SIGTERM (as `systemctl 
 | `--list-devices` | — | List the sound cards and exit |
 | `--no-resume` | off | Start fresh instead of restoring the last session |
 | `--mcp-stdio` | off | Run as an MCP server on standard input/output |
-| `--lang` | `en` | Messages: `en`, `es`, `fr`, `de`, `pt` or `ca` |
+| `--lang` | `en` | Messages: one of the 39 interface languages, by code (`en`, `es`, `pt-BR`, `zh-CN`…; the full list appears when a wrong code is given) |
 
 `--no-resume` ignores the saved playlist, position, volume, crossfade and streaming. Without it, the server continues where it stopped.
 
