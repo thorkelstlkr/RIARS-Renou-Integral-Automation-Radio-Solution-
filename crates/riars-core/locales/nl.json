@@ -1,1 +1,21 @@
-{}
+{
+  "playback_started": "Afspelen gestart",
+  "playback_paused": "Afspelen gepauzeerd",
+  "playback_stopped": "Afspelen gestopt",
+  "skipped_next": "Naar het volgende nummer gegaan",
+  "volume_set": "Volume ingesteld op",
+  "loaded_track": "Nummer geladen",
+  "scanned_folder": "Map gescand",
+  "tracks_added": "nieuwe nummers toegevoegd",
+  "unknown_tool": "Onbekende tool",
+  "missing_level": "Parameter 'level' ontbreekt",
+  "missing_path": "Parameter 'path' ontbreekt",
+  "missing_query": "Parameter 'query' ontbreekt",
+  "server_starting": "RIARS-server start",
+  "auto_scanned": "Automatisch gescand",
+  "scan_failed": "Scannen mislukt",
+  "mcp_started": "MCP-server gestart (stdio-transport)",
+  "api_listening": "RIARS API-server luistert op",
+  "engine_init_failed": "Kan de audio-engine niet starten",
+  "library_init_failed": "Kan de mediabibliotheek niet openen"
+}
