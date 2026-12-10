@@ -20,6 +20,8 @@ use super::{internal, json, json_error, session_of, too_many, ClientIp, WebState
 use crate::accounts::sessions::Session;
 use crate::authz::roles::RoleChange;
 use crate::authz::{allows, Access, Permission, Role, Rule};
+use crate::station::NewStation;
+use crate::store::AddRefused;
 
 /// Largest body of an own-API request.
 pub const MAX_BODY: usize = 16 * 1024;
@@ -64,6 +66,10 @@ macro_rules! route {
 
 /// Every route of the own API. A route that is not here does not exist.
 pub(crate) fn api_routes() -> Vec<ApiRoute> {
+    use super::accounts::{
+        accept_invitation, change_totp, invitations, invite, make_admin, new_totp_secret, open_invitation, revoke,
+        unmake_admin, users,
+    };
     use super::login::{change_password, login, login_totp, logout};
     vec![
         route!(POST, "/api/login", Need::Anyone, login),
@@ -71,7 +77,18 @@ pub(crate) fn api_routes() -> Vec<ApiRoute> {
         route!(POST, "/api/logout", Need::Anyone, logout),
         route!(GET, "/api/session", Need::Session, session),
         route!(POST, "/api/account/password", Need::Session, change_password),
+        route!(POST, "/api/account/totp/secret", Need::Session, new_totp_secret),
+        route!(POST, "/api/account/totp", Need::Session, change_totp),
+        route!(GET, "/api/users", Need::Admin, users),
+        route!(PUT, "/api/users/{username}/admin", Need::Admin, make_admin),
+        route!(DELETE, "/api/users/{username}/admin", Need::Admin, unmake_admin),
+        route!(GET, "/api/invitations", Need::Admin, invitations),
+        route!(POST, "/api/invitations", Need::Admin, invite),
+        route!(DELETE, "/api/invitations/{username}", Need::Admin, revoke),
+        route!(POST, "/api/invite", Need::Anyone, open_invitation),
+        route!(POST, "/api/invite/accept", Need::Anyone, accept_invitation),
         route!(GET, "/api/stations", Need::Session, stations),
+        route!(POST, "/api/stations", Need::Admin, create_station),
         route!(POST, "/api/stations/{slug}/enable", Need::Admin, enable),
         route!(POST, "/api/stations/{slug}/disable", Need::Admin, disable),
         route!(POST, "/api/stations/{slug}/restart", Need::Admin, restart),
@@ -149,7 +166,7 @@ pub(crate) fn parse<T: DeserializeOwned>(ctx: &Ctx) -> Result<T, Response> {
     serde_json::from_slice(&ctx.body).map_err(|e| json_error(StatusCode::BAD_REQUEST, &format!("Bad request: {e}")))
 }
 
-fn no_content() -> Response {
+pub(crate) fn no_content() -> Response {
     let mut response = json(StatusCode::NO_CONTENT, &serde_json::Value::Null);
     *response.body_mut() = axum::body::Body::empty();
     response.headers_mut().remove(axum::http::header::CONTENT_TYPE);
@@ -157,7 +174,7 @@ fn no_content() -> Response {
 }
 
 /// The full session `dispatch` already checked.
-fn me(ctx: &Ctx) -> &Session {
+pub(crate) fn me(ctx: &Ctx) -> &Session {
     ctx.session.as_ref().expect("dispatch checked the session")
 }
 
@@ -194,6 +211,40 @@ fn stations(ctx: Ctx) -> BoxResponse {
             })
             .collect();
         json(StatusCode::OK, &serde_json::Value::Array(items))
+    })
+}
+
+/// `POST /api/stations`. The supervisor makes its folder and source password when it
+/// starts it, as after `station add`.
+fn create_station(ctx: Ctx) -> BoxResponse {
+    Box::pin(async move {
+        let new: NewStation = match parse(&ctx) {
+            Ok(new) => new,
+            Err(response) => return response,
+        };
+        if let Err(why) = new.validate() {
+            return json_error(StatusCode::BAD_REQUEST, &why);
+        }
+        let (max, who) = (ctx.state.0.max_stations, me(&ctx).username.clone());
+        match ctx.state.with_store(move |store| store.add_checked(&new, max)).await {
+            Ok(Ok(station)) => {
+                log::info!("{who} created station {}", station.slug);
+                json(
+                    StatusCode::CREATED,
+                    &serde_json::json!({
+                        "slug": station.slug,
+                        "name": station.name,
+                        "lang": station.lang,
+                        "enabled": station.enabled,
+                        "running": false,
+                        "role": "admin",
+                    }),
+                )
+            }
+            Ok(Err(AddRefused::Exists)) => json_error(StatusCode::CONFLICT, "The station already exists"),
+            Ok(Err(AddRefused::Full(max))) => json_error(StatusCode::CONFLICT, &format!("At most {max} stations")),
+            Err(e) => internal(e),
+        }
     })
 }
 
@@ -274,7 +325,7 @@ struct RoleBody {
 }
 
 /// Count a role change of `user_id`; `Err` is the 429 to answer.
-fn role_limit(ctx: &Ctx, user_id: i64) -> Result<(), Response> {
+pub(crate) fn role_limit(ctx: &Ctx, user_id: i64) -> Result<(), Response> {
     let now = ctx.state.now();
     let mut window = ctx.state.0.role_changes.lock().unwrap_or_else(|e| e.into_inner());
     window.hit(&user_id.to_string(), now).map_err(too_many)

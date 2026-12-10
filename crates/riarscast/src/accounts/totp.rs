@@ -19,6 +19,12 @@ pub fn new_secret() -> Result<String, String> {
     Ok(BASE32_NOPAD.encode(&key))
 }
 
+/// Whether `secret` looks like one `new_secret` makes: Base32 without padding, of
+/// exactly that length.
+pub fn valid_secret(secret: &str) -> bool {
+    secret.len() == BASE32_NOPAD.encode_len(SECRET_BYTES) && BASE32_NOPAD.decode(secret.as_bytes()).is_ok()
+}
+
 /// The code for `step`, or `None` when the secret is not valid Base32.
 pub fn code_at(secret: &str, step: u64) -> Option<u32> {
     let key = BASE32_NOPAD.decode(secret.as_bytes()).ok()?;

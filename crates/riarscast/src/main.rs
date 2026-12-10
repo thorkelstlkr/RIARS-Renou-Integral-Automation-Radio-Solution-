@@ -64,6 +64,9 @@ enum Command {
         /// next to riarscast. Without it the API still works
         #[arg(long)]
         panel_dir: Option<PathBuf>,
+        /// The most stations an administrator can create from the panel
+        #[arg(long, default_value_t = 20)]
+        max_stations: usize,
     },
     /// Clear a user's sign-in delays, from every address and device
     Unlock { username: String },
@@ -190,9 +193,20 @@ fn run(cli: Cli) -> Result<(), String> {
             println!("Wrote {}", out.display());
             Ok(())
         }
-        Command::Run { riars_server, stream_host, stop_grace, auth_listen, listen, origin, trusted_proxy, panel_dir } => {
+        Command::Run {
+            riars_server,
+            stream_host,
+            stop_grace,
+            auth_listen,
+            listen,
+            origin,
+            trusted_proxy,
+            panel_dir,
+            max_stations,
+        } => {
             let mut panel = panel_options(listen, origin, trusted_proxy)?;
             panel.files = load_panel(panel_dir);
+            panel.max_stations = max_stations;
             if !cfg!(target_os = "linux") {
                 log::warn!(
                     "RIARSCast is supported on Linux only (docs/riarscast.md). Here it is for development: \
@@ -290,6 +304,7 @@ struct PanelOptions {
     origin: String,
     trusted_proxy: Option<std::net::IpAddr>,
     files: Option<riarscast::web::panel::Panel>,
+    max_stations: usize,
 }
 
 /// The panel's files, or `None` with a warning: the API works without them.
@@ -336,7 +351,7 @@ fn panel_options(
             );
         }
     }
-    Ok(PanelOptions { listen, origin, trusted_proxy, files: None })
+    Ok(PanelOptions { listen, origin, trusted_proxy, files: None, max_stations: 20 })
 }
 
 /// The supervisor on its own thread; this one serves the panel and Icecast's auth route
@@ -363,7 +378,7 @@ fn serve(config: supervisor::Config, auth_listen: &str, secret: String, panel: P
         panel.origin.clone(),
         panel.trusted_proxy,
         login_key,
-        riarscast::web::WebOptions::default(),
+        riarscast::web::WebOptions { max_stations: panel.max_stations, ..riarscast::web::WebOptions::default() },
         panel.files,
     );
     let web_listener = runtime

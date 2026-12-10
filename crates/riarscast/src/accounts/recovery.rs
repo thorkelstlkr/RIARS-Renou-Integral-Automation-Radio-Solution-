@@ -24,6 +24,16 @@ pub fn new_codes() -> Result<Vec<String>, String> {
     Ok(codes)
 }
 
+/// New codes as shown to the user, and their stored hashes.
+pub fn new_codes_hashed() -> Result<(Vec<String>, Vec<String>), String> {
+    let codes = new_codes()?;
+    let hashes = codes
+        .iter()
+        .map(|c| normalize(c).map(|n| hash_code(&n)).ok_or_else(|| "Bad recovery code".to_string()))
+        .collect::<Result<_, _>>()?;
+    Ok((codes, hashes))
+}
+
 /// The code without its dash and in lower case, or `None` when it cannot be one.
 pub fn normalize(code: &str) -> Option<String> {
     let code: String = code.trim().chars().filter(|c| *c != '-').collect::<String>().to_ascii_lowercase();

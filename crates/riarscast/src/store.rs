@@ -9,7 +9,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 4;
+pub const SCHEMA_VERSION: i64 = 5;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -78,6 +78,17 @@ CREATE TABLE login_delays (
 CREATE INDEX login_delays_name ON login_delays(name_key);
 CREATE INDEX login_delays_updated ON login_delays(updated_at);";
 
+/// Invitations to make an account (docs/riarscast-1e.md, "Fase 1e-c"). Only the SHA-256
+/// of the token is kept.
+const SCHEMA_5: &str = "\
+CREATE TABLE invitations (
+  id_hash TEXT PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL
+);";
+
 const SCHEMA: &str = "\
 CREATE TABLE stations (
   id INTEGER PRIMARY KEY,
@@ -89,6 +100,14 @@ CREATE TABLE stations (
   created_at INTEGER NOT NULL,
   start_request INTEGER NOT NULL DEFAULT 0
 );";
+
+/// Why `add_checked` did not add a station.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AddRefused {
+    Exists,
+    /// There are already this many.
+    Full(usize),
+}
 
 pub struct Store {
     pub(crate) conn: Connection,
@@ -136,6 +155,10 @@ impl Store {
                 tx.execute_batch(SCHEMA_4).map_err(|e| format!("Cannot add the sessions to {path}: {e}"))?;
                 version = 4;
             }
+            if version == 4 {
+                tx.execute_batch(SCHEMA_5).map_err(|e| format!("Cannot add the invitations to {path}: {e}"))?;
+                version = 5;
+            }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))
                 .map_err(|e| format!("Cannot set the schema version of {path}: {e}"))?;
@@ -153,6 +176,15 @@ impl Store {
     /// ("No free port for a new station" when none), insert with enabled = true and
     /// created_at = now. Returns the new station.
     pub fn add(&mut self, new: &NewStation, max_stations: usize) -> Result<Station, String> {
+        match self.add_checked(new, max_stations)? {
+            Ok(station) => Ok(station),
+            Err(AddRefused::Full(max)) => Err(format!("At most {max} stations")),
+            Err(AddRefused::Exists) => Err(format!("Station \"{}\" already exists", new.slug)),
+        }
+    }
+
+    /// `add`, with the two refusals a client can cause apart from other errors.
+    pub fn add_checked(&mut self, new: &NewStation, max_stations: usize) -> Result<Result<Station, AddRefused>, String> {
         new.validate()?;
 
         let tx = self
@@ -164,7 +196,7 @@ impl Store {
             .query_row("SELECT COUNT(*) FROM stations", [], |row| row.get(0))
             .map_err(|e| format!("Cannot count the stations: {e}"))?;
         if count as usize >= max_stations {
-            return Err(format!("At most {max_stations} stations"));
+            return Ok(Err(AddRefused::Full(max_stations)));
         }
 
         let exists: Option<i64> = tx
@@ -174,7 +206,7 @@ impl Store {
             .optional()
             .map_err(|e| format!("Cannot look up station \"{}\": {e}", new.slug))?;
         if exists.is_some() {
-            return Err(format!("Station \"{}\" already exists", new.slug));
+            return Ok(Err(AddRefused::Exists));
         }
 
         let port = take_free_port(&tx)?;
@@ -192,7 +224,7 @@ impl Store {
 
         tx.commit().map_err(|e| format!("Cannot save the new station: {e}"))?;
 
-        Ok(Station {
+        Ok(Ok(Station {
             id,
             slug: new.slug.clone(),
             name: name.to_string(),
@@ -201,7 +233,7 @@ impl Store {
             enabled: true,
             created_at,
             start_request: 0,
-        })
+        }))
     }
 
     /// All stations, by slug.
@@ -507,12 +539,13 @@ mod tests {
         let (dir, path) = temp_db("newer");
         {
             let conn = Connection::open(&path).unwrap();
-            conn.execute_batch("PRAGMA user_version = 5;").unwrap();
+            conn.execute_batch(&format!("PRAGMA user_version = {};", SCHEMA_VERSION + 1)).unwrap();
         }
         let err = Store::open(&path).err().unwrap();
-        assert_eq!(err, format!("{path} has schema version 5; this riarscast knows up to 4"));
+        let newer = SCHEMA_VERSION + 1;
+        assert_eq!(err, format!("{path} has schema version {newer}; this riarscast knows up to {SCHEMA_VERSION}"));
         let conn = Connection::open(&path).unwrap();
-        assert_eq!(schema_version(&conn, &path).unwrap(), 5);
+        assert_eq!(schema_version(&conn, &path).unwrap(), newer);
         drop(conn);
         let _ = std::fs::remove_dir_all(dir);
     }

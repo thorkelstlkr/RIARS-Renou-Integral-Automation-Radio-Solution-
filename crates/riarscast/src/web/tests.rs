@@ -82,7 +82,7 @@ fn world(name: &str, permits: usize, trusted_proxy: Option<IpAddr>) -> World {
     let store = Arc::new(Mutex::new(store));
     let running = Running::default();
     let proxy = ProxyState::new(Arc::clone(&store), data, running.clone(), crate::proxy::Limits::default());
-    let options = WebOptions { now: clock, argon2_permits: permits };
+    let options = WebOptions { now: clock, argon2_permits: permits, ..WebOptions::default() };
     let files = std::env::temp_dir().join(format!("riarscast-panel-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&files).unwrap();
     for (file, text) in [("index.html", "<!doctype html><title>RIARSCast</title>"), ("app.js", "console.log(1)"), ("app.css", "body{}")] {
@@ -442,8 +442,12 @@ async fn every_route_in_the_table_answers_and_nothing_else_does() {
     for route in &routes {
         assert!(seen.insert((route.method.clone(), route.path)), "{} {} twice", route.method, route.path);
     }
+    // A waiting invitation, so `DELETE /api/invitations/{username}` finds one.
+    let invited = w.call("POST", "/api/invitations", r#"{"username":"zoe"}"#, &root).await;
+    assert_eq!(invited.status, StatusCode::CREATED);
     for route in routes.iter().filter(|r| r.path != "/api/logout") {
-        let path = route.path.replace("{slug}", "uno").replace("{username}", "ana");
+        let user = if route.path.starts_with("/api/invitations/") { "zoe" } else { "ana" };
+        let path = route.path.replace("{slug}", "uno").replace("{username}", user);
         let answer = w.call(route.method.as_str(), &path, "{}", &root).await;
         assert!(
             answer.status != StatusCode::NOT_FOUND && answer.status != StatusCode::METHOD_NOT_ALLOWED,
@@ -452,7 +456,7 @@ async fn every_route_in_the_table_answers_and_nothing_else_does() {
             answer.status
         );
     }
-    for (method, path) in [("GET", "/api/nothing"), ("GET", "/api/users"), ("POST", "/api/session"), ("PATCH", "/api/stations")] {
+    for (method, path) in [("GET", "/api/nothing"), ("GET", "/api/user"), ("POST", "/api/session"), ("PATCH", "/api/stations")] {
         let answer = w.call(method, path, "", &root).await;
         assert_eq!(answer.status, StatusCode::NOT_FOUND, "{method} {path}");
         assert_eq!(answer.body["error"], "Not found");
@@ -511,4 +515,200 @@ async fn the_panel_files_come_with_a_strict_policy_and_nothing_else_does() {
 #[test]
 fn the_panel_policy_names_the_secure_socket_behind_https() {
     assert!(panel::csp("https://radio.example.com").contains("connect-src 'self' wss://radio.example.com;"));
+}
+
+// Phase 1e-c: invitations, administrators, stations and one's own TOTP.
+
+const NEW_PASSWORD: &str = "another quiet harbour at dawn 1985";
+
+/// A code of `secret` for a step not used yet: the clock moves to the next step.
+fn code_of(secret: &str) -> String {
+    advance(30);
+    format!("{:06}", totp::code_at(secret, u64::try_from(clock()).unwrap() / 30).unwrap())
+}
+
+/// A code of `secret` that is surely wrong now.
+fn wrong_code_of(secret: &str) -> String {
+    let right = totp::code_at(secret, u64::try_from(clock()).unwrap() / 30).unwrap();
+    format!("{:06}", (right + 1) % 1_000_000)
+}
+
+fn body(value: serde_json::Value) -> String {
+    value.to_string()
+}
+
+impl World {
+    /// root's invitation for `name`: its token.
+    async fn invite(&self, root: &Call, name: &str) -> String {
+        let answer = self.call("POST", "/api/invitations", &body(serde_json::json!({ "username": name })), root).await;
+        assert_eq!(answer.status, StatusCode::CREATED, "{}", answer.raw);
+        answer.body["token"].as_str().unwrap().to_string()
+    }
+
+    async fn open_invitation(&self, token: &str) -> Answer {
+        self.call("POST", "/api/invite", &body(serde_json::json!({ "token": token })), &Call::default()).await
+    }
+
+    async fn accept(&self, token: &str, password: &str, secret: &str, code: &str) -> Answer {
+        let json = serde_json::json!({ "token": token, "password": password, "secret": secret, "code": code });
+        self.call("POST", "/api/invite/accept", &body(json), &Call::default()).await
+    }
+}
+
+#[tokio::test]
+async fn an_invitation_makes_a_user_who_signs_in() {
+    let w = world("invite", 2, None);
+    let (root, _) = w.sign_in("root", &Call::default()).await;
+    let created = w.call("POST", "/api/invitations", r#"{"username":"zoe"}"#, &root).await;
+    assert_eq!(created.status, StatusCode::CREATED);
+    assert_eq!(created.body["expires_at"], clock() + 72 * 3600);
+    let token = created.body["token"].as_str().unwrap().to_string();
+    let list = w.call("GET", "/api/invitations", "", &root).await;
+    assert_eq!(list.body[0]["username"], "zoe");
+    assert!(!list.raw.contains(&token));
+
+    let opened = w.open_invitation(&token).await;
+    assert_eq!(opened.status, StatusCode::OK);
+    assert_eq!(opened.body["username"], "zoe");
+    let secret = opened.body["secret"].as_str().unwrap().to_string();
+    assert_eq!(secret.len(), 32);
+    assert!(opened.body["uri"].as_str().unwrap().starts_with("otpauth://totp/RIARSCast:zoe?"));
+
+    let accepted = w.accept(&token, NEW_PASSWORD, &secret, &code_of(&secret)).await;
+    assert_eq!(accepted.status, StatusCode::CREATED, "{}", accepted.raw);
+    assert_eq!(accepted.body["recovery_codes"].as_array().unwrap().len(), 10);
+    assert_eq!(w.accept(&token, NEW_PASSWORD, &secret, &code_of(&secret)).await.status, StatusCode::NOT_FOUND);
+    assert_eq!(w.open_invitation(&token).await.status, StatusCode::NOT_FOUND);
+
+    let answer = w.password("zoe", NEW_PASSWORD, &Call::default()).await;
+    assert_eq!(answer.status, StatusCode::OK);
+    let pending = answer.cookie(SESSION_COOKIE).unwrap();
+    assert_eq!(w.code(&pending, &code_of(&secret), &Call::default()).await.status, StatusCode::OK);
+    let users = w.call("GET", "/api/users", "", &root).await.body;
+    let zoe = users.as_array().unwrap().iter().find(|u| u["username"] == "zoe").unwrap().clone();
+    assert_eq!(zoe["is_admin"], false);
+}
+
+#[tokio::test]
+async fn bad_tokens_all_look_the_same() {
+    let w = world("tokens", 2, None);
+    let (root, _) = w.sign_in("root", &Call::default()).await;
+    let expired = w.invite(&root, "eva").await;
+    let revoked = w.invite(&root, "rita").await;
+    assert_eq!(w.call("DELETE", "/api/invitations/rita", "", &root).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(w.call("DELETE", "/api/invitations/rita", "", &root).await.status, StatusCode::NOT_FOUND);
+    let first = w.invite(&root, "sara").await;
+    let second = w.invite(&root, "sara").await;
+    assert_eq!(w.open_invitation(&first).await.status, StatusCode::NOT_FOUND);
+    assert_eq!(w.open_invitation(&second).await.status, StatusCode::OK);
+    advance(72 * 3600 + 1);
+    for token in ["made-up", expired.as_str(), revoked.as_str()] {
+        let answer = w.open_invitation(token).await;
+        assert_eq!((answer.status, answer.body.clone()), (StatusCode::NOT_FOUND, serde_json::json!({ "error": "Not found" })));
+    }
+}
+
+#[tokio::test]
+async fn invitation_refusals() {
+    let w = world("refusals", 2, None);
+    let (root, _) = w.sign_in("root", &Call::default()).await;
+    let exists = w.call("POST", "/api/invitations", r#"{"username":"ana"}"#, &root).await;
+    assert_eq!((exists.status, exists.body["error"].clone()), (StatusCode::CONFLICT, "The user already exists".into()));
+    assert_eq!(w.call("POST", "/api/invitations", r#"{"username":"Bad Name"}"#, &root).await.status, StatusCode::BAD_REQUEST);
+
+    let token = w.invite(&root, "zoe").await;
+    let secret = w.open_invitation(&token).await.body["secret"].as_str().unwrap().to_string();
+    let short = w.accept(&token, "short", &secret, &code_of(&secret)).await;
+    assert_eq!(short.status, StatusCode::BAD_REQUEST);
+    let bad_secret = w.accept(&token, NEW_PASSWORD, "abc", "123456").await;
+    assert_eq!((bad_secret.status, bad_secret.body["error"].clone()), (StatusCode::BAD_REQUEST, "Bad secret".into()));
+    let wrong = w.accept(&token, NEW_PASSWORD, &secret, &wrong_code_of(&secret)).await;
+    assert_eq!((wrong.status, wrong.body["error"].clone()), (StatusCode::BAD_REQUEST, "Wrong code".into()));
+    assert_eq!(w.open_invitation(&token).await.status, StatusCode::OK, "the invitation still works");
+}
+
+#[tokio::test]
+async fn only_administrators_manage_users() {
+    let w = world("onlyadmins", 2, None);
+    let (boss, _) = w.sign_in("boss", &Call::default()).await;
+    for (method, path, json) in [
+        ("GET", "/api/users", ""),
+        ("GET", "/api/invitations", ""),
+        ("POST", "/api/invitations", r#"{"username":"zoe"}"#),
+        ("PUT", "/api/users/ana/admin", ""),
+        ("POST", "/api/stations", r#"{"slug":"tres","name":"Tres","lang":"ca"}"#),
+    ] {
+        assert_eq!(w.call(method, path, json, &boss).await.status, StatusCode::FORBIDDEN, "{method} {path}");
+    }
+    assert_eq!(w.call("GET", "/api/users", "", &Call::default()).await.status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn administrators_cannot_change_themselves_and_removal_signs_out() {
+    let w = world("admins", 2, None);
+    let (root, _) = w.sign_in("root", &Call::default()).await;
+    assert_eq!(w.call("PUT", "/api/users/root/admin", "", &root).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(w.call("DELETE", "/api/users/root/admin", "", &root).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(w.call("PUT", "/api/users/ghost/admin", "", &root).await.status, StatusCode::NOT_FOUND);
+    assert_eq!(w.call("PUT", "/api/users/boss/admin", "", &root).await.status, StatusCode::NO_CONTENT);
+    let (boss, _) = w.sign_in("boss", &Call::default()).await;
+    assert_eq!(w.call("GET", "/api/users", "", &boss).await.status, StatusCode::OK);
+    assert_eq!(w.call("DELETE", "/api/users/boss/admin", "", &root).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(w.call("GET", "/api/session", "", &boss).await.status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn the_panel_creates_stations() {
+    let w = world("newstation", 2, None);
+    let (root, _) = w.sign_in("root", &Call::default()).await;
+    let json = r#"{"slug":"tres","name":"Tres","lang":"ca"}"#;
+    let created = w.call("POST", "/api/stations", json, &root).await;
+    assert_eq!(created.status, StatusCode::CREATED);
+    assert_eq!(
+        created.body,
+        serde_json::json!({ "slug": "tres", "name": "Tres", "lang": "ca", "enabled": true, "running": false, "role": "admin" })
+    );
+    assert_eq!(w.call("GET", "/api/stations", "", &root).await.body.as_array().unwrap().len(), 3);
+    let again = w.call("POST", "/api/stations", json, &root).await;
+    assert_eq!((again.status, again.body["error"].clone()), (StatusCode::CONFLICT, "The station already exists".into()));
+    let bad = r#"{"slug":"Bad","name":"Bad","lang":"ca"}"#;
+    assert_eq!(w.call("POST", "/api/stations", bad, &root).await.status, StatusCode::BAD_REQUEST);
+    assert_eq!(w.call("POST", "/api/stations", r#"{"slug":"cuatro","name":"Cuatro"}"#, &root).await.status, StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn changing_ones_totp() {
+    let w = world("owntotp", 2, None);
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let fresh = w.call("POST", "/api/account/totp/secret", "", &ana).await;
+    assert_eq!(fresh.status, StatusCode::OK);
+    let secret = fresh.body["secret"].as_str().unwrap().to_string();
+    assert_eq!(secret.len(), 32);
+    assert!(fresh.body["uri"].as_str().unwrap().starts_with("otpauth://"));
+
+    let json = |current: &str, code: String| body(serde_json::json!({ "current": current, "secret": secret, "code": code }));
+    let wrong = w.call("POST", "/api/account/totp", &json("wrong password here 123", code_of(&secret)), &ana).await;
+    assert_eq!((wrong.status, wrong.body["error"].clone()), (StatusCode::UNAUTHORIZED, "Incorrect password".into()));
+    let changed = w.call("POST", "/api/account/totp", &json(PASSWORD, code_of(&secret)), &ana).await;
+    assert_eq!(changed.status, StatusCode::OK, "{}", changed.raw);
+    assert_eq!(changed.body["recovery_codes"].as_array().unwrap().len(), 10);
+    assert_eq!(changed.cookie(SESSION_COOKIE).as_deref(), Some(""));
+    assert_eq!(w.call("GET", "/api/session", "", &ana).await.status, StatusCode::UNAUTHORIZED);
+
+    let pending = w.password("ana", PASSWORD, &Call::default()).await.cookie(SESSION_COOKIE).unwrap();
+    assert_ne!(w.code(&pending, &code_now(), &Call::default()).await.status, StatusCode::OK, "the old secret is gone");
+    let pending = w.password("ana", PASSWORD, &Call::default()).await.cookie(SESSION_COOKIE).unwrap();
+    assert_eq!(w.code(&pending, &code_of(&secret), &Call::default()).await.status, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn new_routes_need_origin_and_csrf() {
+    let w = world("newcsrf", 2, None);
+    let (root, _) = w.sign_in("root", &Call::default()).await;
+    let no_csrf = Call { csrf: None, ..root.clone() };
+    assert_eq!(w.call("POST", "/api/invitations", r#"{"username":"zoe"}"#, &no_csrf).await.status, StatusCode::FORBIDDEN);
+    for origin in ["http://evil.example", ""] {
+        let call = Call { origin: Some(origin), ..Call::default() };
+        assert_eq!(w.call("POST", "/api/invite", r#"{"token":"x"}"#, &call).await.status, StatusCode::FORBIDDEN, "{origin:?}");
+    }
 }
