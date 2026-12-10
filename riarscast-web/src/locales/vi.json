@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Đang tải…",
+    "error": "Đã xảy ra lỗi",
+    "save": "Lưu",
+    "cancel": "Hủy"
+  },
+  "nav": {
+    "stations": "Đài",
+    "account": "Tài khoản của tôi",
+    "sign_out": "Đăng xuất",
+    "language": "Ngôn ngữ"
+  },
+  "login": {
+    "title": "Đăng nhập",
+    "username": "Tên người dùng",
+    "password": "Mật khẩu",
+    "submit": "Đăng nhập",
+    "code": "Mã",
+    "code_hint": "Mã 6 chữ số từ ứng dụng xác thực của bạn, hoặc mã khôi phục",
+    "verify": "Xác minh",
+    "back": "Quay lại",
+    "wrong_password": "Tên người dùng hoặc mật khẩu không đúng",
+    "wrong_code": "Mã không đúng",
+    "wait": "Quá nhiều lần thử. Hãy thử lại sau {{seconds}} giây",
+    "busy": "Máy chủ đang bận. Hãy thử lại sau giây lát"
+  },
+  "stations": {
+    "title": "Đài",
+    "none": "Bạn chưa có đài nào",
+    "running": "Đang chạy",
+    "stopped": "Đã dừng",
+    "disabled": "Đã tắt",
+    "enable": "Bật",
+    "disable": "Tắt",
+    "restart": "Khởi động lại",
+    "not_found": "Không tìm thấy đài",
+    "role": "Vai trò"
+  },
+  "roles": {
+    "admin": "Quản trị viên",
+    "manager": "Quản lý",
+    "viewer": "Người xem"
+  },
+  "station": {
+    "now_playing": "Đang phát",
+    "nothing": "Không có gì đang phát sóng",
+    "playing": "Đang phát",
+    "paused": "Tạm dừng",
+    "stopped": "Đã dừng",
+    "dead_air": "Sóng im lặng",
+    "play": "Phát",
+    "pause": "Tạm dừng",
+    "stop": "Dừng",
+    "next": "Tiếp theo",
+    "playlist": "Playlist",
+    "empty": "Playlist trống",
+    "not_running": "Đài không chạy",
+    "users": "Người dùng",
+    "back": "Quay lại danh sách đài"
+  },
+  "users": {
+    "title": "Người dùng của đài",
+    "username": "Tên người dùng",
+    "role": "Vai trò",
+    "save": "Lưu",
+    "remove": "Xóa",
+    "none": "Chưa ai có vai trò trong đài này",
+    "forbidden": "Bạn không thể thay đổi người dùng của đài này",
+    "not_found": "Không có người dùng này, hoặc họ không có vai trò ở đây"
+  },
+  "account": {
+    "title": "Tài khoản của tôi",
+    "current": "Mật khẩu hiện tại",
+    "new": "Mật khẩu mới",
+    "repeat": "Nhập lại mật khẩu mới",
+    "change": "Đổi mật khẩu",
+    "mismatch": "Mật khẩu mới không khớp",
+    "changed": "Đã đổi mật khẩu. Hãy đăng nhập lại",
+    "wrong_current": "Mật khẩu hiện tại không đúng"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Ielādē…",
+    "error": "Kaut kas nogāja greizi",
+    "save": "Saglabāt",
+    "cancel": "Atcelt"
+  },
+  "nav": {
+    "stations": "Stacijas",
+    "account": "Mans konts",
+    "sign_out": "Izrakstīties",
+    "language": "Valoda"
+  },
+  "login": {
+    "title": "Pierakstīties",
+    "username": "Lietotājvārds",
+    "password": "Parole",
+    "submit": "Pierakstīties",
+    "code": "Kods",
+    "code_hint": "6 ciparu kods no jūsu autentifikatora lietotnes vai atkopšanas kods",
+    "verify": "Pārbaudīt",
+    "back": "Atpakaļ",
+    "wrong_password": "Nepareizs lietotājvārds vai parole",
+    "wrong_code": "Nepareizs kods",
+    "wait": "Pārāk daudz mēģinājumu. Mēģiniet vēlreiz pēc {{seconds}} s",
+    "busy": "Serveris ir aizņemts. Mēģiniet vēlreiz pēc brīža"
+  },
+  "stations": {
+    "title": "Stacijas",
+    "none": "Jums vēl nav staciju",
+    "running": "Darbojas",
+    "stopped": "Apturēta",
+    "disabled": "Atspējota",
+    "enable": "Iespējot",
+    "disable": "Atspējot",
+    "restart": "Restartēt",
+    "not_found": "Stacija nav atrasta",
+    "role": "Loma"
+  },
+  "roles": {
+    "admin": "Administrators",
+    "manager": "Pārvaldnieks",
+    "viewer": "Skatītājs"
+  },
+  "station": {
+    "now_playing": "Pašlaik skan",
+    "nothing": "Ēterā nekā nav",
+    "playing": "Atskaņo",
+    "paused": "Pauzēts",
+    "stopped": "Apturēts",
+    "dead_air": "Klusums ēterā",
+    "play": "Atskaņot",
+    "pause": "Pauze",
+    "stop": "Apturēt",
+    "next": "Nākamais",
+    "playlist": "Atskaņošanas saraksts",
+    "empty": "Saraksts ir tukšs",
+    "not_running": "Stacija nedarbojas",
+    "users": "Lietotāji",
+    "back": "Atpakaļ uz stacijām"
+  },
+  "users": {
+    "title": "Stacijas lietotāji",
+    "username": "Lietotājvārds",
+    "role": "Loma",
+    "save": "Saglabāt",
+    "remove": "Noņemt",
+    "none": "Šajā stacijā nevienam nav lomas",
+    "forbidden": "Jūs nevarat mainīt šīs stacijas lietotājus",
+    "not_found": "Šāda lietotāja nav, vai viņam šeit nav lomas"
+  },
+  "account": {
+    "title": "Mans konts",
+    "current": "Pašreizējā parole",
+    "new": "Jaunā parole",
+    "repeat": "Atkārtojiet jauno paroli",
+    "change": "Mainīt paroli",
+    "mismatch": "Jaunās paroles nesakrīt",
+    "changed": "Parole nomainīta. Pierakstieties vēlreiz",
+    "wrong_current": "Pašreizējā parole ir nepareiza"
+  }
+}

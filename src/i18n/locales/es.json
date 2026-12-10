@@ -217,13 +217,7 @@
     "clipHint": "La salida llegó al máximo (0 dBFS) en los últimos 2 segundos"
   },
   "language": {
-    "label": "Idioma",
-    "en": "Inglés",
-    "es": "Español",
-    "fr": "Francés",
-    "de": "Alemán",
-    "pt": "Portugués",
-    "ca": "Catalán"
+    "label": "Idioma"
   },
   "schedule": {
     "hourly": "Cada hora",
@@ -397,7 +391,20 @@
       "week": "Semana",
       "previousWeek": "Semana anterior",
       "nextWeek": "Semana siguiente",
-      "month": "Mes",
+      "month": {
+        "jan": "Ene",
+        "feb": "Feb",
+        "mar": "Mar",
+        "apr": "Abr",
+        "may": "May",
+        "jun": "Jun",
+        "jul": "Jul",
+        "aug": "Ago",
+        "sep": "Sep",
+        "oct": "Oct",
+        "nov": "Nov",
+        "dec": "Dic"
+      },
       "datedRules": "Reglas con fechas: {{names}}",
       "monthLegend": "Los días con borde tienen reglas con fechas. Pulsa un día para ver su semana.",
       "noRule": "—",
@@ -448,20 +455,7 @@
         "sat": "Sáb",
         "sun": "Dom"
       },
-      "month": {
-        "jan": "Ene",
-        "feb": "Feb",
-        "mar": "Mar",
-        "apr": "Abr",
-        "may": "May",
-        "jun": "Jun",
-        "jul": "Jul",
-        "aug": "Ago",
-        "sep": "Sep",
-        "oct": "Oct",
-        "nov": "Nov",
-        "dec": "Dic"
-      }
+      "monthLabel": "Mes"
     },
     "days": {
       "mon": "Lun",

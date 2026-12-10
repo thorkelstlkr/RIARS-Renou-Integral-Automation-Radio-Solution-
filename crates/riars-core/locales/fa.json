@@ -1,0 +1,21 @@
+{
+  "playback_started": "پخش آغاز شد",
+  "playback_paused": "پخش متوقف موقت شد",
+  "playback_stopped": "پخش متوقف شد",
+  "skipped_next": "به ترک بعدی رفت",
+  "volume_set": "صدا تنظیم شد روی",
+  "loaded_track": "ترک بارگذاری شد",
+  "scanned_folder": "پوشه پویش شد",
+  "tracks_added": "ترک جدید اضافه شد",
+  "unknown_tool": "ابزار ناشناخته",
+  "missing_level": "پارامتر 'level' وارد نشده است",
+  "missing_path": "پارامتر 'path' وارد نشده است",
+  "missing_query": "پارامتر 'query' وارد نشده است",
+  "server_starting": "سرور RIARS در حال راه‌اندازی",
+  "auto_scanned": "پویش خودکار",
+  "scan_failed": "پویش ناموفق بود",
+  "mcp_started": "سرور MCP آغاز به کار کرد (انتقال stdio)",
+  "api_listening": "سرور API ‏RIARS در حال شنود روی",
+  "engine_init_failed": "راه‌اندازی موتور صوتی ناموفق بود",
+  "library_init_failed": "راه‌اندازی کتابخانهٔ رسانه ناموفق بود"
+}

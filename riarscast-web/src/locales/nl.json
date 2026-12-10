@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Laden…",
+    "error": "Er is iets misgegaan",
+    "save": "Opslaan",
+    "cancel": "Annuleren"
+  },
+  "nav": {
+    "stations": "Zenders",
+    "account": "Mijn account",
+    "sign_out": "Afmelden",
+    "language": "Taal"
+  },
+  "login": {
+    "title": "Aanmelden",
+    "username": "Gebruikersnaam",
+    "password": "Wachtwoord",
+    "submit": "Aanmelden",
+    "code": "Code",
+    "code_hint": "De 6-cijferige code uit uw authenticator-app, of een herstelcode",
+    "verify": "Verifiëren",
+    "back": "Terug",
+    "wrong_password": "Onjuiste gebruikersnaam of wachtwoord",
+    "wrong_code": "Onjuiste code",
+    "wait": "Te veel pogingen. Probeer het over {{seconds}} s opnieuw",
+    "busy": "De server is bezet. Probeer het zo meteen opnieuw"
+  },
+  "stations": {
+    "title": "Zenders",
+    "none": "U hebt nog geen zenders",
+    "running": "Actief",
+    "stopped": "Gestopt",
+    "disabled": "Uitgeschakeld",
+    "enable": "Inschakelen",
+    "disable": "Uitschakelen",
+    "restart": "Herstarten",
+    "not_found": "Zender niet gevonden",
+    "role": "Rol"
+  },
+  "roles": {
+    "admin": "Beheerder",
+    "manager": "Manager",
+    "viewer": "Kijker"
+  },
+  "station": {
+    "now_playing": "Nu te horen",
+    "nothing": "Niets in de uitzending",
+    "playing": "Speelt af",
+    "paused": "Gepauzeerd",
+    "stopped": "Gestopt",
+    "dead_air": "Stilte in de uitzending",
+    "play": "Afspelen",
+    "pause": "Pauze",
+    "stop": "Stop",
+    "next": "Volgende",
+    "playlist": "Afspeellijst",
+    "empty": "De afspeellijst is leeg",
+    "not_running": "De zender is niet actief",
+    "users": "Gebruikers",
+    "back": "Terug naar de zenders"
+  },
+  "users": {
+    "title": "Gebruikers van de zender",
+    "username": "Gebruikersnaam",
+    "role": "Rol",
+    "save": "Opslaan",
+    "remove": "Verwijderen",
+    "none": "Niemand heeft een rol bij deze zender",
+    "forbidden": "U kunt de gebruikers van deze zender niet wijzigen",
+    "not_found": "Deze gebruiker bestaat niet of heeft hier geen rol"
+  },
+  "account": {
+    "title": "Mijn account",
+    "current": "Huidig wachtwoord",
+    "new": "Nieuw wachtwoord",
+    "repeat": "Herhaal het nieuwe wachtwoord",
+    "change": "Wachtwoord wijzigen",
+    "mismatch": "De nieuwe wachtwoorden komen niet overeen",
+    "changed": "Wachtwoord gewijzigd. Meld u opnieuw aan",
+    "wrong_current": "Het huidige wachtwoord is onjuist"
+  }
+}

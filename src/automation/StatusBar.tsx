@@ -10,7 +10,7 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "center", gap: 0, background: "var(--bg-secondary)",
     borderTop: "1px solid var(--border)", fontSize: 12, color: "var(--text-secondary)", minHeight: 26,
   },
-  cell: { display: "flex", alignItems: "center", gap: 6, padding: "0 12px", borderRight: "1px solid var(--border)", height: 26 },
+  cell: { display: "flex", alignItems: "center", gap: 6, padding: "0 12px", borderInlineEnd: "1px solid var(--border)", height: 26 },
   dot: { width: 8, height: 8, borderRadius: "50%", display: "inline-block" },
   grow: { flex: 1 },
 };
@@ -62,7 +62,7 @@ export default function StatusBar() {
       <Cell ok={auto} label={auto ? t("automation.status.autoOn") : t("automation.status.autoOff")} />
       <Cell ok={events > 0} label={t("automation.status.events", { count: events })} />
       <span style={S.grow} />
-      <span style={{ ...S.cell, borderRight: "none", color: "var(--text-primary)" }}>{t("app.version")}</span>
+      <span style={{ ...S.cell, borderInlineEnd: "none", color: "var(--text-primary)" }}>{t("app.version")}</span>
     </footer>
   );
 }

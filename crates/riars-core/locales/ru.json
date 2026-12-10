@@ -1,0 +1,21 @@
+{
+  "playback_started": "Воспроизведение начато",
+  "playback_paused": "Воспроизведение приостановлено",
+  "playback_stopped": "Воспроизведение остановлено",
+  "skipped_next": "Переход к следующему треку",
+  "volume_set": "Громкость установлена на",
+  "loaded_track": "Загружен трек",
+  "scanned_folder": "Просканирована папка",
+  "tracks_added": "новых треков добавлено",
+  "unknown_tool": "Неизвестный инструмент",
+  "missing_level": "Отсутствует параметр 'level'",
+  "missing_path": "Отсутствует параметр 'path'",
+  "missing_query": "Отсутствует параметр 'query'",
+  "server_starting": "Запуск сервера RIARS",
+  "auto_scanned": "Автоматически просканировано",
+  "scan_failed": "Не удалось просканировать",
+  "mcp_started": "Сервер MCP запущен (транспорт stdio)",
+  "api_listening": "Сервер API RIARS слушает на",
+  "engine_init_failed": "Не удалось инициализировать звуковой движок",
+  "library_init_failed": "Не удалось инициализировать медиатеку"
+}

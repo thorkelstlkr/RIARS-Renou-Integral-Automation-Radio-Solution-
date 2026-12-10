@@ -125,7 +125,7 @@ enum StationCommand {
         slug: String,
         #[arg(long)]
         name: String,
-        /// Language of the station's messages: en, es, fr, de, pt or ca
+        /// Language of the station's messages: a code such as en, es, pt-BR or zh-CN
         #[arg(long, default_value = "en")]
         lang: String,
         /// Refuse to add more than this many stations

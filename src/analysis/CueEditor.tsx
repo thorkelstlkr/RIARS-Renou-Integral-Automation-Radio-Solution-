@@ -48,7 +48,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   subtitle: {
     fontSize: 11, fontWeight: 600,
-    color: "var(--text-muted)", marginRight: 4,
+    color: "var(--text-muted)", marginInlineEnd: 4,
   },
   btn: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)" },
   btnPrimary: { padding: "4px 12px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--primary)", color: "var(--on-primary)" },

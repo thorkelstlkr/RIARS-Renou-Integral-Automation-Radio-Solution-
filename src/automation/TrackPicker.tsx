@@ -42,7 +42,7 @@ const S: Record<string, React.CSSProperties> = {
     whiteSpace: "nowrap" as const,
   },
   dur: {
-    width: 52, textAlign: "right" as const, fontFamily: "var(--font-mono)",
+    width: 52, textAlign: "end" as const, fontFamily: "var(--font-mono)",
     fontSize: 11, color: "var(--text-secondary)",
   },
   foot: {

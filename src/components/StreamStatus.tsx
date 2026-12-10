@@ -44,7 +44,7 @@ const DEFAULTS: IcecastConfig = {
 const STORAGE_KEY = "riars.stream.config";
 
 const S: Record<string, React.CSSProperties> = {
-  anchor: { position: "relative", marginLeft: "auto" },
+  anchor: { position: "relative", marginInlineStart: "auto" },
   badge: {
     display: "flex", alignItems: "center", gap: 6, padding: "6px 12px",
     borderRadius: "var(--radius)", background: "var(--bg-input)", cursor: "pointer",
@@ -52,7 +52,7 @@ const S: Record<string, React.CSSProperties> = {
   dot: { width: 8, height: 8, borderRadius: "50%" },
   label: { fontSize: 11, fontWeight: 600 },
   panel: {
-    position: "absolute", right: 0, top: "calc(100% + 6px)", zIndex: 10, width: 320,
+    position: "absolute", insetInlineEnd: 0, top: "calc(100% + 6px)", zIndex: 10, width: 320,
     padding: 12, background: "var(--bg-secondary)", border: "1px solid var(--border)",
     borderRadius: "var(--radius)", display: "flex", flexDirection: "column", gap: 8,
     boxShadow: "0 8px 24px rgba(0,0,0,0.4)",

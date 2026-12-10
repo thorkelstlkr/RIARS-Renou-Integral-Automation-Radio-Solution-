@@ -2,7 +2,12 @@
 //! that `riars-server` runs on.
 
 /// Languages riars-server accepts for `--lang`.
-pub const LANGUAGES: &[&str] = &["en", "es", "fr", "de", "pt", "ca"];
+/// The same list as `riars_core::SUPPORTED_LANGUAGES` (riarscast does not link riars-core).
+pub const LANGUAGES: &[&str] = &[
+    "id", "ms", "bg", "ca", "cs", "da", "de", "el", "en", "es", "fr", "hr", "it", "lv", "lt", "hu", "nl", "nb", "pl",
+    "pt", "pt-BR", "ru", "ro", "sk", "sl", "sr", "fi", "sv", "vi", "tr", "uk", "zh-CN", "zh-TW", "ja", "ko", "th", "he",
+    "ar", "fa",
+];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewStation {
@@ -147,7 +152,7 @@ mod tests {
         for lang in LANGUAGES {
             assert!(validate_lang(lang).is_ok(), "{lang}");
         }
-        for lang in ["", "EN", "it", "english", "xx"] {
+        for lang in ["", "EN", "pt-br", "english", "xx"] {
             assert!(validate_lang(lang).is_err(), "{lang}");
         }
     }
@@ -167,7 +172,7 @@ mod tests {
         let bad_name = NewStation { name: "  ".to_string(), ..ok.clone() };
         assert!(bad_name.validate().is_err());
 
-        let bad_lang = NewStation { lang: "it".to_string(), ..ok };
+        let bad_lang = NewStation { lang: "xx".to_string(), ..ok };
         assert!(bad_lang.validate().is_err());
     }
 

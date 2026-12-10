@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Läser in…",
+    "error": "Något gick fel",
+    "save": "Spara",
+    "cancel": "Avbryt"
+  },
+  "nav": {
+    "stations": "Stationer",
+    "account": "Mitt konto",
+    "sign_out": "Logga ut",
+    "language": "Språk"
+  },
+  "login": {
+    "title": "Logga in",
+    "username": "Användarnamn",
+    "password": "Lösenord",
+    "submit": "Logga in",
+    "code": "Kod",
+    "code_hint": "Den sexsiffriga koden från din autentiseringsapp, eller en återställningskod",
+    "verify": "Verifiera",
+    "back": "Tillbaka",
+    "wrong_password": "Fel användarnamn eller lösenord",
+    "wrong_code": "Fel kod",
+    "wait": "För många försök. Försök igen om {{seconds}} s",
+    "busy": "Servern är upptagen. Försök igen om en stund"
+  },
+  "stations": {
+    "title": "Stationer",
+    "none": "Du har inga stationer ännu",
+    "running": "Igång",
+    "stopped": "Stoppad",
+    "disabled": "Inaktiverad",
+    "enable": "Aktivera",
+    "disable": "Inaktivera",
+    "restart": "Starta om",
+    "not_found": "Stationen hittades inte",
+    "role": "Roll"
+  },
+  "roles": {
+    "admin": "Administratör",
+    "manager": "Ansvarig",
+    "viewer": "Läsare"
+  },
+  "station": {
+    "now_playing": "Spelas nu",
+    "nothing": "Inget i sändning",
+    "playing": "Spelar",
+    "paused": "Pausad",
+    "stopped": "Stoppad",
+    "dead_air": "Tystnad i sändningen",
+    "play": "Spela",
+    "pause": "Paus",
+    "stop": "Stopp",
+    "next": "Nästa",
+    "playlist": "Spellista",
+    "empty": "Spellistan är tom",
+    "not_running": "Stationen är inte igång",
+    "users": "Användare",
+    "back": "Tillbaka till stationerna"
+  },
+  "users": {
+    "title": "Stationens användare",
+    "username": "Användarnamn",
+    "role": "Roll",
+    "save": "Spara",
+    "remove": "Ta bort",
+    "none": "Ingen har en roll på den här stationen",
+    "forbidden": "Du kan inte ändra den här stationens användare",
+    "not_found": "Användaren finns inte eller har ingen roll här"
+  },
+  "account": {
+    "title": "Mitt konto",
+    "current": "Nuvarande lösenord",
+    "new": "Nytt lösenord",
+    "repeat": "Upprepa det nya lösenordet",
+    "change": "Byt lösenord",
+    "mismatch": "De nya lösenorden stämmer inte överens",
+    "changed": "Lösenordet har bytts. Logga in igen",
+    "wrong_current": "Det nuvarande lösenordet är fel"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "載入中…",
+    "error": "發生錯誤",
+    "save": "儲存",
+    "cancel": "取消"
+  },
+  "nav": {
+    "stations": "電台",
+    "account": "我的帳號",
+    "sign_out": "登出",
+    "language": "語言"
+  },
+  "login": {
+    "title": "登入",
+    "username": "使用者名稱",
+    "password": "密碼",
+    "submit": "登入",
+    "code": "驗證碼",
+    "code_hint": "驗證器應用程式中的 6 位數驗證碼，或一組復原碼",
+    "verify": "驗證",
+    "back": "返回",
+    "wrong_password": "使用者名稱或密碼錯誤",
+    "wrong_code": "驗證碼錯誤",
+    "wait": "嘗試次數過多。請於 {{seconds}} 秒後再試",
+    "busy": "伺服器忙碌中。請稍後再試"
+  },
+  "stations": {
+    "title": "電台",
+    "none": "您還沒有電台",
+    "running": "執行中",
+    "stopped": "已停止",
+    "disabled": "已停用",
+    "enable": "啟用",
+    "disable": "停用",
+    "restart": "重新啟動",
+    "not_found": "找不到電台",
+    "role": "角色"
+  },
+  "roles": {
+    "admin": "管理員",
+    "manager": "經理",
+    "viewer": "檢視者"
+  },
+  "station": {
+    "now_playing": "正在播放",
+    "nothing": "目前沒有播出內容",
+    "playing": "播放中",
+    "paused": "已暫停",
+    "stopped": "已停止",
+    "dead_air": "播出靜音",
+    "play": "播放",
+    "pause": "暫停",
+    "stop": "停止",
+    "next": "下一首",
+    "playlist": "播放清單",
+    "empty": "播放清單是空的",
+    "not_running": "電台未執行",
+    "users": "使用者",
+    "back": "返回電台列表"
+  },
+  "users": {
+    "title": "電台使用者",
+    "username": "使用者名稱",
+    "role": "角色",
+    "save": "儲存",
+    "remove": "移除",
+    "none": "沒有人在此電台擁有角色",
+    "forbidden": "您無法變更此電台的使用者",
+    "not_found": "沒有此使用者，或其在此沒有角色"
+  },
+  "account": {
+    "title": "我的帳號",
+    "current": "目前密碼",
+    "new": "新密碼",
+    "repeat": "再次輸入新密碼",
+    "change": "變更密碼",
+    "mismatch": "兩次輸入的新密碼不一致",
+    "changed": "密碼已變更。請重新登入",
+    "wrong_current": "目前密碼不正確"
+  }
+}

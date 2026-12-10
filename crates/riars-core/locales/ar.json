@@ -1,0 +1,21 @@
+{
+  "playback_started": "بدأ التشغيل",
+  "playback_paused": "تم إيقاف التشغيل مؤقتًا",
+  "playback_stopped": "توقف التشغيل",
+  "skipped_next": "تم الانتقال إلى المقطع التالي",
+  "volume_set": "تم ضبط مستوى الصوت على",
+  "loaded_track": "تم تحميل المقطع",
+  "scanned_folder": "تم فحص المجلد",
+  "tracks_added": "مقاطع جديدة أُضيفت",
+  "unknown_tool": "أداة غير معروفة",
+  "missing_level": "المعامل 'level' مفقود",
+  "missing_path": "المعامل 'path' مفقود",
+  "missing_query": "المعامل 'query' مفقود",
+  "server_starting": "جارٍ تشغيل خادم RIARS",
+  "auto_scanned": "فُحص تلقائيًا",
+  "scan_failed": "فشل الفحص",
+  "mcp_started": "بدأ خادم MCP (نقل stdio)",
+  "api_listening": "خادم API الخاص بـ RIARS يستمع على",
+  "engine_init_failed": "فشلت تهيئة محرك الصوت",
+  "library_init_failed": "فشلت تهيئة مكتبة الوسائط"
+}

@@ -217,13 +217,7 @@
     "clipHint": "The output reached full scale (0 dBFS) in the last 2 seconds"
   },
   "language": {
-    "label": "Language",
-    "en": "English",
-    "es": "Spanish",
-    "fr": "French",
-    "de": "German",
-    "pt": "Portuguese",
-    "ca": "Catalan"
+    "label": "Language"
   },
   "schedule": {
     "hourly": "Every hour",
@@ -397,7 +391,20 @@
       "week": "Week",
       "previousWeek": "Previous week",
       "nextWeek": "Next week",
-      "month": "Month",
+      "month": {
+        "jan": "Jan",
+        "feb": "Feb",
+        "mar": "Mar",
+        "apr": "Apr",
+        "may": "May",
+        "jun": "Jun",
+        "jul": "Jul",
+        "aug": "Aug",
+        "sep": "Sep",
+        "oct": "Oct",
+        "nov": "Nov",
+        "dec": "Dec"
+      },
       "datedRules": "Rules with dates: {{names}}",
       "monthLegend": "Outlined days have rules with dates. Click a day to see its week.",
       "noRule": "—",
@@ -448,20 +455,7 @@
         "sat": "Sat",
         "sun": "Sun"
       },
-      "month": {
-        "jan": "Jan",
-        "feb": "Feb",
-        "mar": "Mar",
-        "apr": "Apr",
-        "may": "May",
-        "jun": "Jun",
-        "jul": "Jul",
-        "aug": "Aug",
-        "sep": "Sep",
-        "oct": "Oct",
-        "nov": "Nov",
-        "dec": "Dec"
-      }
+      "monthLabel": "Month"
     },
     "days": {
       "mon": "Mon",

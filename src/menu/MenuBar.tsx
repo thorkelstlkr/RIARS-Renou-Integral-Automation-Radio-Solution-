@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IconCheck, IconSubmenu } from "../components/icons";
 
 export interface MenuItem {
@@ -30,8 +30,8 @@ const S: Record<string, React.CSSProperties> = {
     border: "1px solid var(--border)", borderRadius: 6, boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
   },
   item: {
-    display: "flex", alignItems: "center", width: "100%", padding: "5px 12px 5px 8px", gap: 8,
-    textAlign: "left", fontSize: 13, color: "var(--text-primary)",
+    display: "flex", alignItems: "center", width: "100%", paddingBlock: 5, paddingInlineStart: 8, paddingInlineEnd: 12, gap: 8,
+    textAlign: "start", fontSize: 13, color: "var(--text-primary)",
   },
   itemActive: { background: "var(--selected)", color: "var(--text-primary)" },
   check: { width: 16, textAlign: "center", fontSize: 12 },
@@ -48,8 +48,19 @@ function List({ items, active, onActive, onRun, sub, left }: {
   items: MenuEntry[]; active: number; onActive: (i: number) => void; onRun: (item: MenuItem) => void;
   sub: number | null; left: number;
 }) {
+  // A list taller than the window (the 39 languages) scrolls. Only then: a scrolling
+  // list would clip the submenus that open beside it.
+  const ref = useRef<HTMLDivElement>(null);
+  const [maxHeight, setMaxHeight] = useState<number>();
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const room = Math.max(120, window.innerHeight - el.getBoundingClientRect().top - 8);
+    if (el.scrollHeight > room) setMaxHeight(room);
+  }, []);
+  const scroll: React.CSSProperties = maxHeight ? { maxHeight, overflowY: "auto" } : {};
   return (
-    <div role="menu" style={{ ...S.list, left }}>
+    <div ref={ref} role="menu" style={{ ...S.list, insetInlineStart: left, ...scroll }}>
       {items.map((entry, i) => entry === "separator" ? (
         <div key={i} style={S.sep} role="separator" />
       ) : (
@@ -65,7 +76,7 @@ function List({ items, active, onActive, onRun, sub, left }: {
             {entry.submenu && <span style={{ ...S.shortcut, display: "inline-flex" }}><IconSubmenu /></span>}
           </button>
           {entry.submenu && sub === i && (
-            <div style={{ position: "absolute", top: -31, left: 0 }}>
+            <div style={{ position: "absolute", top: -31, insetInlineStart: 0 }}>
               <List items={entry.submenu} active={-1} onActive={() => {}} onRun={onRun} sub={null} left={246} />
             </div>
           )}

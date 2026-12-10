@@ -56,6 +56,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx tsc --noEmit
+      # Translations: keys, plural forms and {{placeholders}} against English.
+      - run: node scripts/check-locales.mjs
       # The online manual (website/manual/, website/en/manual/) is generated from src/help/.
       - run: node scripts/build-manual.mjs --check
       # The RIARSCast panel: riarscast serves exactly these three files.

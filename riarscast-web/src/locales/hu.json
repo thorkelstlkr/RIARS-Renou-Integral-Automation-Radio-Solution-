@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Betöltés…",
+    "error": "Hiba történt",
+    "save": "Mentés",
+    "cancel": "Mégse"
+  },
+  "nav": {
+    "stations": "Állomások",
+    "account": "Fiókom",
+    "sign_out": "Kijelentkezés",
+    "language": "Nyelv"
+  },
+  "login": {
+    "title": "Bejelentkezés",
+    "username": "Felhasználónév",
+    "password": "Jelszó",
+    "submit": "Bejelentkezés",
+    "code": "Kód",
+    "code_hint": "A hitelesítő alkalmazás 6 számjegyű kódja vagy egy helyreállítási kód",
+    "verify": "Ellenőrzés",
+    "back": "Vissza",
+    "wrong_password": "Hibás felhasználónév vagy jelszó",
+    "wrong_code": "Hibás kód",
+    "wait": "Túl sok próbálkozás. Próbálja újra {{seconds}} s múlva",
+    "busy": "A szerver foglalt. Próbálja újra egy pillanat múlva"
+  },
+  "stations": {
+    "title": "Állomások",
+    "none": "Még nincs állomása",
+    "running": "Fut",
+    "stopped": "Leállítva",
+    "disabled": "Letiltva",
+    "enable": "Engedélyezés",
+    "disable": "Letiltás",
+    "restart": "Újraindítás",
+    "not_found": "Az állomás nem található",
+    "role": "Szerepkör"
+  },
+  "roles": {
+    "admin": "Rendszergazda",
+    "manager": "Kezelő",
+    "viewer": "Megtekintő"
+  },
+  "station": {
+    "now_playing": "Most szól",
+    "nothing": "Semmi sincs adásban",
+    "playing": "Lejátszás",
+    "paused": "Szüneteltetve",
+    "stopped": "Leállítva",
+    "dead_air": "Csend az adásban",
+    "play": "Lejátszás",
+    "pause": "Szünet",
+    "stop": "Leállítás",
+    "next": "Következő",
+    "playlist": "Lejátszási lista",
+    "empty": "A lejátszási lista üres",
+    "not_running": "Az állomás nem fut",
+    "users": "Felhasználók",
+    "back": "Vissza az állomásokhoz"
+  },
+  "users": {
+    "title": "Az állomás felhasználói",
+    "username": "Felhasználónév",
+    "role": "Szerepkör",
+    "save": "Mentés",
+    "remove": "Eltávolítás",
+    "none": "Senkinek nincs szerepköre ezen az állomáson",
+    "forbidden": "Nem módosíthatja ennek az állomásnak a felhasználóit",
+    "not_found": "Nincs ilyen felhasználó, vagy nincs itt szerepköre"
+  },
+  "account": {
+    "title": "Fiókom",
+    "current": "Jelenlegi jelszó",
+    "new": "Új jelszó",
+    "repeat": "Az új jelszó ismét",
+    "change": "Jelszó módosítása",
+    "mismatch": "Az új jelszavak nem egyeznek",
+    "changed": "Jelszó módosítva. Jelentkezzen be újra",
+    "wrong_current": "A jelenlegi jelszó hibás"
+  }
+}

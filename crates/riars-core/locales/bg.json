@@ -1,0 +1,21 @@
+{
+  "playback_started": "Възпроизвеждането започна",
+  "playback_paused": "Възпроизвеждането е на пауза",
+  "playback_stopped": "Възпроизвеждането спря",
+  "skipped_next": "Премина към следващата песен",
+  "volume_set": "Силата на звука е зададена на",
+  "loaded_track": "Заредена песен",
+  "scanned_folder": "Сканирана папка",
+  "tracks_added": "нови песни са добавени",
+  "unknown_tool": "Непознат инструмент",
+  "missing_level": "Липсва параметър 'level'",
+  "missing_path": "Липсва параметър 'path'",
+  "missing_query": "Липсва параметър 'query'",
+  "server_starting": "Сървърът RIARS стартира",
+  "auto_scanned": "Автоматично сканирано",
+  "scan_failed": "Сканирането не успя",
+  "mcp_started": "MCP сървърът стартира (stdio)",
+  "api_listening": "API сървърът RIARS слуша на",
+  "engine_init_failed": "Аудио двигателят не може да стартира",
+  "library_init_failed": "Медийната библиотека не може да се отвори"
+}

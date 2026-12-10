@@ -53,30 +53,30 @@ const S: Record<string, React.CSSProperties> = {
     borderBottom: "1px solid rgba(255,255,255,0.03)",
   },
   active: {
-    background: "var(--bg-panel)", borderLeft: "3px solid var(--accent)",
+    background: "var(--bg-panel)", borderInlineStart: "3px solid var(--accent)",
   },
   num: { width: 36, color: "var(--text-muted)", fontFamily: "var(--font-mono)", fontSize: 12 },
   start: { width: 64, color: "var(--text-secondary)", fontFamily: "var(--font-mono)", fontSize: 12 },
-  kind: { width: 8, height: 8, borderRadius: "50%", display: "inline-block", marginRight: 8, flexShrink: 0 },
+  kind: { width: 8, height: 8, borderRadius: "50%", display: "inline-block", marginInlineEnd: 8, flexShrink: 0 },
   tit: { flex: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
   art: { flex: 1, color: "var(--text-secondary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
-  alb: { flex: 1, paddingLeft: 8, color: "var(--text-secondary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
-  year: { width: 44, textAlign: "right" as const, fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-secondary)" },
-  gen: { flex: 0.6, minWidth: 0, paddingLeft: 12, color: "var(--text-secondary)", fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
+  alb: { flex: 1, paddingInlineStart: 8, color: "var(--text-secondary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
+  year: { width: 44, textAlign: "end" as const, fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-secondary)" },
+  gen: { flex: 0.6, minWidth: 0, paddingInlineStart: 12, color: "var(--text-secondary)", fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
   room: {
-    width: 48, textAlign: "right" as const, fontFamily: "var(--font-mono)", fontSize: 11,
+    width: 48, textAlign: "end" as const, fontFamily: "var(--font-mono)", fontSize: 11,
     color: "var(--text-secondary)",
   },
   lufs: {
-    width: 46, textAlign: "right" as const, fontFamily: "var(--font-mono)", fontSize: 11,
+    width: 46, textAlign: "end" as const, fontFamily: "var(--font-mono)", fontSize: 11,
     color: "var(--text-muted)",
   },
   badge: {
-    marginLeft: 6, padding: "0 4px", borderRadius: 4, border: "1px solid var(--yellow)",
+    marginInlineStart: 6, padding: "0 4px", borderRadius: 4, border: "1px solid var(--yellow)",
     color: "var(--yellow)", fontSize: 11, lineHeight: "15px", whiteSpace: "nowrap" as const, flexShrink: 0,
   },
-  dur: { width: 70, textAlign: "right" as const, fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-secondary)" },
-  act: { width: 88, paddingLeft: 8, display: "flex", justifyContent: "flex-end", gap: 2, flexShrink: 0 },
+  dur: { width: 70, textAlign: "end" as const, fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-secondary)" },
+  act: { width: 88, paddingInlineStart: 8, display: "flex", justifyContent: "flex-end", gap: 2, flexShrink: 0 },
   icon: { width: 22, height: 20, display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: 4, background: "transparent", color: "var(--text-muted)" },
   menu: {
     display: "flex", alignItems: "center", gap: 8, padding: "8px 16px",
@@ -638,7 +638,7 @@ export default function PlaylistPanel() {
           {saved.length === 0 && <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("playlist.noSaved")}</div>}
           {saved.map((p) => (
             <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <button style={{ ...S.btn, flex: 1, textAlign: "left" }} onClick={() => loadPlaylist(p.id)}>{p.name}</button>
+              <button style={{ ...S.btn, flex: 1, textAlign: "start" }} onClick={() => loadPlaylist(p.id)}>{p.name}</button>
               <span style={{ fontSize: 12, color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>
                 {t("playlist.itemCount", { count: p.items })} · {fmt(p.duration_ms)}
               </span>
@@ -698,7 +698,7 @@ export default function PlaylistPanel() {
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{item.title}</span>
                 {item.overlay && side && (
                   <span style={S.badge} title={item.overlay.item.title}>
-                    <IconMic style={{ verticalAlign: -2, marginRight: 3 }} />{side === "intro" ? t("playlist.overlayIntro") : t("playlist.overlayOutro")}
+                    <IconMic style={{ verticalAlign: -2, marginInlineEnd: 3 }} />{side === "intro" ? t("playlist.overlayIntro") : t("playlist.overlayOutro")}
                   </span>
                 )}
                 {item.stop_after && (
@@ -731,7 +731,7 @@ export default function PlaylistPanel() {
         <span>{t("playlist.itemCount", { count: items.length })} · {fmt(total)}</span>
         {drop.notice && (
           <span data-testid="playlist-drop-notice"
-            style={{ marginLeft: "auto", color: drop.notice.error ? "var(--red)" : "var(--text-secondary)" }}>
+            style={{ marginInlineStart: "auto", color: drop.notice.error ? "var(--red)" : "var(--text-secondary)" }}>
             {drop.notice.text}
           </span>
         )}

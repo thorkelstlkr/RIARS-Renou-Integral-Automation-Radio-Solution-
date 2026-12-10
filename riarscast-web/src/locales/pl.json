@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Wczytywanie…",
+    "error": "Coś poszło nie tak",
+    "save": "Zapisz",
+    "cancel": "Anuluj"
+  },
+  "nav": {
+    "stations": "Stacje",
+    "account": "Moje konto",
+    "sign_out": "Wyloguj",
+    "language": "Język"
+  },
+  "login": {
+    "title": "Logowanie",
+    "username": "Nazwa użytkownika",
+    "password": "Hasło",
+    "submit": "Zaloguj",
+    "code": "Kod",
+    "code_hint": "6-cyfrowy kod z aplikacji uwierzytelniającej lub kod odzyskiwania",
+    "verify": "Zweryfikuj",
+    "back": "Wstecz",
+    "wrong_password": "Nieprawidłowa nazwa użytkownika lub hasło",
+    "wrong_code": "Nieprawidłowy kod",
+    "wait": "Zbyt wiele prób. Spróbuj ponownie za {{seconds}} s",
+    "busy": "Serwer jest zajęty. Spróbuj ponownie za chwilę"
+  },
+  "stations": {
+    "title": "Stacje",
+    "none": "Nie masz jeszcze żadnych stacji",
+    "running": "Działa",
+    "stopped": "Zatrzymana",
+    "disabled": "Wyłączona",
+    "enable": "Włącz",
+    "disable": "Wyłącz",
+    "restart": "Uruchom ponownie",
+    "not_found": "Nie znaleziono stacji",
+    "role": "Rola"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "manager": "Menedżer",
+    "viewer": "Obserwator"
+  },
+  "station": {
+    "now_playing": "Teraz gra",
+    "nothing": "Nic nie jest na antenie",
+    "playing": "Odtwarzanie",
+    "paused": "Wstrzymano",
+    "stopped": "Zatrzymano",
+    "dead_air": "Cisza na antenie",
+    "play": "Odtwórz",
+    "pause": "Wstrzymaj",
+    "stop": "Zatrzymaj",
+    "next": "Następny",
+    "playlist": "Playlista",
+    "empty": "Playlista jest pusta",
+    "not_running": "Stacja nie działa",
+    "users": "Użytkownicy",
+    "back": "Powrót do stacji"
+  },
+  "users": {
+    "title": "Użytkownicy stacji",
+    "username": "Nazwa użytkownika",
+    "role": "Rola",
+    "save": "Zapisz",
+    "remove": "Usuń",
+    "none": "Nikt nie ma roli w tej stacji",
+    "forbidden": "Nie możesz zmieniać użytkowników tej stacji",
+    "not_found": "Nie ma takiego użytkownika lub nie ma on tu roli"
+  },
+  "account": {
+    "title": "Moje konto",
+    "current": "Obecne hasło",
+    "new": "Nowe hasło",
+    "repeat": "Powtórz nowe hasło",
+    "change": "Zmień hasło",
+    "mismatch": "Nowe hasła nie są zgodne",
+    "changed": "Hasło zmienione. Zaloguj się ponownie",
+    "wrong_current": "Obecne hasło jest nieprawidłowe"
+  }
+}

@@ -18,9 +18,9 @@ const S: Record<string, React.CSSProperties> = {
   state: { display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 600, marginBottom: 10 },
   dot: { width: 8, height: 8, borderRadius: "50%", display: "inline-block" },
   track: { fontSize: 14, fontWeight: 500, marginBottom: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
-  bar: { height: 6, background: "var(--border-strong)", borderRadius: 3, overflow: "hidden", marginBottom: 6, cursor: "pointer" },
+  bar: { direction: "ltr", height: 6, background: "var(--border-strong)", borderRadius: 3, overflow: "hidden", marginBottom: 6, cursor: "pointer" },
   fill: { height: "100%", background: "var(--accent)" },
-  times: { display: "flex", justifyContent: "space-between", fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-secondary)" },
+  times: { direction: "ltr", display: "flex", justifyContent: "space-between", fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-secondary)" },
 };
 
 export default function NowPlaying() {
@@ -52,7 +52,7 @@ export default function NowPlaying() {
         {label}
         {es.dead_air && (
           <span data-testid="dead-air" title={t("nowPlaying.deadAirHint", { count: es.dead_air_count ?? 0 })}
-            style={{ marginLeft: 8, padding: "1px 6px", borderRadius: 4, background: "var(--red)", color: "#fff" }}>
+            style={{ marginInlineStart: 8, padding: "1px 6px", borderRadius: 4, background: "var(--red)", color: "#fff" }}>
             {t("nowPlaying.deadAir")}
           </span>
         )}

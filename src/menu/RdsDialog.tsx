@@ -82,7 +82,7 @@ const S: Record<string, React.CSSProperties> = {
     borderRadius: "var(--radius)", marginBottom: 6, whiteSpace: "pre" as const, overflow: "hidden",
   },
   output: { border: "1px solid var(--border)", borderRadius: "var(--radius)", padding: 10, marginBottom: 8 },
-  dot: { width: 8, height: 8, borderRadius: "50%", display: "inline-block", marginRight: 6 },
+  dot: { width: 8, height: 8, borderRadius: "50%", display: "inline-block", marginInlineEnd: 6 },
   error: { color: "var(--red)", fontSize: 12, marginTop: 4, wordBreak: "break-word" as const },
   actions: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 8 },
   btn: { padding: "6px 14px", borderRadius: "var(--radius)", background: "var(--bg-panel)", fontSize: 13 },

@@ -217,13 +217,7 @@
     "clipHint": "La sortie a atteint le maximum (0 dBFS) ces 2 dernières secondes"
   },
   "language": {
-    "label": "Langue",
-    "en": "Anglais",
-    "es": "Espagnol",
-    "fr": "Français",
-    "de": "Allemand",
-    "pt": "Portugais",
-    "ca": "Catalan"
+    "label": "Langue"
   },
   "schedule": {
     "hourly": "Toutes les heures",
@@ -397,7 +391,20 @@
       "week": "Semaine",
       "previousWeek": "Semaine précédente",
       "nextWeek": "Semaine suivante",
-      "month": "Mois",
+      "month": {
+        "jan": "Janv",
+        "feb": "Févr",
+        "mar": "Mars",
+        "apr": "Avr",
+        "may": "Mai",
+        "jun": "Juin",
+        "jul": "Juil",
+        "aug": "Août",
+        "sep": "Sept",
+        "oct": "Oct",
+        "nov": "Nov",
+        "dec": "Déc"
+      },
       "datedRules": "Règles avec dates : {{names}}",
       "monthLegend": "Les jours encadrés ont des règles avec dates. Cliquez sur un jour pour voir sa semaine.",
       "noRule": "—",
@@ -448,20 +455,7 @@
         "sat": "Sam",
         "sun": "Dim"
       },
-      "month": {
-        "jan": "Janv",
-        "feb": "Févr",
-        "mar": "Mars",
-        "apr": "Avr",
-        "may": "Mai",
-        "jun": "Juin",
-        "jul": "Juil",
-        "aug": "Août",
-        "sep": "Sept",
-        "oct": "Oct",
-        "nov": "Nov",
-        "dec": "Déc"
-      }
+      "monthLabel": "Mois"
     },
     "days": {
       "mon": "Lun",
@@ -757,6 +751,7 @@
     "normalizationReplayGain": "Utiliser les balises ReplayGain pour les pistes non analysées",
     "normalizationHint": "Un gain par titre d'après son volume mesuré : les titres faibles montent, les forts baissent, dans ces limites.",
     "microphone": "Microphone…",
+    "completeMetadata": "Compléter les métadonnées de la bibliothèque…",
     "rds": "RDS…"
   },
   "help": {
@@ -892,7 +887,8 @@
     "pathCopied": "Chemin copié.",
     "keyEnter": "Entrée",
     "keyDelete": "Suppr",
-    "stopAfter": "Arrêter après ce titre"
+    "stopAfter": "Arrêter après ce titre",
+    "completeMetadata": "Compléter les métadonnées…"
   },
   "live": {
     "title": "Direct",
@@ -960,6 +956,59 @@
     "directMonitorHint": "Cochez si vous vous entendez deux fois, la seconde avec un retard, comme un écho. La carte envoie déjà le micro sur sa sortie, donc RIARS l'ajoute seulement au flux Internet ; la musique baisse toujours.",
     "chooseFile": "Choisir un fichier…",
     "searchLibrary": "Rechercher dans la bibliothèque…"
+  },
+  "metadata": {
+    "title": "Compléter les métadonnées",
+    "fingerprintOn": "L'identification par empreinte audio (AcoustID) est activée.",
+    "fingerprintOff": "Les titres sont recherchés d'après leurs balises et leur nom de fichier. Avec une clé AcoustID, les fichiers sans balises sont aussi identifiés par leur son.",
+    "keyLabel": "Clé d'application AcoustID",
+    "keyPlaceholder": "Clé d'application AcoustID (facultative)",
+    "saveKey": "Enregistrer la clé",
+    "keyHint": "Gratuite pour un usage non commercial : enregistrez une application sur acoustid.org/new-application. Une station commerciale a besoin de sa propre clé sur acoustid.biz.",
+    "keySaved": "Clé enregistrée : la prochaine recherche utilisera aussi les empreintes.",
+    "keyCleared": "Clé supprimée : les empreintes ne sont pas utilisées.",
+    "scopeSelected_one": "Le titre sélectionné sera recherché, même s'il a déjà tous les champs. Cela prend environ {{minutes}} min ; rien ne change tant que vous n'appliquez pas.",
+    "scopeSelected": "Les {{count}} titres sélectionnés seront recherchés, même s'ils ont déjà tous les champs. Cela prend environ {{minutes}} min ; rien ne change tant que vous n'appliquez pas.",
+    "wholeLibrary_one": "{{count}} titre de la bibliothèque sans artiste, album, genre ou année sera recherché. Cela prend environ {{minutes}} min ; rien ne change tant que vous n'appliquez pas.",
+    "wholeLibrary": "{{count}} titres de la bibliothèque sans artiste, album, genre ou année seront recherchés. Cela prend environ {{minutes}} min ; rien ne change tant que vous n'appliquez pas.",
+    "noneMissing": "Aucun titre d'une minute ou plus ne manque d'artiste, d'album, de genre ou d'année. Pour vérifier un titre précis, sélectionnez-le dans la bibliothèque et choisissez Compléter les métadonnées… dans le menu du clic droit.",
+    "skippedShort_one": "{{count}} titre de moins d'une minute (jingles, indicatifs) est ignoré. Pour le rechercher, sélectionnez-le et utilisez le menu du clic droit.",
+    "skippedShort": "{{count}} titres de moins d'une minute (jingles, indicatifs) sont ignorés. Pour en rechercher un, sélectionnez-le et utilisez le menu du clic droit.",
+    "busy": "Une recherche est en cours : attendez qu'elle se termine ou cliquez sur Arrêter.",
+    "nothingToSearch": "Il n'y a rien à rechercher.",
+    "start": "Rechercher",
+    "again": "Rechercher à nouveau",
+    "cancel": "Arrêter",
+    "progress": "Recherche de {{done}} sur {{total}} dans MusicBrainz…",
+    "stopped": "Arrêtée après {{done}} titres sur {{total}}.",
+    "finished": "Terminé : correspondances pour {{found}} titres sur {{total}}. Cochez ce qu'il faut modifier.",
+    "unmatched_one": "{{count}} titre sans correspondance",
+    "unmatched": "{{count}} titres sans correspondance",
+    "unmatchedHint": "Les fichiers sans balises ne sont reconnus par leur son qu'avec une clé AcoustID. Les jingles et les indicatifs ne figurent dans aucun catalogue.",
+    "applied": "Appliqué ✓",
+    "empty": "(vide)",
+    "hasCover": "en a une",
+    "coverArchive": "Cover Art Archive",
+    "writeFile": "Écrire aussi les balises dans les fichiers audio",
+    "confirmWrite_one": "Écrire les valeurs cochées dans {{count}} fichier audio ? Le fichier est réécrit avec les nouvelles balises.",
+    "confirmWrite": "Écrire les valeurs cochées dans {{count}} fichiers audio ? Chaque fichier est réécrit avec les nouvelles balises.",
+    "apply_one": "Appliquer à {{count}} titre",
+    "apply": "Appliquer à {{count}} titres",
+    "appliedCount_one": "Modifications appliquées à {{count}} titre.",
+    "appliedCount": "Modifications appliquées à {{count}} titres.",
+    "field": {
+      "title": "Titre",
+      "artist": "Artiste",
+      "album": "Album",
+      "genre": "Genre",
+      "year": "Année",
+      "cover": "Pochette"
+    },
+    "method": {
+      "tags": "par balises",
+      "file_name": "par nom de fichier",
+      "fingerprint": "par empreinte"
+    }
   },
   "update": {
     "title": "Nouvelle version",

@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Memuatkan…",
+    "error": "Sesuatu tidak kena",
+    "save": "Simpan",
+    "cancel": "Batal"
+  },
+  "nav": {
+    "stations": "Stesen",
+    "account": "Akaun saya",
+    "sign_out": "Log keluar",
+    "language": "Bahasa"
+  },
+  "login": {
+    "title": "Log masuk",
+    "username": "Nama pengguna",
+    "password": "Kata laluan",
+    "submit": "Log masuk",
+    "code": "Kod",
+    "code_hint": "Kod 6 digit daripada aplikasi pengesah anda, atau kod pemulihan",
+    "verify": "Sahkan",
+    "back": "Kembali",
+    "wrong_password": "Nama pengguna atau kata laluan salah",
+    "wrong_code": "Kod salah",
+    "wait": "Terlalu banyak percubaan. Cuba lagi dalam {{seconds}} s",
+    "busy": "Pelayan sedang sibuk. Cuba lagi sebentar"
+  },
+  "stations": {
+    "title": "Stesen",
+    "none": "Anda belum mempunyai stesen",
+    "running": "Berjalan",
+    "stopped": "Berhenti",
+    "disabled": "Dilumpuhkan",
+    "enable": "Dayakan",
+    "disable": "Lumpuhkan",
+    "restart": "Mula semula",
+    "not_found": "Stesen tidak ditemui",
+    "role": "Peranan"
+  },
+  "roles": {
+    "admin": "Pentadbir",
+    "manager": "Pengurus",
+    "viewer": "Pemerhati"
+  },
+  "station": {
+    "now_playing": "Sedang dimainkan",
+    "nothing": "Tiada apa-apa ke udara",
+    "playing": "Sedang main",
+    "paused": "Dijeda",
+    "stopped": "Berhenti",
+    "dead_air": "Senyap di udara",
+    "play": "Main",
+    "pause": "Jeda",
+    "stop": "Henti",
+    "next": "Seterusnya",
+    "playlist": "Senarai main",
+    "empty": "Senarai main kosong",
+    "not_running": "Stesen tidak berjalan",
+    "users": "Pengguna",
+    "back": "Kembali ke stesen"
+  },
+  "users": {
+    "title": "Pengguna stesen",
+    "username": "Nama pengguna",
+    "role": "Peranan",
+    "save": "Simpan",
+    "remove": "Alih keluar",
+    "none": "Tiada sesiapa mempunyai peranan dalam stesen ini",
+    "forbidden": "Anda tidak boleh menukar pengguna stesen ini",
+    "not_found": "Pengguna tidak wujud, atau tiada peranan di sini"
+  },
+  "account": {
+    "title": "Akaun saya",
+    "current": "Kata laluan semasa",
+    "new": "Kata laluan baharu",
+    "repeat": "Ulang kata laluan baharu",
+    "change": "Tukar kata laluan",
+    "mismatch": "Kata laluan baharu tidak sepadan",
+    "changed": "Kata laluan ditukar. Sila log masuk semula",
+    "wrong_current": "Kata laluan semasa tidak betul"
+  }
+}

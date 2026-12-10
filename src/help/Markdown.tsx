@@ -11,7 +11,7 @@ const S: Record<string, React.CSSProperties> = {
   h2: { fontSize: 20, lineHeight: 1.35, margin: "28px 0 10px", color: "var(--accent-hover)", fontWeight: 600 },
   h3: { fontSize: 16, lineHeight: 1.4, margin: "22px 0 8px", color: "var(--text-primary)", fontWeight: 600 },
   p: { margin: "0 0 14px" },
-  list: { margin: "0 0 14px", paddingLeft: 22 },
+  list: { margin: "0 0 14px", paddingInlineStart: 22 },
   listItem: { margin: "2px 0" },
   inlineCode: {
     fontFamily: "var(--font-mono)",
@@ -36,14 +36,14 @@ const S: Record<string, React.CSSProperties> = {
   quote: {
     margin: "0 0 16px",
     padding: "10px 14px",
-    borderLeft: "3px solid var(--border)",
+    borderInlineStart: "3px solid var(--border)",
     borderRadius: "0 var(--radius) var(--radius) 0",
     background: "var(--bg-secondary)",
   },
   quoteLine: { marginTop: 4 },
   tableWrap: { margin: "0 0 16px", overflowX: "auto" },
   table: { borderCollapse: "collapse", width: "100%", fontSize: 13 },
-  th: { padding: "6px 10px", border: "1px solid var(--border)", background: "var(--bg-secondary)", textAlign: "left", fontWeight: 500 },
+  th: { padding: "6px 10px", border: "1px solid var(--border)", background: "var(--bg-secondary)", textAlign: "start", fontWeight: 500 },
   td: { padding: "6px 10px", border: "1px solid var(--border)", verticalAlign: "top" },
   hr: { border: 0, borderTop: "1px solid var(--border)", margin: "24px 0" },
   link: { color: "var(--blue)", textDecoration: "underline", cursor: "pointer" },
@@ -382,7 +382,7 @@ function renderBlock(
             : "var(--bg-secondary)";
 
       return (
-        <div key={key} style={{ ...S.quote, borderLeftColor: color, background }}>
+        <div key={key} style={{ ...S.quote, borderInlineStartColor: color, background }}>
           {block.lines.map((line, lineIndex) => {
             const content =
               lineIndex === 0 && label ? (

@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Se încarcă…",
+    "error": "A apărut o problemă",
+    "save": "Salvare",
+    "cancel": "Anulare"
+  },
+  "nav": {
+    "stations": "Posturi",
+    "account": "Contul meu",
+    "sign_out": "Deconectare",
+    "language": "Limbă"
+  },
+  "login": {
+    "title": "Autentificare",
+    "username": "Nume de utilizator",
+    "password": "Parolă",
+    "submit": "Autentificare",
+    "code": "Cod",
+    "code_hint": "Codul de 6 cifre din aplicația de autentificare sau un cod de recuperare",
+    "verify": "Verificare",
+    "back": "Înapoi",
+    "wrong_password": "Nume de utilizator sau parolă incorecte",
+    "wrong_code": "Cod incorect",
+    "wait": "Prea multe încercări. Încercați din nou peste {{seconds}} s",
+    "busy": "Serverul este ocupat. Încercați din nou peste câteva momente"
+  },
+  "stations": {
+    "title": "Posturi",
+    "none": "Încă nu aveți posturi",
+    "running": "Rulează",
+    "stopped": "Oprit",
+    "disabled": "Dezactivat",
+    "enable": "Activare",
+    "disable": "Dezactivare",
+    "restart": "Repornire",
+    "not_found": "Postul nu a fost găsit",
+    "role": "Rol"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "manager": "Manager",
+    "viewer": "Vizualizator"
+  },
+  "station": {
+    "now_playing": "Acum în emisie",
+    "nothing": "Nimic în emisie",
+    "playing": "Redare",
+    "paused": "În pauză",
+    "stopped": "Oprit",
+    "dead_air": "Liniște în emisie",
+    "play": "Redare",
+    "pause": "Pauză",
+    "stop": "Stop",
+    "next": "Următoarea",
+    "playlist": "Playlist",
+    "empty": "Playlistul este gol",
+    "not_running": "Postul nu rulează",
+    "users": "Utilizatori",
+    "back": "Înapoi la posturi"
+  },
+  "users": {
+    "title": "Utilizatorii postului",
+    "username": "Nume de utilizator",
+    "role": "Rol",
+    "save": "Salvare",
+    "remove": "Eliminare",
+    "none": "Nimeni nu are un rol în acest post",
+    "forbidden": "Nu puteți modifica utilizatorii acestui post",
+    "not_found": "Utilizatorul nu există sau nu are niciun rol aici"
+  },
+  "account": {
+    "title": "Contul meu",
+    "current": "Parola actuală",
+    "new": "Parola nouă",
+    "repeat": "Repetați parola nouă",
+    "change": "Schimbare parolă",
+    "mismatch": "Parolele noi nu coincid",
+    "changed": "Parola a fost schimbată. Autentificați-vă din nou",
+    "wrong_current": "Parola actuală este incorectă"
+  }
+}

@@ -17,35 +17,35 @@ const S: Record<string, React.CSSProperties> = {
   left: { fontSize: 12, fontFamily: "var(--font-mono)", color: "var(--text-secondary)" },
   // A neutral card; a stripe on the left says which one it is (RadioBOSS colours).
   box: {
-    background: "var(--bg-secondary)", border: "1px solid var(--border)", borderLeftWidth: 3,
+    background: "var(--bg-secondary)", border: "1px solid var(--border)", borderInlineStartWidth: 3,
     borderRadius: "0 var(--radius-card) var(--radius-card) 0", padding: "8px 12px", minWidth: 0,
     display: "flex", flexDirection: "column", justifyContent: "center",
   },
   label: { fontSize: 12, display: "flex", alignItems: "center", gap: 6 },
   title: { fontSize: 14, fontWeight: 500, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 2 },
   sub: { fontSize: 12, color: "var(--text-secondary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  progress: { height: 3, background: "var(--border-strong)", borderRadius: 2, marginTop: 8, overflow: "hidden" },
-  times: { display: "flex", justifyContent: "space-between", fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-secondary)", marginTop: 4 },
+  progress: { direction: "ltr", height: 3, background: "var(--border-strong)", borderRadius: 2, marginTop: 8, overflow: "hidden" },
+  times: { direction: "ltr", display: "flex", justifyContent: "space-between", fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-secondary)", marginTop: 4 },
   // The studio's ON AIR lamp: lit only while something plays.
   lamp: { width: 8, height: 8, borderRadius: "50%", background: "var(--accent)", flexShrink: 0 },
 };
 
 // RadioBOSS colours, kept as a stripe: previous orange, on air red (the lamp), next yellow.
 const BOX = {
-  prev: { borderLeftColor: "var(--orange)", label: "var(--orange)" },
-  air: { borderLeftColor: "var(--accent)", label: "var(--text-primary)" },
-  idle: { borderLeftColor: "var(--border-strong)", label: "var(--text-secondary)" },
-  next: { borderLeftColor: "var(--yellow)", label: "var(--yellow)" },
+  prev: { borderInlineStartColor: "var(--orange)", label: "var(--orange)" },
+  air: { borderInlineStartColor: "var(--accent)", label: "var(--text-primary)" },
+  idle: { borderInlineStartColor: "var(--border-strong)", label: "var(--text-secondary)" },
+  next: { borderInlineStartColor: "var(--yellow)", label: "var(--yellow)" },
 };
 
 function Item({ label, item, tone, lit, raised, children }: {
-  label: string; item?: PlaylistItem; tone: { borderLeftColor: string; label: string };
+  label: string; item?: PlaylistItem; tone: { borderInlineStartColor: string; label: string };
   lit?: boolean; raised?: boolean; children?: React.ReactNode;
 }) {
   const { t } = useTranslation();
   const kind = item?.kind ?? "Music";
   return (
-    <div style={{ ...S.box, borderLeftColor: tone.borderLeftColor, ...(raised ? { background: "var(--bg-panel)" } : {}) }}
+    <div style={{ ...S.box, borderInlineStartColor: tone.borderInlineStartColor, ...(raised ? { background: "var(--bg-panel)" } : {}) }}
       aria-label={label}>
       <span style={{ ...S.label, color: tone.label }}>
         {lit && <span style={S.lamp} aria-hidden />}

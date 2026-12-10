@@ -40,14 +40,14 @@ const APP_STYLES: Record<string, React.CSSProperties> = {
   },
   main: { display: "flex", flex: 1, overflow: "hidden" },
   sidebar: {
-    width: 280, minWidth: 200, borderRight: "1px solid var(--border)",
+    width: 280, minWidth: 200, borderInlineEnd: "1px solid var(--border)",
     background: "var(--bg-secondary)", display: "flex", flexDirection: "column" as const,
   },
   library: { flex: 1, minHeight: 0, overflowY: "auto" as const },
   log: { flex: 1, minHeight: 160, display: "flex", flexDirection: "column" as const },
   center: { flex: 1, minWidth: 0, background: "var(--bg-primary)", display: "flex", flexDirection: "column" as const },
   right: {
-    width: 260, minWidth: 200, borderLeft: "1px solid var(--border)",
+    width: 260, minWidth: 200, borderInlineStart: "1px solid var(--border)",
     overflowY: "auto" as const, background: "var(--bg-secondary)", display: "flex", flexDirection: "column" as const,
   },
   tabs: { display: "flex", gap: 4, padding: "8px 12px 0", borderBottom: "1px solid var(--border)", flexWrap: "wrap" as const },

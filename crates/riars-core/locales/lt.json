@@ -1,0 +1,21 @@
+{
+  "playback_started": "Grojimas pradėtas",
+  "playback_paused": "Grojimas pristabdytas",
+  "playback_stopped": "Grojimas sustabdytas",
+  "skipped_next": "Pereita prie kito kūrinio",
+  "volume_set": "Garsumas nustatytas į",
+  "loaded_track": "Kūrinys įkeltas",
+  "scanned_folder": "Aplankas nuskaitytas",
+  "tracks_added": "nauji kūriniai pridėti",
+  "unknown_tool": "Nežinomas įrankis",
+  "missing_level": "Trūksta parametro 'level'",
+  "missing_path": "Trūksta parametro 'path'",
+  "missing_query": "Trūksta parametro 'query'",
+  "server_starting": "RIARS serveris paleidžiamas",
+  "auto_scanned": "Nuskaityta automatiškai",
+  "scan_failed": "Nuskaityti nepavyko",
+  "mcp_started": "MCP serveris paleistas (stdio)",
+  "api_listening": "RIARS API serveris klausosi adresu",
+  "engine_init_failed": "Nepavyko paleisti garso variklio",
+  "library_init_failed": "Nepavyko atidaryti medijos bibliotekos"
+}

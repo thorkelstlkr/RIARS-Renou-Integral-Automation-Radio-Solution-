@@ -67,7 +67,7 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .user {
@@ -265,7 +265,7 @@ body {
   font-size: 15px;
   font-weight: 600;
   color: var(--text-primary);
-  text-align: left;
+  text-align: start;
 }
 
 .station-name:hover:not(:disabled) {
@@ -458,7 +458,7 @@ body {
 
   .topbar-end {
     width: 100%;
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 
   .page {

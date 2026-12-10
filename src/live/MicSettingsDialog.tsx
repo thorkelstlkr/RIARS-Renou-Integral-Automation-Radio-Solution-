@@ -13,7 +13,7 @@ const S: Record<string, React.CSSProperties> = {
   label: { fontSize: 12, color: "var(--text-secondary)" },
   row: { display: "flex", alignItems: "center", gap: 8 },
   range: { flex: 1 },
-  value: { width: 62, textAlign: "right" as const, fontFamily: "var(--font-mono)", fontSize: 12 },
+  value: { width: 62, textAlign: "end" as const, fontFamily: "var(--font-mono)", fontSize: 12 },
   check: { display: "flex", alignItems: "center", gap: 8, fontSize: 13, marginBottom: 10 },
   select: { width: "100%", fontSize: 13 },
   hint: { fontSize: 12, color: "var(--text-muted)", marginTop: 4 },

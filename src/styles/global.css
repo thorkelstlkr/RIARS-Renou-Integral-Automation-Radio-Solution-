@@ -119,3 +119,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Arrows that point along the line (see components/icons.tsx). */
+[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}

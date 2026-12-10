@@ -86,7 +86,7 @@ export default function AutomationCard() {
       {on && !period && <div style={S.key}>{t("automation.card.starting")}</div>}
       {last && (
         <div style={S.warn} title={status!.warnings.map(([at, w]) => `${timeOf(at)} ${w}`).join("\n")}>
-          <IconWarn style={{ verticalAlign: -2, marginRight: 4 }} />{timeOf(last[0]).slice(0, 5)} {last[1]}
+          <IconWarn style={{ verticalAlign: -2, marginInlineEnd: 4 }} />{timeOf(last[0]).slice(0, 5)} {last[1]}
           {status!.warnings.length > 1 && ` (+${status!.warnings.length - 1})`}
         </div>
       )}

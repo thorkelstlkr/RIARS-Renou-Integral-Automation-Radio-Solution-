@@ -95,7 +95,7 @@ const S: Record<string, React.CSSProperties> = {
   btn: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)" },
   body: { flex: 1, display: "flex", minHeight: 0 },
   left: {
-    width: 280, minWidth: 220, borderRight: "1px solid var(--border)",
+    width: 280, minWidth: 220, borderInlineEnd: "1px solid var(--border)",
     display: "flex", flexDirection: "column", minHeight: 0,
   },
   list: { flex: 1, overflowY: "auto" },
@@ -140,7 +140,7 @@ const S: Record<string, React.CSSProperties> = {
   tableWrap: { marginTop: 8, overflowX: "auto" as const },
   table: { width: "100%", borderCollapse: "collapse" as const, fontSize: 12 },
   th: {
-    textAlign: "left" as const, padding: "4px 8px", fontSize: 11, fontWeight: 600, color: "var(--text-muted)",
+    textAlign: "start" as const, padding: "4px 8px", fontSize: 11, fontWeight: 600, color: "var(--text-muted)",
     borderBottom: "1px solid var(--border)",
   },
   thCheck: { width: 26 },
@@ -427,7 +427,7 @@ export default function CategoriesPanel() {
         <div
           style={{
             ...S.row,
-            paddingLeft: 10 + depth * 14,
+            paddingInlineStart: 10 + depth * 14,
             ...(selectedId === cat.id ? S.rowActive : {}),
           }}
           onClick={() => selectCategory(cat)}
@@ -650,7 +650,7 @@ export default function CategoriesPanel() {
                             <th style={S.th}>{t("automation.categories.trackTitle")}</th>
                             <th style={S.th}>{t("automation.categories.artist")}</th>
                             <th style={S.th}>{t("automation.categories.length")}</th>
-                            <th style={{ ...S.th, textAlign: "right" as const }}>
+                            <th style={{ ...S.th, textAlign: "end" as const }}>
                               {t("automation.categories.weightColumn")}
                             </th>
                             <th style={S.th}>{t("automation.categories.lastPlayed")}</th>
@@ -682,7 +682,7 @@ export default function CategoriesPanel() {
                               <td style={S.td}>{track.title}</td>
                               <td style={S.td}>{track.artist}</td>
                               <td style={S.tdMono}>{fmtDuration(track.duration_ms)}</td>
-                              <td style={{ ...S.tdMono, textAlign: "right" as const }}>{track.weight}</td>
+                              <td style={{ ...S.tdMono, textAlign: "end" as const }}>{track.weight}</td>
                               <td style={S.tdMono}>{lastPlayed(track.last_played_at)}</td>
                             </tr>
                           ))}

@@ -1,0 +1,21 @@
+{
+  "playback_started": "Predvajanje se je začelo",
+  "playback_paused": "Predvajanje je začasno ustavljeno",
+  "playback_stopped": "Predvajanje je ustavljeno",
+  "skipped_next": "Preskočeno na naslednjo skladbo",
+  "volume_set": "Glasnost nastavljena na",
+  "loaded_track": "Naložena skladba",
+  "scanned_folder": "Pregledana mapa",
+  "tracks_added": "novih skladb dodanih",
+  "unknown_tool": "Neznano orodje",
+  "missing_level": "Manjka parameter 'level'",
+  "missing_path": "Manjka parameter 'path'",
+  "missing_query": "Manjka parameter 'query'",
+  "server_starting": "Strežnik RIARS se zaganja",
+  "auto_scanned": "Samodejno pregledano",
+  "scan_failed": "Pregled ni uspel",
+  "mcp_started": "Strežnik MCP zagnan (prenos stdio)",
+  "api_listening": "Strežnik RIARS API posluša na",
+  "engine_init_failed": "Zvočnega pogona ni bilo mogoče inicializirati",
+  "library_init_failed": "Medijske knjižnice ni bilo mogoče inicializirati"
+}

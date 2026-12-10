@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Načítání…",
+    "error": "Něco se pokazilo",
+    "save": "Uložit",
+    "cancel": "Zrušit"
+  },
+  "nav": {
+    "stations": "Stanice",
+    "account": "Můj účet",
+    "sign_out": "Odhlásit se",
+    "language": "Jazyk"
+  },
+  "login": {
+    "title": "Přihlášení",
+    "username": "Uživatelské jméno",
+    "password": "Heslo",
+    "submit": "Přihlásit se",
+    "code": "Kód",
+    "code_hint": "Šestimístný kód z ověřovací aplikace nebo kód pro obnovení",
+    "verify": "Ověřit",
+    "back": "Zpět",
+    "wrong_password": "Nesprávné uživatelské jméno nebo heslo",
+    "wrong_code": "Nesprávný kód",
+    "wait": "Příliš mnoho pokusů. Zkuste to znovu za {{seconds}} s",
+    "busy": "Server je zaneprázdněn. Zkuste to znovu za chvíli"
+  },
+  "stations": {
+    "title": "Stanice",
+    "none": "Zatím nemáte žádné stanice",
+    "running": "Běží",
+    "stopped": "Zastavena",
+    "disabled": "Vypnuta",
+    "enable": "Zapnout",
+    "disable": "Vypnout",
+    "restart": "Restartovat",
+    "not_found": "Stanice nenalezena",
+    "role": "Role"
+  },
+  "roles": {
+    "admin": "Administrátor",
+    "manager": "Manažer",
+    "viewer": "Pozorovatel"
+  },
+  "station": {
+    "now_playing": "Právě hraje",
+    "nothing": "Nic není ve vysílání",
+    "playing": "Přehrává se",
+    "paused": "Pozastaveno",
+    "stopped": "Zastaveno",
+    "dead_air": "Ticho ve vysílání",
+    "play": "Přehrát",
+    "pause": "Pozastavit",
+    "stop": "Zastavit",
+    "next": "Další",
+    "playlist": "Playlist",
+    "empty": "Playlist je prázdný",
+    "not_running": "Stanice neběží",
+    "users": "Uživatelé",
+    "back": "Zpět na stanice"
+  },
+  "users": {
+    "title": "Uživatelé stanice",
+    "username": "Uživatelské jméno",
+    "role": "Role",
+    "save": "Uložit",
+    "remove": "Odebrat",
+    "none": "V této stanici nikdo nemá roli",
+    "forbidden": "Uživatele této stanice nemůžete měnit",
+    "not_found": "Takový uživatel neexistuje, nebo zde nemá roli"
+  },
+  "account": {
+    "title": "Můj účet",
+    "current": "Současné heslo",
+    "new": "Nové heslo",
+    "repeat": "Zopakujte nové heslo",
+    "change": "Změnit heslo",
+    "mismatch": "Nová hesla se neshodují",
+    "changed": "Heslo změněno. Přihlaste se znovu",
+    "wrong_current": "Současné heslo je nesprávné"
+  }
+}

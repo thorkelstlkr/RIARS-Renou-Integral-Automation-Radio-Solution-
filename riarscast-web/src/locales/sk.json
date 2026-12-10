@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Načítava sa…",
+    "error": "Niečo sa pokazilo",
+    "save": "Uložiť",
+    "cancel": "Zrušiť"
+  },
+  "nav": {
+    "stations": "Stanice",
+    "account": "Môj účet",
+    "sign_out": "Odhlásiť sa",
+    "language": "Jazyk"
+  },
+  "login": {
+    "title": "Prihlásenie",
+    "username": "Používateľské meno",
+    "password": "Heslo",
+    "submit": "Prihlásiť sa",
+    "code": "Kód",
+    "code_hint": "Šesťmiestny kód z overovacej aplikácie alebo kód na obnovenie",
+    "verify": "Overiť",
+    "back": "Späť",
+    "wrong_password": "Nesprávne používateľské meno alebo heslo",
+    "wrong_code": "Nesprávny kód",
+    "wait": "Príliš veľa pokusov. Skúste to znova o {{seconds}} s",
+    "busy": "Server je zaneprázdnený. Skúste to znova o chvíľu"
+  },
+  "stations": {
+    "title": "Stanice",
+    "none": "Zatiaľ nemáte žiadne stanice",
+    "running": "Beží",
+    "stopped": "Zastavená",
+    "disabled": "Vypnutá",
+    "enable": "Zapnúť",
+    "disable": "Vypnúť",
+    "restart": "Reštartovať",
+    "not_found": "Stanica sa nenašla",
+    "role": "Rola"
+  },
+  "roles": {
+    "admin": "Administrátor",
+    "manager": "Manažér",
+    "viewer": "Pozorovateľ"
+  },
+  "station": {
+    "now_playing": "Práve hrá",
+    "nothing": "Nič nie je vo vysielaní",
+    "playing": "Prehráva sa",
+    "paused": "Pozastavené",
+    "stopped": "Zastavené",
+    "dead_air": "Ticho vo vysielaní",
+    "play": "Prehrať",
+    "pause": "Pozastaviť",
+    "stop": "Zastaviť",
+    "next": "Ďalšia",
+    "playlist": "Playlist",
+    "empty": "Playlist je prázdny",
+    "not_running": "Stanica nebeží",
+    "users": "Používatelia",
+    "back": "Späť na stanice"
+  },
+  "users": {
+    "title": "Používatelia stanice",
+    "username": "Používateľské meno",
+    "role": "Rola",
+    "save": "Uložiť",
+    "remove": "Odstrániť",
+    "none": "V tejto stanici nikto nemá rolu",
+    "forbidden": "Používateľov tejto stanice nemôžete meniť",
+    "not_found": "Taký používateľ neexistuje alebo tu nemá rolu"
+  },
+  "account": {
+    "title": "Môj účet",
+    "current": "Súčasné heslo",
+    "new": "Nové heslo",
+    "repeat": "Zopakujte nové heslo",
+    "change": "Zmeniť heslo",
+    "mismatch": "Nové heslá sa nezhodujú",
+    "changed": "Heslo zmenené. Prihláste sa znova",
+    "wrong_current": "Súčasné heslo je nesprávne"
+  }
+}

@@ -35,7 +35,7 @@ const S: Record<string, React.CSSProperties> = {
     width: 300,
     minWidth: 260,
     flexShrink: 0,
-    borderRight: "1px solid var(--border)",
+    borderInlineEnd: "1px solid var(--border)",
     background: "var(--bg-secondary)",
     display: "flex",
     flexDirection: "column",
@@ -76,7 +76,7 @@ const S: Record<string, React.CSSProperties> = {
     color: "var(--text-secondary)",
     fontSize: 11,
     fontWeight: 600,
-    textAlign: "left",
+    textAlign: "start",
   },
   sectionBtnActive: { color: "var(--text-primary)" },
   chevron: { width: 10, fontSize: 11, color: "var(--text-muted)" },
@@ -85,7 +85,7 @@ const S: Record<string, React.CSSProperties> = {
     display: "block",
     padding: "5px 10px 5px 22px",
     borderRadius: 6,
-    textAlign: "left",
+    textAlign: "start",
     fontSize: 13,
     color: "var(--text-secondary)",
     lineHeight: 1.35,
@@ -99,7 +99,7 @@ const S: Record<string, React.CSSProperties> = {
   result: {
     width: "100%",
     display: "block",
-    textAlign: "left",
+    textAlign: "start",
     padding: "8px 10px",
     borderRadius: 6,
     marginBottom: 2,
@@ -194,7 +194,7 @@ const S: Record<string, React.CSSProperties> = {
     background: "var(--bg-secondary)",
     color: "var(--text-secondary)",
     maxWidth: "48%",
-    textAlign: "left",
+    textAlign: "start",
   },
   pagerLabel: {
     fontSize: 11,
@@ -583,7 +583,10 @@ export default function HelpDialog({ open, topic, onClose }: HelpDialogProps) {
                   {currentTopic.fallback ? (
                     <div style={S.fallback}>{t("help.fallback")}</div>
                   ) : null}
-                  <Markdown source={currentTopic.body} onLink={go} />
+                  {/* The manual is written in English and Spanish only: left to right. */}
+                  <div dir="ltr" lang={currentTopic.fallback ? "en" : lang}>
+                    <Markdown source={currentTopic.body} onLink={go} />
+                  </div>
                   {previousTopic || nextTopic ? (
                     <nav style={S.pager} aria-label={t("help.title")}>
                       {previousTopic ? (
@@ -603,7 +606,7 @@ export default function HelpDialog({ open, topic, onClose }: HelpDialogProps) {
                           type="button"
                           style={{
                             ...S.pagerBtn,
-                            textAlign: "right",
+                            textAlign: "end",
                             alignItems: "flex-end",
                           }}
                           onClick={() => go(nextTopic.id)}

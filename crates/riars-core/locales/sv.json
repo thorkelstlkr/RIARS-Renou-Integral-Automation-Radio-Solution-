@@ -1,0 +1,21 @@
+{
+  "playback_started": "Uppspelningen har startat",
+  "playback_paused": "Uppspelningen har pausats",
+  "playback_stopped": "Uppspelningen har stoppats",
+  "skipped_next": "Hoppade till nästa spår",
+  "volume_set": "Volymen satt till",
+  "loaded_track": "Spår inläst",
+  "scanned_folder": "Mapp skannad",
+  "tracks_added": "nya spår har lagts till",
+  "unknown_tool": "Okänt verktyg",
+  "missing_level": "Parametern 'level' saknas",
+  "missing_path": "Parametern 'path' saknas",
+  "missing_query": "Parametern 'query' saknas",
+  "server_starting": "RIARS-servern startar",
+  "auto_scanned": "Automatiskt skannad",
+  "scan_failed": "Skanningen misslyckades",
+  "mcp_started": "MCP-servern har startat (stdio-transport)",
+  "api_listening": "RIARS API-server lyssnar på",
+  "engine_init_failed": "Kunde inte starta ljudmotorn",
+  "library_init_failed": "Kunde inte öppna mediebiblioteket"
+}

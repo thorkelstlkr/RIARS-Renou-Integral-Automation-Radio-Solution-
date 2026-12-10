@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "読み込み中…",
+    "error": "問題が発生しました",
+    "save": "保存",
+    "cancel": "キャンセル"
+  },
+  "nav": {
+    "stations": "局",
+    "account": "マイアカウント",
+    "sign_out": "サインアウト",
+    "language": "言語"
+  },
+  "login": {
+    "title": "サインイン",
+    "username": "ユーザー名",
+    "password": "パスワード",
+    "submit": "サインイン",
+    "code": "コード",
+    "code_hint": "認証アプリの 6 桁のコード、またはリカバリーコード",
+    "verify": "確認",
+    "back": "戻る",
+    "wrong_password": "ユーザー名またはパスワードが正しくありません",
+    "wrong_code": "コードが正しくありません",
+    "wait": "試行回数が多すぎます。{{seconds}} 秒後にもう一度お試しください",
+    "busy": "サーバーが混み合っています。しばらくしてからもう一度お試しください"
+  },
+  "stations": {
+    "title": "局",
+    "none": "まだ局がありません",
+    "running": "稼働中",
+    "stopped": "停止中",
+    "disabled": "無効",
+    "enable": "有効にする",
+    "disable": "無効にする",
+    "restart": "再起動",
+    "not_found": "局が見つかりません",
+    "role": "役割"
+  },
+  "roles": {
+    "admin": "管理者",
+    "manager": "マネージャー",
+    "viewer": "閲覧者"
+  },
+  "station": {
+    "now_playing": "オンエア中",
+    "nothing": "オンエア中のものはありません",
+    "playing": "再生中",
+    "paused": "一時停止中",
+    "stopped": "停止中",
+    "dead_air": "無音放送",
+    "play": "再生",
+    "pause": "一時停止",
+    "stop": "停止",
+    "next": "次へ",
+    "playlist": "プレイリスト",
+    "empty": "プレイリストは空です",
+    "not_running": "局は稼働していません",
+    "users": "ユーザー",
+    "back": "局の一覧に戻る"
+  },
+  "users": {
+    "title": "局のユーザー",
+    "username": "ユーザー名",
+    "role": "役割",
+    "save": "保存",
+    "remove": "削除",
+    "none": "この局で役割を持つユーザーはいません",
+    "forbidden": "この局のユーザーを変更する権限がありません",
+    "not_found": "そのユーザーは存在しないか、ここで役割を持っていません"
+  },
+  "account": {
+    "title": "マイアカウント",
+    "current": "現在のパスワード",
+    "new": "新しいパスワード",
+    "repeat": "新しいパスワード（確認）",
+    "change": "パスワードを変更",
+    "mismatch": "新しいパスワードが一致しません",
+    "changed": "パスワードを変更しました。もう一度サインインしてください",
+    "wrong_current": "現在のパスワードが正しくありません"
+  }
+}

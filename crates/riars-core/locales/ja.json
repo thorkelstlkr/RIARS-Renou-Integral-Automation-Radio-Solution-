@@ -1,0 +1,21 @@
+{
+  "playback_started": "再生を開始しました",
+  "playback_paused": "再生を一時停止しました",
+  "playback_stopped": "再生を停止しました",
+  "skipped_next": "次の曲にスキップしました",
+  "volume_set": "音量を設定",
+  "loaded_track": "曲を読み込みました",
+  "scanned_folder": "フォルダーをスキャンしました",
+  "tracks_added": "曲を新規追加",
+  "unknown_tool": "不明なツール",
+  "missing_level": "'level' パラメーターがありません",
+  "missing_path": "'path' パラメーターがありません",
+  "missing_query": "'query' パラメーターがありません",
+  "server_starting": "RIARS サーバーを起動しています",
+  "auto_scanned": "自動スキャン",
+  "scan_failed": "スキャン失敗",
+  "mcp_started": "MCP サーバーを起動しました（stdio トランスポート）",
+  "api_listening": "RIARS API サーバーの待ち受けアドレス",
+  "engine_init_failed": "オーディオエンジンを初期化できませんでした",
+  "library_init_failed": "メディアライブラリを初期化できませんでした"
+}

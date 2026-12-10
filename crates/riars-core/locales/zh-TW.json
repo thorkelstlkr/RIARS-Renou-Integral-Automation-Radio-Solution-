@@ -1,0 +1,21 @@
+{
+  "playback_started": "已開始播放",
+  "playback_paused": "已暫停播放",
+  "playback_stopped": "已停止播放",
+  "skipped_next": "已跳到下一首",
+  "volume_set": "音量已設為",
+  "loaded_track": "已載入曲目",
+  "scanned_folder": "已掃描資料夾",
+  "tracks_added": "首新曲目已加入",
+  "unknown_tool": "未知的工具",
+  "missing_level": "缺少 'level' 參數",
+  "missing_path": "缺少 'path' 參數",
+  "missing_query": "缺少 'query' 參數",
+  "server_starting": "RIARS 伺服器正在啟動",
+  "auto_scanned": "自動掃描",
+  "scan_failed": "掃描失敗",
+  "mcp_started": "MCP 伺服器已啟動（stdio 傳輸）",
+  "api_listening": "RIARS API 伺服器正在監聽",
+  "engine_init_failed": "音訊引擎初始化失敗",
+  "library_init_failed": "媒體庫初始化失敗"
+}

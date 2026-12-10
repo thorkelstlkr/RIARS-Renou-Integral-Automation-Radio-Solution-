@@ -1,0 +1,21 @@
+{
+  "playback_started": "已开始播放",
+  "playback_paused": "已暂停播放",
+  "playback_stopped": "已停止播放",
+  "skipped_next": "已跳到下一首",
+  "volume_set": "音量已设为",
+  "loaded_track": "已载入曲目",
+  "scanned_folder": "已扫描文件夹",
+  "tracks_added": "首新曲目已添加",
+  "unknown_tool": "未知工具",
+  "missing_level": "缺少 'level' 参数",
+  "missing_path": "缺少 'path' 参数",
+  "missing_query": "缺少 'query' 参数",
+  "server_starting": "RIARS 服务器正在启动",
+  "auto_scanned": "自动扫描",
+  "scan_failed": "扫描失败",
+  "mcp_started": "MCP 服务器已启动（stdio 传输）",
+  "api_listening": "RIARS API 服务器正在监听",
+  "engine_init_failed": "音频引擎初始化失败",
+  "library_init_failed": "媒体库初始化失败"
+}

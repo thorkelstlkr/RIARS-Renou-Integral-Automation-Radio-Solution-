@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Laster…",
+    "error": "Noe gikk galt",
+    "save": "Lagre",
+    "cancel": "Avbryt"
+  },
+  "nav": {
+    "stations": "Stasjoner",
+    "account": "Min konto",
+    "sign_out": "Logg ut",
+    "language": "Språk"
+  },
+  "login": {
+    "title": "Logg inn",
+    "username": "Brukernavn",
+    "password": "Passord",
+    "submit": "Logg inn",
+    "code": "Kode",
+    "code_hint": "Den sekssifrede koden fra autentiseringsappen, eller en gjenopprettingskode",
+    "verify": "Bekreft",
+    "back": "Tilbake",
+    "wrong_password": "Feil brukernavn eller passord",
+    "wrong_code": "Feil kode",
+    "wait": "For mange forsøk. Prøv igjen om {{seconds}} s",
+    "busy": "Serveren er opptatt. Prøv igjen om litt"
+  },
+  "stations": {
+    "title": "Stasjoner",
+    "none": "Du har ingen stasjoner ennå",
+    "running": "Kjører",
+    "stopped": "Stoppet",
+    "disabled": "Deaktivert",
+    "enable": "Aktiver",
+    "disable": "Deaktiver",
+    "restart": "Start på nytt",
+    "not_found": "Fant ikke stasjonen",
+    "role": "Rolle"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "manager": "Leder",
+    "viewer": "Leser"
+  },
+  "station": {
+    "now_playing": "Spilles nå",
+    "nothing": "Ingenting på lufta",
+    "playing": "Spiller",
+    "paused": "På pause",
+    "stopped": "Stoppet",
+    "dead_air": "Stillhet på lufta",
+    "play": "Spill av",
+    "pause": "Pause",
+    "stop": "Stopp",
+    "next": "Neste",
+    "playlist": "Spilleliste",
+    "empty": "Spillelisten er tom",
+    "not_running": "Stasjonen kjører ikke",
+    "users": "Brukere",
+    "back": "Tilbake til stasjonene"
+  },
+  "users": {
+    "title": "Brukere av stasjonen",
+    "username": "Brukernavn",
+    "role": "Rolle",
+    "save": "Lagre",
+    "remove": "Fjern",
+    "none": "Ingen har en rolle på denne stasjonen",
+    "forbidden": "Du kan ikke endre brukerne av denne stasjonen",
+    "not_found": "Brukeren finnes ikke, eller har ingen rolle her"
+  },
+  "account": {
+    "title": "Min konto",
+    "current": "Nåværende passord",
+    "new": "Nytt passord",
+    "repeat": "Gjenta det nye passordet",
+    "change": "Endre passord",
+    "mismatch": "De nye passordene er ikke like",
+    "changed": "Passordet er endret. Logg inn på nytt",
+    "wrong_current": "Det nåværende passordet er feil"
+  }
+}

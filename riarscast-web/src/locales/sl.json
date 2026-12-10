@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Nalaganje …",
+    "error": "Prišlo je do napake",
+    "save": "Shrani",
+    "cancel": "Prekliči"
+  },
+  "nav": {
+    "stations": "Postaje",
+    "account": "Moj račun",
+    "sign_out": "Odjava",
+    "language": "Jezik"
+  },
+  "login": {
+    "title": "Prijava",
+    "username": "Uporabniško ime",
+    "password": "Geslo",
+    "submit": "Prijava",
+    "code": "Koda",
+    "code_hint": "6-mestna koda iz aplikacije za preverjanje pristnosti ali obnovitvena koda",
+    "verify": "Preveri",
+    "back": "Nazaj",
+    "wrong_password": "Napačno uporabniško ime ali geslo",
+    "wrong_code": "Napačna koda",
+    "wait": "Preveč poskusov. Poskusite znova čez {{seconds}} s",
+    "busy": "Strežnik je zaseden. Poskusite znova čez trenutek"
+  },
+  "stations": {
+    "title": "Postaje",
+    "none": "Nimate še nobene postaje",
+    "running": "Deluje",
+    "stopped": "Ustavljena",
+    "disabled": "Onemogočena",
+    "enable": "Omogoči",
+    "disable": "Onemogoči",
+    "restart": "Znova zaženi",
+    "not_found": "Postaje ni mogoče najti",
+    "role": "Vloga"
+  },
+  "roles": {
+    "admin": "Skrbnik",
+    "manager": "Upravitelj",
+    "viewer": "Opazovalec"
+  },
+  "station": {
+    "now_playing": "Zdaj predvajamo",
+    "nothing": "V etru ni ničesar",
+    "playing": "Predvajanje",
+    "paused": "Začasno ustavljeno",
+    "stopped": "Ustavljeno",
+    "dead_air": "Tišina v etru",
+    "play": "Predvajaj",
+    "pause": "Premor",
+    "stop": "Ustavi",
+    "next": "Naslednja",
+    "playlist": "Seznam predvajanja",
+    "empty": "Seznam predvajanja je prazen",
+    "not_running": "Postaja ne deluje",
+    "users": "Uporabniki",
+    "back": "Nazaj na postaje"
+  },
+  "users": {
+    "title": "Uporabniki postaje",
+    "username": "Uporabniško ime",
+    "role": "Vloga",
+    "save": "Shrani",
+    "remove": "Odstrani",
+    "none": "Nihče nima vloge na tej postaji",
+    "forbidden": "Uporabnikov te postaje ne morete spreminjati",
+    "not_found": "Tak uporabnik ne obstaja ali tukaj nima vloge"
+  },
+  "account": {
+    "title": "Moj račun",
+    "current": "Trenutno geslo",
+    "new": "Novo geslo",
+    "repeat": "Ponovite novo geslo",
+    "change": "Spremeni geslo",
+    "mismatch": "Novi gesli se ne ujemata",
+    "changed": "Geslo je spremenjeno. Znova se prijavite",
+    "wrong_current": "Trenutno geslo je napačno"
+  }
+}

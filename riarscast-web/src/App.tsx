@@ -39,15 +39,6 @@ function parseRoute(): { route: Route; known: boolean } {
   return { route: { kind: "stations" }, known: false };
 }
 
-const LANGUAGE_NAMES: Record<string, string> = {
-  en: "English",
-  es: "Español",
-  fr: "Français",
-  de: "Deutsch",
-  pt: "Português",
-  ca: "Català",
-};
-
 export default function App() {
   const { t, i18n } = useTranslation();
   const [route, setRoute] = useState<Route>(() => parseRoute().route);
@@ -161,11 +152,11 @@ export default function App() {
             className="lang-select"
             aria-label={t("nav.language")}
             value={i18n.language}
-            onChange={(event) => setLanguage(event.target.value)}
+            onChange={(event) => void setLanguage(event.target.value)}
           >
             {LANGUAGES.map((lang) => (
-              <option key={lang} value={lang}>
-                {LANGUAGE_NAMES[lang]}
+              <option key={lang.code} value={lang.code} lang={lang.code}>
+                {lang.name}
               </option>
             ))}
           </select>

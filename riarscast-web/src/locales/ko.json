@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "불러오는 중…",
+    "error": "문제가 발생했습니다",
+    "save": "저장",
+    "cancel": "취소"
+  },
+  "nav": {
+    "stations": "방송국",
+    "account": "내 계정",
+    "sign_out": "로그아웃",
+    "language": "언어"
+  },
+  "login": {
+    "title": "로그인",
+    "username": "사용자 이름",
+    "password": "비밀번호",
+    "submit": "로그인",
+    "code": "코드",
+    "code_hint": "인증 앱의 6자리 코드 또는 복구 코드",
+    "verify": "확인",
+    "back": "뒤로",
+    "wrong_password": "사용자 이름 또는 비밀번호가 올바르지 않습니다",
+    "wrong_code": "코드가 올바르지 않습니다",
+    "wait": "시도 횟수가 너무 많습니다. {{seconds}}초 후에 다시 시도하세요",
+    "busy": "서버가 사용 중입니다. 잠시 후 다시 시도하세요"
+  },
+  "stations": {
+    "title": "방송국",
+    "none": "아직 방송국이 없습니다",
+    "running": "실행 중",
+    "stopped": "정지됨",
+    "disabled": "비활성화됨",
+    "enable": "활성화",
+    "disable": "비활성화",
+    "restart": "다시 시작",
+    "not_found": "방송국을 찾을 수 없습니다",
+    "role": "역할"
+  },
+  "roles": {
+    "admin": "관리자",
+    "manager": "매니저",
+    "viewer": "뷰어"
+  },
+  "station": {
+    "now_playing": "지금 재생 중",
+    "nothing": "방송 중인 항목이 없습니다",
+    "playing": "재생 중",
+    "paused": "일시 정지됨",
+    "stopped": "정지됨",
+    "dead_air": "방송 무음",
+    "play": "재생",
+    "pause": "일시 정지",
+    "stop": "정지",
+    "next": "다음",
+    "playlist": "재생목록",
+    "empty": "재생목록이 비어 있습니다",
+    "not_running": "방송국이 실행 중이 아닙니다",
+    "users": "사용자",
+    "back": "방송국 목록으로"
+  },
+  "users": {
+    "title": "방송국 사용자",
+    "username": "사용자 이름",
+    "role": "역할",
+    "save": "저장",
+    "remove": "제거",
+    "none": "이 방송국에 역할이 있는 사용자가 없습니다",
+    "forbidden": "이 방송국의 사용자를 변경할 수 없습니다",
+    "not_found": "해당 사용자가 없거나 이곳에 역할이 없습니다"
+  },
+  "account": {
+    "title": "내 계정",
+    "current": "현재 비밀번호",
+    "new": "새 비밀번호",
+    "repeat": "새 비밀번호 다시 입력",
+    "change": "비밀번호 변경",
+    "mismatch": "새 비밀번호가 일치하지 않습니다",
+    "changed": "비밀번호가 변경되었습니다. 다시 로그인하세요",
+    "wrong_current": "현재 비밀번호가 올바르지 않습니다"
+  }
+}

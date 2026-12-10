@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Įkeliama…",
+    "error": "Kažkas nepavyko",
+    "save": "Įrašyti",
+    "cancel": "Atšaukti"
+  },
+  "nav": {
+    "stations": "Stotys",
+    "account": "Mano paskyra",
+    "sign_out": "Atsijungti",
+    "language": "Kalba"
+  },
+  "login": {
+    "title": "Prisijungti",
+    "username": "Naudotojo vardas",
+    "password": "Slaptažodis",
+    "submit": "Prisijungti",
+    "code": "Kodas",
+    "code_hint": "6 skaitmenų kodas iš autentifikavimo programos arba atkūrimo kodas",
+    "verify": "Patvirtinti",
+    "back": "Atgal",
+    "wrong_password": "Neteisingas naudotojo vardas arba slaptažodis",
+    "wrong_code": "Neteisingas kodas",
+    "wait": "Per daug bandymų. Bandykite vėl po {{seconds}} s",
+    "busy": "Serveris užimtas. Bandykite vėl netrukus"
+  },
+  "stations": {
+    "title": "Stotys",
+    "none": "Stočių dar neturite",
+    "running": "Veikia",
+    "stopped": "Sustabdyta",
+    "disabled": "Išjungta",
+    "enable": "Įjungti",
+    "disable": "Išjungti",
+    "restart": "Paleisti iš naujo",
+    "not_found": "Stotis nerasta",
+    "role": "Vaidmuo"
+  },
+  "roles": {
+    "admin": "Administratorius",
+    "manager": "Vadovas",
+    "viewer": "Stebėtojas"
+  },
+  "station": {
+    "now_playing": "Dabar groja",
+    "nothing": "Eteryje nieko",
+    "playing": "Groja",
+    "paused": "Pristabdyta",
+    "stopped": "Sustabdyta",
+    "dead_air": "Tyla eteryje",
+    "play": "Groti",
+    "pause": "Pauzė",
+    "stop": "Stabdyti",
+    "next": "Kitas",
+    "playlist": "Grojaraštis",
+    "empty": "Grojaraštis tuščias",
+    "not_running": "Stotis neveikia",
+    "users": "Naudotojai",
+    "back": "Atgal į stotis"
+  },
+  "users": {
+    "title": "Stoties naudotojai",
+    "username": "Naudotojo vardas",
+    "role": "Vaidmuo",
+    "save": "Įrašyti",
+    "remove": "Pašalinti",
+    "none": "Niekas neturi vaidmens šioje stotyje",
+    "forbidden": "Negalite keisti šios stoties naudotojų",
+    "not_found": "Šio naudotojo nėra arba jis čia neturi vaidmens"
+  },
+  "account": {
+    "title": "Mano paskyra",
+    "current": "Dabartinis slaptažodis",
+    "new": "Naujas slaptažodis",
+    "repeat": "Pakartokite naują slaptažodį",
+    "change": "Keisti slaptažodį",
+    "mismatch": "Nauji slaptažodžiai nesutampa",
+    "changed": "Slaptažodis pakeistas. Prisijunkite iš naujo",
+    "wrong_current": "Dabartinis slaptažodis neteisingas"
+  }
+}

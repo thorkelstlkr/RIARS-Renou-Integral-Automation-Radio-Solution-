@@ -1,0 +1,21 @@
+{
+  "playback_started": "Çalma başladı",
+  "playback_paused": "Çalma duraklatıldı",
+  "playback_stopped": "Çalma durduruldu",
+  "skipped_next": "Sonraki parçaya geçildi",
+  "volume_set": "Ses düzeyi ayarlandı:",
+  "loaded_track": "Parça yüklendi",
+  "scanned_folder": "Klasör tarandı",
+  "tracks_added": "yeni parça eklendi",
+  "unknown_tool": "Bilinmeyen araç",
+  "missing_level": "'level' parametresi eksik",
+  "missing_path": "'path' parametresi eksik",
+  "missing_query": "'query' parametresi eksik",
+  "server_starting": "RIARS sunucusu başlıyor",
+  "auto_scanned": "Otomatik tarandı",
+  "scan_failed": "Tarama başarısız",
+  "mcp_started": "MCP sunucusu başladı (stdio)",
+  "api_listening": "RIARS API sunucusu dinliyor:",
+  "engine_init_failed": "Ses motoru başlatılamadı",
+  "library_init_failed": "Medya kitaplığı açılamadı"
+}

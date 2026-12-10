@@ -1,0 +1,21 @@
+{
+  "playback_started": "Η αναπαραγωγή ξεκίνησε",
+  "playback_paused": "Η αναπαραγωγή τέθηκε σε παύση",
+  "playback_stopped": "Η αναπαραγωγή σταμάτησε",
+  "skipped_next": "Μετάβαση στο επόμενο κομμάτι",
+  "volume_set": "Η ένταση ορίστηκε σε",
+  "loaded_track": "Φορτώθηκε κομμάτι",
+  "scanned_folder": "Σαρώθηκε φάκελος",
+  "tracks_added": "νέα κομμάτια προστέθηκαν",
+  "unknown_tool": "Άγνωστο εργαλείο",
+  "missing_level": "Λείπει η παράμετρος 'level'",
+  "missing_path": "Λείπει η παράμετρος 'path'",
+  "missing_query": "Λείπει η παράμετρος 'query'",
+  "server_starting": "Ο διακομιστής RIARS ξεκινά",
+  "auto_scanned": "Αυτόματη σάρωση",
+  "scan_failed": "Η σάρωση απέτυχε",
+  "mcp_started": "Ο διακομιστής MCP ξεκίνησε (stdio)",
+  "api_listening": "Ο διακομιστής API του RIARS ακούει στο",
+  "engine_init_failed": "Δεν ήταν δυνατή η εκκίνηση της μηχανής ήχου",
+  "library_init_failed": "Δεν ήταν δυνατό το άνοιγμα της βιβλιοθήκης πολυμέσων"
+}

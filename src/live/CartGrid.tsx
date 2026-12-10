@@ -17,7 +17,7 @@ const S: Record<string, React.CSSProperties> = {
   select: { fontSize: 13, minWidth: 160 },
   btn: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)" },
   danger: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)", color: "var(--red)" },
-  stopAll: { padding: "4px 12px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)", color: "var(--red)", marginLeft: "auto" },
+  stopAll: { padding: "4px 12px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)", color: "var(--red)", marginInlineStart: "auto" },
   notice: { fontSize: 12, color: "var(--red)", wordBreak: "break-word" as const },
   noBank: {
     display: "flex", alignItems: "center", justifyContent: "center", gap: 10, padding: 16,
@@ -33,7 +33,7 @@ const S: Record<string, React.CSSProperties> = {
   cell: {
     position: "relative" as const, display: "flex", flexDirection: "column" as const, justifyContent: "space-between",
     minHeight: 72, padding: 6, borderRadius: "var(--radius)", border: "1px solid var(--border)",
-    color: "#fff", textAlign: "left" as const, overflow: "hidden", cursor: "pointer",
+    color: "#fff", textAlign: "start" as const, overflow: "hidden", cursor: "pointer",
   },
   cellEmpty: { color: "var(--text-muted)", background: "var(--bg-panel)" },
   cellPlaying: { borderColor: "var(--text-primary)", boxShadow: "0 0 0 1px var(--text-primary) inset" },
@@ -46,7 +46,7 @@ const S: Record<string, React.CSSProperties> = {
   mode: { opacity: 0.85 },
   left: { fontFamily: "var(--font-mono)", fontWeight: 500 },
   keyHint: {
-    position: "absolute" as const, top: 4, right: 5, fontSize: 11, opacity: 0.65,
+    position: "absolute" as const, top: 4, insetInlineEnd: 5, fontSize: 11, opacity: 0.65,
     fontFamily: "var(--font-mono)",
   },
   progress: {

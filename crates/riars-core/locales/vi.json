@@ -1,0 +1,21 @@
+{
+  "playback_started": "Đã bắt đầu phát",
+  "playback_paused": "Đã tạm dừng phát",
+  "playback_stopped": "Đã dừng phát",
+  "skipped_next": "Đã chuyển sang bài tiếp theo",
+  "volume_set": "Âm lượng được đặt thành",
+  "loaded_track": "Đã tải bài",
+  "scanned_folder": "Đã quét thư mục",
+  "tracks_added": "bài mới được thêm",
+  "unknown_tool": "Công cụ không xác định",
+  "missing_level": "Thiếu tham số 'level'",
+  "missing_path": "Thiếu tham số 'path'",
+  "missing_query": "Thiếu tham số 'query'",
+  "server_starting": "Máy chủ RIARS đang khởi động",
+  "auto_scanned": "Đã tự động quét",
+  "scan_failed": "Không quét được",
+  "mcp_started": "Máy chủ MCP đã khởi động (truyền tải stdio)",
+  "api_listening": "Máy chủ API RIARS đang lắng nghe tại",
+  "engine_init_failed": "Không khởi tạo được bộ máy âm thanh",
+  "library_init_failed": "Không khởi tạo được thư viện media"
+}
