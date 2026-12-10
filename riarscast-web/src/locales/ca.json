@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Carregant…",
+    "error": "Alguna cosa ha fallat",
+    "save": "Desa",
+    "cancel": "Cancel·la"
+  },
+  "nav": {
+    "stations": "Emissores",
+    "account": "El meu compte",
+    "sign_out": "Surt",
+    "language": "Idioma"
+  },
+  "login": {
+    "title": "Entra",
+    "username": "Usuari",
+    "password": "Contrasenya",
+    "submit": "Entra",
+    "code": "Codi",
+    "code_hint": "El codi de 6 xifres de la teua app d'autenticació, o un codi de recuperació",
+    "verify": "Comprova",
+    "back": "Torna",
+    "wrong_password": "Usuari o contrasenya incorrectes",
+    "wrong_code": "Codi incorrecte",
+    "wait": "Massa intents. Torna a provar d'ací a {{seconds}} s",
+    "busy": "El servidor està ocupat. Prova de nou d'ací a un moment"
+  },
+  "stations": {
+    "title": "Emissores",
+    "none": "Encara no tens emissores",
+    "running": "En marxa",
+    "stopped": "Aturada",
+    "disabled": "Desactivada",
+    "enable": "Activa",
+    "disable": "Desactiva",
+    "restart": "Reinicia",
+    "not_found": "No existeix aquesta emissora",
+    "role": "Rol"
+  },
+  "roles": {
+    "admin": "Administrador",
+    "manager": "Gestor",
+    "viewer": "Oient"
+  },
+  "station": {
+    "now_playing": "Sonant ara",
+    "nothing": "No sona res",
+    "playing": "Sonant",
+    "paused": "En pausa",
+    "stopped": "Aturada",
+    "dead_air": "Silenci en antena",
+    "play": "Reprodueix",
+    "pause": "Pausa",
+    "stop": "Atura",
+    "next": "Següent",
+    "playlist": "Llista",
+    "empty": "La llista és buida",
+    "not_running": "L'emissora no està en marxa",
+    "users": "Usuaris",
+    "back": "Torna a les emissores"
+  },
+  "users": {
+    "title": "Usuaris de l'emissora",
+    "username": "Usuari",
+    "role": "Rol",
+    "save": "Desa",
+    "remove": "Lleva",
+    "none": "Ningú té rol en aquesta emissora",
+    "forbidden": "No pots canviar els usuaris d'aquesta emissora",
+    "not_found": "Aquest usuari no existeix o no té rol ací"
+  },
+  "account": {
+    "title": "El meu compte",
+    "current": "Contrasenya actual",
+    "new": "Contrasenya nova",
+    "repeat": "Repeteix la contrasenya nova",
+    "change": "Canvia la contrasenya",
+    "mismatch": "Les contrasenyes noves no coincideixen",
+    "changed": "Contrasenya canviada. Torna a entrar",
+    "wrong_current": "La contrasenya actual no és correcta"
+  }
+}

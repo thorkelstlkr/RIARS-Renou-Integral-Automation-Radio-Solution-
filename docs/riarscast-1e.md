@@ -225,7 +225,7 @@ Se registra con `info` cada inicio de sesión correcto o fallido (el nombre solo
 
 ## Panel (1e-b)
 
-`riarscast-web/`: React y TypeScript con Vite, como decide el plan (apartado 9), con los estilos y las traducciones de `src/` (los seis idiomas de RIARS), sin sus componentes. Vite genera nombres fijos (`index.html`, `app.js`, `app.css`, sin hash). RIARSCast los lee al arrancar de `--panel-dir` (por defecto `riarscast-web/dist` junto al binario; en la imagen Docker, la ruta que fije la 1f) con `web/panel.rs`, y los sirve con su tipo de contenido y `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`. Si no están, `/` da 404 y se registra un aviso; la API funciona igual.
+`riarscast-web/`: React y TypeScript con Vite, como decide el plan (apartado 9), con los estilos de `src/` y sus propias traducciones en `riarscast-web/src/locales/` (los seis idiomas de RIARS), sin sus componentes. Vite genera nombres fijos (`index.html`, `app.js`, `app.css`, sin hash). RIARSCast los lee al arrancar de `--panel-dir` (por defecto `riarscast-web/dist` junto al binario; en la imagen Docker, la ruta que fije la 1f) con `web/panel.rs`, y los sirve con su tipo de contenido y `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' <origen del WebSocket>; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`, donde el origen del WebSocket es `--origin` con `ws://` o `wss://` (`'self'` no lo cubre en todos los navegadores). Un `--origin` con caracteres que no son ASCII se rechaza: los dominios internacionales van en Punycode. Si no están, `/` da 404 y se registra un aviso; la API funciona igual.
 
 - Todo lo que llega de la API, de una emisora o del WebSocket se muestra como texto (React lo escapa); nada de `dangerouslySetInnerHTML`.
 - El token CSRF se lee de `GET /api/session` y va en `X-CSRF-Token` en todo lo que no sea `GET`.
@@ -244,7 +244,7 @@ Pantallas:
 - `accounts/sessions.rs` (sesiones, dispositivos y `login_delays`), `store.rs` (esquema 4), `accounts/users.rs` (`set_password` y `set_totp` con lo de arriba), `authz/roles.rs` (`stations_for` y las versiones `_by`), `paths.rs` (`login_key`).
 - `main.rs`: las tres opciones de `run`, la señal del panel con `watch`, el orden de apagado y la orden `unlock`; `console.rs`: `unlock`, y `reset-password` y `reset-totp` llaman a `Store::unlock`.
 - `proxy.rs` y `proxy/tests.rs`: `CurrentUser.session` y `session_alive`.
-- `Cargo.toml`: `serde = { workspace = true }`; los cuerpos JSON se leen con `serde_json`, sin las funciones `json` y `query` de `axum`. Ninguna dependencia nueva (`hmac` y `sha2` ya están). En 1e-b, `react`, `react-dom`, `vite` y `typescript`, ya usadas por la app de escritorio.
+- `Cargo.toml`: `serde = { workspace = true }`; los cuerpos JSON se leen con `serde_json`, sin las funciones `json` y `query` de `axum`. Ninguna dependencia nueva (`hmac` y `sha2` ya están). En 1e-b, `react`, `react-dom`, `i18next`, `react-i18next`, `vite`, `@vitejs/plugin-react` y `typescript`, ya usadas por la app de escritorio.
 
 ## Pruebas (1e-a)
 

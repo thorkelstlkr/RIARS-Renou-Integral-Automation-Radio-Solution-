@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Wird geladen…",
+    "error": "Etwas ist schiefgelaufen",
+    "save": "Speichern",
+    "cancel": "Abbrechen"
+  },
+  "nav": {
+    "stations": "Sender",
+    "account": "Mein Konto",
+    "sign_out": "Abmelden",
+    "language": "Sprache"
+  },
+  "login": {
+    "title": "Anmelden",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "submit": "Anmelden",
+    "code": "Code",
+    "code_hint": "Der 6-stellige Code aus Ihrer Authenticator-App oder ein Wiederherstellungscode",
+    "verify": "Prüfen",
+    "back": "Zurück",
+    "wrong_password": "Benutzername oder Passwort falsch",
+    "wrong_code": "Falscher Code",
+    "wait": "Zu viele Versuche. Erneut versuchen in {{seconds}} s",
+    "busy": "Der Server ist ausgelastet. Bitte gleich noch einmal versuchen"
+  },
+  "stations": {
+    "title": "Sender",
+    "none": "Sie haben noch keine Sender",
+    "running": "Läuft",
+    "stopped": "Gestoppt",
+    "disabled": "Deaktiviert",
+    "enable": "Aktivieren",
+    "disable": "Deaktivieren",
+    "restart": "Neu starten",
+    "not_found": "Sender nicht gefunden",
+    "role": "Rolle"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "manager": "Manager",
+    "viewer": "Zuschauer"
+  },
+  "station": {
+    "now_playing": "Läuft gerade",
+    "nothing": "Nichts auf Sendung",
+    "playing": "Wiedergabe",
+    "paused": "Pausiert",
+    "stopped": "Gestoppt",
+    "dead_air": "Stille auf Sendung",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "stop": "Stopp",
+    "next": "Weiter",
+    "playlist": "Playlist",
+    "empty": "Die Playlist ist leer",
+    "not_running": "Der Sender läuft nicht",
+    "users": "Benutzer",
+    "back": "Zurück zu den Sendern"
+  },
+  "users": {
+    "title": "Benutzer des Senders",
+    "username": "Benutzername",
+    "role": "Rolle",
+    "save": "Speichern",
+    "remove": "Entfernen",
+    "none": "Niemand hat eine Rolle in diesem Sender",
+    "forbidden": "Sie dürfen die Benutzer dieses Senders nicht ändern",
+    "not_found": "Diesen Benutzer gibt es nicht, oder er hat hier keine Rolle"
+  },
+  "account": {
+    "title": "Mein Konto",
+    "current": "Aktuelles Passwort",
+    "new": "Neues Passwort",
+    "repeat": "Neues Passwort wiederholen",
+    "change": "Passwort ändern",
+    "mismatch": "Die neuen Passwörter stimmen nicht überein",
+    "changed": "Passwort geändert. Bitte erneut anmelden",
+    "wrong_current": "Das aktuelle Passwort ist falsch"
+  }
+}

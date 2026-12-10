@@ -58,6 +58,9 @@ jobs:
       - run: npx tsc --noEmit
       # The online manual (website/manual/, website/en/manual/) is generated from src/help/.
       - run: node scripts/build-manual.mjs --check
+      # The RIARSCast panel: riarscast serves exactly these three files.
+      - run: npm run panel:build
+      - run: test "$(ls riarscast-web/dist | sort | xargs)" = "app.css app.js index.html"
 
   raspberry-pi:
     name: Server for Raspberry Pi (${{ matrix.target }})

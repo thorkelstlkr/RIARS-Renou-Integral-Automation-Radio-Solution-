@@ -12,6 +12,7 @@
 pub mod api;
 pub mod limits;
 pub mod login;
+pub mod panel;
 
 use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex};
@@ -64,6 +65,8 @@ pub(crate) struct WebInner {
     pub per_ip: Mutex<limits::Window>,
     /// Role changes per user: 30 a minute.
     pub role_changes: Mutex<limits::Window>,
+    /// The panel's files, when they were found.
+    pub panel: Option<panel::Panel>,
 }
 
 impl WebState {
@@ -76,6 +79,7 @@ impl WebState {
         trusted_proxy: Option<IpAddr>,
         login_key: [u8; 32],
         options: WebOptions,
+        panel: Option<panel::Panel>,
     ) -> Self {
         Self(Arc::new(WebInner {
             store,
@@ -88,6 +92,7 @@ impl WebState {
             argon2: Arc::new(tokio::sync::Semaphore::new(options.argon2_permits)),
             per_ip: Mutex::new(limits::Window::new(10, 60, 65_536)),
             role_changes: Mutex::new(limits::Window::new(30, 60, 65_536)),
+            panel,
         }))
     }
 
@@ -116,7 +121,9 @@ pub struct ClientIp(pub IpAddr);
 /// The panel's router: the own API and the proxy of each station, behind the session
 /// layer.
 pub fn router(state: WebState) -> Router {
+    let files = state.0.panel.clone().map(|p| p.router(&state.0.origin)).unwrap_or_default();
     Router::new()
+        .merge(files)
         .merge(api::router(state.clone()))
         .merge(crate::proxy::router(state.0.proxy.clone()))
         .fallback(|| async { json_error(StatusCode::NOT_FOUND, "Not found") })
@@ -310,7 +317,7 @@ pub fn parse_origin(origin: &str) -> Result<(String, bool), String> {
     if !matches!(scheme, "http" | "https") || rest.is_empty() {
         return Err(bad());
     }
-    if rest.contains(['/', '?', '#', '@', '\\']) || rest.chars().any(|c| c.is_control() || c.is_whitespace()) {
+    if rest.contains(['/', '?', '#', '@', '\\']) || rest.chars().any(|c| !c.is_ascii() || c.is_control() || c.is_whitespace()) {
         return Err(bad());
     }
     let host = match rest.rsplit_once(':') {

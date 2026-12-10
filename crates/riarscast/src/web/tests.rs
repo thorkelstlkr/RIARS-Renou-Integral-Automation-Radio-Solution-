@@ -83,7 +83,14 @@ fn world(name: &str, permits: usize, trusted_proxy: Option<IpAddr>) -> World {
     let running = Running::default();
     let proxy = ProxyState::new(Arc::clone(&store), data, running.clone(), crate::proxy::Limits::default());
     let options = WebOptions { now: clock, argon2_permits: permits };
-    let state = WebState::new(Arc::clone(&store), running, proxy, ORIGIN.into(), trusted_proxy, [3; 32], options);
+    let files = std::env::temp_dir().join(format!("riarscast-panel-{name}-{}", std::process::id()));
+    std::fs::create_dir_all(&files).unwrap();
+    for (file, text) in [("index.html", "<!doctype html><title>RIARSCast</title>"), ("app.js", "console.log(1)"), ("app.css", "body{}")] {
+        std::fs::write(files.join(file), text).unwrap();
+    }
+    let panel = panel::Panel::load(&files).unwrap();
+    let _ = std::fs::remove_dir_all(&files);
+    let state = WebState::new(Arc::clone(&store), running, proxy, ORIGIN.into(), trusted_proxy, [3; 32], options, Some(panel));
     World { state, store, root, recovery }
 }
 
@@ -478,7 +485,30 @@ async fn nothing_secret_comes_back() {
 fn origins_are_checked() {
     assert_eq!(parse_origin("https://radio.example.com").unwrap(), ("https://radio.example.com".into(), false));
     assert!(parse_origin("http://localhost:8080").unwrap().1);
-    for bad in ["radio.example.com", "ftp://x", "https://x/", "https://x/path", "https://a@x", "https://x:99999", "https://X.com", "https://"] {
+    for bad in ["radio.example.com", "ftp://x", "https://x/", "https://x/path", "https://a@x", "https://x:99999", "https://X.com", "https://", "https://ràdio.cat"] {
         assert!(parse_origin(bad).is_err(), "{bad}");
     }
+}
+
+#[tokio::test]
+async fn the_panel_files_come_with_a_strict_policy_and_nothing_else_does() {
+    let w = world("panel", 2, None);
+    for (path, kind) in [("/", "text/html"), ("/index.html", "text/html"), ("/app.js", "text/javascript"), ("/app.css", "text/css")] {
+        let answer = w.call("GET", path, "", &Call::default()).await;
+        assert_eq!(answer.status, StatusCode::OK, "{path}");
+        assert!(answer.headers["content-type"].to_str().unwrap().starts_with(kind), "{path}");
+        let csp = answer.headers["content-security-policy"].to_str().unwrap();
+        assert_eq!(csp, panel::csp(ORIGIN));
+        assert!(csp.contains("connect-src 'self' ws://localhost:8080;") && csp.contains("script-src 'self';"), "{csp}");
+        assert_eq!(answer.headers["x-frame-options"], "DENY");
+    }
+    for path in ["/app.js.map", "/src/main.tsx", "/../Cargo.toml", "/dist/app.js", "/favicon.ico"] {
+        assert_eq!(w.call("GET", path, "", &Call::default()).await.status, StatusCode::NOT_FOUND, "{path}");
+    }
+    assert!(panel::Panel::load(std::path::Path::new("no-such-folder")).is_err());
+}
+
+#[test]
+fn the_panel_policy_names_the_secure_socket_behind_https() {
+    assert!(panel::csp("https://radio.example.com").contains("connect-src 'self' wss://radio.example.com;"));
 }

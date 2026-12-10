@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "nav": {
+    "stations": "Stations",
+    "account": "My account",
+    "sign_out": "Sign out",
+    "language": "Language"
+  },
+  "login": {
+    "title": "Sign in",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "code": "Code",
+    "code_hint": "The 6-digit code from your authenticator app, or a recovery code",
+    "verify": "Verify",
+    "back": "Back",
+    "wrong_password": "Incorrect username or password",
+    "wrong_code": "Incorrect code",
+    "wait": "Too many attempts. Try again in {{seconds}} s",
+    "busy": "The server is busy. Try again in a moment"
+  },
+  "stations": {
+    "title": "Stations",
+    "none": "You have no stations yet",
+    "running": "Running",
+    "stopped": "Stopped",
+    "disabled": "Disabled",
+    "enable": "Enable",
+    "disable": "Disable",
+    "restart": "Restart",
+    "not_found": "Station not found",
+    "role": "Role"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "manager": "Manager",
+    "viewer": "Viewer"
+  },
+  "station": {
+    "now_playing": "Now playing",
+    "nothing": "Nothing on air",
+    "playing": "Playing",
+    "paused": "Paused",
+    "stopped": "Stopped",
+    "dead_air": "Silence on air",
+    "play": "Play",
+    "pause": "Pause",
+    "stop": "Stop",
+    "next": "Next",
+    "playlist": "Playlist",
+    "empty": "The playlist is empty",
+    "not_running": "The station is not running",
+    "users": "Users",
+    "back": "Back to stations"
+  },
+  "users": {
+    "title": "Users of the station",
+    "username": "Username",
+    "role": "Role",
+    "save": "Save",
+    "remove": "Remove",
+    "none": "No one has a role in this station",
+    "forbidden": "You cannot change the users of this station",
+    "not_found": "No such user, or they have no role here"
+  },
+  "account": {
+    "title": "My account",
+    "current": "Current password",
+    "new": "New password",
+    "repeat": "Repeat the new password",
+    "change": "Change password",
+    "mismatch": "The new passwords do not match",
+    "changed": "Password changed. Sign in again",
+    "wrong_current": "The current password is incorrect"
+  }
+}

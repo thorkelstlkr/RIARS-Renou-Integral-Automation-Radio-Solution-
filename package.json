@@ -8,6 +8,8 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "manual": "node scripts/build-manual.mjs",
+    "panel:build": "tsc -p riarscast-web && vite build --config riarscast-web/vite.config.ts",
+    "panel:dev": "vite --config riarscast-web/vite.config.ts",
     "tauri": "tauri"
   },
   "dependencies": {
