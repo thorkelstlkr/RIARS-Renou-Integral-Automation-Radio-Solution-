@@ -180,6 +180,7 @@ export default function App() {
         )}
         {route.kind === "station" && (
           <Station
+            key={route.slug}
             slug={route.slug}
             onBack={() => {
               location.hash = "#/";
@@ -189,6 +190,7 @@ export default function App() {
         )}
         {route.kind === "users" && (
           <StationUsers
+            key={route.slug}
             slug={route.slug}
             onBack={() => {
               location.hash = `#/s/${encodeURIComponent(route.slug)}`;

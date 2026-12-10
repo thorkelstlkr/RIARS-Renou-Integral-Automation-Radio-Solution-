@@ -10,9 +10,16 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::Router;
 
-/// The policy of every panel file: only this origin, no inline code, no frames.
-pub const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; \
-                       connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+/// The policy of every panel file for the panel at `origin`: only that origin (and its
+/// WebSocket, which `'self'` does not cover in every browser), no inline code, no
+/// frames.
+pub fn csp(origin: &str) -> String {
+    let socket = origin.replacen("https://", "wss://", 1).replacen("http://", "ws://", 1);
+    format!(
+        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' {socket}; \
+         frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    )
+}
 
 /// The largest panel file accepted.
 const MAX_FILE: u64 = 8 * 1024 * 1024;
@@ -38,22 +45,27 @@ impl Panel {
         Ok(Panel { index: read("index.html")?, js: read("app.js")?, css: read("app.css")? })
     }
 
-    pub(crate) fn router<S: Clone + Send + Sync + 'static>(self) -> Router<S> {
+    pub(crate) fn router<S: Clone + Send + Sync + 'static>(self, origin: &str) -> Router<S> {
+        // `parse_origin` let only plain host characters through.
+        let csp = HeaderValue::from_str(&csp(origin)).expect("a checked origin is a valid header");
         let (index, js, css) = (self.index, self.js, self.css);
-        let index_too = index.clone();
+        let serve = move |body: Bytes, kind: &'static str| {
+            let csp = csp.clone();
+            move || file(body.clone(), kind, csp.clone())
+        };
         Router::new()
-            .route("/", get(move || file(index, "text/html; charset=utf-8")))
-            .route("/index.html", get(move || file(index_too, "text/html; charset=utf-8")))
-            .route("/app.js", get(move || file(js, "text/javascript; charset=utf-8")))
-            .route("/app.css", get(move || file(css, "text/css; charset=utf-8")))
+            .route("/", get(serve(index.clone(), "text/html; charset=utf-8")))
+            .route("/index.html", get(serve(index, "text/html; charset=utf-8")))
+            .route("/app.js", get(serve(js, "text/javascript; charset=utf-8")))
+            .route("/app.css", get(serve(css, "text/css; charset=utf-8")))
     }
 }
 
-async fn file(body: Bytes, kind: &'static str) -> Response {
+async fn file(body: Bytes, kind: &'static str, csp: HeaderValue) -> Response {
     let mut response = (StatusCode::OK, body).into_response();
     let headers = response.headers_mut();
     headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(kind));
-    headers.insert(header::CONTENT_SECURITY_POLICY, HeaderValue::from_static(CSP));
+    headers.insert(header::CONTENT_SECURITY_POLICY, csp);
     // Fixed names: the browser must ask again after an update.
     headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
     response

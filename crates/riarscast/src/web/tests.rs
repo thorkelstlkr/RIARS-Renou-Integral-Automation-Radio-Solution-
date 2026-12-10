@@ -485,7 +485,7 @@ async fn nothing_secret_comes_back() {
 fn origins_are_checked() {
     assert_eq!(parse_origin("https://radio.example.com").unwrap(), ("https://radio.example.com".into(), false));
     assert!(parse_origin("http://localhost:8080").unwrap().1);
-    for bad in ["radio.example.com", "ftp://x", "https://x/", "https://x/path", "https://a@x", "https://x:99999", "https://X.com", "https://"] {
+    for bad in ["radio.example.com", "ftp://x", "https://x/", "https://x/path", "https://a@x", "https://x:99999", "https://X.com", "https://", "https://ràdio.cat"] {
         assert!(parse_origin(bad).is_err(), "{bad}");
     }
 }
@@ -497,11 +497,18 @@ async fn the_panel_files_come_with_a_strict_policy_and_nothing_else_does() {
         let answer = w.call("GET", path, "", &Call::default()).await;
         assert_eq!(answer.status, StatusCode::OK, "{path}");
         assert!(answer.headers["content-type"].to_str().unwrap().starts_with(kind), "{path}");
-        assert_eq!(answer.headers["content-security-policy"], panel::CSP);
+        let csp = answer.headers["content-security-policy"].to_str().unwrap();
+        assert_eq!(csp, panel::csp(ORIGIN));
+        assert!(csp.contains("connect-src 'self' ws://localhost:8080;") && csp.contains("script-src 'self';"), "{csp}");
         assert_eq!(answer.headers["x-frame-options"], "DENY");
     }
     for path in ["/app.js.map", "/src/main.tsx", "/../Cargo.toml", "/dist/app.js", "/favicon.ico"] {
         assert_eq!(w.call("GET", path, "", &Call::default()).await.status, StatusCode::NOT_FOUND, "{path}");
     }
     assert!(panel::Panel::load(std::path::Path::new("no-such-folder")).is_err());
+}
+
+#[test]
+fn the_panel_policy_names_the_secure_socket_behind_https() {
+    assert!(panel::csp("https://radio.example.com").contains("connect-src 'self' wss://radio.example.com;"));
 }

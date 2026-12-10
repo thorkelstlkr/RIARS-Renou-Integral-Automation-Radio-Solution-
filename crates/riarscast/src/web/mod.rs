@@ -121,7 +121,7 @@ pub struct ClientIp(pub IpAddr);
 /// The panel's router: the own API and the proxy of each station, behind the session
 /// layer.
 pub fn router(state: WebState) -> Router {
-    let files = state.0.panel.clone().map(panel::Panel::router).unwrap_or_default();
+    let files = state.0.panel.clone().map(|p| p.router(&state.0.origin)).unwrap_or_default();
     Router::new()
         .merge(files)
         .merge(api::router(state.clone()))
@@ -317,7 +317,7 @@ pub fn parse_origin(origin: &str) -> Result<(String, bool), String> {
     if !matches!(scheme, "http" | "https") || rest.is_empty() {
         return Err(bad());
     }
-    if rest.contains(['/', '?', '#', '@', '\\']) || rest.chars().any(|c| c.is_control() || c.is_whitespace()) {
+    if rest.contains(['/', '?', '#', '@', '\\']) || rest.chars().any(|c| !c.is_ascii() || c.is_control() || c.is_whitespace()) {
         return Err(bad());
     }
     let host = match rest.rsplit_once(':') {

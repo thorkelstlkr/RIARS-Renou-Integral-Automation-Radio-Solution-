@@ -36,8 +36,10 @@ export default function Station({ slug, onBack, onOpenUsers }: StationProps) {
 
   const handleFailure = useCallback(
     (caught: unknown) => {
-      if (caught instanceof ApiError && caught.status === 503) {
+      if (caught instanceof ApiError && caught.status === 503 && caught.message === "The station is not running") {
         setNotRunning(true);
+      } else if (caught instanceof ApiError && caught.status === 404) {
+        setError(t("stations.not_found"));
       } else if (caught instanceof ApiError) {
         setError(caught.message);
       } else {
@@ -98,9 +100,13 @@ export default function Station({ slug, onBack, onOpenUsers }: StationProps) {
     let socket: WebSocket | null = null;
     let closed = false;
     let reconnect: number | undefined;
+    let delay = 3000;
 
     const connect = () => {
       socket = new WebSocket(eventsUrl(slug));
+      socket.onopen = () => {
+        delay = 3000;
+      };
       socket.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data as string) as Record<string, unknown>;
@@ -118,7 +124,10 @@ export default function Station({ slug, onBack, onOpenUsers }: StationProps) {
       };
       socket.onclose = () => {
         if (closed) return;
-        reconnect = window.setTimeout(connect, 3000);
+        // The upgrade's own error is not visible here: the status call says why.
+        void loadStatus();
+        reconnect = window.setTimeout(connect, delay);
+        delay = Math.min(delay * 2, 30000);
       };
       socket.onerror = () => {
         socket?.close();
@@ -131,7 +140,7 @@ export default function Station({ slug, onBack, onOpenUsers }: StationProps) {
       if (reconnect !== undefined) window.clearTimeout(reconnect);
       socket?.close();
     };
-  }, [slug, loadPlaylist]);
+  }, [slug, loadPlaylist, loadStatus]);
 
   const control = async (action: "play" | "pause" | "stop" | "next") => {
     setBusy(action);

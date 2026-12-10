@@ -32,7 +32,10 @@ export default function Account({ onSignedOut, onSignOut }: AccountProps) {
         if (caught.status === 429 && caught.retryAfter && caught.retryAfter > 0) {
           setError(t("login.wait", { seconds: caught.retryAfter }));
         } else if (caught.status === 401) {
-          setError(t("account.wrong_current"));
+          // Still signed in? Then it was the current password; if not, this signs out.
+          await api("GET", "/api/session")
+            .then(() => setError(t("account.wrong_current")))
+            .catch(() => undefined);
         } else {
           setError(caught.message);
         }
