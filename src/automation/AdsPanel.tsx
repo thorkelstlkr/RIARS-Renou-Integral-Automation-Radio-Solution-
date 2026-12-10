@@ -50,7 +50,7 @@ const S: Record<string, React.CSSProperties> = {
   btn: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)" },
   body: { flex: 1, display: "flex", minHeight: 0 },
   left: {
-    width: 300, minWidth: 220, borderRight: "1px solid var(--border)",
+    width: 300, minWidth: 220, borderInlineEnd: "1px solid var(--border)",
     display: "flex", flexDirection: "column", minHeight: 0,
   },
   leftToolbar: {
@@ -97,7 +97,7 @@ const S: Record<string, React.CSSProperties> = {
   tableWrap: { flex: 1, overflow: "auto", minHeight: 0 },
   table: { width: "100%", borderCollapse: "collapse" as const, fontSize: 12 },
   th: {
-    textAlign: "left" as const, padding: "5px 8px", fontSize: 11, fontWeight: 600, color: "var(--text-muted)",
+    textAlign: "start" as const, padding: "5px 8px", fontSize: 11, fontWeight: 600, color: "var(--text-muted)",
     borderBottom: "1px solid var(--border)", position: "sticky" as const, top: 0,
     background: "var(--bg-primary)",
   },
@@ -749,11 +749,11 @@ export default function AdsPanel() {
                   <th style={S.th}>{t("automation.ads.date")}</th>
                   <th style={S.th}>{t("automation.ads.advertiser")}</th>
                   <th style={S.th}>{t("automation.ads.campaign")}</th>
-                  <th style={{ ...S.th, textAlign: "right" as const }}>{t("automation.ads.target")}</th>
-                  <th style={{ ...S.th, textAlign: "right" as const }}>{t("automation.ads.aired")}</th>
-                  <th style={{ ...S.th, textAlign: "right" as const }}>{t("automation.ads.partial")}</th>
-                  <th style={{ ...S.th, textAlign: "right" as const }}>{t("automation.ads.missed")}</th>
-                  <th style={{ ...S.th, textAlign: "right" as const }}>{t("automation.ads.duration")}</th>
+                  <th style={{ ...S.th, textAlign: "end" as const }}>{t("automation.ads.target")}</th>
+                  <th style={{ ...S.th, textAlign: "end" as const }}>{t("automation.ads.aired")}</th>
+                  <th style={{ ...S.th, textAlign: "end" as const }}>{t("automation.ads.partial")}</th>
+                  <th style={{ ...S.th, textAlign: "end" as const }}>{t("automation.ads.missed")}</th>
+                  <th style={{ ...S.th, textAlign: "end" as const }}>{t("automation.ads.duration")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -767,17 +767,17 @@ export default function AdsPanel() {
                     <td style={{ ...S.td, fontFamily: "var(--font-mono)" }}>{row.date}</td>
                     <td style={S.td}>{row.advertiser}</td>
                     <td style={S.td}>{row.campaign}</td>
-                    <td style={{ ...S.td, textAlign: "right" as const }}>{row.target}</td>
-                    <td style={{ ...S.td, textAlign: "right" as const }}>{row.aired}</td>
-                    <td style={{ ...S.td, textAlign: "right" as const }}>{row.partial}</td>
+                    <td style={{ ...S.td, textAlign: "end" as const }}>{row.target}</td>
+                    <td style={{ ...S.td, textAlign: "end" as const }}>{row.aired}</td>
+                    <td style={{ ...S.td, textAlign: "end" as const }}>{row.partial}</td>
                     <td style={{
-                      ...S.td, textAlign: "right" as const,
+                      ...S.td, textAlign: "end" as const,
                       color: row.missed > 0 ? "var(--red)" : undefined,
                       fontWeight: row.missed > 0 ? 700 : undefined,
                     }}>
                       {row.missed}
                     </td>
-                    <td style={{ ...S.td, textAlign: "right" as const, fontFamily: "var(--font-mono)" }}>
+                    <td style={{ ...S.td, textAlign: "end" as const, fontFamily: "var(--font-mono)" }}>
                       {mmss(row.seconds)}
                     </td>
                   </tr>
@@ -792,27 +792,27 @@ export default function AdsPanel() {
                 <thead>
                   <tr>
                     <th style={S.th}>{t("automation.ads.totals")}</th>
-                    <th style={{ ...S.th, textAlign: "right" as const }}>{t("automation.ads.target")}</th>
-                    <th style={{ ...S.th, textAlign: "right" as const }}>{t("automation.ads.aired")}</th>
-                    <th style={{ ...S.th, textAlign: "right" as const }}>{t("automation.ads.partial")}</th>
-                    <th style={{ ...S.th, textAlign: "right" as const }}>{t("automation.ads.missed")}</th>
-                    <th style={{ ...S.th, textAlign: "right" as const }}>{t("automation.ads.duration")}</th>
+                    <th style={{ ...S.th, textAlign: "end" as const }}>{t("automation.ads.target")}</th>
+                    <th style={{ ...S.th, textAlign: "end" as const }}>{t("automation.ads.aired")}</th>
+                    <th style={{ ...S.th, textAlign: "end" as const }}>{t("automation.ads.partial")}</th>
+                    <th style={{ ...S.th, textAlign: "end" as const }}>{t("automation.ads.missed")}</th>
+                    <th style={{ ...S.th, textAlign: "end" as const }}>{t("automation.ads.duration")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {[...totals.values()].map((total) => (
                     <tr key={total.campaign_id}>
                       <td style={S.tdBold}>{total.campaign} · {total.advertiser}</td>
-                      <td style={{ ...S.tdBold, textAlign: "right" as const }}>{total.target}</td>
-                      <td style={{ ...S.tdBold, textAlign: "right" as const }}>{total.aired}</td>
-                      <td style={{ ...S.tdBold, textAlign: "right" as const }}>{total.partial}</td>
+                      <td style={{ ...S.tdBold, textAlign: "end" as const }}>{total.target}</td>
+                      <td style={{ ...S.tdBold, textAlign: "end" as const }}>{total.aired}</td>
+                      <td style={{ ...S.tdBold, textAlign: "end" as const }}>{total.partial}</td>
                       <td style={{
-                        ...S.tdBold, textAlign: "right" as const,
+                        ...S.tdBold, textAlign: "end" as const,
                         color: total.missed > 0 ? "var(--red)" : undefined,
                       }}>
                         {total.missed}
                       </td>
-                      <td style={{ ...S.tdBold, textAlign: "right" as const, fontFamily: "var(--font-mono)" }}>
+                      <td style={{ ...S.tdBold, textAlign: "end" as const, fontFamily: "var(--font-mono)" }}>
                         {mmss(total.seconds)}
                       </td>
                     </tr>

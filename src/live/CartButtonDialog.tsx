@@ -21,7 +21,7 @@ const S: Record<string, React.CSSProperties> = {
   input: { fontSize: 13, width: "100%" },
   row: { display: "flex", alignItems: "center", gap: 8 },
   range: { flex: 1 },
-  value: { width: 64, textAlign: "right" as const, fontFamily: "var(--font-mono)", fontSize: 12 },
+  value: { width: 64, textAlign: "end" as const, fontFamily: "var(--font-mono)", fontSize: 12 },
   swatches: { display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" as const },
   swatch: { width: 24, height: 24, borderRadius: 4, border: "2px solid transparent", padding: 0 },
   swatchOn: { borderColor: "var(--text-primary)" },
@@ -39,7 +39,7 @@ const S: Record<string, React.CSSProperties> = {
     borderRadius: "var(--radius)",
   },
   result: {
-    display: "block", width: "100%", textAlign: "left" as const, padding: "6px 8px",
+    display: "block", width: "100%", textAlign: "start" as const, padding: "6px 8px",
     background: "transparent", borderBottom: "1px solid rgba(255,255,255,0.04)", fontSize: 12,
   },
   resultMeta: { color: "var(--text-muted)", fontSize: 11 },

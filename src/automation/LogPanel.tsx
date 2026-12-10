@@ -33,7 +33,7 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "flex-end", gap: 8, padding: "8px 16px",
     borderBottom: "1px solid var(--border)", flexWrap: "wrap" as const,
   },
-  title: { fontSize: 14, fontWeight: 500, alignSelf: "center", marginRight: 8 },
+  title: { fontSize: 14, fontWeight: 500, alignSelf: "center", marginInlineEnd: 8 },
   field: { display: "flex", flexDirection: "column", gap: 2, fontSize: 11, color: "var(--text-secondary)" },
   input: { fontSize: 12 },
   btn: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)" },
@@ -42,7 +42,7 @@ const S: Record<string, React.CSSProperties> = {
   tableWrap: { flex: 1, overflow: "auto", minHeight: 0 },
   table: { width: "100%", borderCollapse: "collapse" as const, fontSize: 12 },
   th: {
-    textAlign: "left" as const, padding: "5px 8px", fontSize: 11, fontWeight: 600, color: "var(--text-muted)",
+    textAlign: "start" as const, padding: "5px 8px", fontSize: 11, fontWeight: 600, color: "var(--text-muted)",
     borderBottom: "1px solid var(--border)", position: "sticky" as const, top: 0,
     background: "var(--bg-primary)",
   },
@@ -164,7 +164,7 @@ export default function LogPanel() {
               <th style={S.th}>{t("automation.log.columnKind")}</th>
               <th style={S.th}>{t("automation.log.columnTitle")}</th>
               <th style={S.th}>{t("automation.log.columnArtist")}</th>
-              <th style={{ ...S.th, textAlign: "right" as const }}>{t("automation.log.columnDuration")}</th>
+              <th style={{ ...S.th, textAlign: "end" as const }}>{t("automation.log.columnDuration")}</th>
               <th style={S.th}>{t("automation.log.columnComplete")}</th>
               <th style={S.th}>{t("automation.log.columnCampaign")}</th>
             </tr>
@@ -183,7 +183,7 @@ export default function LogPanel() {
                 <td style={S.td}><KindBadge kind={entry.kind} /></td>
                 <td style={S.td}>{entry.title}</td>
                 <td style={{ ...S.td, color: "var(--text-secondary)" }}>{entry.artist}</td>
-                <td style={{ ...S.td, textAlign: "right" as const, fontFamily: "var(--font-mono)" }}>
+                <td style={{ ...S.td, textAlign: "end" as const, fontFamily: "var(--font-mono)" }}>
                   {fmtDuration(entry.played_ms)}
                 </td>
                 <td style={S.td}>
@@ -191,7 +191,7 @@ export default function LogPanel() {
                     <span style={S.ok} title={t("automation.log.complete")}><IconCheck /></span>
                   ) : (
                     <span style={S.bad} title={t(`automation.log.reasons.${entry.reason}`, entry.reason)}>
-                      <IconClose style={{ verticalAlign: -2, marginRight: 2 }} />{t(`automation.log.reasons.${entry.reason}`, entry.reason)}
+                      <IconClose style={{ verticalAlign: -2, marginInlineEnd: 2 }} />{t(`automation.log.reasons.${entry.reason}`, entry.reason)}
                     </span>
                   )}
                 </td>

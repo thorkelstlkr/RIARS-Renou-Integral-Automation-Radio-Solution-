@@ -3,7 +3,8 @@
 // one file per language of src/i18n/languages.ts, valid JSON without repeated keys,
 // no key English lacks (plural forms aside), the same {{placeholders}}, and text where
 // English has text. Missing keys are allowed (they show in English) and only counted.
-//   node scripts/check-locales.mjs [--missing]   (--missing lists them)
+// Plural keys must have every form the language uses (Intl.PluralRules).
+//   node scripts/check-locales.mjs [--missing] [--only=ru,uk]   (--missing lists them)
 
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -11,6 +12,8 @@ import { join } from "node:path";
 const FOLDERS = ["src/i18n/locales", "riarscast-web/src/locales", "crates/riars-core/locales", "crates/riars-api/src/panel-locales"];
 const PLURALS = ["zero", "one", "two", "few", "many", "other"];
 const listMissing = process.argv.includes("--missing");
+const onlyArg = process.argv.find((a) => a.startsWith("--only="));
+const only = onlyArg ? onlyArg.slice("--only=".length).split(",") : null;
 
 const codes = [...readFileSync("src/i18n/languages.ts", "utf8").matchAll(/code: "([^"]+)"/g)].map((m) => m[1]);
 let errors = 0;
@@ -106,8 +109,20 @@ for (const folder of FOLDERS) {
   };
   const english = parse("en");
   const summary = [];
-  for (const code of present.filter((c) => c !== "en")) {
+  for (const code of present.filter((c) => c !== "en" && (!only || only.includes(c)))) {
     const table = parse(code);
+    // Every form this language needs, for each plural key it translates.
+    // (the forms a count from 0 to 1100 can take: "many" in Spanish or French is only
+    // for millions written in compact form, which the interface never shows).
+    const rules = new Intl.PluralRules(code);
+    const forms = new Set(Array.from({ length: 1101 }, (_, n) => rules.select(n)));
+    const bases = new Set([...table.keys()].map((k) => k.match(/^(.*)_(zero|one|two|few|many|other)$/)?.[1]).filter(Boolean));
+    for (const base of bases) {
+      if (!english.has(`${base}_other`)) continue;
+      for (const form of forms) {
+        if (!table.has(`${base}_${form}`)) fail(`${folder}/${code}.json: "${base}" lacks the plural form _${form}`);
+      }
+    }
     for (const [key, value] of table) {
       const base = englishKey(key, english);
       if (!base) {

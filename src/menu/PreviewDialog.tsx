@@ -7,7 +7,7 @@ const S: Record<string, React.CSSProperties> = {
   bar: { display: "flex", alignItems: "center", gap: 8, marginBottom: 10, fontSize: 13 },
   hint: { fontSize: 12, color: "var(--text-muted)", flex: 1 },
   table: { width: "100%", borderCollapse: "collapse", fontSize: 12 },
-  th: { textAlign: "left", padding: "4px 6px", color: "var(--text-muted)", fontWeight: 500, borderBottom: "1px solid var(--border)" },
+  th: { textAlign: "start", padding: "4px 6px", color: "var(--text-muted)", fontWeight: 500, borderBottom: "1px solid var(--border)" },
   td: { padding: "3px 6px", borderBottom: "1px solid rgba(255,255,255,0.03)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 260 },
   mono: { fontFamily: "var(--font-mono)" },
   error: { color: "var(--red)", fontSize: 12 },
@@ -46,7 +46,7 @@ export default function PreviewDialog({ onClose }: { onClose: () => void }) {
               <th style={S.th}>{t("automation.log.columnKind")}</th>
               <th style={S.th}>{t("playlist.headerTitle")}</th>
               <th style={S.th}>{t("playlist.headerArtist")}</th>
-              <th style={{ ...S.th, textAlign: "right" }}>{t("playlist.headerDuration")}</th>
+              <th style={{ ...S.th, textAlign: "end" }}>{t("playlist.headerDuration")}</th>
             </tr>
           </thead>
           <tbody>
@@ -56,7 +56,7 @@ export default function PreviewDialog({ onClose }: { onClose: () => void }) {
                 <td style={{ ...S.td, color: KIND_COLORS[item.kind ?? "Music"] }}>{t(`automation.kinds.${item.kind ?? "Music"}`)}</td>
                 <td style={S.td} title={item.track_path}>{item.title}</td>
                 <td style={{ ...S.td, color: "var(--text-secondary)" }}>{item.artist}</td>
-                <td style={{ ...S.td, ...S.mono, textAlign: "right" }}>{fmtDuration(item.duration_ms)}</td>
+                <td style={{ ...S.td, ...S.mono, textAlign: "end" }}>{fmtDuration(item.duration_ms)}</td>
               </tr>
             ))}
           </tbody>

@@ -504,10 +504,10 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
           </span>
         </div>
         {isExpanded && loading.has(path) && !listing && (
-          <div style={{ ...S.nodeInfo, paddingLeft: indent + 18 }}>{t("library.folders.loading")}</div>
+          <div style={{ ...S.nodeInfo, paddingInlineStart: indent + 18 }}>{t("library.folders.loading")}</div>
         )}
         {errors[path] && (
-          <div style={{ ...S.nodeError, paddingLeft: indent + 18 }}>
+          <div style={{ ...S.nodeError, paddingInlineStart: indent + 18 }}>
             {t("library.folders.readError", { error: errors[path] })}
           </div>
         )}

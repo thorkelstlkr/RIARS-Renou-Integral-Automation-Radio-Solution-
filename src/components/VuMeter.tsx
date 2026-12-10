@@ -102,7 +102,7 @@ export default function VuMeter() {
         }}>{t("vuMeter.clip")}</span>
       </div>
       <canvas ref={canvasRef} width={200 * DPR} height={140 * DPR} style={{ width: 200, height: 140 }} />
-      <div style={{ display: "flex", justifyContent: "space-around", width: "100%", maxWidth: 200, marginTop: 8, fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-secondary)" }}>
+      <div style={{ direction: "ltr", display: "flex", justifyContent: "space-around", width: "100%", maxWidth: 200, marginTop: 8, fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-secondary)" }}>
         <span data-testid="db-left">L {fmtDb(readout[0])} dB</span>
         <span data-testid="db-right">R {fmtDb(readout[1])} dB</span>
       </div>

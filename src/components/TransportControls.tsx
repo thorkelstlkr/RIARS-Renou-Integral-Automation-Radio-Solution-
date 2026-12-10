@@ -10,12 +10,13 @@ interface Props {
 }
 
 const S: Record<string, React.CSSProperties> = {
-  wrap: { display: "flex", alignItems: "center", gap: 4 },
+  // Media controls keep their order in right-to-left languages.
+  wrap: { direction: "ltr", display: "flex", alignItems: "center", gap: 4 },
   btn: {
     width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center",
     borderRadius: "var(--radius)", color: "var(--text-primary)", background: "var(--bg-panel)",
   },
-  vol: { display: "flex", alignItems: "center", gap: 8, marginLeft: 16 },
+  vol: { display: "flex", alignItems: "center", gap: 8, marginInlineStart: 16 },
   volLabel: { fontSize: 12, color: "var(--text-secondary)" },
   pct: { fontSize: 12, fontFamily: "var(--font-mono)", color: "var(--text-secondary)", minWidth: 36 },
   mute: { width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--radius)", color: "var(--text-secondary)" },

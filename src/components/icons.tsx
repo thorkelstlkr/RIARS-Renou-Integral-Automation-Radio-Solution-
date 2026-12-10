@@ -18,8 +18,9 @@ export const IconClose = make(X, 14);
 export const IconUp = make(ChevronUp, 14);
 export const IconDown = make(ChevronDown, 14);
 export const IconExpand = make(ChevronDown, 14);
-export const IconCollapse = make(ChevronRight, 14);
-export const IconSubmenu = make(ChevronRight, 14);
+// These point along the line, so they turn round in right-to-left languages (global.css).
+export const IconCollapse = (props: P) => make(ChevronRight, 14)({ className: "rtl-flip", ...props });
+export const IconSubmenu = (props: P) => make(ChevronRight, 14)({ className: "rtl-flip", ...props });
 export const IconCheck = make(Check, 14);
 export const IconEdit = make(Pencil, 13);
 export const IconWarn = make(TriangleAlert, 13);

@@ -178,7 +178,7 @@ export default function LivePanel() {
             <div style={S.meter} role="meter" aria-label={t("live.mic")}
               aria-valuemin={-60} aria-valuemax={0} aria-valuenow={Math.round(db)}>
               <div style={{ ...S.meterFill, width: `${percent}%`, background: levelColor(db) }} />
-              <div style={{ ...S.peak, left: `calc(${peakPercent}% - 1px)` }} />
+              <div style={{ ...S.peak, insetInlineStart: `calc(${peakPercent}% - 1px)` }} />
             </div>
             {micOn && (
               <span style={S.onAir}>

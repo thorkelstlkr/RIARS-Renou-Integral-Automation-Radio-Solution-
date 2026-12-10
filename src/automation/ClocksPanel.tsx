@@ -65,7 +65,7 @@ const S: Record<string, React.CSSProperties> = {
   body: { flex: 1, display: "flex", minHeight: 0 },
   side: {
     width: 250, flexShrink: 0, display: "flex", flexDirection: "column",
-    borderRight: "1px solid var(--border)", background: "var(--bg-secondary)",
+    borderInlineEnd: "1px solid var(--border)", background: "var(--bg-secondary)",
   },
   sideToolbar: {
     display: "flex", gap: 6, padding: "8px 10px", borderBottom: "1px solid var(--border)",
@@ -73,7 +73,7 @@ const S: Record<string, React.CSSProperties> = {
   list: { flex: 1, overflowY: "auto" },
   empty: { padding: "24px 16px", textAlign: "center", color: "var(--text-muted)", fontSize: 13 },
   clockRow: {
-    display: "flex", alignItems: "center", gap: 8, width: "100%", textAlign: "left",
+    display: "flex", alignItems: "center", gap: 8, width: "100%", textAlign: "start",
     padding: "8px 10px", borderBottom: "1px solid rgba(255,255,255,0.03)",
   },
   active: { background: "var(--selected)", boxShadow: "inset 2px 0 0 var(--text-secondary)" },
@@ -83,7 +83,7 @@ const S: Record<string, React.CSSProperties> = {
   main: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", overflow: "auto", padding: 12 },
   editorHead: { display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 10 },
   field: { display: "flex", flexDirection: "column", gap: 3, fontSize: 11, color: "var(--text-secondary)" },
-  actions: { display: "flex", gap: 6, marginLeft: "auto" },
+  actions: { display: "flex", gap: 6, marginInlineStart: "auto" },
   input: { fontSize: 12, padding: "3px 6px" },
   btn: {
     padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12,
@@ -103,7 +103,7 @@ const S: Record<string, React.CSSProperties> = {
   tableWrap: { flex: "1 1 560px", overflowX: "auto", minWidth: 0 },
   table: { width: "100%", borderCollapse: "collapse", fontSize: 12 },
   th: {
-    textAlign: "left", padding: "4px 6px", fontSize: 11, fontWeight: 500, color: "var(--text-muted)",
+    textAlign: "start", padding: "4px 6px", fontSize: 11, fontWeight: 500, color: "var(--text-muted)",
     borderBottom: "1px solid var(--border)",
   },
   td: { padding: "4px 6px", borderBottom: "1px solid rgba(255,255,255,0.04)", verticalAlign: "top" },

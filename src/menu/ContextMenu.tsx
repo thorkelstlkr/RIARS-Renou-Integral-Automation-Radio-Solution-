@@ -15,7 +15,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   item: {
     display: "flex", alignItems: "center", width: "100%", padding: "5px 12px", gap: 12,
-    textAlign: "left", fontSize: 13, color: "var(--text-primary)", background: "transparent",
+    textAlign: "start", fontSize: 13, color: "var(--text-primary)", background: "transparent",
   },
   active: { background: "var(--selected)", color: "var(--text-primary)" },
   danger: { color: "var(--red)" },

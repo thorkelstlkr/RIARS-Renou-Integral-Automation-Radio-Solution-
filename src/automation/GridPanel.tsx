@@ -68,7 +68,7 @@ const S: Record<string, React.CSSProperties> = {
     borderBottom: "1px solid var(--border)",
   },
   title: { fontSize: 14, fontWeight: 500, flex: 1 },
-  weekBar: { display: "flex", alignItems: "center", gap: 6, marginLeft: "auto", fontSize: 12 },
+  weekBar: { display: "flex", alignItems: "center", gap: 6, marginInlineStart: "auto", fontSize: 12 },
   month: {
     display: "flex", alignItems: "center", gap: 3, padding: "4px 10px", flexWrap: "wrap",
     borderBottom: "1px solid var(--border)", fontSize: 11,
@@ -80,27 +80,27 @@ const S: Record<string, React.CSSProperties> = {
   },
   monthDayInWeek: { background: "var(--bg-panel)", borderColor: "var(--border)" },
   monthDayDated: { borderColor: "var(--text-secondary)", color: "var(--text-primary)", fontWeight: 500 },
-  monthLegend: { marginLeft: 8, color: "var(--text-muted)" },
+  monthLegend: { marginInlineStart: 8, color: "var(--text-muted)" },
   error: { padding: "6px 16px", fontSize: 12, color: "var(--red)", borderBottom: "1px solid var(--border)" },
   weekWrap: { flex: 1, minHeight: 0, overflow: "auto" },
   gridTable: { width: "100%", borderCollapse: "collapse", tableLayout: "fixed", fontSize: 11 },
   corner: {
-    width: 48, position: "sticky", top: 0, left: 0, zIndex: 3,
+    width: 48, position: "sticky", top: 0, insetInlineStart: 0, zIndex: 3,
     background: "var(--bg-secondary)", borderBottom: "1px solid var(--border)",
   },
   dayHead: {
     position: "sticky", top: 0, zIndex: 2, padding: "5px 4px", fontSize: 11, fontWeight: 500,
     background: "var(--bg-secondary)", borderBottom: "1px solid var(--border)",
-    borderLeft: "1px solid rgba(255,255,255,0.04)",
+    borderInlineStart: "1px solid rgba(255,255,255,0.04)",
   },
   hourCell: {
     width: 48, padding: "0 6px", fontFamily: "var(--font-mono)", fontWeight: 400, fontSize: 11,
-    textAlign: "right", color: "var(--text-muted)",
+    textAlign: "end", color: "var(--text-muted)",
     borderBottom: "1px solid rgba(255,255,255,0.04)",
   },
   cell: {
     height: 21, padding: "1px 4px", borderBottom: "1px solid rgba(255,255,255,0.04)",
-    borderLeft: "1px solid rgba(255,255,255,0.04)", overflow: "hidden",
+    borderInlineStart: "1px solid rgba(255,255,255,0.04)", overflow: "hidden",
   },
   cellInner: { display: "flex", alignItems: "center", gap: 4, overflow: "hidden" },
   cellDot: { width: 6, height: 6, borderRadius: 4, flexShrink: 0 },
@@ -111,7 +111,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   ruleList: {
     width: "42%", minWidth: 330, display: "flex", flexDirection: "column",
-    borderRight: "1px solid var(--border)", minHeight: 0,
+    borderInlineEnd: "1px solid var(--border)", minHeight: 0,
   },
   sectionHead: {
     display: "flex", alignItems: "center", gap: 8, padding: "8px 10px",
@@ -120,7 +120,7 @@ const S: Record<string, React.CSSProperties> = {
   listScroll: { flex: 1, overflow: "auto", minHeight: 0 },
   ruleTable: { width: "100%", minWidth: 520, borderCollapse: "collapse", fontSize: 11 },
   th: {
-    textAlign: "left", padding: "4px 6px", fontSize: 11, fontWeight: 500, color: "var(--text-muted)",
+    textAlign: "start", padding: "4px 6px", fontSize: 11, fontWeight: 500, color: "var(--text-muted)",
     borderBottom: "1px solid var(--border)", whiteSpace: "nowrap",
   },
   td: {
@@ -424,7 +424,7 @@ export default function GridPanel() {
                     return (
                       <td
                         key={dateKey(day)}
-                        style={{ ...S.cell, background: tint, borderLeft: `2px solid ${color}`, cursor: "pointer" }}
+                        style={{ ...S.cell, background: tint, borderInlineStart: `2px solid ${color}`, cursor: "pointer" }}
                         title={`${winner.name} · ${t("automation.grid.priority")} ${winner.priority} · ${targetName(winner.target)}`}
                         onClick={() => selectRule(winner.id)}
                       >
