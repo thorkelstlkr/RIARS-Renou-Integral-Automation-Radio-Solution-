@@ -94,10 +94,21 @@ impl StationDir {
         restrict_to_owner(&self.media())
     }
 
-    /// The station's API token, generated (owner-only file) the first time. It never
-    /// leaves the server: RIARSCast passes it to riars-server in its environment.
-    pub fn token(&self) -> Result<String, String> {
-        read_or_create_secret(&self.token_path())
+    /// A new API token for the station, written owner-only. The supervisor makes one at
+    /// every start: a token seen by whatever held the port while the station was down
+    /// is worth nothing once it is back. It never leaves the server: RIARSCast passes it
+    /// to riars-server in its environment.
+    pub fn new_token(&self) -> Result<String, String> {
+        let token = new_secret();
+        write_private(&self.token_path(), token.as_bytes())?;
+        Ok(token)
+    }
+
+    /// The token of the running station, without making one.
+    pub fn read_token(&self) -> Option<String> {
+        let token = std::fs::read_to_string(self.token_path()).ok()?;
+        let token = token.trim();
+        (token.len() >= 32).then(|| token.to_string())
     }
 
     /// The station's Icecast source password, generated (owner-only file) the first time.
@@ -190,15 +201,18 @@ mod tests {
     }
 
     #[test]
-    fn the_token_is_made_once_and_kept() {
+    fn each_start_gets_a_new_token() {
         let root = temp_root("token");
         let data = DataDir::open(&root).unwrap();
         let station = data.station("radio-1").unwrap();
         station.create().unwrap();
-        let token = station.token().unwrap();
+        assert_eq!(station.read_token(), None, "reading never makes one");
+        let token = station.new_token().unwrap();
         assert_eq!(token.len(), 64);
-        assert_eq!(station.token().unwrap(), token);
-        assert_ne!(data.station("radio-2").map(|s| { s.create().unwrap(); s.token().unwrap() }).unwrap(), token);
+        assert_eq!(station.read_token().as_deref(), Some(token.as_str()));
+        let next = station.new_token().unwrap();
+        assert_ne!(next, token);
+        assert_eq!(station.read_token(), Some(next));
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;

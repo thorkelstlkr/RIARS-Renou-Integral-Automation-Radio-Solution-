@@ -41,6 +41,32 @@ pub struct Config {
     pub stream_host: String,
     /// How long a station has to stop by itself before it is killed.
     pub stop_grace: Duration,
+    /// Where each running station listens, for the proxy: a station is in it only
+    /// while its process runs.
+    pub running: Running,
+}
+
+/// slug → address of the stations whose process runs (docs/riarscast-1d.md). The
+/// supervisor writes it; the proxy forwards only to a station it lists.
+#[derive(Clone, Default)]
+pub struct Running(std::sync::Arc<std::sync::RwLock<HashMap<String, std::net::SocketAddr>>>);
+
+impl Running {
+    pub fn get(&self, slug: &str) -> Option<std::net::SocketAddr> {
+        self.0.read().unwrap_or_else(|e| e.into_inner()).get(slug).copied()
+    }
+
+    pub fn set(&self, slug: &str, addr: std::net::SocketAddr) {
+        self.0.write().unwrap_or_else(|e| e.into_inner()).insert(slug.to_string(), addr);
+    }
+
+    pub fn remove(&self, slug: &str) {
+        self.0.write().unwrap_or_else(|e| e.into_inner()).remove(slug);
+    }
+
+    fn clear(&self) {
+        self.0.write().unwrap_or_else(|e| e.into_inner()).clear();
+    }
 }
 
 /// Restarts of one station: when the next one may happen, and whether to give up.
@@ -124,6 +150,7 @@ pub fn run(config: &Config, shutdown: &AtomicBool) -> Result<(), String> {
             std::thread::sleep(Duration::from_millis(100));
         }
     }
+    config.running.clear();
     // All at once: stopping one by one would take up to the grace time per station.
     let stopping: Vec<_> = slots
         .into_iter()
@@ -156,6 +183,7 @@ fn reconcile(config: &Config, stations: &[Station], slots: &mut HashMap<String, 
         .map(|(slug, _)| slug.clone())
         .collect();
     for slug in gone {
+        config.running.remove(&slug);
         if let Some(mut slot) = slots.remove(&slug) {
             if let Some(child) = slot.child.take() {
                 log::info!("Station {slug}: stopping (disabled, removed, changed or restarted)");
@@ -182,10 +210,14 @@ fn reconcile(config: &Config, stations: &[Station], slots: &mut HashMap<String, 
                     start_stream(config, station, slot, now);
                     continue;
                 }
-                Ok(Some(status)) => log::warn!("Station {}: riars-server ended ({status})", station.slug),
+                Ok(Some(status)) => {
+                    config.running.remove(&station.slug);
+                    log::warn!("Station {}: riars-server ended ({status})", station.slug)
+                }
                 Err(e) => {
                     // Do not lose track of a process that may still run: stop it first.
                     log::warn!("Station {}: cannot check riars-server ({e}); stopping it", station.slug);
+                    config.running.remove(&station.slug);
                     if let Some(child) = slot.child.take() {
                         stop(&station.slug, child, config.stop_grace);
                     }
@@ -201,6 +233,7 @@ fn reconcile(config: &Config, stations: &[Station], slots: &mut HashMap<String, 
             Ok(child) => {
                 log::info!("Station {}: started on 127.0.0.1:{} (pid {})", station.slug, station.port, child.id());
                 slot.child = Some(child);
+                config.running.set(&station.slug, std::net::SocketAddr::from(([127, 0, 0, 1], station.port)));
                 slot.started_at = now;
                 slot.stream_started = false;
                 slot.next_stream_try = now + STREAM_FIRST_TRY;
@@ -222,7 +255,8 @@ fn start_stream(config: &Config, station: &Station, slot: &mut Slot, now: Instan
     let result = (|| {
         let dir = config.data.station(&station.slug)?;
         let body = crate::stream::start_body(station, &config.stream_host, &dir.source_password()?)?;
-        crate::stream::post_start(station.port, &dir.token()?, &body)
+        let token = dir.read_token().ok_or("the station has no token")?;
+        crate::stream::post_start(station.port, &token, &body)
     })();
     match result {
         Ok(()) => {
@@ -246,7 +280,7 @@ fn start_stream(config: &Config, station: &Station, slot: &mut Slot, now: Instan
 fn start(config: &Config, station: &Station) -> Result<Child, String> {
     let dir = config.data.station(&station.slug)?;
     dir.create()?;
-    let token = dir.token()?;
+    let token = dir.new_token()?;
     // Stations added before phase 1b have none yet; Icecast refuses them until it exists.
     dir.source_password()?;
     let log = open_log(&dir)?;
