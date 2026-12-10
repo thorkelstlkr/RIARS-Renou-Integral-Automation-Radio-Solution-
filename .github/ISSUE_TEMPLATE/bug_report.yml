@@ -28,7 +28,7 @@ body:
     attributes:
       label: Versión de RIARS · RIARS version
       description: Aparece abajo a la derecha de la ventana · Shown at the bottom right of the window
-      placeholder: v0.5.0
+      placeholder: v0.6.0
     validations:
       required: true
   - type: dropdown
