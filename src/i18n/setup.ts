@@ -32,8 +32,11 @@ export function setupI18n(
     byCode.set(code, load);
   }
 
+  // Two quick choices load in parallel; only the latest one is applied.
+  let latest = 0;
   const setLanguage = async (code: string): Promise<void> => {
     if (!isLanguage(code)) return;
+    const request = ++latest;
     if (!i18n.hasResourceBundle(code, "translation")) {
       const load = byCode.get(code);
       if (load) {
@@ -44,6 +47,7 @@ export function setupI18n(
         }
       }
     }
+    if (request !== latest) return;
     await i18n.changeLanguage(code);
     document.documentElement.lang = code;
     document.documentElement.dir = isRtl(code) ? "rtl" : "ltr";

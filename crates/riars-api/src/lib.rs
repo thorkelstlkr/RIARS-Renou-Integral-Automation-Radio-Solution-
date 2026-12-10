@@ -124,8 +124,13 @@ fn panel_html() -> &'static str {
             let table = serde_json::from_str(text).unwrap_or_else(|_| serde_json::Value::Object(Default::default()));
             all.insert((*code).to_string(), table);
         }
-        // Inside <script>, "</" could end the element: write it as "<\/".
-        let json = serde_json::Value::Object(all).to_string().replace("</", "<\\/");
+        // Inside <script>, "</script" or "<!--" in a text would change how the page is
+        // parsed. "<" only occurs inside JSON strings, where "\u003c" means the same.
+        let json = serde_json::Value::Object(all)
+            .to_string()
+            .replace('<', "\\u003c")
+            .replace('\u{2028}', "\\u2028")
+            .replace('\u{2029}', "\\u2029");
         PANEL_HTML.replacen("/*LOCALES*/{}", &json, 1)
     })
 }
@@ -455,5 +460,7 @@ mod tests {
         let page = super::panel_html();
         assert!(!page.contains("/*LOCALES*/"));
         assert!(page.contains("\"pt-BR\":") && page.contains("\"tokenHelp\":"));
+        // One <script> element, whatever the texts hold.
+        assert_eq!(page.matches("</script").count(), 1);
     }
 }
