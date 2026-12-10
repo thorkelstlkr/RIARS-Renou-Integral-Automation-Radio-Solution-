@@ -3,7 +3,7 @@
 //! result is written in the same blocking task that runs Argon2, so a cancelled request
 //! cannot leave it half done.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use axum::http::{header, StatusCode};
 use axum::response::Response;
@@ -17,6 +17,7 @@ use crate::accounts::sessions::{
 };
 use crate::accounts::users::validate_username;
 use crate::accounts::{password, recovery, totp};
+use crate::store::Store;
 
 /// A known device is remembered this long (seconds).
 const DEVICE_MAX_AGE: i64 = 365 * 24 * 60 * 60;
@@ -44,7 +45,7 @@ pub(crate) fn session_json(session: &Session) -> serde_json::Value {
 }
 
 /// Count an attempt of this client; `Err` is the 429 to answer.
-fn per_ip(ctx: &Ctx) -> Result<(), Response> {
+pub(crate) fn per_ip(ctx: &Ctx) -> Result<(), Response> {
     let now = ctx.state.now();
     let mut window = ctx.state.0.per_ip.lock().unwrap_or_else(|e| e.into_inner());
     window.hit(&client_key(ctx.ip), now).map_err(too_many)
@@ -285,7 +286,7 @@ pub(crate) fn logout(ctx: Ctx) -> BoxResponse {
 }
 
 /// 204 with the session cookie cleared.
-fn signed_out() -> Response {
+pub(crate) fn signed_out() -> Response {
     let mut response = json(StatusCode::NO_CONTENT, &serde_json::Value::Null);
     *response.body_mut() = axum::body::Body::empty();
     response.headers_mut().remove(header::CONTENT_TYPE);
@@ -294,9 +295,73 @@ fn signed_out() -> Response {
 }
 
 enum PasswordOutcome {
-    Wrong,
     Policy(String),
     Changed,
+}
+
+/// Check the current password of `session`'s user like a sign-in: the per-IP limit
+/// (unless the session came from a known device), the session's delay bucket and the
+/// Argon2 semaphore. With the right password, `then` runs in the same blocking task, so
+/// a cancelled request cannot leave the work half done. `Ok(None)`: wrong password,
+/// already counted in the bucket and logged.
+pub(crate) async fn with_current_password<T, F>(
+    ctx: &Ctx,
+    session: &Session,
+    current: String,
+    then: F,
+) -> Result<Option<T>, Response>
+where
+    T: Send + 'static,
+    F: FnOnce(&Mutex<Store>) -> Result<T, String> + Send + 'static,
+{
+    if !session.by_device {
+        per_ip(ctx)?;
+    }
+    let state = ctx.state.clone();
+    let now = state.now();
+    let (bucket, username) = (session.bucket.clone(), session.username.clone());
+    let found = {
+        let (bucket, username) = (bucket.clone(), username.clone());
+        state
+            .with_store(move |store| {
+                let user = store.get_user(&username)?.ok_or("The user is gone")?;
+                Ok((user, store.reserve_login(&bucket, None, now)?))
+            })
+            .await
+    };
+    let (user, previous) = match found {
+        Ok((user, Delay::Taken { previous })) => (user, previous),
+        Ok((_, Delay::Wait { seconds })) => return Err(too_many(seconds)),
+        Err(e) => return Err(internal(e)),
+    };
+    let Ok(permit) = Arc::clone(&state.0.argon2).try_acquire_owned() else {
+        if let Err(e) = state.with_store(move |store| store.release_login(&bucket, previous, now)).await {
+            return Err(internal(e));
+        }
+        return Err(json_error(StatusCode::SERVICE_UNAVAILABLE, "Busy, try again"));
+    };
+    let store = Arc::clone(&state.0.store);
+    let outcome = tokio::task::spawn_blocking(move || -> Result<Option<T>, String> {
+        let _permit = permit;
+        let current = password::normalize(&current);
+        if !password::verify(&current, &user.password_hash) {
+            store.lock().unwrap_or_else(|e| e.into_inner()).login_failed(&bucket, CLIENT_CAP, now)?;
+            return Ok(None);
+        }
+        store.lock().unwrap_or_else(|e| e.into_inner()).release_login(&bucket, previous, now)?;
+        then(&store).map(Some)
+    })
+    .await
+    .map_err(|e| format!("A password task failed: {e}"))
+    .and_then(|r| r);
+    match outcome {
+        Ok(None) => {
+            log::info!("{username}: wrong current password from {}", ctx.ip);
+            Ok(None)
+        }
+        Ok(Some(done)) => Ok(Some(done)),
+        Err(e) => Err(internal(e)),
+    }
 }
 
 /// `POST /api/account/password`, like a sign-in: the same limits, bucket and semaphore.
@@ -309,44 +374,8 @@ pub(crate) fn change_password(ctx: Ctx) -> BoxResponse {
             Ok(body) => body,
             Err(response) => return response,
         };
-        if !session.by_device {
-            if let Err(response) = per_ip(&ctx) {
-                return response;
-            }
-        }
-        let state = ctx.state.clone();
-        let now = state.now();
-        let (bucket, username) = (session.bucket.clone(), session.username.clone());
-        let found = {
-            let (bucket, username) = (bucket.clone(), username.clone());
-            state
-                .with_store(move |store| {
-                    let user = store.get_user(&username)?.ok_or("The user is gone")?;
-                    Ok((user, store.reserve_login(&bucket, None, now)?))
-                })
-                .await
-        };
-        let (user, previous) = match found {
-            Ok((user, Delay::Taken { previous })) => (user, previous),
-            Ok((_, Delay::Wait { seconds })) => return too_many(seconds),
-            Err(e) => return internal(e),
-        };
-        let Ok(permit) = Arc::clone(&state.0.argon2).try_acquire_owned() else {
-            if let Err(e) = state.with_store(move |store| store.release_login(&bucket, previous, now)).await {
-                return internal(e);
-            }
-            return json_error(StatusCode::SERVICE_UNAVAILABLE, "Busy, try again");
-        };
-        let store = Arc::clone(&state.0.store);
-        let outcome = tokio::task::spawn_blocking(move || -> Result<PasswordOutcome, String> {
-            let _permit = permit;
-            let current = password::normalize(&body.current);
-            let ok = password::verify(&current, &user.password_hash);
-            if !ok {
-                store.lock().unwrap_or_else(|e| e.into_inner()).login_failed(&bucket, CLIENT_CAP, now)?;
-                return Ok(PasswordOutcome::Wrong);
-            }
-            store.lock().unwrap_or_else(|e| e.into_inner()).release_login(&bucket, previous, now)?;
+        let username = session.username.clone();
+        let changed = with_current_password(&ctx, &session, body.current, move |store| {
             let new = password::normalize(&body.new);
             if let Err(why) = password::check_policy(&username, &new) {
                 return Ok(PasswordOutcome::Policy(why));
@@ -355,20 +384,15 @@ pub(crate) fn change_password(ctx: Ctx) -> BoxResponse {
             store.lock().unwrap_or_else(|e| e.into_inner()).set_password(&username, &phc)?;
             Ok(PasswordOutcome::Changed)
         })
-        .await
-        .map_err(|e| format!("A password task failed: {e}"))
-        .and_then(|r| r);
-        match outcome {
-            Ok(PasswordOutcome::Wrong) => {
-                log::info!("{}: wrong current password from {}", session.username, ctx.ip);
-                json_error(StatusCode::UNAUTHORIZED, "Incorrect password")
-            }
-            Ok(PasswordOutcome::Policy(why)) => json_error(StatusCode::BAD_REQUEST, &why),
-            Ok(PasswordOutcome::Changed) => {
+        .await;
+        match changed {
+            Err(response) => response,
+            Ok(None) => json_error(StatusCode::UNAUTHORIZED, "Incorrect password"),
+            Ok(Some(PasswordOutcome::Policy(why))) => json_error(StatusCode::BAD_REQUEST, &why),
+            Ok(Some(PasswordOutcome::Changed)) => {
                 log::info!("{} changed their password from {}", session.username, ctx.ip);
                 signed_out()
             }
-            Err(e) => internal(e),
         }
     })
 }

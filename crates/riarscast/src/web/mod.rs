@@ -9,6 +9,7 @@
 // Handlers answer early with a ready `Response` as their error: a cold path.
 #![allow(clippy::result_large_err)]
 
+pub mod accounts;
 pub mod api;
 pub mod limits;
 pub mod login;
@@ -33,11 +34,13 @@ use crate::supervisor::Running;
 pub const SESSION_COOKIE: &str = "__Host-riarscast";
 pub const DEVICE_COOKIE: &str = "__Host-riarscast-device";
 
-/// What tests change: the clock and the size of the Argon2 semaphore.
+/// What tests change: the clock and the size of the Argon2 semaphore; and the most
+/// stations the panel may create (`run --max-stations`).
 #[derive(Clone, Copy)]
 pub struct WebOptions {
     pub now: fn() -> i64,
     pub argon2_permits: usize,
+    pub max_stations: usize,
 }
 
 impl Default for WebOptions {
@@ -45,6 +48,7 @@ impl Default for WebOptions {
         Self {
             now: || crate::store::now_secs().unwrap_or(0),
             argon2_permits: std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1),
+            max_stations: 20,
         }
     }
 }
@@ -61,6 +65,7 @@ pub(crate) struct WebInner {
     pub login_key: [u8; 32],
     pub now: fn() -> i64,
     pub argon2: Arc<tokio::sync::Semaphore>,
+    pub max_stations: usize,
     /// Sign-in attempts per client: 10 a minute.
     pub per_ip: Mutex<limits::Window>,
     /// Role changes per user: 30 a minute.
@@ -90,6 +95,7 @@ impl WebState {
             login_key,
             now: options.now,
             argon2: Arc::new(tokio::sync::Semaphore::new(options.argon2_permits)),
+            max_stations: options.max_stations,
             per_ip: Mutex::new(limits::Window::new(10, 60, 65_536)),
             role_changes: Mutex::new(limits::Window::new(30, 60, 65_536)),
             panel,

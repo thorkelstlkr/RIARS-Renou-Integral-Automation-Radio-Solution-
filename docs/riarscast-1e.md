@@ -282,9 +282,101 @@ La prueba de extremo a extremo de la CI gana un paso: crea un administrador con 
 
 1e-b: compilación del panel en la CI (`npm run build` en `riarscast-web/`) y una prueba en el navegador de entrar y ver una emisora.
 
-## Requisitos para la 1e-c
+## Fase 1e-c: usuarios, administradores, emisoras y TOTP desde el panel
 
-- Un usuario creado desde el panel no queda con factores que conozca el administrador: entra con una invitación de un solo uso que caduca, y elige él su contraseña y configura su TOTP y sus códigos.
-- Cambiar el propio TOTP y los códigos de recuperación pide la contraseña actual y CSRF.
-- Nombrar o quitar administradores: nadie a sí mismo; la cuenta de administradores y el cambio van en una sola transacción, para que dos a la vez no dejen ninguno; quitarlo cierra sus sesiones (y con ellas sus WebSocket) en la misma transacción.
+Dos PR: **1e-c-a** con la API, el esquema 5 y sus pruebas (todo se puede usar con `curl`), y **1e-c-b** con las pantallas y sus textos en los 39 idiomas del panel.
+
+Requisitos que dejó la 1e-a, y cómo se cumplen:
+
+- Un usuario creado desde el panel no queda con factores que conozca el administrador: entra con una invitación de un solo uso que caduca, y elige él su contraseña y configura su TOTP y sus códigos. **Invitaciones**, abajo.
+- Cambiar el propio TOTP y los códigos de recuperación pide la contraseña actual y CSRF. **`POST /api/account/totp`**: CSRF como todo `POST` con sesión; la contraseña, como en `account/password`.
+- Nombrar o quitar administradores: nadie a sí mismo; la cuenta de administradores y el cambio van en una sola transacción, para que dos a la vez no dejen ninguno; quitarlo cierra sus sesiones (y con ellas sus WebSocket) en la misma transacción. **`Store::set_admin_by`**, abajo.
 - Las rutas nuevas entran en `api_routes()`.
+
+### Esquema 5
+
+```sql
+CREATE TABLE invitations (
+  id_hash TEXT PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+```
+
+El enlace lleva 32 bytes aleatorios (`sessions::new_id`); la base guarda solo su SHA-256, como las sesiones. Caduca a las 72 horas (`INVITE_MAX`). `delete_expired` borra las caducadas. Como mucho 100 pendientes.
+
+### Invitaciones
+
+1. Un administrador invita a un nombre que no es de ningún usuario. Recibe el token una sola vez y se lo pasa al invitado por su cuenta; el panel lo muestra como `<origen>/#/invite/<token>`. El token va en el fragmento, así que no llega al servidor al abrir la página ni queda en ningún registro de accesos. Invitar otra vez al mismo nombre sustituye la invitación anterior (el enlace viejo deja de valer).
+2. El invitado abre el enlace. El panel quita el token de la barra de direcciones (`history.replaceState`) y llama a `POST /api/invite`, que le da su nombre y un secreto TOTP nuevo. El secreto no se guarda: vuelve con la aceptación, y como lo elige el propio invitado no hay nada que proteger.
+3. `POST /api/invite/accept` comprueba el token, la política de contraseñas y el código del secreto; en una transacción crea el usuario (sin rol en ninguna emisora, no administrador) con sus diez códigos de recuperación y borra la invitación. No abre sesión: el invitado entra después como cualquiera.
+
+### Rutas nuevas
+
+| Ruta | Necesita | Hace |
+|---|---|---|
+| `GET /api/users` | `Admin` | `[{"username", "is_admin", "created_at"}]`, por nombre |
+| `PUT /api/users/{username}/admin`, `DELETE …/admin` | `Admin` | Nombra o quita administrador (`Store::set_admin_by`). Límite de cambios de rol (30 por minuto y usuario). 204 |
+| `GET /api/invitations` | `Admin` | `[{"username", "created_at", "expires_at"}]`, las vigentes |
+| `POST /api/invitations` `{"username"}` | `Admin` | 201 `{"username", "token", "expires_at"}` |
+| `DELETE /api/invitations/{username}` | `Admin` | La anula. 204 |
+| `POST /api/invite` `{"token"}` | `Anyone` | Límite por IP. `{"username", "secret", "uri", "expires_at"}` |
+| `POST /api/invite/accept` `{"token", "password", "secret", "code"}` | `Anyone` | Límite por IP y semáforo de Argon2. 201 `{"recovery_codes": [...]}` |
+| `POST /api/stations` `{"slug", "name", "lang"}` | `Admin` | `NewStation::validate` y `Store::add_checked` con `--max-stations`. 201 con la emisora como en `GET /api/stations` (`role` `admin`). El supervisor crea su carpeta y su contraseña de fuente al arrancarla, como con `station add` |
+| `POST /api/account/totp/secret` | `Session` | `{"secret", "uri"}`, nuevo y sin guardar |
+| `POST /api/account/totp` `{"current", "secret", "code"}` | `Session` | Como `account/password`: límite por IP si la sesión no es de un dispositivo conocido, reserva del cubo de la sesión, semáforo de Argon2. Con la contraseña buena y el código bueno, `set_totp` con códigos de recuperación nuevos, que cierra todas sus sesiones. 200 `{"recovery_codes": [...]}` con la cookie vacía |
+
+`run` gana `--max-stations` (20 por defecto), el máximo de emisoras que se crean desde el panel. `station add` conserva su propia opción.
+
+**Errores nuevos:**
+
+| Caso | Código |
+|---|---|
+| Token desconocido, caducado o ya usado | 404 `Not found`, igual en los tres casos |
+| Invitar a un nombre que ya es de un usuario | 409 `The user already exists` |
+| Más de 100 invitaciones pendientes | 409 `Too many invitations` |
+| Aceptar una invitación cuyo nombre ya es de un usuario (creado por consola mientras tanto) | 409 `The user already exists`; la invitación se borra |
+| Secreto que no es Base32 de 32 caracteres (`totp::valid_secret`) | 400 `Bad secret` |
+| Código que no corresponde al secreto | 400 `Wrong code` |
+| Nombrarse o quitarse a sí mismo | 403 `Forbidden` |
+| Usuario que no existe en `…/admin` o invitación que no existe en `DELETE` | 404 `Not found` |
+| Quitar al último administrador | 409 `At least one administrator is needed` |
+| Emisora con un slug que ya existe | 409 `The station already exists` |
+| Ya hay `--max-stations` | 409 `At most N stations` |
+
+El código malo en `invite/accept` y en `account/totp` no cuenta como intento fallido: quien lo manda ya tiene el token o la sesión, y el secreto lo eligió él. La contraseña mala de `account/totp` sí cuenta, en el cubo de la sesión.
+
+### Funciones nuevas
+
+- `accounts/invitations.rs`: `INVITE_MAX`, `MAX_PENDING`, `Store::create_invitation(actor_id, username, now) -> Result<Result<(String, i64), InviteRefused>, String>` (token y caducidad; `InviteRefused::{UserExists, TooMany}`), `invitations(now)`, `revoke_invitation(username) -> bool`, `invitation(token, now) -> Option<(String, i64)>` y `accept_invitation(token, &NewUser, now) -> Result<Accepted, String>` con `Accepted::{Created(User), NotFound, UserExists}`. Todo lo que escribe va en una transacción `IMMEDIATE`.
+- `accounts/users.rs`: `Store::users() -> Vec<User>` y `Store::set_admin_by(actor_id, username, admin: bool) -> Result<AdminChange, String>`, con `AdminChange::{Done, Forbidden, NotFound, LastAdmin}`. En una transacción `IMMEDIATE`: el actor sigue siendo administrador (si no, `Forbidden`), no es el destino (`Forbidden`), el destino existe (`NotFound`); al quitar, si no queda otro administrador, `LastAdmin`; al quitar, `close_sessions` en la misma transacción. Nombrar a quien ya lo es, o quitar a quien no lo es, es `Done` y no cambia nada.
+- `accounts/totp.rs`: `valid_secret(&str) -> bool`, Base32 sin relleno de exactamente la longitud que da `new_secret`.
+- `store.rs`: `add_checked(&NewStation, max) -> Result<Result<Station, AddRefused>, String>`, con `AddRefused::{Exists, Full(usize)}`; `add` la usa y convierte el rechazo en el texto de siempre.
+- `web/accounts.rs`: los manejadores de usuarios, invitaciones y TOTP propio; `web/api.rs` solo gana sus filas en `api_routes()` y `create_station`.
+
+Se registra con `info`: invitación creada, sustituida, anulada y aceptada (quién, para quién, desde qué IP), administrador nombrado o quitado, emisora creada y TOTP cambiado. Nunca el token, el secreto, la contraseña ni los códigos.
+
+### Pruebas (1e-c-a)
+
+- invitar, abrir la invitación, aceptarla y entrar con la contraseña y un código del secreto elegido; la invitación ya no vale;
+- una invitación caducada, una anulada y un token inventado dan el mismo 404; una sustituida deja de valer y la nueva sí;
+- invitar a un usuario que existe da 409; la invitación 101 da 409;
+- aceptar con una contraseña que no pasa la política, un secreto malo o un código malo da 400 y la invitación sigue valiendo;
+- la base guarda el hash del token, no el token; ni las respuestas de lista ni el registro llevan tokens, secretos ni códigos;
+- un usuario que no es administrador recibe 403 en todas las rutas `Admin` nuevas;
+- nadie se nombra ni se quita a sí mismo; quitar a un administrador cierra sus sesiones y su WebSocket del reenvío; con dos administradores que se quitan el uno al otro a la vez, queda uno (`set_admin_by` en dos hilos sobre la misma base);
+- un administrador al que quitan el cargo antes de la escritura no cambia nada (`Forbidden`);
+- crear una emisora la lista en `GET /api/stations`; slug malo 400, repetido 409, por encima del máximo 409;
+- cambiar el TOTP con la contraseña mala da 401 y cuenta en el cubo; con la buena y el código bueno, el secreto viejo deja de valer, los códigos viejos también, las sesiones se cierran y se entra con el nuevo;
+- `POST` a las rutas nuevas sin `X-CSRF-Token` da 403; `invite` y `invite/accept` sin `Origin` también;
+- la prueba de rutas de `api_routes()` cubre las nuevas.
+
+### Panel (1e-c-b)
+
+- **Usuarios** (solo administradores, `#/users`): la lista con un interruptor de administrador (sin el propio), el formulario de invitar, que muestra el enlace una sola vez con un botón de copiar, y las invitaciones pendientes con su caducidad y un botón de anular.
+- **Invitación** (`#/invite/<token>`): el nombre, el secreto y el enlace `otpauth://`, la contraseña dos veces y el código; al terminar, los códigos de recuperación una sola vez y el enlace para entrar.
+- **Emisoras:** el administrador tiene un formulario de emisora nueva (slug, nombre, idioma).
+- **Mi cuenta:** cambiar el TOTP: contraseña actual, secreto nuevo, código; muestra los códigos nuevos y vuelve a la pantalla de entrar.
+- Sin código QR en esta fase: el enlace `otpauth://` abre la app en el móvil, y el secreto se puede teclear.

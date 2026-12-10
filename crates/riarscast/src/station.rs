@@ -9,7 +9,7 @@ pub const LANGUAGES: &[&str] = &[
     "ar", "fa",
 ];
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
 pub struct NewStation {
     pub slug: String,
     pub name: String,

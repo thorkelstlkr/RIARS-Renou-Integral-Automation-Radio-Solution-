@@ -263,6 +263,10 @@ impl Store {
             .map_err(db)?;
         deleted += self
             .conn
+            .execute("DELETE FROM invitations WHERE expires_at <= ?1", [now])
+            .map_err(db)?;
+        deleted += self
+            .conn
             .execute(
                 "DELETE FROM login_delays WHERE next_at <= ?1 AND (failed < 3 OR updated_at <= ?2)",
                 params![now, now - 24 * 60 * 60],
