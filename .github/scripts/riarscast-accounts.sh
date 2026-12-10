@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # RIARSCast accounts on Linux (CI): create-admin, reset-totp and reset-password with
-# redirected input. The TOTP code is computed from the printed secret with oathtool.
+# redirected input (named pipes). The TOTP code is computed from the printed secret
+# with oathtool.
 set -u
+# A command that fails early closes its input: writing to it must not kill this script.
+trap "" PIPE
 BIN="${CARGO_TARGET_DIR:-$GITHUB_WORKSPACE/target}/debug"
 W=$(mktemp -d); cd "$W"
 FAIL=0
@@ -11,14 +14,20 @@ PW="violeta pez trompeta lunes"
 
 # $1 command (words split), $2 user, $3 password or "" (none asked); prints stdout to out.txt, stderr to err.txt
 drive() {
-  coproc P { $R $1 "$2" 2>>err.txt; }
-  local pid=$P_PID in=${P[1]} outfd=${P[0]}
+  # Named pipes, not a coproc: bash closes a coprocess's descriptors as soon as it
+  # exits, which can lose the last lines still in the pipe.
+  rm -f in.fifo out.fifo; mkfifo in.fifo out.fifo
+  $R $1 "$2" <in.fifo >out.fifo 2>>err.txt &
+  local pid=$! in outfd
+  # Same order as the child opens them, so neither side blocks for ever.
+  exec {in}>in.fifo {outfd}<out.fifo
   : > out.txt
   if [ -n "$3" ]; then printf '%s\n%s\n' "$3" "$3" >&"$in"; fi
   while IFS= read -r line <&"$outfd"; do
     echo "$line" >> out.txt
     case "$line" in secret:\ *) oathtool --totp -b "${line#secret: }" >&"$in" ;; esac
   done
+  exec {in}>&- {outfd}<&-
   wait "$pid"
 }
 
