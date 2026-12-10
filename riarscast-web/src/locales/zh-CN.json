@@ -1,1 +1,82 @@
-{}
+{
+  "common": {
+    "loading": "正在加载…",
+    "error": "出错了",
+    "save": "保存",
+    "cancel": "取消"
+  },
+  "nav": {
+    "stations": "电台",
+    "account": "我的账户",
+    "sign_out": "退出登录",
+    "language": "语言"
+  },
+  "login": {
+    "title": "登录",
+    "username": "用户名",
+    "password": "密码",
+    "submit": "登录",
+    "code": "验证码",
+    "code_hint": "身份验证器应用中的 6 位验证码，或一个恢复码",
+    "verify": "验证",
+    "back": "返回",
+    "wrong_password": "用户名或密码错误",
+    "wrong_code": "验证码错误",
+    "wait": "尝试次数过多。请在 {{seconds}} 秒后重试",
+    "busy": "服务器繁忙。请稍后重试"
+  },
+  "stations": {
+    "title": "电台",
+    "none": "你还没有电台",
+    "running": "运行中",
+    "stopped": "已停止",
+    "disabled": "已停用",
+    "enable": "启用",
+    "disable": "停用",
+    "restart": "重启",
+    "not_found": "找不到电台",
+    "role": "角色"
+  },
+  "roles": {
+    "admin": "管理员",
+    "manager": "经理",
+    "viewer": "查看者"
+  },
+  "station": {
+    "now_playing": "正在播放",
+    "nothing": "当前无播出内容",
+    "playing": "播放中",
+    "paused": "已暂停",
+    "stopped": "已停止",
+    "dead_air": "播出静音",
+    "play": "播放",
+    "pause": "暂停",
+    "stop": "停止",
+    "next": "下一首",
+    "playlist": "播放列表",
+    "empty": "播放列表为空",
+    "not_running": "电台未运行",
+    "users": "用户",
+    "back": "返回电台列表"
+  },
+  "users": {
+    "title": "电台用户",
+    "username": "用户名",
+    "role": "角色",
+    "save": "保存",
+    "remove": "移除",
+    "none": "没有人在此电台拥有角色",
+    "forbidden": "你无法更改此电台的用户",
+    "not_found": "没有该用户，或其在此没有角色"
+  },
+  "account": {
+    "title": "我的账户",
+    "current": "当前密码",
+    "new": "新密码",
+    "repeat": "再次输入新密码",
+    "change": "更改密码",
+    "mismatch": "两次输入的新密码不一致",
+    "changed": "密码已更改。请重新登录",
+    "wrong_current": "当前密码不正确"
+  }
+}

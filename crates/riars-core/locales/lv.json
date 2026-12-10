@@ -1,1 +1,21 @@
-{}
+{
+  "playback_started": "Atskaņošana sākta",
+  "playback_paused": "Atskaņošana pauzēta",
+  "playback_stopped": "Atskaņošana apturēta",
+  "skipped_next": "Pāriets uz nākamo ierakstu",
+  "volume_set": "Skaļums iestatīts uz",
+  "loaded_track": "Ielādēts ieraksts",
+  "scanned_folder": "Skenēta mape",
+  "tracks_added": "pievienoti jauni ieraksti",
+  "unknown_tool": "Nezināms rīks",
+  "missing_level": "Trūkst parametra 'level'",
+  "missing_path": "Trūkst parametra 'path'",
+  "missing_query": "Trūkst parametra 'query'",
+  "server_starting": "RIARS serveris startē",
+  "auto_scanned": "Automātiski skenēts",
+  "scan_failed": "Neizdevās skenēt",
+  "mcp_started": "MCP serveris startēts (stdio transports)",
+  "api_listening": "RIARS API serveris klausās adresē",
+  "engine_init_failed": "Neizdevās inicializēt audio dzinēju",
+  "library_init_failed": "Neizdevās inicializēt mediju bibliotēku"
+}

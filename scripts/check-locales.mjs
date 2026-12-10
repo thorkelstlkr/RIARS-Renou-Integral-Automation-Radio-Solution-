@@ -134,9 +134,13 @@ for (const folder of FOLDERS) {
         continue;
       }
       if (!value.trim()) fail(`${folder}/${code}.json: "${key}" is empty`);
-      const want = placeholders(english.get(base));
-      const got = placeholders(value);
       const plural = base !== key || /_(one|other)$/.test(key);
+      // A plural form may use what any English form of the key uses: the Russian "one"
+      // form also counts 21, so it shows {{count}} where English "one" does not.
+      const want = plural
+        ? new Set(["_one", "_other", ""].flatMap((f) => [...placeholders(english.get(base.replace(/_(one|other)$/, f)) ?? "")]))
+        : placeholders(english.get(base));
+      const got = placeholders(value);
       for (const name of got) if (!want.has(name)) fail(`${folder}/${code}.json: "${key}" has {{${name}}}, English does not`);
       // A plural form may leave out {{count}} ("one file"); anything else must keep them all.
       for (const name of want) {

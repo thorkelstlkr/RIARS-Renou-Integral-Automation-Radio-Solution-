@@ -751,6 +751,7 @@
     "normalizationReplayGain": "Usar as etiquetas ReplayGain nas faixas por analisar",
     "normalizationHint": "Um ganho por faixa segundo a sonoridade medida: as fracas sobem e as fortes descem, dentro destes limites.",
     "microphone": "Microfone…",
+    "completeMetadata": "Completar metadados da biblioteca…",
     "rds": "RDS…"
   },
   "help": {
@@ -886,7 +887,8 @@
     "pathCopied": "Caminho copiado.",
     "keyEnter": "Enter",
     "keyDelete": "Del",
-    "stopAfter": "Parar depois desta faixa"
+    "stopAfter": "Parar depois desta faixa",
+    "completeMetadata": "Completar metadados…"
   },
   "live": {
     "title": "Em direto",
@@ -954,6 +956,59 @@
     "directMonitorHint": "Marque se se ouve duas vezes, a segunda com atraso, como um eco. A placa já envia o microfone para a sua saída, por isso o RIARS só o junta à emissão pela Internet; a música continua a baixar.",
     "chooseFile": "Escolher ficheiro…",
     "searchLibrary": "Pesquisar na biblioteca…"
+  },
+  "metadata": {
+    "title": "Completar metadados",
+    "fingerprintOn": "A identificação por impressão digital de áudio (AcoustID) está ativa.",
+    "fingerprintOff": "As faixas são procuradas pelas etiquetas e pelo nome do ficheiro. Com uma chave AcoustID, os ficheiros sem etiquetas também são identificados pelo som.",
+    "keyLabel": "Chave de aplicação AcoustID",
+    "keyPlaceholder": "Chave de aplicação AcoustID (opcional)",
+    "saveKey": "Guardar chave",
+    "keyHint": "Gratuita para uso não comercial: registe uma aplicação em acoustid.org/new-application. Uma estação comercial precisa da sua própria chave de acoustid.biz.",
+    "keySaved": "Chave guardada: a próxima pesquisa também usará impressões digitais.",
+    "keyCleared": "Chave removida: não se usam impressões digitais.",
+    "scopeSelected_one": "Será procurada a faixa selecionada, mesmo que já tenha todos os dados. Demora cerca de {{minutes}} min; nada muda até aplicar.",
+    "scopeSelected": "Serão procuradas as {{count}} faixas selecionadas, mesmo que já tenham todos os dados. Demora cerca de {{minutes}} min; nada muda até aplicar.",
+    "wholeLibrary_one": "Será procurada {{count}} faixa da biblioteca sem artista, álbum, género ou ano. Demora cerca de {{minutes}} min; nada muda até aplicar.",
+    "wholeLibrary": "Serão procuradas {{count}} faixas da biblioteca sem artista, álbum, género ou ano. Demora cerca de {{minutes}} min; nada muda até aplicar.",
+    "noneMissing": "Nenhuma faixa de um minuto ou mais está sem artista, álbum, género ou ano. Para verificar uma faixa concreta, selecione-a na biblioteca e escolha Completar metadados… no menu do botão direito.",
+    "skippedShort_one": "É ignorada {{count}} faixa com menos de um minuto (jingles, indicativos). Para a procurar, selecione-a e use o menu do botão direito.",
+    "skippedShort": "São ignoradas {{count}} faixas com menos de um minuto (jingles, indicativos). Para procurar alguma, selecione-a e use o menu do botão direito.",
+    "busy": "Há uma pesquisa em curso: aguarde que termine ou clique em Parar.",
+    "nothingToSearch": "Não há nada para procurar.",
+    "start": "Procurar",
+    "again": "Procurar novamente",
+    "cancel": "Parar",
+    "progress": "A procurar {{done}} de {{total}} no MusicBrainz…",
+    "stopped": "Parada após {{done}} de {{total}} faixas.",
+    "finished": "Concluído: há correspondências para {{found}} de {{total}} faixas. Marque o que quer alterar.",
+    "unmatched_one": "{{count}} faixa sem correspondência",
+    "unmatched": "{{count}} faixas sem correspondência",
+    "unmatchedHint": "Os ficheiros sem etiquetas só são reconhecidos pelo som com uma chave AcoustID. Os jingles e os indicativos não estão em nenhum catálogo.",
+    "applied": "Aplicado ✓",
+    "empty": "(vazio)",
+    "hasCover": "tem uma",
+    "coverArchive": "Cover Art Archive",
+    "writeFile": "Escrever também as etiquetas nos ficheiros de áudio",
+    "confirmWrite_one": "Escrever os valores marcados em {{count}} ficheiro de áudio? O ficheiro é reescrito com as novas etiquetas.",
+    "confirmWrite": "Escrever os valores marcados em {{count}} ficheiros de áudio? Cada ficheiro é reescrito com as novas etiquetas.",
+    "apply_one": "Aplicar a {{count}} faixa",
+    "apply": "Aplicar a {{count}} faixas",
+    "appliedCount_one": "Alterações aplicadas a {{count}} faixa.",
+    "appliedCount": "Alterações aplicadas a {{count}} faixas.",
+    "field": {
+      "title": "Título",
+      "artist": "Artista",
+      "album": "Álbum",
+      "genre": "Género",
+      "year": "Ano",
+      "cover": "Capa"
+    },
+    "method": {
+      "tags": "por etiquetas",
+      "file_name": "pelo nome do ficheiro",
+      "fingerprint": "por impressão digital"
+    }
   },
   "update": {
     "title": "Nova versão",

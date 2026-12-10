@@ -1,1 +1,21 @@
-{}
+{
+  "playback_started": "Prehrávanie spustené",
+  "playback_paused": "Prehrávanie pozastavené",
+  "playback_stopped": "Prehrávanie zastavené",
+  "skipped_next": "Preskočené na ďalšiu skladbu",
+  "volume_set": "Hlasitosť nastavená na",
+  "loaded_track": "Načítaná skladba",
+  "scanned_folder": "Prehľadaný priečinok",
+  "tracks_added": "nových skladieb pridaných",
+  "unknown_tool": "Neznámy nástroj",
+  "missing_level": "Chýba parameter 'level'",
+  "missing_path": "Chýba parameter 'path'",
+  "missing_query": "Chýba parameter 'query'",
+  "server_starting": "Spúšťa sa server RIARS",
+  "auto_scanned": "Automaticky prehľadané",
+  "scan_failed": "Nepodarilo sa prehľadať",
+  "mcp_started": "Server MCP spustený (prenos stdio)",
+  "api_listening": "Server API RIARS počúva na",
+  "engine_init_failed": "Nepodarilo sa inicializovať zvukový engine",
+  "library_init_failed": "Nepodarilo sa inicializovať knižnicu médií"
+}

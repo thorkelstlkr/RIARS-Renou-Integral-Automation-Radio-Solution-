@@ -1,1 +1,82 @@
-{}
+{
+  "common": {
+    "loading": "Učitavanje…",
+    "error": "Došlo je do greške",
+    "save": "Sačuvaj",
+    "cancel": "Otkaži"
+  },
+  "nav": {
+    "stations": "Stanice",
+    "account": "Moj nalog",
+    "sign_out": "Odjavi se",
+    "language": "Jezik"
+  },
+  "login": {
+    "title": "Prijava",
+    "username": "Korisničko ime",
+    "password": "Lozinka",
+    "submit": "Prijavi se",
+    "code": "Kôd",
+    "code_hint": "Šestocifreni kôd iz aplikacije za autentifikaciju ili kôd za oporavak",
+    "verify": "Potvrdi",
+    "back": "Nazad",
+    "wrong_password": "Pogrešno korisničko ime ili lozinka",
+    "wrong_code": "Pogrešan kôd",
+    "wait": "Previše pokušaja. Pokušajte ponovo za {{seconds}} s",
+    "busy": "Server je zauzet. Pokušajte ponovo za trenutak"
+  },
+  "stations": {
+    "title": "Stanice",
+    "none": "Još nemate nijednu stanicu",
+    "running": "Radi",
+    "stopped": "Zaustavljena",
+    "disabled": "Onemogućena",
+    "enable": "Omogući",
+    "disable": "Onemogući",
+    "restart": "Ponovo pokreni",
+    "not_found": "Stanica nije pronađena",
+    "role": "Uloga"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "manager": "Menadžer",
+    "viewer": "Posmatrač"
+  },
+  "station": {
+    "now_playing": "Upravo svira",
+    "nothing": "Ništa nije u etru",
+    "playing": "Reprodukcija",
+    "paused": "Pauzirano",
+    "stopped": "Zaustavljeno",
+    "dead_air": "Tišina u etru",
+    "play": "Pusti",
+    "pause": "Pauza",
+    "stop": "Zaustavi",
+    "next": "Sledeća",
+    "playlist": "Plejlista",
+    "empty": "Plejlista je prazna",
+    "not_running": "Stanica ne radi",
+    "users": "Korisnici",
+    "back": "Nazad na stanice"
+  },
+  "users": {
+    "title": "Korisnici stanice",
+    "username": "Korisničko ime",
+    "role": "Uloga",
+    "save": "Sačuvaj",
+    "remove": "Ukloni",
+    "none": "Niko nema ulogu na ovoj stanici",
+    "forbidden": "Ne možete menjati korisnike ove stanice",
+    "not_found": "Takav korisnik ne postoji ili ovde nema ulogu"
+  },
+  "account": {
+    "title": "Moj nalog",
+    "current": "Trenutna lozinka",
+    "new": "Nova lozinka",
+    "repeat": "Ponovite novu lozinku",
+    "change": "Promeni lozinku",
+    "mismatch": "Nove lozinke se ne poklapaju",
+    "changed": "Lozinka je promenjena. Ponovo se prijavite",
+    "wrong_current": "Trenutna lozinka nije tačna"
+  }
+}

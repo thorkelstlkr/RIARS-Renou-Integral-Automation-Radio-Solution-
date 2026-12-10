@@ -1,1 +1,82 @@
-{}
+{
+  "common": {
+    "loading": "Memuat…",
+    "error": "Terjadi kesalahan",
+    "save": "Simpan",
+    "cancel": "Batal"
+  },
+  "nav": {
+    "stations": "Stasiun",
+    "account": "Akun saya",
+    "sign_out": "Keluar",
+    "language": "Bahasa"
+  },
+  "login": {
+    "title": "Masuk",
+    "username": "Nama pengguna",
+    "password": "Kata sandi",
+    "submit": "Masuk",
+    "code": "Kode",
+    "code_hint": "Kode 6 digit dari aplikasi autentikator Anda, atau kode pemulihan",
+    "verify": "Verifikasi",
+    "back": "Kembali",
+    "wrong_password": "Nama pengguna atau kata sandi salah",
+    "wrong_code": "Kode salah",
+    "wait": "Terlalu banyak percobaan. Coba lagi dalam {{seconds}} dtk",
+    "busy": "Server sedang sibuk. Coba lagi sebentar lagi"
+  },
+  "stations": {
+    "title": "Stasiun",
+    "none": "Anda belum memiliki stasiun",
+    "running": "Berjalan",
+    "stopped": "Berhenti",
+    "disabled": "Dinonaktifkan",
+    "enable": "Aktifkan",
+    "disable": "Nonaktifkan",
+    "restart": "Mulai ulang",
+    "not_found": "Stasiun tidak ditemukan",
+    "role": "Peran"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "manager": "Manajer",
+    "viewer": "Pemirsa"
+  },
+  "station": {
+    "now_playing": "Sedang diputar",
+    "nothing": "Tidak ada yang on air",
+    "playing": "Memutar",
+    "paused": "Dijeda",
+    "stopped": "Berhenti",
+    "dead_air": "Hening di udara",
+    "play": "Putar",
+    "pause": "Jeda",
+    "stop": "Hentikan",
+    "next": "Berikutnya",
+    "playlist": "Playlist",
+    "empty": "Playlist kosong",
+    "not_running": "Stasiun tidak berjalan",
+    "users": "Pengguna",
+    "back": "Kembali ke stasiun"
+  },
+  "users": {
+    "title": "Pengguna stasiun",
+    "username": "Nama pengguna",
+    "role": "Peran",
+    "save": "Simpan",
+    "remove": "Hapus",
+    "none": "Belum ada yang memiliki peran di stasiun ini",
+    "forbidden": "Anda tidak dapat mengubah pengguna stasiun ini",
+    "not_found": "Pengguna tidak ada, atau tidak memiliki peran di sini"
+  },
+  "account": {
+    "title": "Akun saya",
+    "current": "Kata sandi saat ini",
+    "new": "Kata sandi baru",
+    "repeat": "Ulangi kata sandi baru",
+    "change": "Ubah kata sandi",
+    "mismatch": "Kata sandi baru tidak cocok",
+    "changed": "Kata sandi diubah. Silakan masuk lagi",
+    "wrong_current": "Kata sandi saat ini salah"
+  }
+}

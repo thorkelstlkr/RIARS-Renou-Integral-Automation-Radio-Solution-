@@ -751,6 +751,7 @@
     "normalizationReplayGain": "Fer servir les etiquetes ReplayGain a les pistes sense analitzar",
     "normalizationHint": "Un guany per pista segons la sonoritat mesurada: les fluixes pugen i les fortes baixen, dins d'aquests límits.",
     "microphone": "Micròfon…",
+    "completeMetadata": "Completa les metadades de la biblioteca…",
     "rds": "RDS…"
   },
   "help": {
@@ -886,7 +887,8 @@
     "pathCopied": "Camí copiat.",
     "keyEnter": "Retorn",
     "keyDelete": "Supr",
-    "stopAfter": "Atura després d'aquesta pista"
+    "stopAfter": "Atura després d'aquesta pista",
+    "completeMetadata": "Completa les metadades…"
   },
   "live": {
     "title": "En directe",
@@ -954,6 +956,59 @@
     "directMonitorHint": "Marca-ho si et sents dues vegades, la segona amb retard, com un eco. La targeta ja envia el micròfon a la seva sortida, així que RIARS només l'afegeix a l'emissió per Internet; la música continua baixant.",
     "chooseFile": "Tria un fitxer…",
     "searchLibrary": "Cerca a la biblioteca…"
+  },
+  "metadata": {
+    "title": "Completa les metadades",
+    "fingerprintOn": "La identificació per empremta d'àudio (AcoustID) està activada.",
+    "fingerprintOff": "Les pistes es cerquen per les etiquetes i el nom del fitxer. Amb una clau d'AcoustID, els fitxers sense etiquetes també s'identifiquen pel so.",
+    "keyLabel": "Clau d'aplicació d'AcoustID",
+    "keyPlaceholder": "Clau d'aplicació d'AcoustID (opcional)",
+    "saveKey": "Desa la clau",
+    "keyHint": "Gratuïta per a ús no comercial: registra una aplicació a acoustid.org/new-application. Una emissora comercial necessita la seva pròpia clau d'acoustid.biz.",
+    "keySaved": "Clau desada: la propera cerca també farà servir l'empremta.",
+    "keyCleared": "Clau eliminada: no es fa servir l'empremta.",
+    "scopeSelected_one": "Es cercarà la pista seleccionada, encara que ja tingui totes les dades. Triga uns {{minutes}} min; no canvia res fins que no ho apliquis.",
+    "scopeSelected": "Es cercaran les {{count}} pistes seleccionades, encara que ja tinguin totes les dades. Triga uns {{minutes}} min; no canvia res fins que no ho apliquis.",
+    "wholeLibrary_one": "Es cercarà {{count}} pista de la biblioteca a la qual falta l'artista, l'àlbum, el gènere o l'any. Triga uns {{minutes}} min; no canvia res fins que no ho apliquis.",
+    "wholeLibrary": "Es cercaran {{count}} pistes de la biblioteca a les quals falta l'artista, l'àlbum, el gènere o l'any. Triga uns {{minutes}} min; no canvia res fins que no ho apliquis.",
+    "noneMissing": "A cap pista d'un minut o més no li falta l'artista, l'àlbum, el gènere o l'any. Per revisar una pista concreta, selecciona-la a la biblioteca i tria Completa les metadades… al menú del botó dret.",
+    "skippedShort_one": "S'omet {{count}} pista de menys d'un minut (jingles, indicatius). Per cercar-la, selecciona-la i fes servir el menú del botó dret.",
+    "skippedShort": "S'ometen {{count}} pistes de menys d'un minut (jingles, indicatius). Per cercar-ne alguna, selecciona-la i fes servir el menú del botó dret.",
+    "busy": "Hi ha una cerca en marxa: espera que acabi o prem Atura.",
+    "nothingToSearch": "No hi ha res per cercar.",
+    "start": "Cerca",
+    "again": "Torna a cercar",
+    "cancel": "Atura",
+    "progress": "Cercant {{done}} de {{total}} a MusicBrainz…",
+    "stopped": "Aturada després de {{done}} de {{total}} pistes.",
+    "finished": "Fet: hi ha coincidències per a {{found}} de {{total}} pistes. Marca el que vulguis canviar.",
+    "unmatched_one": "{{count}} pista sense coincidència",
+    "unmatched": "{{count}} pistes sense coincidència",
+    "unmatchedHint": "Els fitxers sense etiquetes només es reconeixen pel so amb una clau d'AcoustID. Els jingles i els indicatius no són a cap catàleg.",
+    "applied": "Aplicat ✓",
+    "empty": "(buit)",
+    "hasCover": "en té una",
+    "coverArchive": "Cover Art Archive",
+    "writeFile": "Escriu també les etiquetes als fitxers d'àudio",
+    "confirmWrite_one": "Vols escriure els valors marcats a {{count}} fitxer d'àudio? El fitxer es reescriu amb les etiquetes noves.",
+    "confirmWrite": "Vols escriure els valors marcats a {{count}} fitxers d'àudio? Cada fitxer es reescriu amb les etiquetes noves.",
+    "apply_one": "Aplica a {{count}} pista",
+    "apply": "Aplica a {{count}} pistes",
+    "appliedCount_one": "Canvis aplicats a {{count}} pista.",
+    "appliedCount": "Canvis aplicats a {{count}} pistes.",
+    "field": {
+      "title": "Títol",
+      "artist": "Artista",
+      "album": "Àlbum",
+      "genre": "Gènere",
+      "year": "Any",
+      "cover": "Caràtula"
+    },
+    "method": {
+      "tags": "per etiquetes",
+      "file_name": "pel nom del fitxer",
+      "fingerprint": "per empremta"
+    }
   },
   "update": {
     "title": "Nova versió",

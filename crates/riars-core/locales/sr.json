@@ -1,1 +1,21 @@
-{}
+{
+  "playback_started": "Reprodukcija je pokrenuta",
+  "playback_paused": "Reprodukcija je pauzirana",
+  "playback_stopped": "Reprodukcija je zaustavljena",
+  "skipped_next": "Preskočeno na sledeću numeru",
+  "volume_set": "Jačina zvuka podešena na",
+  "loaded_track": "Učitana numera",
+  "scanned_folder": "Skenirana fascikla",
+  "tracks_added": "novih numera dodato",
+  "unknown_tool": "Nepoznata alatka",
+  "missing_level": "Nedostaje parametar 'level'",
+  "missing_path": "Nedostaje parametar 'path'",
+  "missing_query": "Nedostaje parametar 'query'",
+  "server_starting": "Pokreće se RIARS server",
+  "auto_scanned": "Automatski skenirano",
+  "scan_failed": "Skeniranje nije uspelo",
+  "mcp_started": "MCP server pokrenut (stdio prenos)",
+  "api_listening": "RIARS API server sluša na",
+  "engine_init_failed": "Inicijalizacija audio mašine nije uspela",
+  "library_init_failed": "Inicijalizacija medijske biblioteke nije uspela"
+}

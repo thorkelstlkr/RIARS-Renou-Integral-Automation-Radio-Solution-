@@ -1,1 +1,21 @@
-{}
+{
+  "playback_started": "Pemutaran dimulai",
+  "playback_paused": "Pemutaran dijeda",
+  "playback_stopped": "Pemutaran dihentikan",
+  "skipped_next": "Melompat ke trek berikutnya",
+  "volume_set": "Volume diatur ke",
+  "loaded_track": "Trek dimuat",
+  "scanned_folder": "Folder dipindai",
+  "tracks_added": "trek baru ditambahkan",
+  "unknown_tool": "Tool tidak dikenal",
+  "missing_level": "Parameter 'level' tidak ada",
+  "missing_path": "Parameter 'path' tidak ada",
+  "missing_query": "Parameter 'query' tidak ada",
+  "server_starting": "Server RIARS sedang dimulai",
+  "auto_scanned": "Dipindai otomatis",
+  "scan_failed": "Gagal memindai",
+  "mcp_started": "Server MCP dimulai (transport stdio)",
+  "api_listening": "Server API RIARS mendengarkan di",
+  "engine_init_failed": "Gagal menginisialisasi mesin audio",
+  "library_init_failed": "Gagal menginisialisasi pustaka media"
+}

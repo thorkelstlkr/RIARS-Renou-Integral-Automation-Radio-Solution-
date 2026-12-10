@@ -1,1 +1,21 @@
-{}
+{
+  "playback_started": "Main balik dimulakan",
+  "playback_paused": "Main balik dijeda",
+  "playback_stopped": "Main balik dihentikan",
+  "skipped_next": "Melangkau ke trek seterusnya",
+  "volume_set": "Kelantangan ditetapkan kepada",
+  "loaded_track": "Trek dimuatkan",
+  "scanned_folder": "Folder diimbas",
+  "tracks_added": "trek baharu ditambah",
+  "unknown_tool": "Alat tidak diketahui",
+  "missing_level": "Parameter 'level' tiada",
+  "missing_path": "Parameter 'path' tiada",
+  "missing_query": "Parameter 'query' tiada",
+  "server_starting": "Pelayan RIARS sedang dimulakan",
+  "auto_scanned": "Diimbas secara automatik",
+  "scan_failed": "Gagal mengimbas",
+  "mcp_started": "Pelayan MCP dimulakan (pengangkutan stdio)",
+  "api_listening": "Pelayan API RIARS mendengar pada",
+  "engine_init_failed": "Gagal memulakan enjin audio",
+  "library_init_failed": "Gagal memulakan pustaka media"
+}

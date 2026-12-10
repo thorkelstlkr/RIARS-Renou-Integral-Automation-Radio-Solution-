@@ -1,1 +1,21 @@
-{}
+{
+  "playback_started": "ההשמעה החלה",
+  "playback_paused": "ההשמעה הושהתה",
+  "playback_stopped": "ההשמעה נעצרה",
+  "skipped_next": "דילוג לרצועה הבאה",
+  "volume_set": "עוצמת השמע הוגדרה ל־",
+  "loaded_track": "נטענה רצועה",
+  "scanned_folder": "נסרקה תיקייה",
+  "tracks_added": "רצועות חדשות נוספו",
+  "unknown_tool": "כלי לא ידוע",
+  "missing_level": "חסר הפרמטר 'level'",
+  "missing_path": "חסר הפרמטר 'path'",
+  "missing_query": "חסר הפרמטר 'query'",
+  "server_starting": "שרת RIARS מופעל",
+  "auto_scanned": "נסרק אוטומטית",
+  "scan_failed": "הסריקה נכשלה",
+  "mcp_started": "שרת MCP הופעל (תעבורת stdio)",
+  "api_listening": "שרת ה־API של RIARS מאזין בכתובת",
+  "engine_init_failed": "אתחול מנוע השמע נכשל",
+  "library_init_failed": "אתחול ספריית המדיה נכשל"
+}

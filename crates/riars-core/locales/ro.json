@@ -1,1 +1,21 @@
-{}
+{
+  "playback_started": "Redare pornită",
+  "playback_paused": "Redare în pauză",
+  "playback_stopped": "Redare oprită",
+  "skipped_next": "S-a trecut la piesa următoare",
+  "volume_set": "Volum setat la",
+  "loaded_track": "Piesă încărcată",
+  "scanned_folder": "Folder scanat",
+  "tracks_added": "piese noi adăugate",
+  "unknown_tool": "Instrument necunoscut",
+  "missing_level": "Lipsește parametrul 'level'",
+  "missing_path": "Lipsește parametrul 'path'",
+  "missing_query": "Lipsește parametrul 'query'",
+  "server_starting": "Serverul RIARS pornește",
+  "auto_scanned": "Scanat automat",
+  "scan_failed": "Scanare eșuată",
+  "mcp_started": "Server MCP pornit (transport stdio)",
+  "api_listening": "Serverul API RIARS ascultă pe",
+  "engine_init_failed": "Inițializarea motorului audio a eșuat",
+  "library_init_failed": "Inițializarea bibliotecii media a eșuat"
+}

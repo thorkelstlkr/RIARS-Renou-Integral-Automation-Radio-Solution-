@@ -1,1 +1,82 @@
-{}
+{
+  "common": {
+    "loading": "Carregando…",
+    "error": "Algo deu errado",
+    "save": "Salvar",
+    "cancel": "Cancelar"
+  },
+  "nav": {
+    "stations": "Emissoras",
+    "account": "Minha conta",
+    "sign_out": "Sair",
+    "language": "Idioma"
+  },
+  "login": {
+    "title": "Entrar",
+    "username": "Usuário",
+    "password": "Senha",
+    "submit": "Entrar",
+    "code": "Código",
+    "code_hint": "O código de 6 dígitos do seu app autenticador, ou um código de recuperação",
+    "verify": "Verificar",
+    "back": "Voltar",
+    "wrong_password": "Usuário ou senha incorretos",
+    "wrong_code": "Código incorreto",
+    "wait": "Muitas tentativas. Tente de novo em {{seconds}} s",
+    "busy": "O servidor está ocupado. Tente de novo daqui a pouco"
+  },
+  "stations": {
+    "title": "Emissoras",
+    "none": "Você ainda não tem emissoras",
+    "running": "Em execução",
+    "stopped": "Parada",
+    "disabled": "Desativada",
+    "enable": "Ativar",
+    "disable": "Desativar",
+    "restart": "Reiniciar",
+    "not_found": "Emissora não encontrada",
+    "role": "Função"
+  },
+  "roles": {
+    "admin": "Administrador",
+    "manager": "Gerente",
+    "viewer": "Observador"
+  },
+  "station": {
+    "now_playing": "Tocando agora",
+    "nothing": "Nada no ar",
+    "playing": "Tocando",
+    "paused": "Pausada",
+    "stopped": "Parada",
+    "dead_air": "Silêncio no ar",
+    "play": "Tocar",
+    "pause": "Pausar",
+    "stop": "Parar",
+    "next": "Próxima",
+    "playlist": "Playlist",
+    "empty": "A playlist está vazia",
+    "not_running": "A emissora não está em execução",
+    "users": "Usuários",
+    "back": "Voltar às emissoras"
+  },
+  "users": {
+    "title": "Usuários da emissora",
+    "username": "Usuário",
+    "role": "Função",
+    "save": "Salvar",
+    "remove": "Remover",
+    "none": "Ninguém tem função nesta emissora",
+    "forbidden": "Você não pode alterar os usuários desta emissora",
+    "not_found": "Esse usuário não existe ou não tem função aqui"
+  },
+  "account": {
+    "title": "Minha conta",
+    "current": "Senha atual",
+    "new": "Nova senha",
+    "repeat": "Repita a nova senha",
+    "change": "Alterar senha",
+    "mismatch": "As novas senhas não coincidem",
+    "changed": "Senha alterada. Entre de novo",
+    "wrong_current": "A senha atual está incorreta"
+  }
+}

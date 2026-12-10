@@ -1,1 +1,21 @@
-{}
+{
+  "playback_started": "Reprodukcija je pokrenuta",
+  "playback_paused": "Reprodukcija je pauzirana",
+  "playback_stopped": "Reprodukcija je zaustavljena",
+  "skipped_next": "Preskočeno na sljedeću pjesmu",
+  "volume_set": "Glasnoća postavljena na",
+  "loaded_track": "Učitana pjesma",
+  "scanned_folder": "Skenirana mapa",
+  "tracks_added": "novih pjesama dodano",
+  "unknown_tool": "Nepoznat alat",
+  "missing_level": "Nedostaje parametar 'level'",
+  "missing_path": "Nedostaje parametar 'path'",
+  "missing_query": "Nedostaje parametar 'query'",
+  "server_starting": "Pokreće se poslužitelj RIARS",
+  "auto_scanned": "Automatski skenirano",
+  "scan_failed": "Skeniranje nije uspjelo",
+  "mcp_started": "Poslužitelj MCP pokrenut (prijenos stdio)",
+  "api_listening": "Poslužitelj RIARS API sluša na",
+  "engine_init_failed": "Inicijalizacija audio pogona nije uspjela",
+  "library_init_failed": "Inicijalizacija medijske biblioteke nije uspjela"
+}
