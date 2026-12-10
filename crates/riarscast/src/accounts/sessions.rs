@@ -302,15 +302,21 @@ impl Store {
         Ok(Delay::Taken { previous: next_at.unwrap_or(0) })
     }
 
-    /// Give a reservation back: the attempt does not count.
-    pub fn release_login(&self, key: &str, previous: i64) -> Result<(), String> {
+    /// Give back the reservation made at `now`: the attempt does not count. Only that
+    /// hold is undone; a delay another attempt set meanwhile stays.
+    pub fn release_login(&self, key: &str, previous: i64, now: i64) -> Result<(), String> {
         self.conn
-            .execute("UPDATE login_delays SET next_at = ?1 WHERE key = ?2", params![previous, key])
+            .execute(
+                "UPDATE login_delays SET next_at = ?1 WHERE key = ?2 AND next_at = ?3",
+                params![previous, key, now + HOLD],
+            )
             .map(|_| ())
             .map_err(db)
     }
 
-    /// One more failure: the bucket waits `delay_after(failed, cap)`. Returns `failed`.
+    /// One more failure of the attempt reserved at `now`: the bucket waits
+    /// `delay_after(failed, cap)`. A slow attempt replaces its own hold but never
+    /// shortens a later delay. Returns `failed`.
     pub fn login_failed(&self, key: &str, cap: i64, now: i64) -> Result<i64, String> {
         let failed: i64 = self
             .conn
@@ -323,8 +329,9 @@ impl Store {
             .map_err(db)?;
         self.conn
             .execute(
-                "UPDATE login_delays SET next_at = ?1 WHERE key = ?2",
-                params![now + delay_after(failed, cap), key],
+                "UPDATE login_delays SET next_at = CASE WHEN next_at = ?3 THEN ?1 ELSE MAX(next_at, ?1) END \
+                 WHERE key = ?2",
+                params![now + delay_after(failed, cap), key, now + HOLD],
             )
             .map(|_| failed)
             .map_err(db)

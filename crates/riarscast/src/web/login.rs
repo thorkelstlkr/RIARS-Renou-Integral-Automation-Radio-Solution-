@@ -106,7 +106,7 @@ pub(crate) fn login(ctx: Ctx) -> BoxResponse {
         };
         let Ok(permit) = Arc::clone(&state.0.argon2).try_acquire_owned() else {
             let bucket = bucket.clone();
-            if let Err(e) = state.with_store(move |store| store.release_login(&bucket, previous)).await {
+            if let Err(e) = state.with_store(move |store| store.release_login(&bucket, previous, now)).await {
                 return internal(e);
             }
             return json_error(StatusCode::SERVICE_UNAVAILABLE, "Busy, try again");
@@ -129,7 +129,7 @@ pub(crate) fn login(ctx: Ctx) -> BoxResponse {
                 store.login_failed(&bucket, CLIENT_CAP, now)?;
                 return Ok(Attempt::Bad);
             };
-            store.release_login(&bucket, previous)?;
+            store.release_login(&bucket, previous, now)?;
             if !by_device {
                 if let Some(wait) = store.login_wait(&totp_bucket(user.id), now)? {
                     return Ok(Attempt::Wait(wait));
@@ -195,7 +195,7 @@ pub(crate) fn login_totp(ctx: Ctx) -> BoxResponse {
                     match store.reserve_login(&account, None, now)? {
                         Delay::Taken { .. } => Ok(first),
                         wait => {
-                            store.release_login(&bucket, previous)?;
+                            store.release_login(&bucket, previous, now)?;
                             Ok(wait)
                         }
                     }
@@ -332,7 +332,7 @@ pub(crate) fn change_password(ctx: Ctx) -> BoxResponse {
             Err(e) => return internal(e),
         };
         let Ok(permit) = Arc::clone(&state.0.argon2).try_acquire_owned() else {
-            if let Err(e) = state.with_store(move |store| store.release_login(&bucket, previous)).await {
+            if let Err(e) = state.with_store(move |store| store.release_login(&bucket, previous, now)).await {
                 return internal(e);
             }
             return json_error(StatusCode::SERVICE_UNAVAILABLE, "Busy, try again");
@@ -346,7 +346,7 @@ pub(crate) fn change_password(ctx: Ctx) -> BoxResponse {
                 store.lock().unwrap_or_else(|e| e.into_inner()).login_failed(&bucket, CLIENT_CAP, now)?;
                 return Ok(PasswordOutcome::Wrong);
             }
-            store.lock().unwrap_or_else(|e| e.into_inner()).release_login(&bucket, previous)?;
+            store.lock().unwrap_or_else(|e| e.into_inner()).release_login(&bucket, previous, now)?;
             let new = password::normalize(&body.new);
             if let Err(why) = password::check_policy(&username, &new) {
                 return Ok(PasswordOutcome::Policy(why));

@@ -104,7 +104,7 @@ fn a_reservation_holds_the_bucket_and_can_be_given_back() {
     assert_eq!(s.reserve_login(&key, Some(&name), T0).unwrap(), Delay::Taken { previous: 0 });
     // A second attempt at the same moment, also on a new bucket, waits.
     assert_eq!(s.reserve_login(&key, Some(&name), T0).unwrap(), Delay::Wait { seconds: 5 });
-    s.release_login(&key, 0).unwrap();
+    s.release_login(&key, 0, T0).unwrap();
     assert!(matches!(s.reserve_login(&key, Some(&name), T0).unwrap(), Delay::Taken { .. }));
 }
 
@@ -122,10 +122,22 @@ fn failures_delay_the_bucket_and_a_good_code_clears_it() {
     assert_eq!(s.reserve_login(key, None, now).unwrap(), Delay::Wait { seconds: 1 });
     // A good password gives the reservation back: the wait does not grow.
     let Delay::Taken { previous } = s.reserve_login(key, None, now + 1).unwrap() else { panic!() };
-    s.release_login(key, previous).unwrap();
+    s.release_login(key, previous, now + 1).unwrap();
     assert_eq!(s.login_wait(key, now + 1).unwrap(), None);
     s.login_cleared(key).unwrap();
     assert_eq!(delay_rows(&s), 0);
+    // A slow attempt does not undo or shorten a delay set after its reservation.
+    let late = "c:late";
+    let Delay::Taken { previous } = s.reserve_login(late, None, T0).unwrap() else { panic!() };
+    for _ in 0..5 {
+        s.login_failed(late, CLIENT_CAP, T0 + 10).unwrap();
+    }
+    let wait = s.login_wait(late, T0 + 10).unwrap();
+    assert!(wait.is_some());
+    s.release_login(late, previous, T0).unwrap();
+    assert_eq!(s.login_wait(late, T0 + 10).unwrap(), wait);
+    s.login_failed(late, CLIENT_CAP, T0).unwrap();
+    assert!(s.login_wait(late, T0 + 10).unwrap() >= wait);
     // A failure on a bucket with no row yet.
     s.login_failed("t:9", TOTP_CAP, T0).unwrap();
     assert_eq!(s.login_wait("t:9", T0).unwrap(), None);

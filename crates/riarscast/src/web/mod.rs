@@ -228,7 +228,8 @@ fn client_ip(state: &WebState, req: &Request) -> IpAddr {
         .get::<ConnectInfo<SocketAddr>>()
         .map(|c| c.0.ip())
         .unwrap_or(IpAddr::from([0, 0, 0, 0]));
-    if state.0.trusted_proxy != Some(socket.to_canonical()) {
+    let socket = socket.to_canonical();
+    if state.0.trusted_proxy.map(|p| p.to_canonical()) != Some(socket) {
         return socket;
     }
     let forwarded = req.headers().get_all("x-forwarded-for").iter().collect::<Vec<_>>();
