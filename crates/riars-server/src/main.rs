@@ -74,7 +74,7 @@ struct Cli {
     #[arg(long)]
     scan: Option<String>,
 
-    /// Language for user-facing messages (en, es, fr, de, pt, ca)
+    /// Language for user-facing messages: a code such as en, es, pt-BR or zh-CN
     #[arg(long, default_value = "en", value_parser = parse_lang)]
     lang: String,
 }

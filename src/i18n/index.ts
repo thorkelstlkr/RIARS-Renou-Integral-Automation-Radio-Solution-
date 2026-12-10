@@ -1,34 +1,16 @@
-import i18n from "i18next";
-import { initReactI18next } from "react-i18next";
+import { invoke } from "@tauri-apps/api/core";
 
 import en from "./locales/en.json";
-import es from "./locales/es.json";
-import fr from "./locales/fr.json";
-import de from "./locales/de.json";
-import pt from "./locales/pt.json";
-import ca from "./locales/ca.json";
+import i18n, { setupI18n } from "./setup";
 
-const STORAGE_KEY = "riars-language";
+const setup = setupI18n(
+  en,
+  import.meta.glob<{ default: Record<string, unknown> }>(["./locales/*.json", "!./locales/en.json"]),
+  "riars-language",
+  // riars-core's own messages follow the interface language.
+  (code) => void invoke("set_locale", { lang: code }).catch(() => {}),
+);
 
-function getInitialLanguage(): string {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved && ["en", "es", "fr", "de", "pt", "ca"].includes(saved)) return saved;
-  } catch { /* localStorage unavailable */ }
-  const nav = navigator.language.split("-")[0];
-  if (["en", "es", "fr", "de", "pt", "ca"].includes(nav)) return nav;
-  return "en";
-}
-
-i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, es: { translation: es }, fr: { translation: fr }, de: { translation: de }, pt: { translation: pt }, ca: { translation: ca } },
-  lng: getInitialLanguage(),
-  fallbackLng: "en",
-  interpolation: { escapeValue: false },
-});
-
-i18n.on("languageChanged", (lng) => {
-  try { localStorage.setItem(STORAGE_KEY, lng); } catch { /* */ }
-});
-
+export const i18nReady = setup.ready;
+export const setLanguage = setup.setLanguage;
 export default i18n;

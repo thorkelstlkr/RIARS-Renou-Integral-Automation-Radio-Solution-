@@ -217,13 +217,7 @@
     "clipHint": "La sortida ha arribat al màxim (0 dBFS) en els últims 2 segons"
   },
   "language": {
-    "label": "Llengua",
-    "en": "Anglès",
-    "es": "Espanyol",
-    "fr": "Francès",
-    "de": "Alemany",
-    "pt": "Portuguès",
-    "ca": "Català"
+    "label": "Llengua"
   },
   "schedule": {
     "hourly": "Cada hora",
@@ -397,7 +391,20 @@
       "week": "Setmana",
       "previousWeek": "Setmana anterior",
       "nextWeek": "Setmana següent",
-      "month": "Mes",
+      "month": {
+        "jan": "Gen",
+        "feb": "Febr",
+        "mar": "Març",
+        "apr": "Abr",
+        "may": "Maig",
+        "jun": "Juny",
+        "jul": "Jul",
+        "aug": "Ag",
+        "sep": "Set",
+        "oct": "Oct",
+        "nov": "Nov",
+        "dec": "Des"
+      },
       "datedRules": "Regles amb dates: {{names}}",
       "monthLegend": "Els dies amb vora tenen regles amb dates. Prem un dia per veure'n la setmana.",
       "noRule": "—",
@@ -448,20 +455,7 @@
         "sat": "Ds",
         "sun": "Dg"
       },
-      "month": {
-        "jan": "Gen",
-        "feb": "Febr",
-        "mar": "Març",
-        "apr": "Abr",
-        "may": "Maig",
-        "jun": "Juny",
-        "jul": "Jul",
-        "aug": "Ag",
-        "sep": "Set",
-        "oct": "Oct",
-        "nov": "Nov",
-        "dec": "Des"
-      }
+      "monthLabel": "Mes"
     },
     "days": {
       "mon": "Dl",

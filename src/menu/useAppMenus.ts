@@ -7,6 +7,8 @@ import { automation, today } from "../automation/api";
 import { live, type PlayMode } from "../live/api";
 import { runCommand, type CommandId } from "../commands";
 import type { Menu, MenuEntry } from "./MenuBar";
+import { setLanguage } from "../i18n";
+import { LANGUAGES } from "../i18n/languages";
 
 export const TABS = ["playlist", "schedule", "clocks", "grid", "categories", "ads", "log", "live"] as const;
 export type Tab = (typeof TABS)[number];
@@ -22,7 +24,6 @@ export const TAB_LABEL: Record<Tab, string> = {
 };
 
 export type DialogId = "crossfade" | "deadAir" | "normalization" | "audio" | "preview" | "about" | "mic" | "rds" | "update" | "mcp";
-const LANGS = ["en", "es", "fr", "de", "pt", "ca"] as const;
 
 interface Options {
   tab: Tab;
@@ -86,11 +87,6 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
     } catch (e) { setNotice(String(e)); }
   }, [setNotice, t]);
 
-  const setLanguage = useCallback((lang: string) => {
-    i18n.changeLanguage(lang);
-    invoke("set_locale", { lang }).catch(() => {});
-  }, [i18n]);
-
   const quit = useCallback(() => { getCurrentWindow().close().catch(() => {}); }, []);
   const call = (cmd: string) => () => { invoke(cmd).catch((e) => setNotice(String(e))); };
 
@@ -117,8 +113,8 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
       { id: "view", label: t("menu.view"), items: [
         ...tabItems,
         "separator",
-        { label: t("menu.language"), submenu: LANGS.map((lng) => ({
-          label: t(`language.${lng}`), checked: i18n.language === lng, action: () => setLanguage(lng),
+        { label: t("menu.language"), submenu: LANGUAGES.map((lng) => ({
+          label: lng.name, checked: i18n.language === lng.code, action: () => void setLanguage(lng.code),
         })) },
       ] },
       { id: "playback", label: t("menu.playback"), items: [
@@ -170,7 +166,7 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
     ];
     // `call` is rebuilt every render but only closes over setNotice.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t, i18n.language, tab, autoOn, mode, setTab, onTab, exportLog, quit, setLanguage, openDialog, toggleAutomation, setPlayMode, openHelp]);
+  }, [t, i18n.language, tab, autoOn, mode, setTab, onTab, exportLog, quit, openDialog, toggleAutomation, setPlayMode, openHelp]);
 
   // Global shortcuts. F-keys and Ctrl combinations work even inside text fields.
   useEffect(() => {

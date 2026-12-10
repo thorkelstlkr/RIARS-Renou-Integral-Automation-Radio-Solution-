@@ -1,0 +1,21 @@
+{
+  "playback_started": "Reproducció iniciada",
+  "playback_paused": "Reproducció en pausa",
+  "playback_stopped": "Reproducció aturada",
+  "skipped_next": "Avançat a la pista següent",
+  "volume_set": "Volum ajustat a",
+  "loaded_track": "Pista carregada",
+  "scanned_folder": "Carpeta escanejada",
+  "tracks_added": "pistes noves afegides",
+  "unknown_tool": "Eina desconeguda",
+  "missing_level": "Falta el paràmetre 'level'",
+  "missing_path": "Falta el paràmetre 'path'",
+  "missing_query": "Falta el paràmetre 'query'",
+  "server_starting": "Servidor RIARS iniciant",
+  "auto_scanned": "Escaneig automàtic",
+  "scan_failed": "Error en escanejar",
+  "mcp_started": "Servidor MCP iniciat (transport stdio)",
+  "api_listening": "Servidor API RIARS escoltant a",
+  "engine_init_failed": "Error en inicialitzar el motor d'àudio",
+  "library_init_failed": "Error en inicialitzar la biblioteca de mitjans"
+}

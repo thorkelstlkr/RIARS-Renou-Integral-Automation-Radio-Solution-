@@ -372,7 +372,7 @@ export default function GridPanel() {
       </div>
       {error && <div style={S.error}>{error}</div>}
 
-      <div style={S.month} role="group" aria-label={t("automation.grid.month")}>
+      <div style={S.month} role="group" aria-label={t("automation.grid.monthLabel")}>
         <span style={S.monthName}>
           {monthFirst.toLocaleDateString(i18n.language, { month: "long", year: "numeric" })}
         </span>

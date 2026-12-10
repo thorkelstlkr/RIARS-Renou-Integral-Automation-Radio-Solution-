@@ -1,0 +1,21 @@
+{
+  "playback_started": "Wiedergabe gestartet",
+  "playback_paused": "Wiedergabe pausiert",
+  "playback_stopped": "Wiedergabe gestoppt",
+  "skipped_next": "Zum nächsten Titel gesprungen",
+  "volume_set": "Lautstärke eingestellt auf",
+  "loaded_track": "Titel geladen",
+  "scanned_folder": "Ordner gescannt",
+  "tracks_added": "neue Titel hinzugefügt",
+  "unknown_tool": "Unbekanntes Werkzeug",
+  "missing_level": "Parameter 'level' fehlt",
+  "missing_path": "Parameter 'path' fehlt",
+  "missing_query": "Parameter 'query' fehlt",
+  "server_starting": "RIARS-Server wird gestartet",
+  "auto_scanned": "Automatisch gescannt",
+  "scan_failed": "Scan fehlgeschlagen",
+  "mcp_started": "MCP-Server gestartet (stdio-Transport)",
+  "api_listening": "RIARS-API-Server lauscht auf",
+  "engine_init_failed": "Fehler beim Initialisieren der Audio-Engine",
+  "library_init_failed": "Fehler beim Initialisieren der Medienbibliothek"
+}

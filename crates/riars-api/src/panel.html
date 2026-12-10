@@ -108,64 +108,23 @@
 // Small, dependency-free control panel for headless RIARS servers. State comes over
 // the WebSocket, which only sends changes; the playlist is refetched when the track
 // changes, and the stream status is checked every 5 s while the page is visible.
-const L = {
-  en: { tokenHelp: "Enter the API token (riars-server --api-token, or the one printed at startup).", enter: "Enter",
-        playlist: "Playlist", library: "Library", search: "Search…", tracks: "tracks", track: "track", badToken: "Wrong token",
-        Playing: "ON AIR", Paused: "PAUSED", Stopped: "STOPPED", Connected: "STREAMING", Connecting: "CONNECTING",
-        Error: "STREAM ERROR", Disconnected: "OFFLINE", deadAir: "SILENCE", empty: "Empty", lost: "Connection lost, retrying…",
-        automation: "Automation", autoState: "State", on: "ON", off: "OFF", clock: "Clock", period: "Period",
-        noPeriod: "No period", rule: "Rule", warnings: "Warnings", noWarnings: "No warnings",
-        comingUp: "Coming up", previewHint: "Preview only. The Playlist card shows what is really on air.",
-        todayAds: "Today's advertising", advertiser: "Advertiser", campaign: "Campaign", target: "Target",
-        aired: "Aired", missed: "Missed", noAds: "No campaigns today", downloads: "Downloads",
-        downloadPlaylog: "Play log (CSV)", downloadDelivery: "Delivery (CSV)", downloadSpots: "Spot log (CSV)",
-        downloadError: "Could not download the file", none: "None",
-        kindMusic: "Music", kindJingle: "Jingle", kindBumper: "Bumper", kindStationId: "Station ID",
-        kindSweeper: "Sweeper", kindPromo: "Promo", kindSpot: "Spot", kindProgram: "Program", kindBed: "Bed", kindOther: "Other",
-        mute: "Mute the station computer's speakers (on air goes on)", unmute: "Speakers off: on air goes on. Click to hear them again" },
-  es: { tokenHelp: "Introduce el token de la API (riars-server --api-token, o el que se muestra al arrancar).", enter: "Entrar",
-        playlist: "Lista de reproducción", library: "Biblioteca", search: "Buscar…", tracks: "pistas", track: "pista", badToken: "Token incorrecto",
-        Playing: "AL AIRE", Paused: "PAUSA", Stopped: "DETENIDO", Connected: "EMITIENDO", Connecting: "CONECTANDO",
-        Error: "ERROR DE STREAM", Disconnected: "DESCONECTADO", deadAir: "SILENCIO", empty: "Vacía", lost: "Conexión perdida, reintentando…",
-        automation: "Automatización",
-        autoState: "Estado",
-        on: "ACTIVA",
-        off: "PARADA",
-        clock: "Reloj",
-        period: "Franja",
-        noPeriod: "Sin franja",
-        rule: "Regla",
-        warnings: "Avisos",
-        noWarnings: "Sin avisos",
-        comingUp: "Lo próximo",
-        previewHint: "Solo es una vista previa. Lo que suena de verdad está en la lista de reproducción.",
-        todayAds: "Publicidad de hoy",
-        advertiser: "Anunciante",
-        campaign: "Campaña",
-        target: "Contratadas",
-        aired: "Emitidas",
-        missed: "Perdidas",
-        noAds: "Hoy no hay campañas",
-        downloads: "Descargas",
-        downloadPlaylog: "Registro de emisiones (CSV)",
-        downloadDelivery: "Cumplimiento (CSV)",
-        downloadSpots: "Emisiones de cuñas (CSV)",
-        downloadError: "No se ha podido descargar el archivo",
-        none: "Ninguno",
-        kindMusic: "Música",
-        kindJingle: "Jingle",
-        kindBumper: "Bumper",
-        kindStationId: "Indicativo",
-        kindSweeper: "Sweeper",
-        kindPromo: "Promo",
-        kindSpot: "Cuña",
-        kindProgram: "Programa",
-        kindBed: "Cama musical",
-        kindOther: "Otro",
-        mute: "Silenciar los altavoces del ordenador de la emisora (la emisión sigue)",
-        unmute: "Altavoces apagados: la emisión sigue. Pulsa para volver a oírlos" },
-};
-const T = L[(navigator.language || "en").slice(0, 2)] || L.en;
+// Filled in by riars-api from panel-locales/<code>.json; a missing text falls back to English.
+const L = /*LOCALES*/{};
+const RTL = ["he", "ar", "fa"];
+function matchLanguage(tag) {
+  const lower = tag.toLowerCase();
+  const exact = Object.keys(L).find((code) => code.toLowerCase() === lower);
+  if (exact) return exact;
+  const [base, ...rest] = lower.split("-");
+  if (base === "zh") return rest.some((p) => ["hant", "tw", "hk", "mo"].includes(p)) ? "zh-TW" : "zh-CN";
+  if (base === "pt") return rest.includes("br") ? "pt-BR" : "pt";
+  if (base === "no" || base === "nn") return "nb";
+  return base in L ? base : null;
+}
+const LANG = (navigator.languages || [navigator.language]).map((t) => t && matchLanguage(t)).find(Boolean) || "en";
+document.documentElement.lang = LANG;
+document.documentElement.dir = RTL.includes(LANG) ? "rtl" : "ltr";
+const T = Object.assign({}, L.en, L[LANG]);
 document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = T[el.dataset.t]));
 document.querySelectorAll("[data-tp]").forEach((el) => (el.placeholder = T[el.dataset.tp]));
 const $ = (id) => document.getElementById(id);

@@ -2,7 +2,12 @@
 //! that `riars-server` runs on.
 
 /// Languages riars-server accepts for `--lang`.
-pub const LANGUAGES: &[&str] = &["en", "es", "fr", "de", "pt", "ca"];
+/// The same list as `riars_core::SUPPORTED_LANGUAGES` (riarscast does not link riars-core).
+pub const LANGUAGES: &[&str] = &[
+    "id", "ms", "bg", "ca", "cs", "da", "de", "el", "en", "es", "fr", "hr", "it", "lv", "lt", "hu", "nl", "nb", "pl",
+    "pt", "pt-BR", "ru", "ro", "sk", "sl", "sr", "fi", "sv", "vi", "tr", "uk", "zh-CN", "zh-TW", "ja", "ko", "th", "he",
+    "ar", "fa",
+];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewStation {

@@ -217,13 +217,7 @@
     "clipHint": "Der Ausgang hat in den letzten 2 Sekunden Vollaussteuerung (0 dBFS) erreicht"
   },
   "language": {
-    "label": "Sprache",
-    "en": "Englisch",
-    "es": "Spanisch",
-    "fr": "Französisch",
-    "de": "Deutsch",
-    "pt": "Portugiesisch",
-    "ca": "Katalanisch"
+    "label": "Sprache"
   },
   "schedule": {
     "hourly": "Jede Stunde",
@@ -397,7 +391,20 @@
       "week": "Woche",
       "previousWeek": "Vorherige Woche",
       "nextWeek": "Nächste Woche",
-      "month": "Monat",
+      "month": {
+        "jan": "Jan",
+        "feb": "Feb",
+        "mar": "März",
+        "apr": "Apr",
+        "may": "Mai",
+        "jun": "Juni",
+        "jul": "Juli",
+        "aug": "Aug",
+        "sep": "Sep",
+        "oct": "Okt",
+        "nov": "Nov",
+        "dec": "Dez"
+      },
       "datedRules": "Regeln mit Datum: {{names}}",
       "monthLegend": "Umrandete Tage haben Regeln mit Datum. Klicken Sie auf einen Tag, um seine Woche zu sehen.",
       "noRule": "—",
@@ -448,20 +455,7 @@
         "sat": "Sa",
         "sun": "So"
       },
-      "month": {
-        "jan": "Jan",
-        "feb": "Feb",
-        "mar": "März",
-        "apr": "Apr",
-        "may": "Mai",
-        "jun": "Juni",
-        "jul": "Juli",
-        "aug": "Aug",
-        "sep": "Sep",
-        "oct": "Okt",
-        "nov": "Nov",
-        "dec": "Dez"
-      }
+      "monthLabel": "Monat"
     },
     "days": {
       "mon": "Mo",

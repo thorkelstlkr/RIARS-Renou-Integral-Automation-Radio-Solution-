@@ -101,6 +101,35 @@ pub fn create_router_with(state: Arc<AppState>, remote_profile: bool) -> Router 
 /// The web control panel for headless servers: one static page, no dependencies.
 const PANEL_HTML: &str = include_str!("panel.html");
 
+macro_rules! panel_locales {
+    ($($code:literal),* $(,)?) => {
+        &[$(($code, include_str!(concat!("panel-locales/", $code, ".json")))),*]
+    };
+}
+
+/// The panel's texts, one file per language of `riars_core::SUPPORTED_LANGUAGES`.
+const PANEL_LOCALES: &[(&str, &str)] = panel_locales![
+    "id", "ms", "bg", "ca", "cs", "da", "de", "el", "en", "es", "fr", "hr", "it", "lv", "lt", "hu", "nl", "nb", "pl",
+    "pt", "pt-BR", "ru", "ro", "sk", "sl", "sr", "fi", "sv", "vi", "tr", "uk", "zh-CN", "zh-TW", "ja", "ko", "th", "he",
+    "ar", "fa",
+];
+
+/// The page with every language's texts in place of its `/*LOCALES*/{}`.
+fn panel_html() -> &'static str {
+    static PAGE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    PAGE.get_or_init(|| {
+        let mut all = serde_json::Map::new();
+        for (code, text) in PANEL_LOCALES {
+            // A broken file is caught by the tests; here it only loses its texts.
+            let table = serde_json::from_str(text).unwrap_or_else(|_| serde_json::Value::Object(Default::default()));
+            all.insert((*code).to_string(), table);
+        }
+        // Inside <script>, "</" could end the element: write it as "<\/".
+        let json = serde_json::Value::Object(all).to_string().replace("</", "<\\/");
+        PANEL_HTML.replacen("/*LOCALES*/{}", &json, 1)
+    })
+}
+
 async fn panel() -> Response {
     (
         [
@@ -109,7 +138,7 @@ async fn panel() -> Response {
             (header::X_FRAME_OPTIONS, "DENY"),
             (header::CACHE_CONTROL, "no-cache"),
         ],
-        PANEL_HTML,
+        panel_html(),
     )
         .into_response()
 }
@@ -407,5 +436,24 @@ mod tests {
         assert!(!constant_time_eq(b"abc123", b"abc124"));
         assert!(!constant_time_eq(b"abc", b"abc123"));
         assert!(!constant_time_eq(b"", b"abc"));
+    }
+
+    #[test]
+    fn the_panel_has_every_language_and_only_english_keys() {
+        let codes: Vec<&str> = super::PANEL_LOCALES.iter().map(|(code, _)| *code).collect();
+        assert_eq!(codes, riars_core::SUPPORTED_LANGUAGES);
+        let english: serde_json::Map<String, serde_json::Value> =
+            serde_json::from_str(super::PANEL_LOCALES.iter().find(|l| l.0 == "en").unwrap().1).unwrap();
+        for (code, text) in super::PANEL_LOCALES {
+            let table: serde_json::Map<String, serde_json::Value> =
+                serde_json::from_str(text).unwrap_or_else(|e| panic!("panel-locales/{code}.json: {e}"));
+            for (key, value) in &table {
+                assert!(english.contains_key(key), "panel-locales/{code}.json: unknown key {key}");
+                assert!(value.is_string(), "panel-locales/{code}.json: {key} is not text");
+            }
+        }
+        let page = super::panel_html();
+        assert!(!page.contains("/*LOCALES*/"));
+        assert!(page.contains("\"pt-BR\":") && page.contains("\"tokenHelp\":"));
     }
 }
