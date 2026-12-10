@@ -152,7 +152,7 @@ mod tests {
         for lang in LANGUAGES {
             assert!(validate_lang(lang).is_ok(), "{lang}");
         }
-        for lang in ["", "EN", "it", "english", "xx"] {
+        for lang in ["", "EN", "pt-br", "english", "xx"] {
             assert!(validate_lang(lang).is_err(), "{lang}");
         }
     }
@@ -172,7 +172,7 @@ mod tests {
         let bad_name = NewStation { name: "  ".to_string(), ..ok.clone() };
         assert!(bad_name.validate().is_err());
 
-        let bad_lang = NewStation { lang: "it".to_string(), ..ok };
+        let bad_lang = NewStation { lang: "xx".to_string(), ..ok };
         assert!(bad_lang.validate().is_err());
     }
 

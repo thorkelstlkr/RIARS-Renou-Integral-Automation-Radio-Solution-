@@ -352,6 +352,18 @@ mod tests {
         }
     }
 
+    /// Whether `dir` or any folder inside it holds a `.rs` file.
+    fn walk_has_rust(dir: &std::path::Path) -> bool {
+        std::fs::read_dir(dir).unwrap().any(|entry| {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                walk_has_rust(&path)
+            } else {
+                path.extension().and_then(|ext| ext.to_str()) == Some("rs")
+            }
+        })
+    }
+
     /// Every `.route("...", get(..).post(..))` of `riars-api/src` as full station paths;
     /// `lib.rs` is only checked to hold the nests and the panel this test expects.
     fn api_pairs() -> BTreeSet<(String, String)> {
@@ -365,8 +377,13 @@ mod tests {
         let mut pairs = BTreeSet::new();
         for entry in std::fs::read_dir(&dir).unwrap() {
             let file = entry.unwrap().path();
-            // A module in a subfolder would have routes this test never reads.
-            assert!(!file.is_dir(), "{} is a folder: teach this test to read it", file.display());
+            // A module in a subfolder would have routes this test never reads; a folder of
+            // data files (the panel's texts) has none.
+            if file.is_dir() {
+                let has_rust = walk_has_rust(&file);
+                assert!(!has_rust, "{} holds Rust code: teach this test to read it", file.display());
+                continue;
+            }
             if file.extension().and_then(|ext| ext.to_str()) != Some("rs") {
                 continue;
             }
