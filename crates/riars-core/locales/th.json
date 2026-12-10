@@ -1,1 +1,21 @@
-{}
+{
+  "playback_started": "เริ่มเล่นแล้ว",
+  "playback_paused": "หยุดเล่นชั่วคราว",
+  "playback_stopped": "หยุดเล่นแล้ว",
+  "skipped_next": "ข้ามไปแทร็กถัดไป",
+  "volume_set": "ตั้งระดับเสียงเป็น",
+  "loaded_track": "โหลดแทร็กแล้ว",
+  "scanned_folder": "สแกนโฟลเดอร์แล้ว",
+  "tracks_added": "แทร็กใหม่ถูกเพิ่มแล้ว",
+  "unknown_tool": "ไม่รู้จักเครื่องมือ",
+  "missing_level": "ไม่มีพารามิเตอร์ 'level'",
+  "missing_path": "ไม่มีพารามิเตอร์ 'path'",
+  "missing_query": "ไม่มีพารามิเตอร์ 'query'",
+  "server_starting": "เซิร์ฟเวอร์ RIARS กำลังเริ่มทำงาน",
+  "auto_scanned": "สแกนอัตโนมัติแล้ว",
+  "scan_failed": "สแกนไม่สำเร็จ",
+  "mcp_started": "เซิร์ฟเวอร์ MCP เริ่มทำงานแล้ว (stdio)",
+  "api_listening": "เซิร์ฟเวอร์ API ของ RIARS รอรับการเชื่อมต่อที่",
+  "engine_init_failed": "เริ่มเอนจินเสียงไม่สำเร็จ",
+  "library_init_failed": "เปิดคลังสื่อไม่สำเร็จ"
+}
