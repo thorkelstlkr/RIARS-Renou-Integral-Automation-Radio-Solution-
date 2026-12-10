@@ -55,7 +55,7 @@ Un administrador global (`users.is_admin = 1`) tiene todos los permisos en todas
 
 ## Usuarios en la fase 1
 
-La 1c decía que en la fase 1 solo hay administradores. La 1d añade usuarios sin privilegios para poder darles roles, y para no abrir ahora la pregunta de cómo entra un usuario sin segundo factor, **todo usuario tiene TOTP**: `user add` lo configura igual que `create-admin`. Se añade `CHECK (totp_secret IS NOT NULL)` en el esquema 3 (la columna ya existe; la comprobación anterior queda incluida). Si en la fase 2 se quiere TOTP opcional, se quita entonces.
+La 1c decía que en la fase 1 solo hay administradores. La 1d añade usuarios sin privilegios para poder darles roles, y para no abrir ahora la pregunta de cómo entra un usuario sin segundo factor, **todo usuario tiene TOTP**: `user add` lo configura igual que `create-admin`. El esquema 3 añade dos disparadores que exigen `totp_secret` (ver "Esquema 3"); la comprobación anterior, solo para administradores, queda incluida. Si en la fase 2 se quiere TOTP opcional, se quita entonces.
 
 ## Esquema 3 (1d-a)
 
@@ -131,7 +131,7 @@ RIARSCast no lee los cuerpos. Lo que va dentro lo comprueba `riars-server`:
 
 - **Rutas de archivo** (`/player/load`, `/playlist/add`, `/playlist/tabs/{id}/items`, `/schedule/add`, `/library/scan`, `/library/folders`, `/library/metadata/apply`, `/live/banks` y sus botones, `/automation/clocks` con `SlotItem::Track`, y las carpetas de `StationId`): `MediaLibrary::check_media_path` contra `--media-root`, que RIARSCast fija en la carpeta `media/` de la emisora (`StationDir::media`), donde nunca están su token ni su contraseña de Icecast. La segunda barrera son los usuarios del sistema de la 1f.
 - **Cambio en `riars-core`:** `validate_clock` comprueba `check_media_path` antes que `is_file()`, para que sus dos errores no digan si existe un archivo fuera de la biblioteca. Lo mismo en cualquier otra validación que mire el disco antes de la comprobación de ruta (se revisan `automation/validate.rs` y `automation/events.rs`).
-- **Cambio en `riars-api`:** con `--remote-profile`, `POST /schedule/add` rechaza (400, `"Streaming is managed by the server"`) los eventos `StartStreaming` y `StopStreaming`, porque el stream lo lleva RIARSCast; y al arrancar se desactivan los que ya hubiera en `riars_schedule.json`, con un aviso en el registro. `AppState` recibe el indicador `remote_profile`.
+- **Cambio en `riars-api`:** con `--remote-profile`, `POST /schedule/add` rechaza (400, `"Streaming is managed by the server"`) los eventos `StartStreaming` y `StopStreaming`, porque el stream lo lleva RIARSCast; y al arrancar se desactivan los que ya hubiera en `riars_schedule.json`, con un aviso en el registro; y `POST /schedule/toggle` no deja volver a activar uno (desactivarlo sí). `create_router_with` añade la extensión `riars_api::RemoteProfile`, que leen esos manejadores.
 
 ## Coincidencia de rutas (1d-a)
 
@@ -152,9 +152,9 @@ La URL que va a la emisora se construye con esa misma cadena ya validada, nunca 
 
 `riars-api` pasa a ser dependencia de desarrollo de `riarscast`. La prueba:
 
-1. lee los `.rs` de `concat!(env!("CARGO_MANIFEST_DIR"), "/../riars-api/src")`, salvo `lib.rs`, cuyo `GET /` es el panel HTML de `riars-server`, fuera de la API (RIARSCast no lo reenvía);
+1. lee los `.rs` de `concat!(env!("CARGO_MANIFEST_DIR"), "/../riars-api/src")`; de `lib.rs` solo comprueba que tiene exactamente los dos `.nest` y la ruta `GET /` del panel HTML de `riars-server`, que está fuera de la API (RIARSCast no la reenvía);
 2. busca con una expresión que cruza líneas cada `.route("<ruta>", <métodos>)`, donde los métodos son una cadena de `get|post|put|patch|delete(...)`; las rutas de `ws.rs` llevan delante `/ws` y las demás `/api/v1` (los `.nest` de `lib.rs`);
-3. falla si encuentra en esos archivos `.nest(`, `.route_service(` o `.fallback(`, que no sabe interpretar, o menos de 120 pares;
+3. falla si `src` tiene una subcarpeta, si encuentra `.nest(`, `.route_service(` o `.fallback(` fuera de `lib.rs`, si algún `.route(` no encaja en la expresión (por ejemplo, con `any(`), o si hay menos de 120 pares;
 4. exige que cada par esté en `ROUTES` y al revés, sin duplicados;
 5. exige que cada ruta de `riars_api::LOCAL_ONLY_ROUTES` sea `Hidden` en todos sus métodos.
 
@@ -250,7 +250,7 @@ En `main.rs`, `Command::User(UserCommand::Add { username })` y `Command::Role(Ro
 
 ## Dependencias nuevas
 
-`hyper-util` (`client-legacy`, `http1`, `tokio`), `http-body-util`, `tokio-tungstenite` y la función `ws` de `axum`, todas en 1d-b; ya están en `Cargo.lock` como dependencias de `axum` salvo `tokio-tungstenite`, de la misma familia que el `tungstenite` que usa `axum`. `riars-api` como dependencia de desarrollo en 1d-a. Las licencias (MIT o Apache-2.0) entran en lo que admite `cargo deny`.
+`hyper-util` (`client-legacy`, `http1`, `tokio`), `http-body-util`, `tokio-tungstenite` y la función `ws` de `axum`, todas en 1d-b; ya están en `Cargo.lock` como dependencias de `axum` salvo `tokio-tungstenite`, de la misma familia que el `tungstenite` que usa `axum`. `riars-api` y `regex` (ya en `Cargo.lock`) como dependencias de desarrollo en 1d-a, para la prueba de clasificación. Las licencias (MIT o Apache-2.0) entran en lo que admite `cargo deny`.
 
 ## Requisitos para la 1e
 
