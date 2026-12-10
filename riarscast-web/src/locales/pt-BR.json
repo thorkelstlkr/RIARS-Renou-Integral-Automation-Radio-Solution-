@@ -9,7 +9,8 @@
     "stations": "Emissoras",
     "account": "Minha conta",
     "sign_out": "Sair",
-    "language": "Idioma"
+    "language": "Idioma",
+    "users": "Usuários"
   },
   "login": {
     "title": "Entrar",
@@ -78,5 +79,60 @@
     "mismatch": "As novas senhas não coincidem",
     "changed": "Senha alterada. Entre de novo",
     "wrong_current": "A senha atual está incorreta"
+  },
+  "admin": {
+    "title": "Usuários",
+    "you": "(você)",
+    "invite_title": "Convidar alguém",
+    "username_hint": "De 3 a 32 letras minúsculas, algarismos, pontos, hifens ou sublinhados, começando com uma letra",
+    "invite": "Convidar",
+    "invite_link": "Envie este link para {{username}}. Ele funciona uma única vez, até {{date}}, e só é mostrado agora",
+    "pending": "Convites pendentes",
+    "no_pending": "Nenhum convite pendente",
+    "expires": "Até {{date}}",
+    "cancel_invite": "Cancelar convite",
+    "exists": "Já existe um usuário com esse nome",
+    "too_many": "Há convites pendentes demais",
+    "last_admin": "É preciso manter pelo menos um administrador"
+  },
+  "invite": {
+    "title": "Crie sua conta",
+    "for": "Conta de {{username}}",
+    "invalid": "Este convite não funciona: já foi usado, foi cancelado ou expirou",
+    "step_app": "1. Adicione a conta ao seu app autenticador",
+    "step_password": "2. Escolha sua senha",
+    "step_code": "3. Digite o código que o app mostra agora",
+    "repeat": "Repita a senha",
+    "mismatch": "As senhas não coincidem",
+    "create": "Criar conta",
+    "wrong_code": "O código não confere. Verifique se o horário do celular está certo e tente de novo",
+    "done": "Sua conta está pronta",
+    "sign_in": "Entrar"
+  },
+  "secrets": {
+    "open_app": "Abrir no app autenticador",
+    "type_key": "Ou digite esta chave no app:",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "recovery_title": "Códigos de recuperação",
+    "recovery_hint": "Cada código permite entrar uma vez se você perder o celular. Guarde-os em um lugar seguro: eles só são mostrados agora",
+    "copy_codes": "Copiar os códigos"
+  },
+  "new_station": {
+    "title": "Nova emissora",
+    "slug": "Nome curto",
+    "slug_hint": "De 2 a 32 letras minúsculas, algarismos e hifens, começando com uma letra. Também é o endereço do stream",
+    "name": "Nome",
+    "lang": "Idioma das mensagens",
+    "create": "Criar emissora",
+    "exists": "Já existe uma emissora com esse nome curto"
+  },
+  "totp": {
+    "title": "App autenticador",
+    "hint": "Leve seus códigos para outro celular ou app. Os códigos de recuperação serão substituídos e você precisará entrar de novo",
+    "start": "Trocar de app autenticador",
+    "code": "Código do novo app",
+    "confirm": "Confirmar",
+    "changed": "App autenticador trocado. Entre com um código do novo"
   }
 }

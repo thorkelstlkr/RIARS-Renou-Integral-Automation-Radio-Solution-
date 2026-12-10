@@ -9,7 +9,8 @@
     "stations": "Emissoras",
     "account": "A minha conta",
     "sign_out": "Sair",
-    "language": "Idioma"
+    "language": "Idioma",
+    "users": "Utilizadores"
   },
   "login": {
     "title": "Entrar",
@@ -78,5 +79,60 @@
     "mismatch": "As novas palavras-passe não coincidem",
     "changed": "Palavra-passe alterada. Entre de novo",
     "wrong_current": "A palavra-passe atual está incorreta"
+  },
+  "admin": {
+    "title": "Utilizadores",
+    "you": "(você)",
+    "invite_title": "Convidar alguém",
+    "username_hint": "De 3 a 32 minúsculas, algarismos, pontos, hífenes ou sublinhados, a começar por uma letra",
+    "invite": "Convidar",
+    "invite_link": "Envie esta ligação a {{username}}. Funciona uma única vez, até {{date}}, e só é mostrada agora",
+    "pending": "Convites pendentes",
+    "no_pending": "Não há convites pendentes",
+    "expires": "Até {{date}}",
+    "cancel_invite": "Anular convite",
+    "exists": "Já existe um utilizador com esse nome",
+    "too_many": "Há demasiados convites pendentes",
+    "last_admin": "Tem de ficar pelo menos um administrador"
+  },
+  "invite": {
+    "title": "Crie a sua conta",
+    "for": "Conta de {{username}}",
+    "invalid": "Este convite não funciona: já foi usado, foi anulado ou expirou",
+    "step_app": "1. Adicione a conta à sua app de autenticação",
+    "step_password": "2. Escolha a sua palavra-passe",
+    "step_code": "3. Escreva o código que a app mostra agora",
+    "repeat": "Repita a palavra-passe",
+    "mismatch": "As palavras-passe não coincidem",
+    "create": "Criar a conta",
+    "wrong_code": "O código não coincide. Verifique se a hora do telemóvel está certa e tente de novo",
+    "done": "A sua conta está pronta",
+    "sign_in": "Entrar"
+  },
+  "secrets": {
+    "open_app": "Abrir na app de autenticação",
+    "type_key": "Ou escreva esta chave na app:",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "recovery_title": "Códigos de recuperação",
+    "recovery_hint": "Cada código deixa-o entrar uma vez se perder o telemóvel. Guarde-os num local seguro: só são mostrados agora",
+    "copy_codes": "Copiar os códigos"
+  },
+  "new_station": {
+    "title": "Nova emissora",
+    "slug": "Nome curto",
+    "slug_hint": "De 2 a 32 minúsculas, algarismos e hífenes, a começar por uma letra. É também o endereço do stream",
+    "name": "Nome",
+    "lang": "Idioma das suas mensagens",
+    "create": "Criar a emissora",
+    "exists": "Já existe uma emissora com esse nome curto"
+  },
+  "totp": {
+    "title": "App de autenticação",
+    "hint": "Passe os seus códigos para outro telemóvel ou outra app. Os códigos de recuperação são substituídos e terá de voltar a entrar",
+    "start": "Mudar de app de autenticação",
+    "code": "Código da nova app",
+    "confirm": "Confirmar",
+    "changed": "App de autenticação mudada. Entre com um código da nova"
   }
 }

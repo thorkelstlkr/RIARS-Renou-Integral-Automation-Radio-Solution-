@@ -9,7 +9,8 @@
     "stations": "Stations",
     "account": "Mon compte",
     "sign_out": "Se déconnecter",
-    "language": "Langue"
+    "language": "Langue",
+    "users": "Utilisateurs"
   },
   "login": {
     "title": "Connexion",
@@ -78,5 +79,60 @@
     "mismatch": "Les nouveaux mots de passe ne correspondent pas",
     "changed": "Mot de passe changé. Reconnectez-vous",
     "wrong_current": "Le mot de passe actuel est incorrect"
+  },
+  "admin": {
+    "title": "Utilisateurs",
+    "you": "(vous)",
+    "invite_title": "Inviter quelqu'un",
+    "username_hint": "De 3 à 32 minuscules, chiffres, points, tirets ou tirets bas, en commençant par une lettre",
+    "invite": "Inviter",
+    "invite_link": "Envoyez ce lien à {{username}}. Il ne sert qu'une fois, jusqu'au {{date}}, et ne s'affiche que maintenant",
+    "pending": "Invitations en attente",
+    "no_pending": "Aucune invitation en attente",
+    "expires": "Jusqu'au {{date}}",
+    "cancel_invite": "Annuler l'invitation",
+    "exists": "Il existe déjà un utilisateur portant ce nom",
+    "too_many": "Trop d'invitations en attente",
+    "last_admin": "Il doit rester au moins un administrateur"
+  },
+  "invite": {
+    "title": "Créez votre compte",
+    "for": "Compte de {{username}}",
+    "invalid": "Cette invitation ne fonctionne pas : elle a déjà servi, a été annulée ou a expiré",
+    "step_app": "1. Ajoutez le compte à votre application d'authentification",
+    "step_password": "2. Choisissez votre mot de passe",
+    "step_code": "3. Saisissez le code affiché maintenant par l'application",
+    "repeat": "Répétez le mot de passe",
+    "mismatch": "Les mots de passe ne correspondent pas",
+    "create": "Créer le compte",
+    "wrong_code": "Le code ne correspond pas. Vérifiez que l'heure de votre téléphone est juste et réessayez",
+    "done": "Votre compte est prêt",
+    "sign_in": "Se connecter"
+  },
+  "secrets": {
+    "open_app": "Ouvrir dans l'application d'authentification",
+    "type_key": "Ou saisissez cette clé dans l'application :",
+    "copy": "Copier",
+    "copied": "Copié",
+    "recovery_title": "Codes de récupération",
+    "recovery_hint": "Chaque code vous permet de vous connecter une fois si vous perdez votre téléphone. Gardez-les en lieu sûr : ils ne s'affichent que maintenant",
+    "copy_codes": "Copier les codes"
+  },
+  "new_station": {
+    "title": "Nouvelle station",
+    "slug": "Nom court",
+    "slug_hint": "De 2 à 32 minuscules, chiffres et tirets, en commençant par une lettre. C'est aussi l'adresse du flux",
+    "name": "Nom",
+    "lang": "Langue de ses messages",
+    "create": "Créer la station",
+    "exists": "Il existe déjà une station portant ce nom court"
+  },
+  "totp": {
+    "title": "Application d'authentification",
+    "hint": "Transférez vos codes vers un autre téléphone ou une autre application. Vos codes de récupération sont remplacés et vous devrez vous reconnecter",
+    "start": "Changer d'application d'authentification",
+    "code": "Code de la nouvelle application",
+    "confirm": "Confirmer",
+    "changed": "Application d'authentification changée. Connectez-vous avec un code de la nouvelle"
   }
 }

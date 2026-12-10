@@ -9,7 +9,8 @@
     "stations": "Stacijas",
     "account": "Mans konts",
     "sign_out": "Izrakstīties",
-    "language": "Valoda"
+    "language": "Valoda",
+    "users": "Lietotāji"
   },
   "login": {
     "title": "Pierakstīties",
@@ -78,5 +79,60 @@
     "mismatch": "Jaunās paroles nesakrīt",
     "changed": "Parole nomainīta. Pierakstieties vēlreiz",
     "wrong_current": "Pašreizējā parole ir nepareiza"
+  },
+  "admin": {
+    "title": "Lietotāji",
+    "you": "(jūs)",
+    "invite_title": "Uzaicināt kādu",
+    "username_hint": "No 3 līdz 32 mazajiem burtiem, cipariem, punktiem, defisēm vai pasvītrām, sākot ar burtu",
+    "invite": "Uzaicināt",
+    "invite_link": "Nosūtiet šo saiti lietotājam {{username}}. Tā darbojas vienu reizi, līdz {{date}}, un tiek rādīta tikai tagad",
+    "pending": "Gaidošie uzaicinājumi",
+    "no_pending": "Nav gaidošu uzaicinājumu",
+    "expires": "Līdz {{date}}",
+    "cancel_invite": "Atsaukt uzaicinājumu",
+    "exists": "Lietotājs ar šādu vārdu jau ir",
+    "too_many": "Pārāk daudz gaidošu uzaicinājumu",
+    "last_admin": "Jāpaliek vismaz vienam administratoram"
+  },
+  "invite": {
+    "title": "Izveidojiet savu kontu",
+    "for": "Konts lietotājam {{username}}",
+    "invalid": "Šis uzaicinājums nav derīgs: tas jau izmantots, atsaukts vai beidzies",
+    "step_app": "1. Pievienojiet kontu autentifikatora lietotnei",
+    "step_password": "2. Izvēlieties paroli",
+    "step_code": "3. Ievadiet kodu, ko lietotne rāda tagad",
+    "repeat": "Atkārtojiet paroli",
+    "mismatch": "Paroles nesakrīt",
+    "create": "Izveidot kontu",
+    "wrong_code": "Kods nesakrīt. Pārbaudiet, vai tālruņa pulkstenis ir pareizs, un mēģiniet vēlreiz",
+    "done": "Jūsu konts ir gatavs",
+    "sign_in": "Pierakstīties"
+  },
+  "secrets": {
+    "open_app": "Atvērt autentifikatora lietotnē",
+    "type_key": "Vai ievadiet lietotnē šo atslēgu:",
+    "copy": "Kopēt",
+    "copied": "Nokopēts",
+    "recovery_title": "Atkopšanas kodi",
+    "recovery_hint": "Ar katru kodu varēsiet pierakstīties vienu reizi, ja pazaudēsiet tālruni. Glabājiet tos drošā vietā: tie tiek rādīti tikai tagad",
+    "copy_codes": "Kopēt kodus"
+  },
+  "new_station": {
+    "title": "Jauna stacija",
+    "slug": "Īsais nosaukums",
+    "slug_hint": "No 2 līdz 32 mazajiem burtiem, cipariem un defisēm, sākot ar burtu. Tā ir arī straumes adrese",
+    "name": "Nosaukums",
+    "lang": "Tās paziņojumu valoda",
+    "create": "Izveidot staciju",
+    "exists": "Stacija ar šādu īso nosaukumu jau ir"
+  },
+  "totp": {
+    "title": "Autentifikatora lietotne",
+    "hint": "Pārnesiet kodus uz citu tālruni vai lietotni. Atkopšanas kodi tiks nomainīti, un būs jāpierakstās vēlreiz",
+    "start": "Mainīt autentifikatora lietotni",
+    "code": "Kods no jaunās lietotnes",
+    "confirm": "Apstiprināt",
+    "changed": "Autentifikatora lietotne nomainīta. Pierakstieties ar kodu no jaunās"
   }
 }

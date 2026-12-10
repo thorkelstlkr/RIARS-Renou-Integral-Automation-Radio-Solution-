@@ -9,7 +9,8 @@
     "stations": "Posturi",
     "account": "Contul meu",
     "sign_out": "Deconectare",
-    "language": "Limbă"
+    "language": "Limbă",
+    "users": "Utilizatori"
   },
   "login": {
     "title": "Autentificare",
@@ -78,5 +79,60 @@
     "mismatch": "Parolele noi nu coincid",
     "changed": "Parola a fost schimbată. Autentificați-vă din nou",
     "wrong_current": "Parola actuală este incorectă"
+  },
+  "admin": {
+    "title": "Utilizatori",
+    "you": "(dvs.)",
+    "invite_title": "Invitați pe cineva",
+    "username_hint": "Între 3 și 32 de litere mici, cifre, puncte, cratime sau liniuțe de subliniere, începând cu o literă",
+    "invite": "Invitați",
+    "invite_link": "Trimiteți acest link lui {{username}}. Funcționează o singură dată, până la {{date}}, și este afișat doar acum",
+    "pending": "Invitații în așteptare",
+    "no_pending": "Nicio invitație în așteptare",
+    "expires": "Până la {{date}}",
+    "cancel_invite": "Anulați invitația",
+    "exists": "Există deja un utilizator cu acest nume",
+    "too_many": "Prea multe invitații în așteptare",
+    "last_admin": "Trebuie să rămână cel puțin un administrator"
+  },
+  "invite": {
+    "title": "Creați-vă contul",
+    "for": "Cont pentru {{username}}",
+    "invalid": "Această invitație nu este valabilă: a fost folosită, anulată sau a expirat",
+    "step_app": "1. Adăugați contul în aplicația de autentificare",
+    "step_password": "2. Alegeți parola",
+    "step_code": "3. Introduceți codul afișat acum de aplicație",
+    "repeat": "Repetați parola",
+    "mismatch": "Parolele nu coincid",
+    "create": "Creați contul",
+    "wrong_code": "Codul nu se potrivește. Verificați dacă ora telefonului este corectă și încercați din nou",
+    "done": "Contul dvs. este gata",
+    "sign_in": "Autentificare"
+  },
+  "secrets": {
+    "open_app": "Deschideți în aplicația de autentificare",
+    "type_key": "Sau introduceți această cheie în aplicație:",
+    "copy": "Copiați",
+    "copied": "Copiat",
+    "recovery_title": "Coduri de recuperare",
+    "recovery_hint": "Fiecare cod vă permite să intrați o dată dacă pierdeți telefonul. Păstrați-le într-un loc sigur: sunt afișate doar acum",
+    "copy_codes": "Copiați codurile"
+  },
+  "new_station": {
+    "title": "Post nou",
+    "slug": "Nume scurt",
+    "slug_hint": "Între 2 și 32 de litere mici, cifre și cratime, începând cu o literă. Este și adresa fluxului",
+    "name": "Nume",
+    "lang": "Limba mesajelor sale",
+    "create": "Creați postul",
+    "exists": "Există deja un post cu acest nume scurt"
+  },
+  "totp": {
+    "title": "Aplicația de autentificare",
+    "hint": "Mutați codurile pe alt telefon sau în altă aplicație. Codurile de recuperare se înlocuiesc și va trebui să vă autentificați din nou",
+    "start": "Schimbați aplicația de autentificare",
+    "code": "Codul din aplicația nouă",
+    "confirm": "Confirmați",
+    "changed": "Aplicația de autentificare a fost schimbată. Autentificați-vă cu un cod din cea nouă"
   }
 }

@@ -9,7 +9,8 @@
     "stations": "電台",
     "account": "我的帳號",
     "sign_out": "登出",
-    "language": "語言"
+    "language": "語言",
+    "users": "使用者"
   },
   "login": {
     "title": "登入",
@@ -78,5 +79,60 @@
     "mismatch": "兩次輸入的新密碼不一致",
     "changed": "密碼已變更。請重新登入",
     "wrong_current": "目前密碼不正確"
+  },
+  "admin": {
+    "title": "使用者",
+    "you": "（您）",
+    "invite_title": "邀請他人",
+    "username_hint": "3 到 32 個小寫字母、數字、點、連字號或底線，以字母開頭",
+    "invite": "邀請",
+    "invite_link": "請將此連結傳給 {{username}}。只能使用一次，有效期限至 {{date}}，且只在此刻顯示",
+    "pending": "待接受的邀請",
+    "no_pending": "沒有待接受的邀請",
+    "expires": "有效期限至 {{date}}",
+    "cancel_invite": "取消邀請",
+    "exists": "已有同名的使用者",
+    "too_many": "待接受的邀請過多",
+    "last_admin": "至少要保留一位管理員"
+  },
+  "invite": {
+    "title": "建立您的帳號",
+    "for": "{{username}} 的帳號",
+    "invalid": "此邀請無效：已被使用、已取消或已過期",
+    "step_app": "1. 在驗證器應用程式中新增此帳號",
+    "step_password": "2. 設定密碼",
+    "step_code": "3. 輸入應用程式目前顯示的驗證碼",
+    "repeat": "再次輸入密碼",
+    "mismatch": "兩次輸入的密碼不一致",
+    "create": "建立帳號",
+    "wrong_code": "驗證碼不符。請確認手機時間正確後再試一次",
+    "done": "您的帳號已準備就緒",
+    "sign_in": "登入"
+  },
+  "secrets": {
+    "open_app": "在驗證器應用程式中開啟",
+    "type_key": "或在應用程式中輸入此金鑰：",
+    "copy": "複製",
+    "copied": "已複製",
+    "recovery_title": "復原碼",
+    "recovery_hint": "手機遺失時，每個復原碼可登入一次。請妥善保存：只會在此刻顯示",
+    "copy_codes": "複製復原碼"
+  },
+  "new_station": {
+    "title": "新增電台",
+    "slug": "簡稱",
+    "slug_hint": "2 到 32 個小寫字母、數字和連字號，以字母開頭。也是串流的網址",
+    "name": "名稱",
+    "lang": "訊息語言",
+    "create": "建立電台",
+    "exists": "已有使用此簡稱的電台"
+  },
+  "totp": {
+    "title": "驗證器應用程式",
+    "hint": "將驗證碼移到另一支手機或另一個應用程式。復原碼將被更換，您需要重新登入",
+    "start": "更換驗證器應用程式",
+    "code": "新應用程式中的驗證碼",
+    "confirm": "確認",
+    "changed": "驗證器應用程式已更換。請以新應用程式的驗證碼登入"
   }
 }

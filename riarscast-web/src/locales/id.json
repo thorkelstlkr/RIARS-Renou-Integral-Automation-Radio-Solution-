@@ -9,7 +9,8 @@
     "stations": "Stasiun",
     "account": "Akun saya",
     "sign_out": "Keluar",
-    "language": "Bahasa"
+    "language": "Bahasa",
+    "users": "Pengguna"
   },
   "login": {
     "title": "Masuk",
@@ -78,5 +79,60 @@
     "mismatch": "Kata sandi baru tidak cocok",
     "changed": "Kata sandi diubah. Silakan masuk lagi",
     "wrong_current": "Kata sandi saat ini salah"
+  },
+  "admin": {
+    "title": "Pengguna",
+    "you": "(Anda)",
+    "invite_title": "Undang seseorang",
+    "username_hint": "3 sampai 32 huruf kecil, angka, titik, tanda hubung, atau garis bawah, diawali huruf",
+    "invite": "Undang",
+    "invite_link": "Kirim tautan ini ke {{username}}. Tautan berlaku sekali, sampai {{date}}, dan hanya ditampilkan sekarang",
+    "pending": "Undangan tertunda",
+    "no_pending": "Tidak ada undangan tertunda",
+    "expires": "Sampai {{date}}",
+    "cancel_invite": "Batalkan undangan",
+    "exists": "Sudah ada pengguna dengan nama itu",
+    "too_many": "Terlalu banyak undangan tertunda",
+    "last_admin": "Harus ada setidaknya satu administrator"
+  },
+  "invite": {
+    "title": "Buat akun Anda",
+    "for": "Akun untuk {{username}}",
+    "invalid": "Undangan ini tidak berlaku: sudah dipakai, dibatalkan, atau kedaluwarsa",
+    "step_app": "1. Tambahkan akun ke aplikasi autentikator Anda",
+    "step_password": "2. Pilih kata sandi Anda",
+    "step_code": "3. Masukkan kode yang ditampilkan aplikasi sekarang",
+    "repeat": "Ulangi kata sandi",
+    "mismatch": "Kata sandi tidak cocok",
+    "create": "Buat akun",
+    "wrong_code": "Kode tidak cocok. Pastikan jam ponsel Anda tepat, lalu coba lagi",
+    "done": "Akun Anda sudah siap",
+    "sign_in": "Masuk"
+  },
+  "secrets": {
+    "open_app": "Buka di aplikasi autentikator",
+    "type_key": "Atau ketik kunci ini di aplikasi:",
+    "copy": "Salin",
+    "copied": "Disalin",
+    "recovery_title": "Kode pemulihan",
+    "recovery_hint": "Setiap kode memungkinkan Anda masuk sekali jika ponsel hilang. Simpan di tempat yang aman: kode hanya ditampilkan sekarang",
+    "copy_codes": "Salin kode"
+  },
+  "new_station": {
+    "title": "Stasiun baru",
+    "slug": "Nama singkat",
+    "slug_hint": "2 sampai 32 huruf kecil, angka, dan tanda hubung, diawali huruf. Ini juga alamat stream",
+    "name": "Nama",
+    "lang": "Bahasa pesannya",
+    "create": "Buat stasiun",
+    "exists": "Sudah ada stasiun dengan nama singkat itu"
+  },
+  "totp": {
+    "title": "Aplikasi autentikator",
+    "hint": "Pindahkan kode Anda ke ponsel atau aplikasi lain. Kode pemulihan akan diganti dan Anda perlu masuk lagi",
+    "start": "Ganti aplikasi autentikator",
+    "code": "Kode dari aplikasi baru",
+    "confirm": "Konfirmasi",
+    "changed": "Aplikasi autentikator diganti. Masuk dengan kode dari aplikasi baru"
   }
 }

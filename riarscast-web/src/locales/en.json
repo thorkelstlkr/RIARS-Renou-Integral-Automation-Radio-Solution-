@@ -9,7 +9,8 @@
     "stations": "Stations",
     "account": "My account",
     "sign_out": "Sign out",
-    "language": "Language"
+    "language": "Language",
+    "users": "Users"
   },
   "login": {
     "title": "Sign in",
@@ -78,5 +79,60 @@
     "mismatch": "The new passwords do not match",
     "changed": "Password changed. Sign in again",
     "wrong_current": "The current password is incorrect"
+  },
+  "admin": {
+    "title": "Users",
+    "you": "(you)",
+    "invite_title": "Invite someone",
+    "username_hint": "3 to 32 lowercase letters, digits, dots, hyphens or underscores, starting with a letter",
+    "invite": "Invite",
+    "invite_link": "Send this link to {{username}}. It works once, until {{date}}, and is shown only now",
+    "pending": "Waiting invitations",
+    "no_pending": "No invitations waiting",
+    "expires": "Until {{date}}",
+    "cancel_invite": "Cancel invitation",
+    "exists": "There is already a user with that name",
+    "too_many": "Too many invitations waiting",
+    "last_admin": "There must be at least one administrator"
+  },
+  "invite": {
+    "title": "Create your account",
+    "for": "Account for {{username}}",
+    "invalid": "This invitation does not work: it was used, cancelled or has expired",
+    "step_app": "1. Add the account to your authenticator app",
+    "step_password": "2. Choose your password",
+    "step_code": "3. Enter the code the app shows now",
+    "repeat": "Repeat the password",
+    "mismatch": "The passwords do not match",
+    "create": "Create account",
+    "wrong_code": "The code does not match. Check that your phone's clock is right and try again",
+    "done": "Your account is ready",
+    "sign_in": "Sign in"
+  },
+  "secrets": {
+    "open_app": "Open in the authenticator app",
+    "type_key": "Or type this key in the app:",
+    "copy": "Copy",
+    "copied": "Copied",
+    "recovery_title": "Recovery codes",
+    "recovery_hint": "Each code lets you sign in once if you lose your phone. Keep them somewhere safe: they are shown only now",
+    "copy_codes": "Copy the codes"
+  },
+  "new_station": {
+    "title": "New station",
+    "slug": "Short name",
+    "slug_hint": "2 to 32 lowercase letters, digits and hyphens, starting with a letter. It is also the stream address",
+    "name": "Name",
+    "lang": "Language of its messages",
+    "create": "Create station",
+    "exists": "There is already a station with that short name"
+  },
+  "totp": {
+    "title": "Authenticator app",
+    "hint": "Move your codes to a new phone or app. Your recovery codes are replaced, and you will sign in again",
+    "start": "Change authenticator app",
+    "code": "Code from the new app",
+    "confirm": "Confirm",
+    "changed": "Authenticator app changed. Sign in with a code from the new one"
   }
 }

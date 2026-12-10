@@ -9,7 +9,8 @@
     "stations": "Stacje",
     "account": "Moje konto",
     "sign_out": "Wyloguj",
-    "language": "Język"
+    "language": "Język",
+    "users": "Użytkownicy"
   },
   "login": {
     "title": "Logowanie",
@@ -78,5 +79,60 @@
     "mismatch": "Nowe hasła nie są zgodne",
     "changed": "Hasło zmienione. Zaloguj się ponownie",
     "wrong_current": "Obecne hasło jest nieprawidłowe"
+  },
+  "admin": {
+    "title": "Użytkownicy",
+    "you": "(ty)",
+    "invite_title": "Zaproś kogoś",
+    "username_hint": "Od 3 do 32 małych liter, cyfr, kropek, łączników lub podkreśleń, zaczynając od litery",
+    "invite": "Zaproś",
+    "invite_link": "Wyślij ten link do {{username}}. Działa jeden raz, do {{date}}, i jest pokazywany tylko teraz",
+    "pending": "Oczekujące zaproszenia",
+    "no_pending": "Brak oczekujących zaproszeń",
+    "expires": "Do {{date}}",
+    "cancel_invite": "Anuluj zaproszenie",
+    "exists": "Użytkownik o tej nazwie już istnieje",
+    "too_many": "Za dużo oczekujących zaproszeń",
+    "last_admin": "Musi zostać co najmniej jeden administrator"
+  },
+  "invite": {
+    "title": "Utwórz konto",
+    "for": "Konto dla {{username}}",
+    "invalid": "To zaproszenie nie działa: zostało już użyte, anulowane lub wygasło",
+    "step_app": "1. Dodaj konto do aplikacji uwierzytelniającej",
+    "step_password": "2. Wybierz hasło",
+    "step_code": "3. Wpisz kod, który aplikacja pokazuje teraz",
+    "repeat": "Powtórz hasło",
+    "mismatch": "Hasła nie są takie same",
+    "create": "Utwórz konto",
+    "wrong_code": "Kod się nie zgadza. Sprawdź, czy zegar w telefonie jest dokładny, i spróbuj ponownie",
+    "done": "Twoje konto jest gotowe",
+    "sign_in": "Zaloguj"
+  },
+  "secrets": {
+    "open_app": "Otwórz w aplikacji uwierzytelniającej",
+    "type_key": "Albo wpisz ten klucz w aplikacji:",
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "recovery_title": "Kody odzyskiwania",
+    "recovery_hint": "Każdy kod pozwala zalogować się raz, jeśli zgubisz telefon. Przechowuj je w bezpiecznym miejscu: są pokazywane tylko teraz",
+    "copy_codes": "Kopiuj kody"
+  },
+  "new_station": {
+    "title": "Nowa stacja",
+    "slug": "Krótka nazwa",
+    "slug_hint": "Od 2 do 32 małych liter, cyfr i łączników, zaczynając od litery. To także adres strumienia",
+    "name": "Nazwa",
+    "lang": "Język komunikatów",
+    "create": "Utwórz stację",
+    "exists": "Stacja o tej krótkiej nazwie już istnieje"
+  },
+  "totp": {
+    "title": "Aplikacja uwierzytelniająca",
+    "hint": "Przenieś kody na inny telefon lub do innej aplikacji. Kody odzyskiwania zostaną wymienione i trzeba będzie zalogować się ponownie",
+    "start": "Zmień aplikację uwierzytelniającą",
+    "code": "Kod z nowej aplikacji",
+    "confirm": "Potwierdź",
+    "changed": "Aplikacja uwierzytelniająca zmieniona. Zaloguj się kodem z nowej"
   }
 }

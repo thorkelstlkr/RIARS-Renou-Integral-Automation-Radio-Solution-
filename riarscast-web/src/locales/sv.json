@@ -9,7 +9,8 @@
     "stations": "Stationer",
     "account": "Mitt konto",
     "sign_out": "Logga ut",
-    "language": "Språk"
+    "language": "Språk",
+    "users": "Användare"
   },
   "login": {
     "title": "Logga in",
@@ -78,5 +79,60 @@
     "mismatch": "De nya lösenorden stämmer inte överens",
     "changed": "Lösenordet har bytts. Logga in igen",
     "wrong_current": "Det nuvarande lösenordet är fel"
+  },
+  "admin": {
+    "title": "Användare",
+    "you": "(du)",
+    "invite_title": "Bjud in någon",
+    "username_hint": "3 till 32 gemener, siffror, punkter, bindestreck eller understreck, som börjar med en bokstav",
+    "invite": "Bjud in",
+    "invite_link": "Skicka den här länken till {{username}}. Den fungerar en gång, till {{date}}, och visas bara nu",
+    "pending": "Väntande inbjudningar",
+    "no_pending": "Inga väntande inbjudningar",
+    "expires": "Till {{date}}",
+    "cancel_invite": "Återkalla inbjudan",
+    "exists": "Det finns redan en användare med det namnet",
+    "too_many": "För många väntande inbjudningar",
+    "last_admin": "Det måste finnas minst en administratör"
+  },
+  "invite": {
+    "title": "Skapa ditt konto",
+    "for": "Konto för {{username}}",
+    "invalid": "Den här inbjudan fungerar inte: den har redan använts, återkallats eller gått ut",
+    "step_app": "1. Lägg till kontot i din autentiseringsapp",
+    "step_password": "2. Välj ditt lösenord",
+    "step_code": "3. Ange koden som appen visar nu",
+    "repeat": "Upprepa lösenordet",
+    "mismatch": "Lösenorden stämmer inte överens",
+    "create": "Skapa konto",
+    "wrong_code": "Koden stämmer inte. Kontrollera att klockan i telefonen går rätt och försök igen",
+    "done": "Ditt konto är klart",
+    "sign_in": "Logga in"
+  },
+  "secrets": {
+    "open_app": "Öppna i autentiseringsappen",
+    "type_key": "Eller ange den här nyckeln i appen:",
+    "copy": "Kopiera",
+    "copied": "Kopierat",
+    "recovery_title": "Återställningskoder",
+    "recovery_hint": "Varje kod låter dig logga in en gång om du tappar bort telefonen. Förvara dem säkert: de visas bara nu",
+    "copy_codes": "Kopiera koderna"
+  },
+  "new_station": {
+    "title": "Ny station",
+    "slug": "Kortnamn",
+    "slug_hint": "2 till 32 gemener, siffror och bindestreck, som börjar med en bokstav. Det är också strömmens adress",
+    "name": "Namn",
+    "lang": "Språk för dess meddelanden",
+    "create": "Skapa station",
+    "exists": "Det finns redan en station med det kortnamnet"
+  },
+  "totp": {
+    "title": "Autentiseringsapp",
+    "hint": "Flytta dina koder till en annan telefon eller app. Dina återställningskoder byts ut och du måste logga in igen",
+    "start": "Byt autentiseringsapp",
+    "code": "Kod från den nya appen",
+    "confirm": "Bekräfta",
+    "changed": "Autentiseringsappen är bytt. Logga in med en kod från den nya"
   }
 }

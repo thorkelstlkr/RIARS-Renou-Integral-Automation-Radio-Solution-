@@ -9,7 +9,8 @@
     "stations": "Sender",
     "account": "Mein Konto",
     "sign_out": "Abmelden",
-    "language": "Sprache"
+    "language": "Sprache",
+    "users": "Benutzer"
   },
   "login": {
     "title": "Anmelden",
@@ -78,5 +79,60 @@
     "mismatch": "Die neuen Passwörter stimmen nicht überein",
     "changed": "Passwort geändert. Bitte erneut anmelden",
     "wrong_current": "Das aktuelle Passwort ist falsch"
+  },
+  "admin": {
+    "title": "Benutzer",
+    "you": "(Sie)",
+    "invite_title": "Jemanden einladen",
+    "username_hint": "3 bis 32 Kleinbuchstaben, Ziffern, Punkte, Binde- oder Unterstriche, beginnend mit einem Buchstaben",
+    "invite": "Einladen",
+    "invite_link": "Senden Sie diesen Link an {{username}}. Er gilt einmal, bis {{date}}, und wird nur jetzt angezeigt",
+    "pending": "Offene Einladungen",
+    "no_pending": "Keine offenen Einladungen",
+    "expires": "Bis {{date}}",
+    "cancel_invite": "Einladung zurückziehen",
+    "exists": "Es gibt bereits einen Benutzer mit diesem Namen",
+    "too_many": "Zu viele offene Einladungen",
+    "last_admin": "Mindestens ein Administrator muss bleiben"
+  },
+  "invite": {
+    "title": "Konto anlegen",
+    "for": "Konto für {{username}}",
+    "invalid": "Diese Einladung gilt nicht: Sie wurde schon benutzt, zurückgezogen oder ist abgelaufen",
+    "step_app": "1. Fügen Sie das Konto Ihrer Authenticator-App hinzu",
+    "step_password": "2. Wählen Sie Ihr Passwort",
+    "step_code": "3. Geben Sie den Code ein, den die App gerade zeigt",
+    "repeat": "Passwort wiederholen",
+    "mismatch": "Die Passwörter stimmen nicht überein",
+    "create": "Konto anlegen",
+    "wrong_code": "Der Code passt nicht. Prüfen Sie, ob die Uhrzeit Ihres Handys stimmt, und versuchen Sie es erneut",
+    "done": "Ihr Konto ist bereit",
+    "sign_in": "Anmelden"
+  },
+  "secrets": {
+    "open_app": "In der Authenticator-App öffnen",
+    "type_key": "Oder geben Sie diesen Schlüssel in der App ein:",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "recovery_title": "Wiederherstellungscodes",
+    "recovery_hint": "Mit jedem Code können Sie sich einmal anmelden, falls Sie Ihr Handy verlieren. Bewahren Sie sie sicher auf: Sie werden nur jetzt angezeigt",
+    "copy_codes": "Codes kopieren"
+  },
+  "new_station": {
+    "title": "Neuer Sender",
+    "slug": "Kurzname",
+    "slug_hint": "2 bis 32 Kleinbuchstaben, Ziffern und Bindestriche, beginnend mit einem Buchstaben. Er ist auch die Adresse des Streams",
+    "name": "Name",
+    "lang": "Sprache seiner Meldungen",
+    "create": "Sender anlegen",
+    "exists": "Es gibt bereits einen Sender mit diesem Kurznamen"
+  },
+  "totp": {
+    "title": "Authenticator-App",
+    "hint": "Übertragen Sie Ihre Codes auf ein anderes Handy oder eine andere App. Die Wiederherstellungscodes werden ersetzt, und Sie müssen sich neu anmelden",
+    "start": "Authenticator-App wechseln",
+    "code": "Code der neuen App",
+    "confirm": "Bestätigen",
+    "changed": "Authenticator-App gewechselt. Melden Sie sich mit einem Code der neuen an"
   }
 }

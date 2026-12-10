@@ -9,7 +9,8 @@
     "stations": "Állomások",
     "account": "Fiókom",
     "sign_out": "Kijelentkezés",
-    "language": "Nyelv"
+    "language": "Nyelv",
+    "users": "Felhasználók"
   },
   "login": {
     "title": "Bejelentkezés",
@@ -78,5 +79,60 @@
     "mismatch": "Az új jelszavak nem egyeznek",
     "changed": "Jelszó módosítva. Jelentkezzen be újra",
     "wrong_current": "A jelenlegi jelszó hibás"
+  },
+  "admin": {
+    "title": "Felhasználók",
+    "you": "(Ön)",
+    "invite_title": "Valaki meghívása",
+    "username_hint": "3–32 kisbetű, számjegy, pont, kötőjel vagy aláhúzás, betűvel kezdve",
+    "invite": "Meghívás",
+    "invite_link": "Küldje el ezt a linket {{username}} részére. Egyszer használható, eddig: {{date}}, és csak most látható",
+    "pending": "Függő meghívások",
+    "no_pending": "Nincs függő meghívás",
+    "expires": "Eddig: {{date}}",
+    "cancel_invite": "Meghívás visszavonása",
+    "exists": "Már van ilyen nevű felhasználó",
+    "too_many": "Túl sok a függő meghívás",
+    "last_admin": "Legalább egy rendszergazdának maradnia kell"
+  },
+  "invite": {
+    "title": "Hozza létre a fiókját",
+    "for": "{{username}} fiókja",
+    "invalid": "Ez a meghívás nem érvényes: már felhasználták, visszavonták vagy lejárt",
+    "step_app": "1. Adja hozzá a fiókot a hitelesítő alkalmazáshoz",
+    "step_password": "2. Válasszon jelszót",
+    "step_code": "3. Írja be a kódot, amelyet az alkalmazás most mutat",
+    "repeat": "Jelszó ismét",
+    "mismatch": "A jelszavak nem egyeznek",
+    "create": "Fiók létrehozása",
+    "wrong_code": "A kód nem egyezik. Ellenőrizze, hogy pontos-e a telefon órája, és próbálja újra",
+    "done": "A fiókja elkészült",
+    "sign_in": "Bejelentkezés"
+  },
+  "secrets": {
+    "open_app": "Megnyitás a hitelesítő alkalmazásban",
+    "type_key": "Vagy írja be ezt a kulcsot az alkalmazásba:",
+    "copy": "Másolás",
+    "copied": "Kimásolva",
+    "recovery_title": "Helyreállítási kódok",
+    "recovery_hint": "Mindegyik kóddal egyszer bejelentkezhet, ha elveszíti a telefonját. Tartsa őket biztonságos helyen: csak most láthatók",
+    "copy_codes": "Kódok másolása"
+  },
+  "new_station": {
+    "title": "Új állomás",
+    "slug": "Rövid név",
+    "slug_hint": "2–32 kisbetű, számjegy és kötőjel, betűvel kezdve. Ez a stream címe is",
+    "name": "Név",
+    "lang": "Üzeneteinek nyelve",
+    "create": "Állomás létrehozása",
+    "exists": "Már van ilyen rövid nevű állomás"
+  },
+  "totp": {
+    "title": "Hitelesítő alkalmazás",
+    "hint": "Vigye át a kódjait másik telefonra vagy alkalmazásba. A helyreállítási kódok lecserélődnek, és újra be kell jelentkeznie",
+    "start": "Hitelesítő alkalmazás cseréje",
+    "code": "Kód az új alkalmazásból",
+    "confirm": "Megerősítés",
+    "changed": "A hitelesítő alkalmazás lecserélve. Jelentkezzen be az új alkalmazás kódjával"
   }
 }

@@ -9,7 +9,8 @@
     "stations": "Asemat",
     "account": "Oma tili",
     "sign_out": "Kirjaudu ulos",
-    "language": "Kieli"
+    "language": "Kieli",
+    "users": "Käyttäjät"
   },
   "login": {
     "title": "Kirjaudu sisään",
@@ -78,5 +79,60 @@
     "mismatch": "Uudet salasanat eivät täsmää",
     "changed": "Salasana vaihdettu. Kirjaudu uudelleen sisään",
     "wrong_current": "Nykyinen salasana on väärä"
+  },
+  "admin": {
+    "title": "Käyttäjät",
+    "you": "(sinä)",
+    "invite_title": "Kutsu joku",
+    "username_hint": "3–32 pientä kirjainta, numeroa, pistettä, yhdysmerkkiä tai alaviivaa, alkaa kirjaimella",
+    "invite": "Kutsu",
+    "invite_link": "Lähetä tämä linkki käyttäjälle {{username}}. Se toimii kerran, {{date}} asti, ja näytetään vain nyt",
+    "pending": "Odottavat kutsut",
+    "no_pending": "Ei odottavia kutsuja",
+    "expires": "{{date}} asti",
+    "cancel_invite": "Peru kutsu",
+    "exists": "Tällä nimellä on jo käyttäjä",
+    "too_many": "Liian monta odottavaa kutsua",
+    "last_admin": "Ylläpitäjiä on oltava vähintään yksi"
+  },
+  "invite": {
+    "title": "Luo tilisi",
+    "for": "Tili käyttäjälle {{username}}",
+    "invalid": "Tämä kutsu ei toimi: se on jo käytetty, peruttu tai vanhentunut",
+    "step_app": "1. Lisää tili todennussovellukseesi",
+    "step_password": "2. Valitse salasana",
+    "step_code": "3. Kirjoita koodi, jonka sovellus näyttää nyt",
+    "repeat": "Toista salasana",
+    "mismatch": "Salasanat eivät täsmää",
+    "create": "Luo tili",
+    "wrong_code": "Koodi ei täsmää. Tarkista, että puhelimesi kello on oikeassa, ja yritä uudelleen",
+    "done": "Tilisi on valmis",
+    "sign_in": "Kirjaudu sisään"
+  },
+  "secrets": {
+    "open_app": "Avaa todennussovelluksessa",
+    "type_key": "Tai kirjoita tämä avain sovellukseen:",
+    "copy": "Kopioi",
+    "copied": "Kopioitu",
+    "recovery_title": "Palautuskoodit",
+    "recovery_hint": "Jokaisella koodilla voit kirjautua kerran, jos kadotat puhelimesi. Säilytä ne turvallisessa paikassa: ne näytetään vain nyt",
+    "copy_codes": "Kopioi koodit"
+  },
+  "new_station": {
+    "title": "Uusi asema",
+    "slug": "Lyhyt nimi",
+    "slug_hint": "2–32 pientä kirjainta, numeroa ja yhdysmerkkiä, alkaa kirjaimella. Se on myös striimin osoite",
+    "name": "Nimi",
+    "lang": "Ilmoitusten kieli",
+    "create": "Luo asema",
+    "exists": "Tällä lyhyellä nimellä on jo asema"
+  },
+  "totp": {
+    "title": "Todennussovellus",
+    "hint": "Siirrä koodisi toiseen puhelimeen tai sovellukseen. Palautuskoodisi vaihtuvat, ja sinun on kirjauduttava uudelleen",
+    "start": "Vaihda todennussovellus",
+    "code": "Koodi uudesta sovelluksesta",
+    "confirm": "Vahvista",
+    "changed": "Todennussovellus vaihdettu. Kirjaudu uuden sovelluksen koodilla"
   }
 }

@@ -9,7 +9,8 @@
     "stations": "Stanice",
     "account": "Moj nalog",
     "sign_out": "Odjavi se",
-    "language": "Jezik"
+    "language": "Jezik",
+    "users": "Korisnici"
   },
   "login": {
     "title": "Prijava",
@@ -78,5 +79,60 @@
     "mismatch": "Nove lozinke se ne poklapaju",
     "changed": "Lozinka je promenjena. Ponovo se prijavite",
     "wrong_current": "Trenutna lozinka nije tačna"
+  },
+  "admin": {
+    "title": "Korisnici",
+    "you": "(vi)",
+    "invite_title": "Pozovite nekoga",
+    "username_hint": "Od 3 do 32 mala slova, cifre, tačke, crtice ili donje crte, na početku slovo",
+    "invite": "Pozovi",
+    "invite_link": "Pošaljite ovaj link korisniku {{username}}. Važi jednom, do {{date}}, i prikazuje se samo sada",
+    "pending": "Pozivnice na čekanju",
+    "no_pending": "Nema pozivnica na čekanju",
+    "expires": "Do {{date}}",
+    "cancel_invite": "Poništi pozivnicu",
+    "exists": "Korisnik sa tim imenom već postoji",
+    "too_many": "Previše pozivnica na čekanju",
+    "last_admin": "Mora ostati bar jedan administrator"
+  },
+  "invite": {
+    "title": "Napravite nalog",
+    "for": "Nalog za {{username}}",
+    "invalid": "Ova pozivnica ne važi: već je iskorišćena, poništena ili je istekla",
+    "step_app": "1. Dodajte nalog u aplikaciju za autentifikaciju",
+    "step_password": "2. Izaberite lozinku",
+    "step_code": "3. Unesite kôd koji aplikacija sada prikazuje",
+    "repeat": "Ponovite lozinku",
+    "mismatch": "Lozinke se ne podudaraju",
+    "create": "Napravi nalog",
+    "wrong_code": "Kôd se ne podudara. Proverite da li je vreme na telefonu tačno i pokušajte ponovo",
+    "done": "Vaš nalog je spreman",
+    "sign_in": "Prijavi se"
+  },
+  "secrets": {
+    "open_app": "Otvori u aplikaciji za autentifikaciju",
+    "type_key": "Ili u aplikaciju unesite ovaj ključ:",
+    "copy": "Kopiraj",
+    "copied": "Kopirano",
+    "recovery_title": "Kôdovi za oporavak",
+    "recovery_hint": "Svaki kôd vas jednom prijavljuje ako izgubite telefon. Sačuvajte ih na bezbednom mestu: prikazuju se samo sada",
+    "copy_codes": "Kopiraj kôdove"
+  },
+  "new_station": {
+    "title": "Nova stanica",
+    "slug": "Kratko ime",
+    "slug_hint": "Od 2 do 32 mala slova, cifre i crtice, na početku slovo. To je i adresa strima",
+    "name": "Naziv",
+    "lang": "Jezik njenih poruka",
+    "create": "Napravi stanicu",
+    "exists": "Stanica sa tim kratkim imenom već postoji"
+  },
+  "totp": {
+    "title": "Aplikacija za autentifikaciju",
+    "hint": "Prebacite kôdove na drugi telefon ili u drugu aplikaciju. Kôdovi za oporavak se menjaju i moraćete ponovo da se prijavite",
+    "start": "Promeni aplikaciju za autentifikaciju",
+    "code": "Kôd iz nove aplikacije",
+    "confirm": "Potvrdi",
+    "changed": "Aplikacija za autentifikaciju promenjena. Prijavite se kôdom iz nove"
   }
 }
