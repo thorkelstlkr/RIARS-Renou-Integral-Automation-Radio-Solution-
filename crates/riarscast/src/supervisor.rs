@@ -111,6 +111,8 @@ struct Slot {
     started_at: Instant,
     stream_started: bool,
     next_stream_try: Instant,
+    /// The station answered with its new token: it is in `Running`.
+    answering: bool,
 }
 
 /// Count a failure: wait before the next start, or give up and say so.
@@ -203,11 +205,17 @@ fn reconcile(config: &Config, stations: &[Station], slots: &mut HashMap<String, 
             started_at: now,
             stream_started: false,
             next_stream_try: now,
+            answering: false,
         });
         if let Some(child) = slot.child.as_mut() {
             match child.try_wait() {
                 Ok(None) => {
-                    start_stream(config, station, slot, now);
+                    if !slot.answering {
+                        publish_when_answering(config, station, slot, now);
+                    }
+                    if slot.answering {
+                        start_stream(config, station, slot, now);
+                    }
                     continue;
                 }
                 Ok(Some(status)) => {
@@ -233,14 +241,45 @@ fn reconcile(config: &Config, stations: &[Station], slots: &mut HashMap<String, 
             Ok(child) => {
                 log::info!("Station {}: started on 127.0.0.1:{} (pid {})", station.slug, station.port, child.id());
                 slot.child = Some(child);
-                config.running.set(&station.slug, std::net::SocketAddr::from(([127, 0, 0, 1], station.port)));
                 slot.started_at = now;
+                slot.answering = false;
                 slot.stream_started = false;
                 slot.next_stream_try = now + STREAM_FIRST_TRY;
             }
             Err(e) => {
                 log::error!("Station {}: {e}", station.slug);
                 record_failure(slot, &station.slug, now);
+            }
+        }
+    }
+}
+
+/// Once the new riars-server answers with its token (and is still our process), list it
+/// in `Running` for the proxy. Until then nothing but this probe goes to its port.
+fn publish_when_answering(config: &Config, station: &Station, slot: &mut Slot, now: Instant) {
+    if now < slot.next_stream_try {
+        return;
+    }
+    let result = config
+        .data
+        .station(&station.slug)
+        .and_then(|dir| dir.read_token().ok_or_else(|| "the station has no token".to_string()))
+        .and_then(|token| crate::stream::probe(station.port, &token));
+    let ours = slot.child.as_mut().is_some_and(|child| matches!(child.try_wait(), Ok(None)));
+    match result {
+        Ok(()) if ours => {
+            slot.answering = true;
+            config.running.set(&station.slug, std::net::SocketAddr::from(([127, 0, 0, 1], station.port)));
+            log::info!("Station {}: answering on 127.0.0.1:{}", station.slug, station.port);
+        }
+        Ok(()) => {}
+        Err(e) => {
+            slot.next_stream_try = now + STREAM_RETRY;
+            let waited = now.duration_since(slot.started_at);
+            if waited >= STREAM_WARN_AFTER && waited < STREAM_WARN_AFTER + STREAM_RETRY {
+                log::warn!("Station {}: not answering yet ({e}); still trying", station.slug);
+            } else {
+                log::debug!("Station {}: not answering yet: {e}", station.slug);
             }
         }
     }
@@ -280,6 +319,11 @@ fn start_stream(config: &Config, station: &Station, slot: &mut Slot, now: Instan
 fn start(config: &Config, station: &Station) -> Result<Child, String> {
     let dir = config.data.station(&station.slug)?;
     dir.create()?;
+    // Another program on the station's port would receive the token: refuse to start.
+    // (The window between this check and riars-server binding closes in 1f, with
+    // Unix sockets owned by the station's user.)
+    std::net::TcpListener::bind(("127.0.0.1", station.port))
+        .map_err(|e| format!("port {} is in use by another program ({e}); not starting", station.port))?;
     let token = dir.new_token()?;
     // Stations added before phase 1b have none yet; Icecast refuses them until it exists.
     dir.source_password()?;
@@ -371,6 +415,31 @@ fn stop(slug: &str, mut child: Child, grace: Duration) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_station_does_not_start_on_a_port_someone_else_holds() {
+        let root = std::env::temp_dir().join(format!("riarscast-squat-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let data = DataDir::open(&root).unwrap();
+        let squatter = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = squatter.local_addr().unwrap().port();
+        let mut store = Store::open(":memory:").unwrap();
+        let mut station =
+            store.add(&crate::station::NewStation { slug: "uno".into(), name: "Uno".into(), lang: "en".into() }, 5).unwrap();
+        station.port = port;
+        let config = Config {
+            riars_server: PathBuf::from("riars-server-that-must-not-run"),
+            data,
+            stream_host: "127.0.0.1:8000".into(),
+            stop_grace: Duration::from_secs(1),
+            running: Running::default(),
+        };
+        let err = start(&config, &station).err().unwrap();
+        assert!(err.contains("in use by another program"), "{err}");
+        assert_eq!(config.data.station("uno").unwrap().read_token(), None, "no token was made for the squatter");
+        drop(squatter);
+        let _ = std::fs::remove_dir_all(root);
+    }
 
     #[test]
     fn restarts_wait_longer_and_give_up() {

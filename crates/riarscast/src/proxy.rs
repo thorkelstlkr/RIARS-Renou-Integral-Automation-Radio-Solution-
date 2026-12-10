@@ -66,6 +66,8 @@ const MAX_MESSAGE: usize = 1024 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(30);
 const LONG_TIMEOUT: Duration = Duration::from_secs(300);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+/// A message to the user's WebSocket that waits longer than this closes it.
+const SEND_TIMEOUT: Duration = Duration::from_secs(5);
 /// Routes that scan or decode audio and may take minutes.
 const LONG_ROUTES: &[(&str, &str)] = &[
     ("POST", "/api/v1/library/scan"),
@@ -297,9 +299,11 @@ async fn http(axum::extract::State(state): axum::extract::State<ProxyState>, req
     let Some(_slot) = state.take_request(&station.slug, user.id) else {
         return error(StatusCode::SERVICE_UNAVAILABLE, "Too many requests, try again");
     };
-    let body = match Limited::new(body, MAX_BODY).collect().await {
-        Ok(collected) => collected.to_bytes(),
-        Err(_) => return error(StatusCode::PAYLOAD_TOO_LARGE, "Request too large"),
+    // A slow sender holds a slot: the body has the same time limit as the answer.
+    let body = match tokio::time::timeout(TIMEOUT, Limited::new(body, MAX_BODY).collect()).await {
+        Ok(Ok(collected)) => collected.to_bytes(),
+        Ok(Err(_)) => return error(StatusCode::PAYLOAD_TOO_LARGE, "Request too large"),
+        Err(_) => return error(StatusCode::REQUEST_TIMEOUT, "Request too slow"),
     };
 
     let uri = if query.is_empty() {
@@ -442,7 +446,10 @@ async fn relay(
         tokio::select! {
             message = from_station.next() => match message {
                 Some(Ok(tungstenite::Message::Text(text))) => {
-                    if to_user.send(UserMessage::Text(text.as_str().into())).await.is_err() {
+                    // A user who stops reading must not hold the relay (and its access
+                    // check) for ever.
+                    let sent = tokio::time::timeout(SEND_TIMEOUT, to_user.send(UserMessage::Text(text.as_str().into()))).await;
+                    if !matches!(sent, Ok(Ok(()))) {
                         break;
                     }
                 }
@@ -463,8 +470,8 @@ async fn relay(
             }
         }
     }
-    let _ = to_user.send(UserMessage::Close(None)).await;
-    let _ = to_station.close().await;
+    let _ = tokio::time::timeout(SEND_TIMEOUT, to_user.send(UserMessage::Close(None))).await;
+    let _ = tokio::time::timeout(SEND_TIMEOUT, to_station.close()).await;
 }
 
 async fn still_allowed(state: &ProxyState, user_id: i64, slug: &str) -> bool {

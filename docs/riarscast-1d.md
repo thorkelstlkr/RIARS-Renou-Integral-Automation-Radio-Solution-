@@ -173,7 +173,7 @@ Rutas: `/api/stations/{slug}/v1/{*rest}` y `/api/stations/{slug}/v1/` (la API `G
 
 **Cliente:** `hyper-util` (`client-legacy`, `http1`, `tokio`) con `http-body-util`. No sigue redirecciones ni lee `HTTP_PROXY`. Se crea una vez.
 
-**Estado de marcha:** el supervisor (`supervisor::run` recibe `Running`) mete la emisora cuando lanza su proceso y la quita en cuanto sale, antes de esperar para reiniciarla. Solo se reenvía a una emisora que está en `Running`. Además, **el supervisor genera un token nuevo en cada arranque** (`StationDir::new_token`, archivo `0600`), y el proxy lo lee de `StationDir::read_token`, que no lo crea. Así, otro proceso que ocupe el puerto mientras la emisora está parada no recibe nada, y un token robado deja de valer en el siguiente arranque. La 1f puede pasar a sockets Unix del usuario de la emisora.
+**Estado de marcha:** el supervisor (`supervisor::Config` lleva `Running`) no arranca una emisora si su puerto ya lo tiene otro programa; la mete en `Running` solo cuando su proceso responde a `GET /api/v1/status` con el token nuevo (y solo entonces arranca su stream), y la quita en cuanto el proceso sale, antes de esperar para reiniciarla. Solo se reenvía a una emisora que está en `Running`. Además, **el supervisor genera un token nuevo en cada arranque** (`StationDir::new_token`, archivo `0600`), y el proxy lo lee de `StationDir::read_token`, que no lo crea. Así, otro proceso que ocupe el puerto mientras la emisora está parada no recibe nada, y un token robado deja de valer en el siguiente arranque. La 1f puede pasar a sockets Unix del usuario de la emisora.
 
 **Orden, siempre el mismo:**
 
@@ -183,7 +183,7 @@ Rutas: `/api/stations/{slug}/v1/{*rest}` y `/api/stations/{slug}/v1/` (la API `G
 4. `match_route` → `None` o `Hidden` es 404.
 5. `allows` falla → 403 (el usuario ya sabe que la emisora existe).
 6. Emisora desactivada, o no está en `Running` → 503.
-7. Límites: consulta de más de 2048 bytes → 414; `Content-Length` de más de 1 MiB → 413; un cuerpo sin longitud se lee contando y a 1 MiB se corta con 413. Cupo de peticiones a la vez (abajo) agotado → 503.
+7. Límites: consulta de más de 2048 bytes → 414; `Content-Length` de más de 1 MiB → 413; un cuerpo sin longitud se lee contando y a 1 MiB se corta con 413; leerlo tiene el mismo tiempo máximo que la respuesta (pasado, 408 `Request too slow`). Cupo de peticiones a la vez (abajo) agotado → 503.
 8. Petición a `Running[slug]`, con solo `Content-Type`, `Accept` y `Authorization: Bearer <token>` (el `Content-Length` lo pone el cliente). Sin cookies ni `X-Forwarded-*`.
 9. Tiempo máximo, de la petición entera con su respuesta: 30 s; 300 s para `POST …/library/scan`, `…/library/rescan`, `…/library/folders`, `…/library/metadata/apply`, `…/tracks/{id}/analyze` y `…/player/load`. Pasado → 504.
 10. Respuesta:
@@ -209,7 +209,7 @@ Nunca la consulta ni el cuerpo.
 
 `GET /api/stations/{slug}/ws/events`, por el mismo orden 1 a 6 con la regla de `GET /ws/events` (`View`) y los cupos de WebSocket. RIARSCast acepta la actualización (`axum` con la función `ws`) y abre la suya con `Running[slug]` (`tokio-tungstenite`, `ws://.../ws/events`, token en la cabecera `Authorization`; la consulta del navegador no se reenvía).
 
-- De la emisora al navegador: solo mensajes de texto. Un mensaje binario cierra los dos lados.
+- De la emisora al navegador: solo mensajes de texto. Un mensaje binario cierra los dos lados, y también un envío al navegador que tarde más de 5 s (un navegador que no lee no puede retener la conexión ni su comprobación de acceso).
 - Del navegador a la emisora: nada. RIARSCast contesta él mismo a los `Ping` del navegador; un `Close` cierra los dos lados.
 - Mensajes de más de 1 MiB, en cualquier dirección (`max_message_size` en los dos), cierran los dos lados.
 - Cada 15 s, RIARSCast vuelve a pedir `station_access` y mira `Running`: si el usuario ya no tiene `View`, o la emisora se ha desactivado o parado, cierra. Así un rol quitado no deja una conexión abierta.

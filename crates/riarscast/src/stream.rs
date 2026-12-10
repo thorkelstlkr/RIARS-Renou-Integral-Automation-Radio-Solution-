@@ -49,12 +49,23 @@ pub fn start_body(station: &Station, stream_host: &str, password: &str) -> Resul
 /// Call `stream/start` on the station's riars-server at 127.0.0.1:`port`. Errors carry
 /// only the status line, never the response body (it echoes the password).
 pub fn post_start(port: u16, token: &str, body: &str) -> Result<(), String> {
+    request(port, token, "POST", "/api/v1/stream/start", body)
+}
+
+/// `GET /api/v1/status` with the token: the station is up and is the one that holds
+/// this token.
+pub fn probe(port: u16, token: &str) -> Result<(), String> {
+    request(port, token, "GET", "/api/v1/status", "")
+}
+
+/// One request to the station on 127.0.0.1; `Ok` on a 2xx answer.
+fn request(port: u16, token: &str, method: &str, path: &str, body: &str) -> Result<(), String> {
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let mut socket = TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT).map_err(|e| e.to_string())?;
     socket.set_read_timeout(Some(IO_TIMEOUT)).map_err(|e| e.to_string())?;
     socket.set_write_timeout(Some(IO_TIMEOUT)).map_err(|e| e.to_string())?;
     let request = format!(
-        "POST /api/v1/stream/start HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\n\
+        "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\n\
          Content-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
         body.len()
     );
