@@ -1,5 +1,5 @@
 //! RIARSCast's own API (docs/riarscast-1e.md, "API propia"). Every route is in
-//! `API_ROUTES` with what it needs, and the router is built from that table: what each
+//! `api_routes()` with what it needs, and the router is built from that table: what each
 //! route needs is checked in one place, `dispatch`, before its handler runs.
 
 use std::collections::HashMap;
