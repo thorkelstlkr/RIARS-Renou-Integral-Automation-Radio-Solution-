@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Cargando…",
+    "error": "Algo ha fallado",
+    "save": "Guardar",
+    "cancel": "Cancelar"
+  },
+  "nav": {
+    "stations": "Emisoras",
+    "account": "Mi cuenta",
+    "sign_out": "Salir",
+    "language": "Idioma"
+  },
+  "login": {
+    "title": "Entrar",
+    "username": "Usuario",
+    "password": "Contraseña",
+    "submit": "Entrar",
+    "code": "Código",
+    "code_hint": "El código de 6 cifras de tu app de autenticación, o un código de recuperación",
+    "verify": "Comprobar",
+    "back": "Volver",
+    "wrong_password": "Usuario o contraseña incorrectos",
+    "wrong_code": "Código incorrecto",
+    "wait": "Demasiados intentos. Vuelve a probar en {{seconds}} s",
+    "busy": "El servidor está ocupado. Prueba de nuevo en un momento"
+  },
+  "stations": {
+    "title": "Emisoras",
+    "none": "Aún no tienes emisoras",
+    "running": "En marcha",
+    "stopped": "Parada",
+    "disabled": "Desactivada",
+    "enable": "Activar",
+    "disable": "Desactivar",
+    "restart": "Reiniciar",
+    "not_found": "No existe esa emisora",
+    "role": "Rol"
+  },
+  "roles": {
+    "admin": "Administrador",
+    "manager": "Gestor",
+    "viewer": "Oyente"
+  },
+  "station": {
+    "now_playing": "Sonando ahora",
+    "nothing": "No suena nada",
+    "playing": "Sonando",
+    "paused": "En pausa",
+    "stopped": "Parada",
+    "dead_air": "Silencio en antena",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "stop": "Parar",
+    "next": "Siguiente",
+    "playlist": "Lista",
+    "empty": "La lista está vacía",
+    "not_running": "La emisora no está en marcha",
+    "users": "Usuarios",
+    "back": "Volver a emisoras"
+  },
+  "users": {
+    "title": "Usuarios de la emisora",
+    "username": "Usuario",
+    "role": "Rol",
+    "save": "Guardar",
+    "remove": "Quitar",
+    "none": "Nadie tiene rol en esta emisora",
+    "forbidden": "No puedes cambiar los usuarios de esta emisora",
+    "not_found": "Ese usuario no existe o no tiene rol aquí"
+  },
+  "account": {
+    "title": "Mi cuenta",
+    "current": "Contraseña actual",
+    "new": "Contraseña nueva",
+    "repeat": "Repite la contraseña nueva",
+    "change": "Cambiar contraseña",
+    "mismatch": "Las contraseñas nuevas no coinciden",
+    "changed": "Contraseña cambiada. Vuelve a entrar",
+    "wrong_current": "La contraseña actual no es correcta"
+  }
+}

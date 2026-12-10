@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "A carregar…",
+    "error": "Algo correu mal",
+    "save": "Guardar",
+    "cancel": "Cancelar"
+  },
+  "nav": {
+    "stations": "Emissoras",
+    "account": "A minha conta",
+    "sign_out": "Sair",
+    "language": "Idioma"
+  },
+  "login": {
+    "title": "Entrar",
+    "username": "Utilizador",
+    "password": "Palavra-passe",
+    "submit": "Entrar",
+    "code": "Código",
+    "code_hint": "O código de 6 dígitos da sua app de autenticação, ou um código de recuperação",
+    "verify": "Verificar",
+    "back": "Voltar",
+    "wrong_password": "Utilizador ou palavra-passe incorretos",
+    "wrong_code": "Código incorreto",
+    "wait": "Demasiadas tentativas. Tente de novo dentro de {{seconds}} s",
+    "busy": "O servidor está ocupado. Tente de novo daqui a pouco"
+  },
+  "stations": {
+    "title": "Emissoras",
+    "none": "Ainda não tem emissoras",
+    "running": "Em funcionamento",
+    "stopped": "Parada",
+    "disabled": "Desativada",
+    "enable": "Ativar",
+    "disable": "Desativar",
+    "restart": "Reiniciar",
+    "not_found": "Emissora não encontrada",
+    "role": "Função"
+  },
+  "roles": {
+    "admin": "Administrador",
+    "manager": "Gestor",
+    "viewer": "Ouvinte"
+  },
+  "station": {
+    "now_playing": "A tocar agora",
+    "nothing": "Nada no ar",
+    "playing": "A tocar",
+    "paused": "Em pausa",
+    "stopped": "Parada",
+    "dead_air": "Silêncio no ar",
+    "play": "Tocar",
+    "pause": "Pausa",
+    "stop": "Parar",
+    "next": "Seguinte",
+    "playlist": "Lista",
+    "empty": "A lista está vazia",
+    "not_running": "A emissora não está em funcionamento",
+    "users": "Utilizadores",
+    "back": "Voltar às emissoras"
+  },
+  "users": {
+    "title": "Utilizadores da emissora",
+    "username": "Utilizador",
+    "role": "Função",
+    "save": "Guardar",
+    "remove": "Remover",
+    "none": "Ninguém tem função nesta emissora",
+    "forbidden": "Não pode alterar os utilizadores desta emissora",
+    "not_found": "Esse utilizador não existe ou não tem função aqui"
+  },
+  "account": {
+    "title": "A minha conta",
+    "current": "Palavra-passe atual",
+    "new": "Nova palavra-passe",
+    "repeat": "Repita a nova palavra-passe",
+    "change": "Mudar palavra-passe",
+    "mismatch": "As novas palavras-passe não coincidem",
+    "changed": "Palavra-passe alterada. Entre de novo",
+    "wrong_current": "A palavra-passe atual está incorreta"
+  }
+}

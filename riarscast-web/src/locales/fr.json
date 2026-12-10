@@ -1,0 +1,82 @@
+{
+  "common": {
+    "loading": "Chargement…",
+    "error": "Une erreur s'est produite",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "nav": {
+    "stations": "Stations",
+    "account": "Mon compte",
+    "sign_out": "Se déconnecter",
+    "language": "Langue"
+  },
+  "login": {
+    "title": "Connexion",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "code": "Code",
+    "code_hint": "Le code à 6 chiffres de votre application d'authentification, ou un code de secours",
+    "verify": "Vérifier",
+    "back": "Retour",
+    "wrong_password": "Nom d'utilisateur ou mot de passe incorrect",
+    "wrong_code": "Code incorrect",
+    "wait": "Trop de tentatives. Réessayez dans {{seconds}} s",
+    "busy": "Le serveur est occupé. Réessayez dans un instant"
+  },
+  "stations": {
+    "title": "Stations",
+    "none": "Vous n'avez encore aucune station",
+    "running": "En marche",
+    "stopped": "Arrêtée",
+    "disabled": "Désactivée",
+    "enable": "Activer",
+    "disable": "Désactiver",
+    "restart": "Redémarrer",
+    "not_found": "Station introuvable",
+    "role": "Rôle"
+  },
+  "roles": {
+    "admin": "Administrateur",
+    "manager": "Gestionnaire",
+    "viewer": "Auditeur"
+  },
+  "station": {
+    "now_playing": "À l'antenne",
+    "nothing": "Rien à l'antenne",
+    "playing": "Lecture",
+    "paused": "En pause",
+    "stopped": "Arrêtée",
+    "dead_air": "Silence à l'antenne",
+    "play": "Lecture",
+    "pause": "Pause",
+    "stop": "Arrêt",
+    "next": "Suivant",
+    "playlist": "Playlist",
+    "empty": "La playlist est vide",
+    "not_running": "La station n'est pas en marche",
+    "users": "Utilisateurs",
+    "back": "Retour aux stations"
+  },
+  "users": {
+    "title": "Utilisateurs de la station",
+    "username": "Nom d'utilisateur",
+    "role": "Rôle",
+    "save": "Enregistrer",
+    "remove": "Retirer",
+    "none": "Personne n'a de rôle dans cette station",
+    "forbidden": "Vous ne pouvez pas modifier les utilisateurs de cette station",
+    "not_found": "Utilisateur inconnu, ou sans rôle ici"
+  },
+  "account": {
+    "title": "Mon compte",
+    "current": "Mot de passe actuel",
+    "new": "Nouveau mot de passe",
+    "repeat": "Répétez le nouveau mot de passe",
+    "change": "Changer le mot de passe",
+    "mismatch": "Les nouveaux mots de passe ne correspondent pas",
+    "changed": "Mot de passe changé. Reconnectez-vous",
+    "wrong_current": "Le mot de passe actuel est incorrect"
+  }
+}

@@ -1,0 +1,107 @@
+export class ApiError extends Error {
+  constructor(public status: number, message: string, public retryAfter?: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+export interface Session {
+  username: string;
+  is_admin: boolean;
+  csrf: string;
+}
+
+export type Role = "admin" | "manager" | "viewer";
+export type StationRole = "manager" | "viewer";
+
+export interface Station {
+  slug: string;
+  name: string;
+  lang: string;
+  enabled: boolean;
+  running: boolean;
+  role: Role;
+}
+
+export type PlaybackState = "Stopped" | "Playing" | "Paused";
+
+export interface EngineState {
+  state: PlaybackState;
+  volume: number;
+  current_track: string | null;
+  position_ms: number;
+  duration_ms: number;
+  dead_air: boolean;
+}
+
+export interface PlaylistItem {
+  title: string;
+  artist: string | null;
+  duration_ms: number;
+}
+
+export interface Playlist {
+  items: PlaylistItem[];
+  current_index: number | null;
+}
+
+export interface StationUser {
+  username: string;
+  role: StationRole;
+}
+
+let csrf = "";
+let onUnauthorized: (() => void) | null = null;
+
+export function setCsrf(token: string): void {
+  csrf = token;
+}
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  onUnauthorized = handler;
+}
+
+export async function api<T>(
+  method: "GET" | "POST" | "PUT" | "DELETE",
+  path: string,
+  body?: unknown,
+): Promise<T | undefined> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (method !== "GET" && csrf) headers["X-CSRF-Token"] = csrf;
+
+  const response = await fetch(path, {
+    method,
+    credentials: "same-origin",
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+
+  if (response.status === 204) return undefined;
+
+  if (response.ok) {
+    const text = await response.text();
+    return text ? (JSON.parse(text) as T) : undefined;
+  }
+
+  let message = response.statusText;
+  try {
+    const parsed = (await response.json()) as { error?: unknown };
+    if (typeof parsed.error === "string") message = parsed.error;
+  } catch {
+    /* not JSON */
+  }
+
+  const retryHeader = response.headers.get("Retry-After");
+  const retry = retryHeader === null ? undefined : Number(retryHeader);
+
+  // A wrong current password is a 401 too, but the session is still good.
+  if (response.status === 401 && onUnauthorized && path !== "/api/account/password") onUnauthorized();
+
+  throw new ApiError(response.status, message, Number.isFinite(retry) ? retry : undefined);
+}
+
+export function eventsUrl(slug: string): string {
+  const scheme = location.protocol === "https:" ? "wss" : "ws";
+  return `${scheme}://${location.host}/api/stations/${encodeURIComponent(slug)}/ws/events`;
+}

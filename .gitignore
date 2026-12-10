@@ -6,6 +6,7 @@ src-tauri/gen/schemas/
 # Node
 node_modules/
 dist/
+riarscast-web/dist/
 
 # Database
 *.db

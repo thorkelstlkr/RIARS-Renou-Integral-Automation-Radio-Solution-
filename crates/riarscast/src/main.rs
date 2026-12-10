@@ -60,6 +60,10 @@ enum Command {
         /// --origin that is not localhost
         #[arg(long)]
         trusted_proxy: Option<std::net::IpAddr>,
+        /// The built panel (index.html, app.js, app.css); by default riarscast-web/dist
+        /// next to riarscast. Without it the API still works
+        #[arg(long)]
+        panel_dir: Option<PathBuf>,
     },
     /// Clear a user's sign-in delays, from every address and device
     Unlock { username: String },
@@ -186,8 +190,9 @@ fn run(cli: Cli) -> Result<(), String> {
             println!("Wrote {}", out.display());
             Ok(())
         }
-        Command::Run { riars_server, stream_host, stop_grace, auth_listen, listen, origin, trusted_proxy } => {
-            let panel = panel_options(listen, origin, trusted_proxy)?;
+        Command::Run { riars_server, stream_host, stop_grace, auth_listen, listen, origin, trusted_proxy, panel_dir } => {
+            let mut panel = panel_options(listen, origin, trusted_proxy)?;
+            panel.files = load_panel(panel_dir);
             if !cfg!(target_os = "linux") {
                 log::warn!(
                     "RIARSCast is supported on Linux only (docs/riarscast.md). Here it is for development: \
@@ -284,6 +289,28 @@ struct PanelOptions {
     listen: std::net::SocketAddr,
     origin: String,
     trusted_proxy: Option<std::net::IpAddr>,
+    files: Option<riarscast::web::panel::Panel>,
+}
+
+/// The panel's files, or `None` with a warning: the API works without them.
+fn load_panel(dir: Option<PathBuf>) -> Option<riarscast::web::panel::Panel> {
+    let dir = match dir {
+        Some(dir) => dir,
+        None => match std::env::current_exe() {
+            Ok(exe) => exe.with_file_name("riarscast-web").join("dist"),
+            Err(e) => {
+                log::warn!("No panel: cannot find riarscast's folder: {e}");
+                return None;
+            }
+        },
+    };
+    match riarscast::web::panel::Panel::load(&dir) {
+        Ok(panel) => Some(panel),
+        Err(e) => {
+            log::warn!("No panel at {} ({e}); the API works without it (see --panel-dir)", dir.display());
+            None
+        }
+    }
 }
 
 fn panel_options(
@@ -309,7 +336,7 @@ fn panel_options(
             );
         }
     }
-    Ok(PanelOptions { listen, origin, trusted_proxy })
+    Ok(PanelOptions { listen, origin, trusted_proxy, files: None })
 }
 
 /// The supervisor on its own thread; this one serves the panel and Icecast's auth route
@@ -337,6 +364,7 @@ fn serve(config: supervisor::Config, auth_listen: &str, secret: String, panel: P
         panel.trusted_proxy,
         login_key,
         riarscast::web::WebOptions::default(),
+        panel.files,
     );
     let web_listener = runtime
         .block_on(tokio::net::TcpListener::bind(panel.listen))

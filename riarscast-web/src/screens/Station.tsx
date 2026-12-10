@@ -1,0 +1,290 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  api,
+  ApiError,
+  EngineState,
+  eventsUrl,
+  Playlist,
+  Station as StationInfo,
+} from "../api";
+
+interface StationProps {
+  slug: string;
+  onBack: () => void;
+  onOpenUsers: (slug: string) => void;
+}
+
+function formatTime(ms: number): string {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+export default function Station({ slug, onBack, onOpenUsers }: StationProps) {
+  const { t } = useTranslation();
+  const [station, setStation] = useState<StationInfo | null | undefined>(undefined);
+  const [engine, setEngine] = useState<EngineState | null>(null);
+  const [playlist, setPlaylist] = useState<Playlist | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notRunning, setNotRunning] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const lastTrack = useRef<string | null>(null);
+
+  const encoded = encodeURIComponent(slug);
+
+  const handleFailure = useCallback(
+    (caught: unknown) => {
+      if (caught instanceof ApiError && caught.status === 503) {
+        setNotRunning(true);
+      } else if (caught instanceof ApiError) {
+        setError(caught.message);
+      } else {
+        setError(t("common.error"));
+      }
+    },
+    [t],
+  );
+
+  const loadStatus = useCallback(async () => {
+    try {
+      const status = await api<{ engine: EngineState }>("GET", `/api/stations/${encoded}/v1/status`);
+      const next = status?.engine ?? null;
+      setEngine(next);
+      lastTrack.current = next?.current_track ?? null;
+      setNotRunning(false);
+      setError(null);
+    } catch (caught) {
+      handleFailure(caught);
+    }
+  }, [encoded, handleFailure]);
+
+  const loadPlaylist = useCallback(async () => {
+    try {
+      const next = await api<Playlist>("GET", `/api/stations/${encoded}/v1/playlist`);
+      setPlaylist(next ?? null);
+      setNotRunning(false);
+    } catch (caught) {
+      handleFailure(caught);
+    }
+  }, [encoded, handleFailure]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const list = await api<StationInfo[]>("GET", "/api/stations");
+        const found = (list ?? []).find((item) => item.slug === slug) ?? null;
+        if (!cancelled) setStation(found);
+      } catch (caught) {
+        if (!cancelled) {
+          setStation(null);
+          handleFailure(caught);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, handleFailure]);
+
+  useEffect(() => {
+    void loadStatus();
+    void loadPlaylist();
+  }, [loadStatus, loadPlaylist]);
+
+  useEffect(() => {
+    let socket: WebSocket | null = null;
+    let closed = false;
+    let reconnect: number | undefined;
+
+    const connect = () => {
+      socket = new WebSocket(eventsUrl(slug));
+      socket.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data as string) as Record<string, unknown>;
+          if ("type" in data) return;
+          const next = data as unknown as EngineState;
+          setEngine(next);
+          setNotRunning(false);
+          if (next.current_track !== lastTrack.current) {
+            lastTrack.current = next.current_track;
+            void loadPlaylist();
+          }
+        } catch {
+          /* ignore malformed messages */
+        }
+      };
+      socket.onclose = () => {
+        if (closed) return;
+        reconnect = window.setTimeout(connect, 3000);
+      };
+      socket.onerror = () => {
+        socket?.close();
+      };
+    };
+
+    connect();
+    return () => {
+      closed = true;
+      if (reconnect !== undefined) window.clearTimeout(reconnect);
+      socket?.close();
+    };
+  }, [slug, loadPlaylist]);
+
+  const control = async (action: "play" | "pause" | "stop" | "next") => {
+    setBusy(action);
+    setError(null);
+    try {
+      await api("POST", `/api/stations/${encoded}/v1/player/${action}`);
+      await loadStatus();
+    } catch (caught) {
+      handleFailure(caught);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  if (station === undefined) {
+    return <p className="muted">{t("common.loading")}</p>;
+  }
+
+  if (station === null) {
+    return (
+      <section className="screen">
+        <button type="button" className="link-button" onClick={onBack}>
+          {t("station.back")}
+        </button>
+        {error ? (
+          <p className="alert" role="alert">
+            {error}
+          </p>
+        ) : (
+          <p className="muted">{t("stations.not_found")}</p>
+        )}
+      </section>
+    );
+  }
+
+  const state = engine?.state ?? "Stopped";
+  const stateLabel =
+    state === "Playing"
+      ? t("station.playing")
+      : state === "Paused"
+        ? t("station.paused")
+        : t("station.stopped");
+  const duration = engine?.duration_ms ?? 0;
+  const position = Math.min(engine?.position_ms ?? 0, duration > 0 ? duration : 0);
+  const canControl = station.role === "admin" || station.role === "manager";
+
+  const start = playlist?.current_index ?? 0;
+  const items = playlist?.items.slice(start) ?? [];
+
+  return (
+    <section className="screen">
+      <div className="screen-head">
+        <button type="button" className="link-button" onClick={onBack}>
+          {t("station.back")}
+        </button>
+        {canControl && (
+          <button type="button" className="link-button" onClick={() => onOpenUsers(station.slug)}>
+            {t("station.users")}
+          </button>
+        )}
+      </div>
+      <h1 className="screen-title">{station.name}</h1>
+
+      {error && (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      )}
+      {notRunning && <p className="alert">{t("station.not_running")}</p>}
+
+      <h2 className="section-title">{t("station.now_playing")}</h2>
+      <div className="card now-card">
+        <div className="now-head">
+          <span className={`badge${state === "Playing" ? " badge-onair" : " badge-stopped"}`}>
+            {stateLabel}
+          </span>
+          {engine?.dead_air && <span className="warn">{t("station.dead_air")}</span>}
+        </div>
+        <div className={`now-track${state === "Playing" ? " on-air" : ""}`}>
+          {engine?.current_track ?? t("station.nothing")}
+        </div>
+        <progress
+          className="progress"
+          max={duration > 0 ? duration : 1}
+          value={position}
+        />
+        <div className="times">
+          <span>{formatTime(position)}</span>
+          <span>{formatTime(duration)}</span>
+        </div>
+        {canControl && (
+          <div className="actions">
+            <button
+              type="button"
+              className="btn"
+              disabled={busy !== null}
+              onClick={() => void control("play")}
+            >
+              {t("station.play")}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={busy !== null}
+              onClick={() => void control("pause")}
+            >
+              {t("station.pause")}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={busy !== null}
+              onClick={() => void control("stop")}
+            >
+              {t("station.stop")}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={busy !== null}
+              onClick={() => void control("next")}
+            >
+              {t("station.next")}
+            </button>
+          </div>
+        )}
+      </div>
+
+      <h2 className="section-title">{t("station.playlist")}</h2>
+      {playlist === null ? (
+        <p className="muted">{t("common.loading")}</p>
+      ) : playlist.items.length === 0 ? (
+        <p className="muted">{t("station.empty")}</p>
+      ) : (
+        <ol className="playlist">
+          {items.map((item, index) => {
+            const absolute = start + index;
+            const current = playlist.current_index !== null && absolute === playlist.current_index;
+            return (
+              <li
+                className={`playlist-item${current ? " on-air" : ""}`}
+                key={absolute}
+                aria-current={current ? "true" : undefined}
+              >
+                <span className="playlist-name">
+                  {item.artist ? `${item.artist} — ${item.title}` : item.title}
+                </span>
+                <span className="playlist-time">{formatTime(item.duration_ms)}</span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
+  );
+}
