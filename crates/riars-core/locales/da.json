@@ -1,1 +1,21 @@
-{}
+{
+  "playback_started": "Afspilning startet",
+  "playback_paused": "Afspilning sat på pause",
+  "playback_stopped": "Afspilning stoppet",
+  "skipped_next": "Sprang til næste nummer",
+  "volume_set": "Lydstyrke sat til",
+  "loaded_track": "Nummer indlæst",
+  "scanned_folder": "Mappe scannet",
+  "tracks_added": "nye numre tilføjet",
+  "unknown_tool": "Ukendt værktøj",
+  "missing_level": "Parameteren 'level' mangler",
+  "missing_path": "Parameteren 'path' mangler",
+  "missing_query": "Parameteren 'query' mangler",
+  "server_starting": "RIARS-serveren starter",
+  "auto_scanned": "Automatisk scannet",
+  "scan_failed": "Scanning mislykkedes",
+  "mcp_started": "MCP-server startet (stdio-transport)",
+  "api_listening": "RIARS API-server lytter på",
+  "engine_init_failed": "Lydmotoren kunne ikke startes",
+  "library_init_failed": "Mediebiblioteket kunne ikke åbnes"
+}

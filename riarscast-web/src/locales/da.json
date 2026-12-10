@@ -1,1 +1,82 @@
-{}
+{
+  "common": {
+    "loading": "Indlæser…",
+    "error": "Noget gik galt",
+    "save": "Gem",
+    "cancel": "Annullér"
+  },
+  "nav": {
+    "stations": "Stationer",
+    "account": "Min konto",
+    "sign_out": "Log ud",
+    "language": "Sprog"
+  },
+  "login": {
+    "title": "Log ind",
+    "username": "Brugernavn",
+    "password": "Adgangskode",
+    "submit": "Log ind",
+    "code": "Kode",
+    "code_hint": "Den 6-cifrede kode fra din godkendelsesapp eller en gendannelseskode",
+    "verify": "Bekræft",
+    "back": "Tilbage",
+    "wrong_password": "Forkert brugernavn eller adgangskode",
+    "wrong_code": "Forkert kode",
+    "wait": "For mange forsøg. Prøv igen om {{seconds}} s",
+    "busy": "Serveren er optaget. Prøv igen om lidt"
+  },
+  "stations": {
+    "title": "Stationer",
+    "none": "Du har ingen stationer endnu",
+    "running": "Kører",
+    "stopped": "Stoppet",
+    "disabled": "Deaktiveret",
+    "enable": "Aktivér",
+    "disable": "Deaktivér",
+    "restart": "Genstart",
+    "not_found": "Stationen blev ikke fundet",
+    "role": "Rolle"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "manager": "Ansvarlig",
+    "viewer": "Læser"
+  },
+  "station": {
+    "now_playing": "Spiller nu",
+    "nothing": "Intet i æteren",
+    "playing": "Spiller",
+    "paused": "På pause",
+    "stopped": "Stoppet",
+    "dead_air": "Stilhed i æteren",
+    "play": "Afspil",
+    "pause": "Pause",
+    "stop": "Stop",
+    "next": "Næste",
+    "playlist": "Playliste",
+    "empty": "Playlisten er tom",
+    "not_running": "Stationen kører ikke",
+    "users": "Brugere",
+    "back": "Tilbage til stationerne"
+  },
+  "users": {
+    "title": "Stationens brugere",
+    "username": "Brugernavn",
+    "role": "Rolle",
+    "save": "Gem",
+    "remove": "Fjern",
+    "none": "Ingen har en rolle på denne station",
+    "forbidden": "Du kan ikke ændre denne stations brugere",
+    "not_found": "Brugeren findes ikke eller har ingen rolle her"
+  },
+  "account": {
+    "title": "Min konto",
+    "current": "Nuværende adgangskode",
+    "new": "Ny adgangskode",
+    "repeat": "Gentag den nye adgangskode",
+    "change": "Skift adgangskode",
+    "mismatch": "De nye adgangskoder er ikke ens",
+    "changed": "Adgangskoden er skiftet. Log ind igen",
+    "wrong_current": "Den nuværende adgangskode er forkert"
+  }
+}
