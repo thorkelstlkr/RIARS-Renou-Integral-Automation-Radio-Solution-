@@ -9,6 +9,7 @@ pub mod auth;
 pub mod authz;
 pub mod icecast;
 pub mod paths;
+pub mod proxy;
 pub mod station;
 pub mod store;
 pub mod stream;

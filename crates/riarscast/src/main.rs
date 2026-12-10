@@ -203,6 +203,7 @@ fn run(cli: Cli) -> Result<(), String> {
                 data,
                 stream_host,
                 stop_grace: Duration::from_secs(stop_grace),
+                running: supervisor::Running::default(),
             };
             let secret = Secrets::load_or_create(&config.data)?.auth_secret;
             let result = serve(config, &auth_listen, secret);
