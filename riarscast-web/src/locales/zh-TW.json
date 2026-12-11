@@ -141,7 +141,7 @@
     "choose": "選擇檔案",
     "sending": "正在上傳… {{percent}}%",
     "done": "已上傳",
-    "not_scanned": "已上傳，尚未加入音樂庫",
+    "not_scanned": "已上傳，尚未加入媒體庫",
     "rejected": "不接受此檔名或檔案類型",
     "too_large": "檔案太大",
     "not_audio": "不是電台可以播放的音訊",

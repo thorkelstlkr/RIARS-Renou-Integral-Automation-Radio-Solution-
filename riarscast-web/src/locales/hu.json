@@ -141,7 +141,7 @@
     "choose": "Fájlok kiválasztása",
     "sending": "Feltöltés… {{percent}}%",
     "done": "Feltöltve",
-    "not_scanned": "Feltöltve, még nincs a könyvtárban",
+    "not_scanned": "Feltöltve, még nincs a zenetárban",
     "rejected": "A név vagy a fájltípus nem elfogadott",
     "too_large": "A fájl túl nagy",
     "not_audio": "Nem olyan hang, amelyet az állomás le tud játszani",
