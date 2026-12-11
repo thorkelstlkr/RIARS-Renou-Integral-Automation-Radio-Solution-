@@ -212,7 +212,7 @@ El punto 4 necesita código nuevo en RIARS, y no es poco: hoy `riars-stream` sol
 | 1a | Registro de emisoras y supervisor, por línea de órdenes (hecha) | Sí, poco: `--remote-profile` en riars-server (hecho) |
 | 1b–1g | Icecast, usuarios, sesiones, roles, TOTP, reenvío a la API, panel mínimo, Docker + Caddy (apartado 8.2) | Sí, poco: SIGTERM ordenado en riars-server (hecho en la 1b) |
 | 1g | Subida de música desde el navegador, con cuota por emisora | No |
-| 2 | DJ remotos básicos, importar de AzuraCast, auditoría consultable, copias, claves de API | Lista de destinos RDS en riars-server |
+| 2 | DJ remotos básicos, roles personalizados, importar de AzuraCast, auditoría consultable, copias, claves de API; plan en `docs/riarscast-2.md` | Lista de destinos RDS en riars-server |
 | 3 | Directo dentro de RIARS, horario de DJ, web pública, widgets, historial de oyentes | Sí: entrada de directo en riars-stream |
 | 4 | Peticiones, webhooks, Web DJ, MCP por emisora | Sí: cola de peticiones en riars-core, MCP por HTTP en riars-server |
 | 5 | Varios montajes, HLS, podcasts, relays | Por ver |
