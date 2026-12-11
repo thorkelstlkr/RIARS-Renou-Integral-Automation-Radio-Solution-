@@ -11,7 +11,8 @@
     "sign_out": "Atsijungti",
     "language": "Kalba",
     "users": "Naudotojai",
-    "audit": "Žurnalas"
+    "audit": "Žurnalas",
+    "roles": "Vaidmenys"
   },
   "login": {
     "title": "Prisijungti",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administratorius",
     "manager": "Vadovas",
-    "viewer": "Stebėtojas"
+    "viewer": "Stebėtojas",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Dabar groja",
@@ -171,5 +173,54 @@
     "forbidden": "Negalite matyti šios stoties žurnalo",
     "not_found": "Tokios stoties nėra",
     "station": "Stotis"
+  },
+  "perm": {
+    "view": "Peržiūra",
+    "playback": "Grojimas",
+    "playlists": "Grojaraščiai",
+    "library": "Biblioteka",
+    "automation": "Automatizavimas",
+    "schedule": "Tvarkaraštis",
+    "ads": "Reklama",
+    "carts": "Džinglai",
+    "rds": "RDS",
+    "upload": "Muzikos įkėlimas",
+    "users": "Naudotojai",
+    "dj": "Tiesioginis eteris"
+  },
+  "permhint": {
+    "view": "Matyti stotį, kas groja, ir grojaraštį",
+    "playback": "Groti, pristabdyti, praleisti ir keisti garsumą",
+    "playlists": "Redaguoti grojaraštį ir jo korteles",
+    "library": "Skenuoti ir redaguoti muzikos biblioteką",
+    "automation": "Kategorijos, laikrodžiai ir grojaraščių generatorius",
+    "schedule": "Suplanuoti įvykiai",
+    "ads": "Reklamuotojai, kampanijos ir transliavimo ataskaitos",
+    "carts": "Džinglų bankai ir jų paleidimas",
+    "rds": "Matyti RDS ir siųsti RadioText",
+    "upload": "Įkelti muziką iš naršyklės",
+    "users": "Skirti ir atimti vaidmenis stotyje ir matyti jos žurnalą",
+    "dj": "Transliuoti tiesiogiai į stoties srautą"
+  },
+  "rolesadmin": {
+    "title": "Vaidmenys",
+    "intro": "Vaidmuo yra leidimų rinkinys, kurį kam nors suteikiate stotyje. Įtaisytųjų vaidmenų keisti negalima.",
+    "builtin": "Įtaisytasis",
+    "users": "Naudotojai: {{count}}",
+    "new": "Naujas vaidmuo",
+    "name": "Pavadinimas",
+    "name_hint": "Nuo 2 iki 32 mažųjų raidžių, skaitmenų ir brūkšnelių, pradedant raide",
+    "permissions": "Leidimai",
+    "create": "Sukurti",
+    "edit": "Keisti leidimus",
+    "save": "Įrašyti",
+    "cancel": "Atšaukti",
+    "delete": "Ištrinti",
+    "confirm_delete": "Ištrinti vaidmenį {{name}}?",
+    "warn_sessions": "Žmonės su šiuo vaidmeniu: {{count}}. Jiems teks prisijungti iš naujo. Įrašyti?",
+    "exists": "Vaidmuo tokiu pavadinimu jau yra",
+    "in_use": "Kažkas turi šį vaidmenį: pirmiausia jį atimkite",
+    "builtin_locked": "Įtaisytųjų vaidmenų keisti negalima",
+    "forbidden": "Vaidmenis tvarko tik administratoriai"
   }
 }

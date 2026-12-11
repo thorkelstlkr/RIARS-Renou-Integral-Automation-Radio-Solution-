@@ -11,7 +11,8 @@
     "sign_out": "Logga ut",
     "language": "Språk",
     "users": "Användare",
-    "audit": "Logg"
+    "audit": "Logg",
+    "roles": "Roller"
   },
   "login": {
     "title": "Logga in",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administratör",
     "manager": "Ansvarig",
-    "viewer": "Läsare"
+    "viewer": "Läsare",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Spelas nu",
@@ -171,5 +173,54 @@
     "forbidden": "Du kan inte se den här stationens logg",
     "not_found": "Stationen finns inte",
     "station": "Station"
+  },
+  "perm": {
+    "view": "Visa",
+    "playback": "Uppspelning",
+    "playlists": "Spellistor",
+    "library": "Bibliotek",
+    "automation": "Automatisering",
+    "schedule": "Schema",
+    "ads": "Reklam",
+    "carts": "Jinglar",
+    "rds": "RDS",
+    "upload": "Ladda upp musik",
+    "users": "Användare",
+    "dj": "Sänd live"
+  },
+  "permhint": {
+    "view": "Se stationen, vad som spelas och spellistan",
+    "playback": "Spela, pausa, hoppa över och ändra volymen",
+    "playlists": "Redigera spellistan och dess flikar",
+    "library": "Skanna och redigera musikbiblioteket",
+    "automation": "Kategorier, klockor och spellistegeneratorn",
+    "schedule": "Schemalagda händelser",
+    "ads": "Annonsörer, kampanjer och sändningsrapporter",
+    "carts": "Jinglebanker och att spela jinglar",
+    "rds": "Se RDS och skicka en RadioText",
+    "upload": "Ladda upp musik från webbläsaren",
+    "users": "Ge och ta roller på stationen och se dess logg",
+    "dj": "Sänd live på stationens ström"
+  },
+  "rolesadmin": {
+    "title": "Roller",
+    "intro": "En roll är en uppsättning behörigheter som du ger någon på en station. De inbyggda rollerna kan inte ändras.",
+    "builtin": "Inbyggd",
+    "users": "Användare: {{count}}",
+    "new": "Ny roll",
+    "name": "Namn",
+    "name_hint": "2 till 32 gemener, siffror och bindestreck, som börjar med en bokstav",
+    "permissions": "Behörigheter",
+    "create": "Skapa",
+    "edit": "Ändra behörigheter",
+    "save": "Spara",
+    "cancel": "Avbryt",
+    "delete": "Ta bort",
+    "confirm_delete": "Ta bort rollen {{name}}?",
+    "warn_sessions": "Personer med den här rollen: {{count}}. De måste logga in igen. Spara?",
+    "exists": "Det finns redan en roll med det namnet",
+    "in_use": "Någon har den här rollen: ta den från dem först",
+    "builtin_locked": "De inbyggda rollerna kan inte ändras",
+    "forbidden": "Bara administratörer hanterar roller"
   }
 }

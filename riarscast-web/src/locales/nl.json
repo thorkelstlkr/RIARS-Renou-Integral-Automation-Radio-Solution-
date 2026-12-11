@@ -11,7 +11,8 @@
     "sign_out": "Afmelden",
     "language": "Taal",
     "users": "Gebruikers",
-    "audit": "Logboek"
+    "audit": "Logboek",
+    "roles": "Rollen"
   },
   "login": {
     "title": "Aanmelden",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Beheerder",
     "manager": "Manager",
-    "viewer": "Kijker"
+    "viewer": "Kijker",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Nu te horen",
@@ -171,5 +173,54 @@
     "forbidden": "Je kunt het logboek van deze zender niet zien",
     "not_found": "Deze zender bestaat niet",
     "station": "Zender"
+  },
+  "perm": {
+    "view": "Bekijken",
+    "playback": "Afspelen",
+    "playlists": "Playlists",
+    "library": "Bibliotheek",
+    "automation": "Automatisering",
+    "schedule": "Planning",
+    "ads": "Reclame",
+    "carts": "Jingles",
+    "rds": "RDS",
+    "upload": "Muziek uploaden",
+    "users": "Gebruikers",
+    "dj": "Live gaan"
+  },
+  "permhint": {
+    "view": "De zender, wat er speelt en de playlist zien",
+    "playback": "Afspelen, pauzeren, overslaan en het volume wijzigen",
+    "playlists": "De playlist en de tabbladen bewerken",
+    "library": "De muziekbibliotheek scannen en bewerken",
+    "automation": "Categorieën, klokken en de playlistgenerator",
+    "schedule": "Geplande gebeurtenissen",
+    "ads": "Adverteerders, campagnes en uitzendrapporten",
+    "carts": "Jinglebanken en jingles afspelen",
+    "rds": "De RDS zien en een RadioText sturen",
+    "upload": "Muziek uploaden vanuit de browser",
+    "users": "Rollen in de zender geven en afnemen, en het logboek zien",
+    "dj": "Live uitzenden op de stream van de zender"
+  },
+  "rolesadmin": {
+    "title": "Rollen",
+    "intro": "Een rol is een set rechten die je iemand in een zender geeft. Ingebouwde rollen kun je niet wijzigen.",
+    "builtin": "Ingebouwd",
+    "users": "Gebruikers: {{count}}",
+    "new": "Nieuwe rol",
+    "name": "Naam",
+    "name_hint": "2 tot 32 kleine letters, cijfers en streepjes, beginnend met een letter",
+    "permissions": "Rechten",
+    "create": "Aanmaken",
+    "edit": "Rechten wijzigen",
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "delete": "Verwijderen",
+    "confirm_delete": "De rol {{name}} verwijderen?",
+    "warn_sessions": "Mensen met deze rol: {{count}}. Ze moeten opnieuw inloggen. Opslaan?",
+    "exists": "Er is al een rol met die naam",
+    "in_use": "Iemand heeft deze rol: neem hem eerst af",
+    "builtin_locked": "Ingebouwde rollen kun je niet wijzigen",
+    "forbidden": "Alleen beheerders beheren rollen"
   }
 }

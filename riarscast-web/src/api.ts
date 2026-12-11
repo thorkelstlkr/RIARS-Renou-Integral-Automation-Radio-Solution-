@@ -11,8 +11,26 @@ export interface Session {
   csrf: string;
 }
 
-export type Role = "admin" | "manager" | "viewer";
-export type StationRole = "manager" | "viewer";
+/** A role's name: `admin` for a global administrator, a built-in role or a custom one. */
+export type Role = string;
+
+/** The roles every server has; their names are translated (`roles.<name>`), custom ones are not. */
+export const BUILTIN_ROLES = ["admin", "manager", "viewer", "dj"];
+
+/** What a user may do in a station, as `GET /api/stations` says (docs/riarscast-2b.md). */
+export type Permission =
+  | "view"
+  | "playback"
+  | "playlists"
+  | "library"
+  | "automation"
+  | "schedule"
+  | "ads"
+  | "carts"
+  | "rds"
+  | "upload"
+  | "users"
+  | "dj";
 
 export interface Station {
   slug: string;
@@ -21,6 +39,7 @@ export interface Station {
   enabled: boolean;
   running: boolean;
   role: Role;
+  permissions: Permission[];
 }
 
 export type PlaybackState = "Stopped" | "Playing" | "Paused";
@@ -47,7 +66,15 @@ export interface Playlist {
 
 export interface StationUser {
   username: string;
-  role: StationRole;
+  role: Role;
+}
+
+/** A role as `GET /api/roles` gives it; `users` only for administrators. */
+export interface RoleInfo {
+  name: string;
+  builtin: boolean;
+  permissions: Permission[];
+  users: number | null;
 }
 
 let csrf = "";

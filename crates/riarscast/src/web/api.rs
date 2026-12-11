@@ -19,8 +19,8 @@ use serde::Deserialize;
 use super::{internal, json, json_error, session_of, too_many, ClientIp, WebState};
 use crate::accounts::sessions::Session;
 use crate::audit::{Action, Actor, Entry, Outcome};
-use crate::authz::roles::RoleChange;
-use crate::authz::{allows, Access, Permission, Role, Rule};
+use crate::authz::roles::{RoleChange, RoleEdit};
+use crate::authz::{allows, Permission, Perms, Rule};
 use crate::station::NewStation;
 use crate::store::AddRefused;
 
@@ -109,6 +109,10 @@ pub(crate) fn api_routes() -> Vec<ApiRoute> {
         route!(DELETE, "/api/stations/{slug}/roles/{username}", Need::Station(Permission::Users), remove_role),
         route!(POST, "/api/stations/{slug}/upload", Need::Station(Permission::Upload), super::uploads::upload, streamed),
         route!(GET, "/api/audit", Need::Admin, audit_all),
+        route!(GET, "/api/roles", Need::Session, list_roles),
+        route!(POST, "/api/roles", Need::Admin, create_role),
+        route!(PUT, "/api/roles/{name}", Need::Admin, update_role),
+        route!(DELETE, "/api/roles/{name}", Need::Admin, delete_role),
         route!(GET, "/api/stations/{slug}/audit", Need::Station(Permission::Users), audit_station),
     ]
 }
@@ -293,11 +297,7 @@ fn stations(ctx: Ctx) -> BoxResponse {
         };
         let items: Vec<_> = list
             .into_iter()
-            .map(|(station, access)| {
-                let role = match access {
-                    Access::Admin => "admin",
-                    Access::Role(role) => role.as_str(),
-                };
+            .map(|(station, role, access)| {
                 serde_json::json!({
                     "slug": station.slug,
                     "name": station.name,
@@ -305,6 +305,7 @@ fn stations(ctx: Ctx) -> BoxResponse {
                     "enabled": station.enabled,
                     "running": ctx.state.0.running.get(&station.slug).is_some(),
                     "role": role,
+                    "permissions": access.perms().names(),
                 })
             })
             .collect();
@@ -337,6 +338,7 @@ fn create_station(ctx: Ctx) -> BoxResponse {
                         "enabled": station.enabled,
                         "running": false,
                         "role": "admin",
+                        "permissions": Perms::all().names(),
                     }),
                 )
             }
@@ -447,6 +449,7 @@ async fn change_answer(ctx: &Ctx, action: Action, detail: serde_json::Value, cha
         Ok(RoleChange::Done) => no_content(),
         Ok(RoleChange::Forbidden) => json_error(StatusCode::FORBIDDEN, "Forbidden"),
         Ok(RoleChange::NotFound) => json_error(StatusCode::NOT_FOUND, "Not found"),
+        Ok(RoleChange::UnknownRole) => json_error(StatusCode::BAD_REQUEST, "Unknown role"),
         Err(e) => internal(e),
     }
 }
@@ -457,16 +460,14 @@ fn set_role(ctx: Ctx) -> BoxResponse {
             Ok(body) => body,
             Err(response) => return response,
         };
-        let Some(role) = Role::parse(&body.role) else {
-            return json_error(StatusCode::BAD_REQUEST, "Unknown role: use manager or viewer");
-        };
+        let role = body.role;
         let actor = me(&ctx).user_id;
         if let Err(response) = role_limit(&ctx, actor) {
             return response;
         }
         let (slug, username) = (slug(&ctx), ctx.params.get("username").cloned().unwrap_or_default());
-        let detail = serde_json::json!({ "username": username, "role": role.as_str() });
-        let change = ctx.state.with_store(move |store| store.set_station_role_by(actor, &username, &slug, role)).await;
+        let detail = serde_json::json!({ "username": username, "role": role });
+        let change = ctx.state.with_store(move |store| store.set_station_role_by(actor, &username, &slug, &role)).await;
         change_answer(&ctx, Action::RoleSet, detail, change).await
     })
 }
@@ -481,5 +482,133 @@ fn remove_role(ctx: Ctx) -> BoxResponse {
         let detail = serde_json::json!({ "username": username });
         let change = ctx.state.with_store(move |store| store.remove_station_role_by(actor, &username, &slug)).await;
         change_answer(&ctx, Action::RoleRemove, detail, change).await
+    })
+}
+
+/// `GET /api/roles`. How many users have each role is for administrators only.
+fn list_roles(ctx: Ctx) -> BoxResponse {
+    Box::pin(async move {
+        let admin = me(&ctx).is_admin;
+        match ctx.state.with_store(|store| store.roles()).await {
+            Ok(list) => {
+                let items: Vec<_> = list
+                    .into_iter()
+                    .map(|role| {
+                        serde_json::json!({
+                            "name": role.name,
+                            "builtin": role.builtin,
+                            "permissions": role.permissions,
+                            "users": if admin { Some(role.users) } else { None },
+                        })
+                    })
+                    .collect();
+                json(StatusCode::OK, &serde_json::Value::Array(items))
+            }
+            Err(e) => internal(e),
+        }
+    })
+}
+
+#[derive(Deserialize)]
+struct NewRoleBody {
+    name: String,
+    permissions: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct RolePermsBody {
+    permissions: Vec<String>,
+}
+
+/// The answer to creating, changing or removing a role, after its audit line.
+async fn role_edit_answer(ctx: &Ctx, action: Action, name: &str, edit: Result<RoleEdit, String>, created: bool) -> Response {
+    let (outcome, detail) = match &edit {
+        Ok(RoleEdit::Done(info, closed)) => {
+            let mut detail = serde_json::json!({ "name": name });
+            if action != Action::RoleDelete {
+                detail["permissions"] = info.permissions.join(",").into();
+            }
+            if action == Action::RoleUpdate {
+                detail["sessions_closed"] = (*closed).into();
+            }
+            (Some(Outcome::Ok), detail)
+        }
+        Ok(RoleEdit::InUse) | Ok(RoleEdit::Builtin) => (Some(Outcome::Denied), serde_json::json!({ "name": name })),
+        _ => (None, serde_json::Value::Null),
+    };
+    if let Some(outcome) = outcome {
+        ctx.state.audit(audit_entry(ctx, action, outcome).detail(detail)).await;
+    }
+    match edit {
+        Ok(RoleEdit::Done(_, _)) if action == Action::RoleDelete => no_content(),
+        Ok(RoleEdit::Done(info, _)) => {
+            let status = if created { StatusCode::CREATED } else { StatusCode::OK };
+            let mut body = serde_json::to_value(&info).unwrap_or_default();
+            body["users"] = info.users.into();
+            json(status, &body)
+        }
+        Ok(RoleEdit::Invalid(why)) => json_error(StatusCode::BAD_REQUEST, &why),
+        Ok(RoleEdit::Exists) => json_error(StatusCode::CONFLICT, "The role already exists"),
+        Ok(RoleEdit::NotFound) => json_error(StatusCode::NOT_FOUND, "Not found"),
+        Ok(RoleEdit::Builtin) => json_error(StatusCode::CONFLICT, "Built-in roles cannot be changed"),
+        Ok(RoleEdit::InUse) => json_error(StatusCode::CONFLICT, "The role is in use"),
+        Err(e) => internal(e),
+    }
+}
+
+/// The permissions sent, or the 400 to answer.
+fn sent_perms(names: &[String]) -> Result<Perms, Response> {
+    Perms::from_names(names).map_err(|why| json_error(StatusCode::BAD_REQUEST, &why))
+}
+
+fn create_role(ctx: Ctx) -> BoxResponse {
+    Box::pin(async move {
+        let body: NewRoleBody = match parse(&ctx) {
+            Ok(body) => body,
+            Err(response) => return response,
+        };
+        let perms = match sent_perms(&body.permissions) {
+            Ok(perms) => perms,
+            Err(response) => return response,
+        };
+        if let Err(response) = role_limit(&ctx, me(&ctx).user_id) {
+            return response;
+        }
+        let (name, now) = (body.name, ctx.state.now());
+        let key = name.clone();
+        let edit = ctx.state.with_store(move |store| store.create_role(&key, perms, now)).await;
+        role_edit_answer(&ctx, Action::RoleCreate, &name, edit, true).await
+    })
+}
+
+fn update_role(ctx: Ctx) -> BoxResponse {
+    Box::pin(async move {
+        let body: RolePermsBody = match parse(&ctx) {
+            Ok(body) => body,
+            Err(response) => return response,
+        };
+        let perms = match sent_perms(&body.permissions) {
+            Ok(perms) => perms,
+            Err(response) => return response,
+        };
+        if let Err(response) = role_limit(&ctx, me(&ctx).user_id) {
+            return response;
+        }
+        let name = ctx.params.get("name").cloned().unwrap_or_default();
+        let key = name.clone();
+        let edit = ctx.state.with_store(move |store| store.update_role(&key, perms)).await;
+        role_edit_answer(&ctx, Action::RoleUpdate, &name, edit, false).await
+    })
+}
+
+fn delete_role(ctx: Ctx) -> BoxResponse {
+    Box::pin(async move {
+        if let Err(response) = role_limit(&ctx, me(&ctx).user_id) {
+            return response;
+        }
+        let name = ctx.params.get("name").cloned().unwrap_or_default();
+        let key = name.clone();
+        let edit = ctx.state.with_store(move |store| store.delete_role(&key)).await;
+        role_edit_answer(&ctx, Action::RoleDelete, &name, edit, false).await
     })
 }

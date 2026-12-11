@@ -5,6 +5,7 @@ import {
   ApiError,
   EngineState,
   eventsUrl,
+  Permission,
   Playlist,
   Station as StationInfo,
 } from "../api";
@@ -187,7 +188,7 @@ export default function Station({ slug, onBack, onOpenUsers, onOpenAudit }: Stat
         : t("station.stopped");
   const duration = engine?.duration_ms ?? 0;
   const position = Math.min(engine?.position_ms ?? 0, duration > 0 ? duration : 0);
-  const canControl = station.role === "admin" || station.role === "manager";
+  const can = (permission: Permission) => station.permissions.includes(permission);
 
   const start = playlist?.current_index ?? 0;
   const items = playlist?.items.slice(start) ?? [];
@@ -198,12 +199,12 @@ export default function Station({ slug, onBack, onOpenUsers, onOpenAudit }: Stat
         <button type="button" className="link-button" onClick={onBack}>
           {t("station.back")}
         </button>
-        {canControl && (
+        {can("users") && (
           <button type="button" className="link-button" onClick={() => onOpenUsers(station.slug)}>
             {t("station.users")}
           </button>
         )}
-        {canControl && (
+        {can("users") && (
           <button type="button" className="link-button" onClick={() => onOpenAudit(station.slug)}>
             {t("station.audit")}
           </button>
@@ -238,7 +239,7 @@ export default function Station({ slug, onBack, onOpenUsers, onOpenAudit }: Stat
           <span>{formatTime(position)}</span>
           <span>{formatTime(duration)}</span>
         </div>
-        {canControl && (
+        {can("playback") && (
           <div className="actions">
             <button
               type="button"
@@ -302,7 +303,7 @@ export default function Station({ slug, onBack, onOpenUsers, onOpenAudit }: Stat
         </ol>
       )}
 
-      {canControl && <Upload slug={station.slug} />}
+      {can("upload") && <Upload slug={station.slug} />}
     </section>
   );
 }

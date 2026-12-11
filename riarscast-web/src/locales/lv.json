@@ -11,7 +11,8 @@
     "sign_out": "Izrakstīties",
     "language": "Valoda",
     "users": "Lietotāji",
-    "audit": "Žurnāls"
+    "audit": "Žurnāls",
+    "roles": "Lomas"
   },
   "login": {
     "title": "Pierakstīties",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrators",
     "manager": "Pārvaldnieks",
-    "viewer": "Skatītājs"
+    "viewer": "Skatītājs",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Pašlaik skan",
@@ -171,5 +173,54 @@
     "forbidden": "Jūs nevarat skatīt šīs stacijas žurnālu",
     "not_found": "Šādas stacijas nav",
     "station": "Stacija"
+  },
+  "perm": {
+    "view": "Skatīšana",
+    "playback": "Atskaņošana",
+    "playlists": "Atskaņošanas saraksti",
+    "library": "Bibliotēka",
+    "automation": "Automatizācija",
+    "schedule": "Grafiks",
+    "ads": "Reklāma",
+    "carts": "Džingli",
+    "rds": "RDS",
+    "upload": "Mūzikas augšupielāde",
+    "users": "Lietotāji",
+    "dj": "Tiešraide"
+  },
+  "permhint": {
+    "view": "Redzēt staciju, kas skan, un sarakstu",
+    "playback": "Atskaņot, pauzēt, izlaist un mainīt skaļumu",
+    "playlists": "Rediģēt sarakstu un tā cilnes",
+    "library": "Skenēt un rediģēt mūzikas bibliotēku",
+    "automation": "Kategorijas, pulksteņi un sarakstu ģenerators",
+    "schedule": "Ieplānotie notikumi",
+    "ads": "Reklāmdevēji, kampaņas un pārraides atskaites",
+    "carts": "Džinglu bankas un to palaišana",
+    "rds": "Redzēt RDS un sūtīt RadioText",
+    "upload": "Augšupielādēt mūziku no pārlūka",
+    "users": "Piešķirt un atņemt lomas stacijā un redzēt tās žurnālu",
+    "dj": "Raidīt tiešraidē stacijas straumē"
+  },
+  "rolesadmin": {
+    "title": "Lomas",
+    "intro": "Loma ir atļauju kopa, ko kādam piešķirat stacijā. Iebūvētās lomas nevar mainīt.",
+    "builtin": "Iebūvēta",
+    "users": "Lietotāji: {{count}}",
+    "new": "Jauna loma",
+    "name": "Nosaukums",
+    "name_hint": "No 2 līdz 32 mazajiem burtiem, cipariem un defisēm, sākot ar burtu",
+    "permissions": "Atļaujas",
+    "create": "Izveidot",
+    "edit": "Mainīt atļaujas",
+    "save": "Saglabāt",
+    "cancel": "Atcelt",
+    "delete": "Dzēst",
+    "confirm_delete": "Dzēst lomu {{name}}?",
+    "warn_sessions": "Cilvēki ar šo lomu: {{count}}. Viņiem būs jāpiesakās vēlreiz. Saglabāt?",
+    "exists": "Loma ar šādu nosaukumu jau ir",
+    "in_use": "Kādam ir šī loma: vispirms to atņemiet",
+    "builtin_locked": "Iebūvētās lomas nevar mainīt",
+    "forbidden": "Lomas pārvalda tikai administratori"
   }
 }

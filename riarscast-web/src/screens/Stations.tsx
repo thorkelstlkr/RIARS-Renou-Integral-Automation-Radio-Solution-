@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { api, ApiError, Session, Station } from "../api";
+import { api, ApiError, BUILTIN_ROLES, Session, Station } from "../api";
 import { LANGUAGES } from "../i18n";
 
 interface StationsProps {
@@ -104,7 +104,7 @@ export default function Stations({ session, onOpen }: StationsProps) {
                   </button>
                   <span className="station-slug">{station.slug}</span>
                   <span className="station-role">
-                    {t("stations.role")}: {t("roles." + station.role)}
+                    {t("stations.role")}: {BUILTIN_ROLES.includes(station.role) ? t("roles." + station.role) : station.role}
                   </span>
                 </div>
                 <div className="station-side">

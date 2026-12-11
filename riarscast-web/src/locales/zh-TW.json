@@ -11,7 +11,8 @@
     "sign_out": "登出",
     "language": "語言",
     "users": "使用者",
-    "audit": "日誌"
+    "audit": "日誌",
+    "roles": "角色"
   },
   "login": {
     "title": "登入",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "管理員",
     "manager": "經理",
-    "viewer": "檢視者"
+    "viewer": "檢視者",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "正在播放",
@@ -171,5 +173,54 @@
     "forbidden": "你無法查看此電台的日誌",
     "not_found": "沒有這個電台",
     "station": "電台"
+  },
+  "perm": {
+    "view": "檢視",
+    "playback": "播放",
+    "playlists": "播放清單",
+    "library": "曲庫",
+    "automation": "自動化",
+    "schedule": "排程",
+    "ads": "廣告",
+    "carts": "片頭音樂",
+    "rds": "RDS",
+    "upload": "上傳音樂",
+    "users": "使用者",
+    "dj": "直播"
+  },
+  "permhint": {
+    "view": "檢視電台、正在播出的內容和播放清單",
+    "playback": "播放、暫停、跳過和調整音量",
+    "playlists": "編輯播放清單及其分頁",
+    "library": "掃描和編輯音樂曲庫",
+    "automation": "分類、時鐘和播放清單產生器",
+    "schedule": "排定的事件",
+    "ads": "廣告主、廣告活動和播出報告",
+    "carts": "片頭音樂庫及其播放",
+    "rds": "檢視 RDS 並傳送 RadioText",
+    "upload": "從瀏覽器上傳音樂",
+    "users": "在電台中授予和收回角色，並檢視其日誌",
+    "dj": "在電台的串流上直播"
+  },
+  "rolesadmin": {
+    "title": "角色",
+    "intro": "角色是你在某個電台中授予某人的一組權限。內建角色無法修改。",
+    "builtin": "內建",
+    "users": "使用者：{{count}}",
+    "new": "新角色",
+    "name": "名稱",
+    "name_hint": "2 到 32 個小寫字母、數字和連字號，以字母開頭",
+    "permissions": "權限",
+    "create": "建立",
+    "edit": "修改權限",
+    "save": "儲存",
+    "cancel": "取消",
+    "delete": "刪除",
+    "confirm_delete": "刪除角色 {{name}}？",
+    "warn_sessions": "擁有此角色的人數：{{count}}。他們需要重新登入。要儲存嗎？",
+    "exists": "已有同名角色",
+    "in_use": "有人擁有此角色：請先收回",
+    "builtin_locked": "內建角色無法修改",
+    "forbidden": "只有管理員可以管理角色"
   }
 }

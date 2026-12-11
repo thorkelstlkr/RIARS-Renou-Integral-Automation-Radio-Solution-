@@ -11,7 +11,8 @@
     "sign_out": "Deconectare",
     "language": "Limbă",
     "users": "Utilizatori",
-    "audit": "Jurnal"
+    "audit": "Jurnal",
+    "roles": "Roluri"
   },
   "login": {
     "title": "Autentificare",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrator",
     "manager": "Manager",
-    "viewer": "Vizualizator"
+    "viewer": "Vizualizator",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Acum în emisie",
@@ -171,5 +173,54 @@
     "forbidden": "Nu puteți vedea jurnalul acestui post",
     "not_found": "Postul nu există",
     "station": "Post"
+  },
+  "perm": {
+    "view": "Vizualizare",
+    "playback": "Redare",
+    "playlists": "Playlisturi",
+    "library": "Bibliotecă",
+    "automation": "Automatizare",
+    "schedule": "Program",
+    "ads": "Publicitate",
+    "carts": "Jingle-uri",
+    "rds": "RDS",
+    "upload": "Încărcare muzică",
+    "users": "Utilizatori",
+    "dj": "Emisie live"
+  },
+  "permhint": {
+    "view": "Să vadă postul, ce rulează și playlistul",
+    "playback": "Redare, pauză, salt și schimbarea volumului",
+    "playlists": "Editarea playlistului și a filelor lui",
+    "library": "Scanarea și editarea bibliotecii muzicale",
+    "automation": "Categorii, ceasuri și generatorul de playlisturi",
+    "schedule": "Evenimente programate",
+    "ads": "Clienți de publicitate, campanii și rapoarte de difuzare",
+    "carts": "Bănci de jingle-uri și lansarea lor",
+    "rds": "Să vadă RDS și să trimită un RadioText",
+    "upload": "Încărcarea muzicii din browser",
+    "users": "Acordarea și retragerea rolurilor în post și vederea jurnalului",
+    "dj": "Emisie live pe streamul postului"
+  },
+  "rolesadmin": {
+    "title": "Roluri",
+    "intro": "Un rol este un set de permisiuni pe care le dai cuiva într-un post. Rolurile integrate nu pot fi schimbate.",
+    "builtin": "Integrat",
+    "users": "Utilizatori: {{count}}",
+    "new": "Rol nou",
+    "name": "Nume",
+    "name_hint": "Între 2 și 32 de litere mici, cifre și cratime, începând cu o literă",
+    "permissions": "Permisiuni",
+    "create": "Creează",
+    "edit": "Schimbă permisiunile",
+    "save": "Salvează",
+    "cancel": "Anulează",
+    "delete": "Șterge",
+    "confirm_delete": "Ștergi rolul {{name}}?",
+    "warn_sessions": "Persoane cu acest rol: {{count}}. Vor trebui să intre din nou. Salvezi?",
+    "exists": "Există deja un rol cu acest nume",
+    "in_use": "Cineva are acest rol: retrage-i-l mai întâi",
+    "builtin_locked": "Rolurile integrate nu pot fi schimbate",
+    "forbidden": "Doar administratorii gestionează rolurile"
   }
 }

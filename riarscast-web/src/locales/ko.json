@@ -11,7 +11,8 @@
     "sign_out": "로그아웃",
     "language": "언어",
     "users": "사용자",
-    "audit": "기록"
+    "audit": "기록",
+    "roles": "역할"
   },
   "login": {
     "title": "로그인",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "관리자",
     "manager": "매니저",
-    "viewer": "뷰어"
+    "viewer": "뷰어",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "지금 재생 중",
@@ -171,5 +173,54 @@
     "forbidden": "이 방송국의 기록을 볼 수 없습니다",
     "not_found": "해당 방송국이 없습니다",
     "station": "방송국"
+  },
+  "perm": {
+    "view": "보기",
+    "playback": "재생",
+    "playlists": "재생 목록",
+    "library": "라이브러리",
+    "automation": "자동화",
+    "schedule": "일정",
+    "ads": "광고",
+    "carts": "징글",
+    "rds": "RDS",
+    "upload": "음악 업로드",
+    "users": "사용자",
+    "dj": "생방송"
+  },
+  "permhint": {
+    "view": "방송국, 방송 중인 내용, 재생 목록 보기",
+    "playback": "재생, 일시 정지, 건너뛰기, 음량 변경",
+    "playlists": "재생 목록과 탭 편집",
+    "library": "음악 라이브러리 검색 및 편집",
+    "automation": "카테고리, 포맷 시계, 재생 목록 생성기",
+    "schedule": "예약된 이벤트",
+    "ads": "광고주, 캠페인, 송출 보고서",
+    "carts": "징글 뱅크와 징글 재생",
+    "rds": "RDS 보기 및 RadioText 보내기",
+    "upload": "브라우저에서 음악 업로드",
+    "users": "방송국에서 역할을 주고 빼며 기록 보기",
+    "dj": "방송국 스트림으로 생방송"
+  },
+  "rolesadmin": {
+    "title": "역할",
+    "intro": "역할은 방송국에서 누군가에게 주는 권한 묶음입니다. 기본 역할은 바꿀 수 없습니다.",
+    "builtin": "기본",
+    "users": "사용자: {{count}}",
+    "new": "새 역할",
+    "name": "이름",
+    "name_hint": "영문 소문자, 숫자, 하이픈 2~32자, 영문자로 시작",
+    "permissions": "권한",
+    "create": "만들기",
+    "edit": "권한 변경",
+    "save": "저장",
+    "cancel": "취소",
+    "delete": "삭제",
+    "confirm_delete": "{{name}} 역할을 삭제할까요?",
+    "warn_sessions": "이 역할을 가진 사람: {{count}}. 다시 로그인해야 합니다. 저장할까요?",
+    "exists": "같은 이름의 역할이 이미 있습니다",
+    "in_use": "이 역할을 가진 사람이 있습니다. 먼저 빼 주세요",
+    "builtin_locked": "기본 역할은 바꿀 수 없습니다",
+    "forbidden": "역할은 관리자만 관리할 수 있습니다"
   }
 }

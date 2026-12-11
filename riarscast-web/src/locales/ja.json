@@ -11,7 +11,8 @@
     "sign_out": "サインアウト",
     "language": "言語",
     "users": "ユーザー",
-    "audit": "ログ"
+    "audit": "ログ",
+    "roles": "ロール"
   },
   "login": {
     "title": "サインイン",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "管理者",
     "manager": "マネージャー",
-    "viewer": "閲覧者"
+    "viewer": "閲覧者",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "オンエア中",
@@ -171,5 +173,54 @@
     "forbidden": "この局のログは表示できません",
     "not_found": "その局はありません",
     "station": "局"
+  },
+  "perm": {
+    "view": "閲覧",
+    "playback": "再生",
+    "playlists": "プレイリスト",
+    "library": "ライブラリ",
+    "automation": "自動化",
+    "schedule": "スケジュール",
+    "ads": "広告",
+    "carts": "ジングル",
+    "rds": "RDS",
+    "upload": "音楽のアップロード",
+    "users": "ユーザー",
+    "dj": "生放送"
+  },
+  "permhint": {
+    "view": "局、オンエア中の内容、プレイリストを見る",
+    "playback": "再生、一時停止、スキップ、音量の変更",
+    "playlists": "プレイリストとそのタブの編集",
+    "library": "音楽ライブラリのスキャンと編集",
+    "automation": "カテゴリ、クロック、プレイリスト生成",
+    "schedule": "スケジュールされたイベント",
+    "ads": "広告主、キャンペーン、放送レポート",
+    "carts": "ジングルバンクとその再生",
+    "rds": "RDS の表示と RadioText の送信",
+    "upload": "ブラウザーから音楽をアップロード",
+    "users": "局でロールを付与・解除し、ログを見る",
+    "dj": "局のストリームで生放送する"
+  },
+  "rolesadmin": {
+    "title": "ロール",
+    "intro": "ロールは、局で誰かに与える権限のまとまりです。組み込みのロールは変更できません。",
+    "builtin": "組み込み",
+    "users": "ユーザー数: {{count}}",
+    "new": "新しいロール",
+    "name": "名前",
+    "name_hint": "英小文字・数字・ハイフンで 2〜32 文字、先頭は英字",
+    "permissions": "権限",
+    "create": "作成",
+    "edit": "権限を変更",
+    "save": "保存",
+    "cancel": "キャンセル",
+    "delete": "削除",
+    "confirm_delete": "ロール {{name}} を削除しますか？",
+    "warn_sessions": "このロールを持つ人: {{count}}。再度サインインが必要になります。保存しますか？",
+    "exists": "その名前のロールはすでにあります",
+    "in_use": "このロールを持つ人がいます。先に解除してください",
+    "builtin_locked": "組み込みのロールは変更できません",
+    "forbidden": "ロールを管理できるのは管理者だけです"
   }
 }

@@ -14,7 +14,6 @@ use tower::ServiceExt;
 use super::*;
 use crate::accounts::users::NewUser;
 use crate::accounts::{password, recovery, totp};
-use crate::authz::Role;
 use crate::station::NewStation;
 
 const ORIGIN: &str = "http://localhost:8080";
@@ -83,8 +82,8 @@ fn world_with(name: &str, permits: usize, trusted_proxy: Option<IpAddr>, max_fil
     }
     store.add(&NewStation { slug: "uno".into(), name: "Uno".into(), lang: "es".into() }, 10).unwrap();
     store.add(&NewStation { slug: "dos".into(), name: "Dos".into(), lang: "es".into() }, 10).unwrap();
-    store.set_station_role("boss", "uno", Role::Manager).unwrap();
-    store.set_station_role("ana", "uno", Role::Viewer).unwrap();
+    store.set_station_role("boss", "uno", "manager").unwrap();
+    store.set_station_role("ana", "uno", "viewer").unwrap();
     let store = Arc::new(Mutex::new(store));
     let running = Running::default();
     let proxy = ProxyState::new(Arc::clone(&store), data, running.clone(), crate::proxy::Limits::default());
@@ -434,7 +433,7 @@ async fn each_user_sees_only_their_stations() {
     let (ana, _) = w.sign_in("ana", &Call::default()).await;
     let (root, _) = w.sign_in("root", &Call::default()).await;
     let list = w.call("GET", "/api/stations", "", &ana).await.body;
-    assert_eq!(list, serde_json::json!([{ "slug": "uno", "name": "Uno", "lang": "es", "enabled": true, "running": false, "role": "viewer" }]));
+    assert_eq!(list, serde_json::json!([{ "slug": "uno", "name": "Uno", "lang": "es", "enabled": true, "running": false, "role": "viewer", "permissions": ["view"] }]));
     let list = w.call("GET", "/api/stations", "", &root).await.body;
     assert_eq!(list.as_array().unwrap().len(), 2);
     assert_eq!(w.call("POST", "/api/stations/uno/disable", "", &root).await.status, StatusCode::NO_CONTENT);
@@ -457,7 +456,8 @@ async fn every_route_in_the_table_answers_and_nothing_else_does() {
     assert_eq!(invited.status, StatusCode::CREATED);
     for route in routes.iter().filter(|r| r.path != "/api/logout") {
         let user = if route.path.starts_with("/api/invitations/") { "zoe" } else { "ana" };
-        let path = route.path.replace("{slug}", "uno").replace("{username}", user);
+        // A built-in role: changing or removing it answers 409, not 404.
+        let path = route.path.replace("{slug}", "uno").replace("{username}", user).replace("{name}", "manager");
         let answer = w.call(route.method.as_str(), &path, "{}", &root).await;
         assert!(
             answer.status != StatusCode::NOT_FOUND && answer.status != StatusCode::METHOD_NOT_ALLOWED,
@@ -676,7 +676,10 @@ async fn the_panel_creates_stations() {
     assert_eq!(created.status, StatusCode::CREATED);
     assert_eq!(
         created.body,
-        serde_json::json!({ "slug": "tres", "name": "Tres", "lang": "ca", "enabled": true, "running": false, "role": "admin" })
+        serde_json::json!({
+            "slug": "tres", "name": "Tres", "lang": "ca", "enabled": true, "running": false, "role": "admin",
+            "permissions": crate::authz::Perms::all().names(),
+        })
     );
     assert_eq!(w.call("GET", "/api/stations", "", &root).await.body.as_array().unwrap().len(), 3);
     let again = w.call("POST", "/api/stations", json, &root).await;
@@ -815,4 +818,57 @@ async fn the_audit_log_keeps_what_happened_and_shows_it_only_to_who_may_see_it()
     let next = first["next"].as_i64().unwrap();
     let second = w.call("GET", &format!("/api/audit?limit=2&before={next}"), "", &root).await.body;
     assert!(second["lines"][0]["id"].as_i64().unwrap() < next);
+}
+
+#[tokio::test]
+async fn administrators_make_roles_and_managers_give_them() {
+    let w = world("customroles", 2, None);
+    let (root, _) = w.sign_in("root", &Call::default()).await;
+    let (boss, _) = w.sign_in("boss", &Call::default()).await;
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+
+    // Everybody signed in sees the roles; only administrators see how many have each.
+    let seen = w.call("GET", "/api/roles", "", &ana).await;
+    assert_eq!(seen.status, StatusCode::OK);
+    assert_eq!(seen.body[0], serde_json::json!({ "name": "manager", "builtin": true, "permissions": crate::authz::Perms::all().names(), "users": null }));
+    assert_eq!(seen.body[2]["permissions"], serde_json::json!(["view", "dj"]));
+    assert_eq!(w.call("GET", "/api/roles", "", &root).await.body[1]["users"], 1);
+
+    let presenter = r#"{"name":"presenter","permissions":["playback"]}"#;
+    assert_eq!(w.call("POST", "/api/roles", presenter, &boss).await.status, StatusCode::FORBIDDEN);
+    let made = w.call("POST", "/api/roles", presenter, &root).await;
+    assert_eq!(made.status, StatusCode::CREATED, "{}", made.raw);
+    assert_eq!(made.body, serde_json::json!({ "name": "presenter", "builtin": false, "permissions": ["view", "playback"], "users": 0 }));
+    assert_eq!(w.call("POST", "/api/roles", presenter, &root).await.status, StatusCode::CONFLICT);
+    let bad = [r#"{"name":"admin","permissions":["view"]}"#, r#"{"name":"x y","permissions":["view"]}"#, r#"{"name":"rooty","permissions":["root"]}"#, r#"{"name":"nada","permissions":[]}"#];
+    for body in bad {
+        assert_eq!(w.call("POST", "/api/roles", body, &root).await.status, StatusCode::BAD_REQUEST, "{body}");
+    }
+
+    // A manager gives it; the station list then says what it allows.
+    assert_eq!(w.call("PUT", "/api/stations/uno/roles/ana", r#"{"role":"presenter"}"#, &boss).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(w.call("PUT", "/api/stations/uno/roles/ana", r#"{"role":"ghost"}"#, &boss).await.status, StatusCode::BAD_REQUEST);
+    let mine = w.call("GET", "/api/stations", "", &ana).await.body;
+    assert_eq!((mine[0]["role"].clone(), mine[0]["permissions"].clone()), ("presenter".into(), serde_json::json!(["view", "playback"])));
+
+    // Changing it closes the sessions of who has it.
+    let changed = w.call("PUT", "/api/roles/presenter", r#"{"permissions":["playlists"]}"#, &root).await;
+    assert_eq!((changed.status, changed.body["permissions"].clone()), (StatusCode::OK, serde_json::json!(["view", "playlists"])));
+    assert_eq!(w.call("GET", "/api/session", "", &ana).await.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(w.call("GET", "/api/session", "", &boss).await.status, StatusCode::OK);
+    assert_eq!(w.call("PUT", "/api/roles/viewer", r#"{"permissions":["view"]}"#, &root).await.status, StatusCode::CONFLICT);
+    assert_eq!(w.call("PUT", "/api/roles/ghost", r#"{"permissions":["view"]}"#, &root).await.status, StatusCode::NOT_FOUND);
+
+    // In use: not removed. Once nobody has it, it goes.
+    let in_use = w.call("DELETE", "/api/roles/presenter", "", &root).await;
+    assert_eq!((in_use.status, in_use.body["error"].clone()), (StatusCode::CONFLICT, "The role is in use".into()));
+    assert_eq!(w.call("DELETE", "/api/stations/uno/roles/ana", "", &boss).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(w.call("DELETE", "/api/roles/presenter", "", &root).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(w.call("DELETE", "/api/roles/dj", "", &root).await.status, StatusCode::CONFLICT);
+
+    let log = w.call("GET", "/api/audit?action=role.", "", &root).await.body;
+    let has = |action: &str, outcome: &str| log["lines"].as_array().unwrap().iter().any(|l| l["action"] == action && l["outcome"] == outcome);
+    assert!(has("role.create", "ok") && has("role.update", "ok") && has("role.delete", "ok") && has("role.delete", "denied"));
+    let update = log["lines"].as_array().unwrap().iter().find(|l| l["action"] == "role.update" && l["outcome"] == "ok").unwrap().clone();
+    assert_eq!(update["detail"], serde_json::json!({ "name": "presenter", "permissions": "view,playlists", "sessions_closed": 1 }));
 }

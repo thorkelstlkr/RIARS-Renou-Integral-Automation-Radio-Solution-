@@ -13,7 +13,6 @@ use tower::ServiceExt;
 
 use super::*;
 use crate::accounts::users::NewUser;
-use crate::authz::Role;
 use crate::station::NewStation;
 
 #[derive(Default)]
@@ -100,7 +99,7 @@ async fn world(name: &str, limits: Limits) -> World {
     let viewer = user(&mut store, "ana", false);
     let outsider = user(&mut store, "bob", false);
     store.add(&NewStation { slug: "uno".into(), name: "Uno".into(), lang: "es".into() }, 10).unwrap();
-    store.set_station_role("ana", "uno", Role::Viewer).unwrap();
+    store.set_station_role("ana", "uno", "viewer").unwrap();
     let dir = data.station("uno").unwrap();
     dir.create().unwrap();
     let token = dir.new_token().unwrap();
@@ -188,6 +187,20 @@ async fn a_viewer_sees_but_does_not_touch() {
     // The API root with its trailing slash.
     assert_eq!(w.get(&w.viewer, "/api/stations/uno/v1/").await.0, StatusCode::OK);
     assert_eq!(w.fake.lock().unwrap().seen[1].1, "/api/v1/");
+}
+
+#[tokio::test]
+async fn a_custom_role_gets_exactly_its_permissions() {
+    let w = world("custom", Limits::default()).await;
+    {
+        let mut store = w.store.lock().unwrap();
+        let perms = crate::authz::Perms::from_names(&["playback"]).unwrap();
+        store.create_role("player", perms, 0).unwrap();
+        store.set_station_role("ana", "uno", "player").unwrap();
+    }
+    assert_eq!(w.post(&w.viewer, "/api/stations/uno/v1/player/play").await, StatusCode::OK);
+    assert_eq!(w.post(&w.viewer, "/api/stations/uno/v1/playlist/clear").await, StatusCode::FORBIDDEN);
+    assert_eq!(w.get(&w.viewer, "/api/stations/uno/v1/status").await.0, StatusCode::OK, "view comes with every role");
 }
 
 #[tokio::test]

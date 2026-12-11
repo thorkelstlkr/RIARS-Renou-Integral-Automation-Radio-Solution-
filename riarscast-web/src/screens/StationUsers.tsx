@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { api, ApiError, StationRole, StationUser } from "../api";
+import { api, ApiError, BUILTIN_ROLES, RoleInfo, Station, StationUser } from "../api";
 
 interface StationUsersProps {
   slug: string;
@@ -11,7 +11,8 @@ export default function StationUsers({ slug, onBack }: StationUsersProps) {
   const { t } = useTranslation();
   const [users, setUsers] = useState<StationUser[] | null>(null);
   const [username, setUsername] = useState("");
-  const [role, setRole] = useState<StationRole>("viewer");
+  const [role, setRole] = useState("viewer");
+  const [roles, setRoles] = useState<RoleInfo[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -30,15 +31,25 @@ export default function StationUsers({ slug, onBack }: StationUsersProps) {
     [t],
   );
 
+  /** A built-in role is translated; a custom one keeps the name it was given. */
+  const label = useCallback((name: string) => (BUILTIN_ROLES.includes(name) ? t("roles." + name) : name), [t]);
+
   const load = useCallback(async () => {
     try {
-      const list = await api<StationUser[]>("GET", `/api/stations/${encoded}/roles`);
+      const [list, known, stations] = await Promise.all([
+        api<StationUser[]>("GET", `/api/stations/${encoded}/roles`),
+        api<RoleInfo[]>("GET", "/api/roles"),
+        api<Station[]>("GET", "/api/stations"),
+      ]);
+      // Only the roles one can give here: nobody gives a permission they do not have.
+      const mine = stations?.find((station) => station.slug === slug)?.permissions ?? [];
       setUsers(list ?? []);
+      setRoles((known ?? []).filter((role) => role.permissions.every((p) => mine.includes(p))));
       setError(null);
     } catch (caught) {
       handleFailure(caught);
     }
-  }, [encoded, handleFailure]);
+  }, [encoded, slug, handleFailure]);
 
   useEffect(() => {
     void load();
@@ -97,7 +108,7 @@ export default function StationUsers({ slug, onBack }: StationUsersProps) {
           {users.map((user) => (
             <li className="user-row" key={user.username}>
               <span className="user-name">{user.username}</span>
-              <span className="user-role">{t("roles." + user.role)}</span>
+              <span className="user-role">{label(user.role)}</span>
               <button
                 type="button"
                 className="btn"
@@ -132,10 +143,13 @@ export default function StationUsers({ slug, onBack }: StationUsersProps) {
           <select
             id="user-role"
             value={role}
-            onChange={(event) => setRole(event.target.value as StationRole)}
+            onChange={(event) => setRole(event.target.value)}
           >
-            <option value="manager">{t("roles.manager")}</option>
-            <option value="viewer">{t("roles.viewer")}</option>
+            {roles.map((known) => (
+              <option key={known.name} value={known.name}>
+                {label(known.name)}
+              </option>
+            ))}
           </select>
         </div>
         <button type="submit" className="btn btn-primary" disabled={busy || !username}>

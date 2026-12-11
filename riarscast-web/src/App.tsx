@@ -10,6 +10,7 @@ import Account from "./screens/Account";
 import Invite from "./screens/Invite";
 import Users from "./screens/Users";
 import Audit from "./screens/Audit";
+import Roles from "./screens/Roles";
 
 type Route =
   | { kind: "stations" }
@@ -17,6 +18,7 @@ type Route =
   | { kind: "users"; slug: string }
   | { kind: "station-audit"; slug: string }
   | { kind: "audit" }
+  | { kind: "roles" }
   | { kind: "account" }
   | { kind: "admin" }
   | { kind: "invite" };
@@ -45,6 +47,7 @@ function parseRoute(): { route: Route; known: boolean } {
   if (parts[0] === "account" && parts.length === 1) return { route: { kind: "account" }, known: true };
   if (parts[0] === "users" && parts.length === 1) return { route: { kind: "admin" }, known: true };
   if (parts[0] === "audit" && parts.length === 1) return { route: { kind: "audit" }, known: true };
+  if (parts[0] === "roles" && parts.length === 1) return { route: { kind: "roles" }, known: true };
   if (parts[0] === "invite" && parts.length <= 2) return { route: { kind: "invite" }, known: true };
 
   return { route: { kind: "stations" }, known: false };
@@ -179,6 +182,7 @@ export default function App() {
   const stationsActive =
     route.kind === "stations" || route.kind === "station" || route.kind === "users" || route.kind === "station-audit";
   const auditActive = route.kind === "audit";
+  const rolesActive = route.kind === "roles";
   const accountActive = route.kind === "account";
   const adminActive = route.kind === "admin";
 
@@ -193,6 +197,11 @@ export default function App() {
           {session.is_admin && (
             <a className={`nav-link${adminActive ? " is-active" : ""}`} href="#/users">
               {t("nav.users")}
+            </a>
+          )}
+          {session.is_admin && (
+            <a className={`nav-link${rolesActive ? " is-active" : ""}`} href="#/roles">
+              {t("nav.roles")}
             </a>
           )}
           {session.is_admin && (
@@ -258,6 +267,7 @@ export default function App() {
         )}
         {route.kind === "admin" && session.is_admin && <Users session={session} />}
         {route.kind === "audit" && session.is_admin && <Audit />}
+        {route.kind === "roles" && session.is_admin && <Roles />}
         {route.kind === "account" && (
           <Account onSignedOut={handleSignedOut} onSignOut={() => void signOut()} />
         )}

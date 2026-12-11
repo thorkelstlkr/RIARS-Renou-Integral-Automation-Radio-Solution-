@@ -11,7 +11,8 @@
     "sign_out": "Keluar",
     "language": "Bahasa",
     "users": "Pengguna",
-    "audit": "Log"
+    "audit": "Log",
+    "roles": "Peran"
   },
   "login": {
     "title": "Masuk",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrator",
     "manager": "Manajer",
-    "viewer": "Pemirsa"
+    "viewer": "Pemirsa",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Sedang diputar",
@@ -171,5 +173,54 @@
     "forbidden": "Anda tidak dapat melihat log stasiun ini",
     "not_found": "Stasiun tidak ada",
     "station": "Stasiun"
+  },
+  "perm": {
+    "view": "Lihat",
+    "playback": "Pemutaran",
+    "playlists": "Daftar putar",
+    "library": "Pustaka",
+    "automation": "Otomasi",
+    "schedule": "Jadwal",
+    "ads": "Iklan",
+    "carts": "Jingle",
+    "rds": "RDS",
+    "upload": "Unggah musik",
+    "users": "Pengguna",
+    "dj": "Siaran langsung"
+  },
+  "permhint": {
+    "view": "Melihat stasiun, yang sedang diputar, dan daftar putar",
+    "playback": "Memutar, menjeda, melewati, dan mengubah volume",
+    "playlists": "Mengedit daftar putar dan tabnya",
+    "library": "Memindai dan mengedit pustaka musik",
+    "automation": "Kategori, jam format, dan pembuat daftar putar",
+    "schedule": "Acara terjadwal",
+    "ads": "Pengiklan, kampanye, dan laporan penayangan",
+    "carts": "Bank jingle dan memutarnya",
+    "rds": "Melihat RDS dan mengirim RadioText",
+    "upload": "Mengunggah musik dari peramban",
+    "users": "Memberi dan mencabut peran di stasiun, serta melihat lognya",
+    "dj": "Siaran langsung di stream stasiun"
+  },
+  "rolesadmin": {
+    "title": "Peran",
+    "intro": "Peran adalah sekumpulan izin yang Anda berikan kepada seseorang di sebuah stasiun. Peran bawaan tidak dapat diubah.",
+    "builtin": "Bawaan",
+    "users": "Pengguna: {{count}}",
+    "new": "Peran baru",
+    "name": "Nama",
+    "name_hint": "2 sampai 32 huruf kecil, angka, dan tanda hubung, diawali huruf",
+    "permissions": "Izin",
+    "create": "Buat",
+    "edit": "Ubah izin",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "delete": "Hapus",
+    "confirm_delete": "Hapus peran {{name}}?",
+    "warn_sessions": "Orang dengan peran ini: {{count}}. Mereka harus masuk lagi. Simpan?",
+    "exists": "Sudah ada peran dengan nama itu",
+    "in_use": "Seseorang memiliki peran ini: cabut dulu",
+    "builtin_locked": "Peran bawaan tidak dapat diubah",
+    "forbidden": "Hanya administrator yang mengelola peran"
   }
 }

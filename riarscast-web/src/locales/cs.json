@@ -11,7 +11,8 @@
     "sign_out": "Odhlásit se",
     "language": "Jazyk",
     "users": "Uživatelé",
-    "audit": "Záznam"
+    "audit": "Záznam",
+    "roles": "Role"
   },
   "login": {
     "title": "Přihlášení",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrátor",
     "manager": "Manažer",
-    "viewer": "Pozorovatel"
+    "viewer": "Pozorovatel",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Právě hraje",
@@ -171,5 +173,54 @@
     "forbidden": "Záznam této stanice nemůžete zobrazit",
     "not_found": "Taková stanice neexistuje",
     "station": "Stanice"
+  },
+  "perm": {
+    "view": "Zobrazení",
+    "playback": "Přehrávání",
+    "playlists": "Playlisty",
+    "library": "Knihovna",
+    "automation": "Automatizace",
+    "schedule": "Plánování",
+    "ads": "Reklama",
+    "carts": "Znělky",
+    "rds": "RDS",
+    "upload": "Nahrávání hudby",
+    "users": "Uživatelé",
+    "dj": "Živé vysílání"
+  },
+  "permhint": {
+    "view": "Vidět stanici, co hraje, a playlist",
+    "playback": "Přehrávat, pozastavit, přeskočit a měnit hlasitost",
+    "playlists": "Upravovat playlist a jeho karty",
+    "library": "Prohledávat a upravovat hudební knihovnu",
+    "automation": "Kategorie, hodiny a generátor playlistů",
+    "schedule": "Naplánované události",
+    "ads": "Inzerenti, kampaně a zprávy o vysílání",
+    "carts": "Banky znělek a jejich spouštění",
+    "rds": "Vidět RDS a poslat RadioText",
+    "upload": "Nahrávat hudbu z prohlížeče",
+    "users": "Dávat a odebírat role ve stanici a vidět její záznam",
+    "dj": "Vysílat živě do streamu stanice"
+  },
+  "rolesadmin": {
+    "title": "Role",
+    "intro": "Role je sada oprávnění, kterou někomu dáte ve stanici. Vestavěné role nelze měnit.",
+    "builtin": "Vestavěná",
+    "users": "Uživatelé: {{count}}",
+    "new": "Nová role",
+    "name": "Název",
+    "name_hint": "2 až 32 malých písmen, číslic a pomlček, začíná písmenem",
+    "permissions": "Oprávnění",
+    "create": "Vytvořit",
+    "edit": "Změnit oprávnění",
+    "save": "Uložit",
+    "cancel": "Zrušit",
+    "delete": "Smazat",
+    "confirm_delete": "Smazat roli {{name}}?",
+    "warn_sessions": "Lidé s touto rolí: {{count}}. Budou se muset znovu přihlásit. Uložit?",
+    "exists": "Role s tímto názvem už existuje",
+    "in_use": "Někdo tuto roli má: nejdřív mu ji odeberte",
+    "builtin_locked": "Vestavěné role nelze měnit",
+    "forbidden": "Role spravují jen správci"
   }
 }

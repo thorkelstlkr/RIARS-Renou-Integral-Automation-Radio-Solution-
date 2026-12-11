@@ -11,7 +11,8 @@
     "sign_out": "Abmelden",
     "language": "Sprache",
     "users": "Benutzer",
-    "audit": "Protokoll"
+    "audit": "Protokoll",
+    "roles": "Rollen"
   },
   "login": {
     "title": "Anmelden",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrator",
     "manager": "Manager",
-    "viewer": "Zuschauer"
+    "viewer": "Zuschauer",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Läuft gerade",
@@ -171,5 +173,54 @@
     "forbidden": "Sie können das Protokoll dieses Senders nicht sehen",
     "not_found": "Diesen Sender gibt es nicht",
     "station": "Sender"
+  },
+  "perm": {
+    "view": "Ansehen",
+    "playback": "Wiedergabe",
+    "playlists": "Playlists",
+    "library": "Bibliothek",
+    "automation": "Automatisierung",
+    "schedule": "Zeitplan",
+    "ads": "Werbung",
+    "carts": "Jingles",
+    "rds": "RDS",
+    "upload": "Musik hochladen",
+    "users": "Benutzer",
+    "dj": "Live senden"
+  },
+  "permhint": {
+    "view": "Den Sender, das laufende Programm und die Playlist sehen",
+    "playback": "Abspielen, pausieren, überspringen und die Lautstärke ändern",
+    "playlists": "Die Playlist und ihre Tabs bearbeiten",
+    "library": "Die Musikbibliothek scannen und bearbeiten",
+    "automation": "Kategorien, Sendeuhren und der Playlist-Generator",
+    "schedule": "Geplante Ereignisse",
+    "ads": "Werbekunden, Kampagnen und Ausstrahlungsberichte",
+    "carts": "Jingle-Bänke und das Abspielen von Jingles",
+    "rds": "RDS sehen und einen RadioText senden",
+    "upload": "Musik im Browser hochladen",
+    "users": "Rollen im Sender vergeben und entziehen und sein Protokoll sehen",
+    "dj": "Live über den Stream des Senders senden"
+  },
+  "rolesadmin": {
+    "title": "Rollen",
+    "intro": "Eine Rolle ist eine Reihe von Rechten, die Sie jemandem in einem Sender geben. Die eingebauten Rollen lassen sich nicht ändern.",
+    "builtin": "Eingebaut",
+    "users": "Benutzer: {{count}}",
+    "new": "Neue Rolle",
+    "name": "Name",
+    "name_hint": "2 bis 32 Kleinbuchstaben, Ziffern und Bindestriche, beginnend mit einem Buchstaben",
+    "permissions": "Rechte",
+    "create": "Erstellen",
+    "edit": "Rechte ändern",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "confirm_delete": "Die Rolle {{name}} löschen?",
+    "warn_sessions": "Personen mit dieser Rolle: {{count}}. Sie müssen sich neu anmelden. Speichern?",
+    "exists": "Es gibt schon eine Rolle mit diesem Namen",
+    "in_use": "Jemand hat diese Rolle: entziehen Sie sie zuerst",
+    "builtin_locked": "Eingebaute Rollen lassen sich nicht ändern",
+    "forbidden": "Nur Administratoren verwalten Rollen"
   }
 }

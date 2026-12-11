@@ -9,7 +9,6 @@ use std::io::{BufRead, IsTerminal, Write};
 use riarscast::accounts::users::{validate_username, NewUser};
 use riarscast::audit::{Action, Actor, Entry, Outcome};
 use riarscast::accounts::{password, recovery, totp};
-use riarscast::authz::Role;
 use riarscast::paths::DataDir;
 use riarscast::store::Store;
 
@@ -170,9 +169,8 @@ fn new_user(data: &DataDir, username: &str, is_admin: bool) -> Result<(), String
 }
 
 pub fn role_grant(data: &DataDir, username: &str, slug: &str, role: &str) -> Result<(), String> {
-    let role = Role::parse(role).ok_or_else(|| format!("Unknown role \"{role}\": manager or viewer"))?;
     open(data)?.set_station_role(username, slug, role)?;
-    eprintln!("{username} is now {} of {slug}; their sessions were closed", role.as_str());
+    eprintln!("{username} is now {role} of {slug}; their sessions were closed");
     Ok(())
 }
 
@@ -190,7 +188,7 @@ pub fn role_list(data: &DataDir, slug: Option<&str>) -> Result<(), String> {
         eprintln!("No roles");
     }
     for (user, station, role) in roles {
-        println!("{user}\t{station}\t{}", role.as_str());
+        println!("{user}\t{station}\t{role}");
     }
     Ok(())
 }

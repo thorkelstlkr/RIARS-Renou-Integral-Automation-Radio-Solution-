@@ -11,7 +11,8 @@
     "sign_out": "Oturumu kapat",
     "language": "Dil",
     "users": "Kullanıcılar",
-    "audit": "Kayıt"
+    "audit": "Kayıt",
+    "roles": "Roller"
   },
   "login": {
     "title": "Oturum aç",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Yönetici",
     "manager": "Sorumlu",
-    "viewer": "İzleyici"
+    "viewer": "İzleyici",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Şimdi çalıyor",
@@ -171,5 +173,54 @@
     "forbidden": "Bu istasyonun kaydını göremezsiniz",
     "not_found": "Böyle bir istasyon yok",
     "station": "İstasyon"
+  },
+  "perm": {
+    "view": "Görüntüleme",
+    "playback": "Oynatma",
+    "playlists": "Çalma listeleri",
+    "library": "Kitaplık",
+    "automation": "Otomasyon",
+    "schedule": "Zamanlama",
+    "ads": "Reklamlar",
+    "carts": "Jingle'lar",
+    "rds": "RDS",
+    "upload": "Müzik yükleme",
+    "users": "Kullanıcılar",
+    "dj": "Canlı yayın"
+  },
+  "permhint": {
+    "view": "İstasyonu, çalanı ve listeyi görmek",
+    "playback": "Oynatmak, duraklatmak, atlamak ve sesi değiştirmek",
+    "playlists": "Listeyi ve sekmelerini düzenlemek",
+    "library": "Müzik kitaplığını taramak ve düzenlemek",
+    "automation": "Kategoriler, saatler ve liste oluşturucu",
+    "schedule": "Zamanlanmış olaylar",
+    "ads": "Reklam verenler, kampanyalar ve yayın raporları",
+    "carts": "Jingle bankaları ve çalınmaları",
+    "rds": "RDS'yi görmek ve RadioText göndermek",
+    "upload": "Tarayıcıdan müzik yüklemek",
+    "users": "İstasyonda rol vermek ve almak, kaydını görmek",
+    "dj": "İstasyonun yayın akışında canlı yayın yapmak"
+  },
+  "rolesadmin": {
+    "title": "Roller",
+    "intro": "Rol, bir istasyonda birine verdiğiniz izinler kümesidir. Yerleşik roller değiştirilemez.",
+    "builtin": "Yerleşik",
+    "users": "Kullanıcılar: {{count}}",
+    "new": "Yeni rol",
+    "name": "Ad",
+    "name_hint": "Harfle başlayan 2-32 küçük harf, rakam ve kısa çizgi",
+    "permissions": "İzinler",
+    "create": "Oluştur",
+    "edit": "İzinleri değiştir",
+    "save": "Kaydet",
+    "cancel": "İptal",
+    "delete": "Sil",
+    "confirm_delete": "{{name}} rolü silinsin mi?",
+    "warn_sessions": "Bu role sahip kişiler: {{count}}. Yeniden giriş yapmaları gerekecek. Kaydedilsin mi?",
+    "exists": "Bu adla bir rol zaten var",
+    "in_use": "Birinde bu rol var: önce ondan alın",
+    "builtin_locked": "Yerleşik roller değiştirilemez",
+    "forbidden": "Rolleri yalnızca yöneticiler yönetir"
   }
 }

@@ -11,7 +11,8 @@
     "sign_out": "Logg ut",
     "language": "Språk",
     "users": "Brukere",
-    "audit": "Logg"
+    "audit": "Logg",
+    "roles": "Roller"
   },
   "login": {
     "title": "Logg inn",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrator",
     "manager": "Leder",
-    "viewer": "Leser"
+    "viewer": "Leser",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Spilles nå",
@@ -171,5 +173,54 @@
     "forbidden": "Du kan ikke se loggen til denne stasjonen",
     "not_found": "Stasjonen finnes ikke",
     "station": "Stasjon"
+  },
+  "perm": {
+    "view": "Se",
+    "playback": "Avspilling",
+    "playlists": "Spillelister",
+    "library": "Bibliotek",
+    "automation": "Automatisering",
+    "schedule": "Planlegging",
+    "ads": "Reklame",
+    "carts": "Jingler",
+    "rds": "RDS",
+    "upload": "Last opp musikk",
+    "users": "Brukere",
+    "dj": "Gå direkte"
+  },
+  "permhint": {
+    "view": "Se stasjonen, hva som spilles og spillelisten",
+    "playback": "Spill av, pause, hopp over og endre volumet",
+    "playlists": "Rediger spillelisten og fanene",
+    "library": "Skann og rediger musikkbiblioteket",
+    "automation": "Kategorier, klokker og spillelistegeneratoren",
+    "schedule": "Planlagte hendelser",
+    "ads": "Annonsører, kampanjer og sendingsrapporter",
+    "carts": "Jinglebanker og avspilling av jingler",
+    "rds": "Se RDS og send en RadioText",
+    "upload": "Last opp musikk fra nettleseren",
+    "users": "Gi og ta roller på stasjonen og se loggen",
+    "dj": "Send direkte på stasjonens strøm"
+  },
+  "rolesadmin": {
+    "title": "Roller",
+    "intro": "En rolle er et sett med tillatelser du gir noen på en stasjon. De innebygde rollene kan ikke endres.",
+    "builtin": "Innebygd",
+    "users": "Brukere: {{count}}",
+    "new": "Ny rolle",
+    "name": "Navn",
+    "name_hint": "2 til 32 små bokstaver, tall og bindestreker, som begynner med en bokstav",
+    "permissions": "Tillatelser",
+    "create": "Opprett",
+    "edit": "Endre tillatelser",
+    "save": "Lagre",
+    "cancel": "Avbryt",
+    "delete": "Slett",
+    "confirm_delete": "Slette rollen {{name}}?",
+    "warn_sessions": "Personer med denne rollen: {{count}}. De må logge inn på nytt. Lagre?",
+    "exists": "Det finnes allerede en rolle med det navnet",
+    "in_use": "Noen har denne rollen: ta den fra dem først",
+    "builtin_locked": "De innebygde rollene kan ikke endres",
+    "forbidden": "Bare administratorer styrer roller"
   }
 }
