@@ -11,7 +11,8 @@
     "sign_out": "Wyloguj",
     "language": "Język",
     "users": "Użytkownicy",
-    "audit": "Dziennik"
+    "audit": "Dziennik",
+    "roles": "Role"
   },
   "login": {
     "title": "Logowanie",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrator",
     "manager": "Menedżer",
-    "viewer": "Obserwator"
+    "viewer": "Obserwator",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Teraz gra",
@@ -171,5 +173,54 @@
     "forbidden": "Nie możesz zobaczyć dziennika tej stacji",
     "not_found": "Nie ma takiej stacji",
     "station": "Stacja"
+  },
+  "perm": {
+    "view": "Podgląd",
+    "playback": "Odtwarzanie",
+    "playlists": "Playlisty",
+    "library": "Biblioteka",
+    "automation": "Automatyzacja",
+    "schedule": "Harmonogram",
+    "ads": "Reklamy",
+    "carts": "Dżingle",
+    "rds": "RDS",
+    "upload": "Wysyłanie muzyki",
+    "users": "Użytkownicy",
+    "dj": "Nadawanie na żywo"
+  },
+  "permhint": {
+    "view": "Widzieć stację, to, co gra, i playlistę",
+    "playback": "Odtwarzać, wstrzymywać, pomijać i zmieniać głośność",
+    "playlists": "Edytować playlistę i jej karty",
+    "library": "Skanować i edytować bibliotekę muzyczną",
+    "automation": "Kategorie, zegary i generator playlist",
+    "schedule": "Zaplanowane zdarzenia",
+    "ads": "Reklamodawcy, kampanie i raporty emisji",
+    "carts": "Banki dżingli i ich odpalanie",
+    "rds": "Widzieć RDS i wysyłać RadioText",
+    "upload": "Wysyłać muzykę z przeglądarki",
+    "users": "Nadawać i odbierać role w stacji oraz widzieć jej dziennik",
+    "dj": "Nadawać na żywo w strumieniu stacji"
+  },
+  "rolesadmin": {
+    "title": "Role",
+    "intro": "Rola to zestaw uprawnień, które dajesz komuś w stacji. Wbudowanych ról nie można zmieniać.",
+    "builtin": "Wbudowana",
+    "users": "Użytkownicy: {{count}}",
+    "new": "Nowa rola",
+    "name": "Nazwa",
+    "name_hint": "Od 2 do 32 małych liter, cyfr i łączników, zaczynając od litery",
+    "permissions": "Uprawnienia",
+    "create": "Utwórz",
+    "edit": "Zmień uprawnienia",
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "delete": "Usuń",
+    "confirm_delete": "Usunąć rolę {{name}}?",
+    "warn_sessions": "Osoby z tą rolą: {{count}}. Będą musiały zalogować się ponownie. Zapisać?",
+    "exists": "Rola o tej nazwie już istnieje",
+    "in_use": "Ktoś ma tę rolę: najpierw mu ją odbierz",
+    "builtin_locked": "Wbudowanych ról nie można zmieniać",
+    "forbidden": "Tylko administratorzy zarządzają rolami"
   }
 }

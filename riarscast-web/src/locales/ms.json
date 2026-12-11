@@ -11,7 +11,8 @@
     "sign_out": "Log keluar",
     "language": "Bahasa",
     "users": "Pengguna",
-    "audit": "Log"
+    "audit": "Log",
+    "roles": "Peranan"
   },
   "login": {
     "title": "Log masuk",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Pentadbir",
     "manager": "Pengurus",
-    "viewer": "Pemerhati"
+    "viewer": "Pemerhati",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Sedang dimainkan",
@@ -171,5 +173,54 @@
     "forbidden": "Anda tidak boleh melihat log stesen ini",
     "not_found": "Stesen tidak wujud",
     "station": "Stesen"
+  },
+  "perm": {
+    "view": "Lihat",
+    "playback": "Main balik",
+    "playlists": "Senarai main",
+    "library": "Pustaka",
+    "automation": "Automasi",
+    "schedule": "Jadual",
+    "ads": "Iklan",
+    "carts": "Jingle",
+    "rds": "RDS",
+    "upload": "Muat naik muzik",
+    "users": "Pengguna",
+    "dj": "Siaran langsung"
+  },
+  "permhint": {
+    "view": "Melihat stesen, apa yang sedang dimainkan dan senarai main",
+    "playback": "Main, jeda, langkau dan tukar kelantangan",
+    "playlists": "Menyunting senarai main dan tabnya",
+    "library": "Mengimbas dan menyunting pustaka muzik",
+    "automation": "Kategori, jam format dan penjana senarai main",
+    "schedule": "Acara berjadual",
+    "ads": "Pengiklan, kempen dan laporan siaran",
+    "carts": "Bank jingle dan memainkannya",
+    "rds": "Melihat RDS dan menghantar RadioText",
+    "upload": "Memuat naik muzik dari pelayar",
+    "users": "Memberi dan menarik balik peranan di stesen, dan melihat lognya",
+    "dj": "Bersiaran langsung pada strim stesen"
+  },
+  "rolesadmin": {
+    "title": "Peranan",
+    "intro": "Peranan ialah satu set kebenaran yang anda beri kepada seseorang di stesen. Peranan terbina tidak boleh diubah.",
+    "builtin": "Terbina",
+    "users": "Pengguna: {{count}}",
+    "new": "Peranan baharu",
+    "name": "Nama",
+    "name_hint": "2 hingga 32 huruf kecil, digit dan sempang, bermula dengan huruf",
+    "permissions": "Kebenaran",
+    "create": "Cipta",
+    "edit": "Tukar kebenaran",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "delete": "Padam",
+    "confirm_delete": "Padam peranan {{name}}?",
+    "warn_sessions": "Orang dengan peranan ini: {{count}}. Mereka perlu log masuk semula. Simpan?",
+    "exists": "Peranan dengan nama itu sudah ada",
+    "in_use": "Seseorang mempunyai peranan ini: tarik balik dahulu",
+    "builtin_locked": "Peranan terbina tidak boleh diubah",
+    "forbidden": "Hanya pentadbir mengurus peranan"
   }
 }

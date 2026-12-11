@@ -7,7 +7,7 @@ La fase 2 del diseño (`docs/riarscast.md`, apartados 5, 7 y 8) trae seis funcio
 | Subfase | Contenido | Por qué en este orden | Toca RIARS |
 |---|---|---|---|
 | 2a | Auditoría consultable. Hecha: `docs/riarscast-2a.md` | Las demás subfases escriben en ella desde el primer día | No |
-| 2b | Roles personalizados y rol DJ de serie | Los DJ necesitan el permiso `Dj` y un rol que lo tenga | No |
+| 2b | Roles personalizados y rol DJ de serie. Hecha: `docs/riarscast-2b.md` | Los DJ necesitan el permiso `Dj` y un rol que lo tenga | No |
 | 2c | DJ en directo a través de RIARS, en tres PR | Necesita el rol DJ; es la parte más delicada | Sí: entrada de directo por red en `riars-stream` y `riars-core`, y emitir como DJ en la app |
 | 2d | Claves de API por usuario | Usa la auditoría y los roles | No |
 | 2e | Copias de seguridad | Debe incluir todo lo anterior (roles, DJ, claves) | No |

@@ -11,7 +11,8 @@
     "sign_out": "Log ud",
     "language": "Sprog",
     "users": "Brugere",
-    "audit": "Log"
+    "audit": "Log",
+    "roles": "Roller"
   },
   "login": {
     "title": "Log ind",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrator",
     "manager": "Ansvarlig",
-    "viewer": "Læser"
+    "viewer": "Læser",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Spiller nu",
@@ -171,5 +173,54 @@
     "forbidden": "Du kan ikke se denne stations log",
     "not_found": "Stationen findes ikke",
     "station": "Station"
+  },
+  "perm": {
+    "view": "Se",
+    "playback": "Afspilning",
+    "playlists": "Playlister",
+    "library": "Bibliotek",
+    "automation": "Automatisering",
+    "schedule": "Planlægning",
+    "ads": "Reklamer",
+    "carts": "Jingler",
+    "rds": "RDS",
+    "upload": "Upload musik",
+    "users": "Brugere",
+    "dj": "Gå live"
+  },
+  "permhint": {
+    "view": "Se stationen, hvad der spiller, og playlisten",
+    "playback": "Afspil, pause, spring over og skift lydstyrke",
+    "playlists": "Rediger playlisten og dens faner",
+    "library": "Scan og rediger musikbiblioteket",
+    "automation": "Kategorier, ure og playlistgeneratoren",
+    "schedule": "Planlagte begivenheder",
+    "ads": "Annoncører, kampagner og udsendelsesrapporter",
+    "carts": "Jinglebanker og afspilning af jingler",
+    "rds": "Se RDS og send en RadioText",
+    "upload": "Upload musik fra browseren",
+    "users": "Giv og fjern roller på stationen, og se dens log",
+    "dj": "Send live på stationens stream"
+  },
+  "rolesadmin": {
+    "title": "Roller",
+    "intro": "En rolle er et sæt rettigheder, du giver nogen på en station. De indbyggede roller kan ikke ændres.",
+    "builtin": "Indbygget",
+    "users": "Brugere: {{count}}",
+    "new": "Ny rolle",
+    "name": "Navn",
+    "name_hint": "2 til 32 små bogstaver, tal og bindestreger, der starter med et bogstav",
+    "permissions": "Rettigheder",
+    "create": "Opret",
+    "edit": "Skift rettigheder",
+    "save": "Gem",
+    "cancel": "Annuller",
+    "delete": "Slet",
+    "confirm_delete": "Slet rollen {{name}}?",
+    "warn_sessions": "Personer med denne rolle: {{count}}. De skal logge ind igen. Gem?",
+    "exists": "Der findes allerede en rolle med det navn",
+    "in_use": "Nogen har denne rolle: fjern den fra dem først",
+    "builtin_locked": "De indbyggede roller kan ikke ændres",
+    "forbidden": "Kun administratorer styrer roller"
   }
 }

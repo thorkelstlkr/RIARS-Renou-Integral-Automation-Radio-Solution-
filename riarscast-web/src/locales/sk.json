@@ -11,7 +11,8 @@
     "sign_out": "Odhlásiť sa",
     "language": "Jazyk",
     "users": "Používatelia",
-    "audit": "Záznam"
+    "audit": "Záznam",
+    "roles": "Roly"
   },
   "login": {
     "title": "Prihlásenie",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrátor",
     "manager": "Manažér",
-    "viewer": "Pozorovateľ"
+    "viewer": "Pozorovateľ",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Práve hrá",
@@ -171,5 +173,54 @@
     "forbidden": "Záznam tejto stanice nemôžete zobraziť",
     "not_found": "Taká stanica neexistuje",
     "station": "Stanica"
+  },
+  "perm": {
+    "view": "Zobrazenie",
+    "playback": "Prehrávanie",
+    "playlists": "Playlisty",
+    "library": "Knižnica",
+    "automation": "Automatizácia",
+    "schedule": "Plánovanie",
+    "ads": "Reklama",
+    "carts": "Zvučky",
+    "rds": "RDS",
+    "upload": "Nahrávanie hudby",
+    "users": "Používatelia",
+    "dj": "Živé vysielanie"
+  },
+  "permhint": {
+    "view": "Vidieť stanicu, čo hrá, a playlist",
+    "playback": "Prehrávať, pozastaviť, preskočiť a meniť hlasitosť",
+    "playlists": "Upravovať playlist a jeho karty",
+    "library": "Prehľadávať a upravovať hudobnú knižnicu",
+    "automation": "Kategórie, hodiny a generátor playlistov",
+    "schedule": "Naplánované udalosti",
+    "ads": "Inzerenti, kampane a správy o vysielaní",
+    "carts": "Banky zvučiek a ich spúšťanie",
+    "rds": "Vidieť RDS a poslať RadioText",
+    "upload": "Nahrávať hudbu z prehliadača",
+    "users": "Dávať a odoberať roly v stanici a vidieť jej záznam",
+    "dj": "Vysielať naživo do streamu stanice"
+  },
+  "rolesadmin": {
+    "title": "Roly",
+    "intro": "Rola je súbor oprávnení, ktorý niekomu dáte v stanici. Vstavané roly nemožno meniť.",
+    "builtin": "Vstavaná",
+    "users": "Používatelia: {{count}}",
+    "new": "Nová rola",
+    "name": "Názov",
+    "name_hint": "2 až 32 malých písmen, číslic a pomlčiek, začína písmenom",
+    "permissions": "Oprávnenia",
+    "create": "Vytvoriť",
+    "edit": "Zmeniť oprávnenia",
+    "save": "Uložiť",
+    "cancel": "Zrušiť",
+    "delete": "Odstrániť",
+    "confirm_delete": "Odstrániť rolu {{name}}?",
+    "warn_sessions": "Ľudia s touto rolou: {{count}}. Budú sa musieť znova prihlásiť. Uložiť?",
+    "exists": "Rola s týmto názvom už existuje",
+    "in_use": "Niekto má túto rolu: najprv mu ju odoberte",
+    "builtin_locked": "Vstavané roly nemožno meniť",
+    "forbidden": "Roly spravujú iba správcovia"
   }
 }

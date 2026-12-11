@@ -140,7 +140,7 @@ enum UserCommand {
 
 #[derive(Subcommand)]
 enum RoleCommand {
-    /// Give a user a role in a station: manager or viewer (closes their sessions)
+    /// Give a user a role in a station: manager, viewer, dj or a custom one (closes their sessions)
     Grant { username: String, station: String, role: String },
     /// Take a user's role in a station (closes their sessions)
     Revoke { username: String, station: String },

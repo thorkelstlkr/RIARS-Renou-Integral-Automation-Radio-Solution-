@@ -11,7 +11,8 @@
     "sign_out": "Se déconnecter",
     "language": "Langue",
     "users": "Utilisateurs",
-    "audit": "Journal"
+    "audit": "Journal",
+    "roles": "Rôles"
   },
   "login": {
     "title": "Connexion",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrateur",
     "manager": "Gestionnaire",
-    "viewer": "Auditeur"
+    "viewer": "Auditeur",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "À l'antenne",
@@ -171,5 +173,54 @@
     "forbidden": "Vous ne pouvez pas voir le journal de cette station",
     "not_found": "Station introuvable",
     "station": "Station"
+  },
+  "perm": {
+    "view": "Voir",
+    "playback": "Lecture",
+    "playlists": "Listes",
+    "library": "Bibliothèque",
+    "automation": "Automatisation",
+    "schedule": "Programmation",
+    "ads": "Publicité",
+    "carts": "Cartouches",
+    "rds": "RDS",
+    "upload": "Envoyer de la musique",
+    "users": "Utilisateurs",
+    "dj": "Passer en direct"
+  },
+  "permhint": {
+    "view": "Voir la station, ce qui passe à l'antenne et la liste",
+    "playback": "Lire, mettre en pause, passer et régler le volume",
+    "playlists": "Modifier la liste et ses onglets",
+    "library": "Analyser et modifier la bibliothèque musicale",
+    "automation": "Catégories, horloges et générateur de listes",
+    "schedule": "Événements programmés",
+    "ads": "Annonceurs, campagnes et rapports de diffusion",
+    "carts": "Banques de cartouches et leur déclenchement",
+    "rds": "Voir le RDS et envoyer un RadioText",
+    "upload": "Envoyer de la musique depuis le navigateur",
+    "users": "Donner et retirer des rôles dans la station, et voir son journal",
+    "dj": "Diffuser en direct sur le flux de la station"
+  },
+  "rolesadmin": {
+    "title": "Rôles",
+    "intro": "Un rôle est un ensemble de permissions que vous donnez à quelqu'un dans une station. Les rôles intégrés ne peuvent pas être modifiés.",
+    "builtin": "Intégré",
+    "users": "Utilisateurs : {{count}}",
+    "new": "Nouveau rôle",
+    "name": "Nom",
+    "name_hint": "De 2 à 32 minuscules, chiffres et tirets, commençant par une lettre",
+    "permissions": "Permissions",
+    "create": "Créer",
+    "edit": "Modifier les permissions",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "confirm_delete": "Supprimer le rôle {{name}} ?",
+    "warn_sessions": "Personnes ayant ce rôle : {{count}}. Elles devront se reconnecter. Enregistrer ?",
+    "exists": "Un rôle porte déjà ce nom",
+    "in_use": "Quelqu'un a ce rôle : retirez-le-lui d'abord",
+    "builtin_locked": "Les rôles intégrés ne peuvent pas être modifiés",
+    "forbidden": "Seuls les administrateurs gèrent les rôles"
   }
 }

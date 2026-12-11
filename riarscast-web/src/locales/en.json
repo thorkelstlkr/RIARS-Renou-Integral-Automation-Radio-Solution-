@@ -11,7 +11,8 @@
     "sign_out": "Sign out",
     "language": "Language",
     "users": "Users",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "roles": "Roles"
   },
   "login": {
     "title": "Sign in",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrator",
     "manager": "Manager",
-    "viewer": "Viewer"
+    "viewer": "Viewer",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Now playing",
@@ -171,5 +173,54 @@
     "forbidden": "You cannot see this station's log",
     "not_found": "No such station",
     "station": "Station"
+  },
+  "perm": {
+    "view": "View",
+    "playback": "Playback",
+    "playlists": "Playlists",
+    "library": "Library",
+    "automation": "Automation",
+    "schedule": "Schedule",
+    "ads": "Ads",
+    "carts": "Carts",
+    "rds": "RDS",
+    "upload": "Upload music",
+    "users": "Users",
+    "dj": "Go live"
+  },
+  "permhint": {
+    "view": "See the station, what is on air and the playlist",
+    "playback": "Play, pause, skip and change the volume",
+    "playlists": "Edit the playlist and its tabs",
+    "library": "Scan and edit the music library",
+    "automation": "Categories, format clocks and the playlist generator",
+    "schedule": "Scheduled events",
+    "ads": "Advertisers, campaigns and delivery reports",
+    "carts": "Cart banks and firing carts",
+    "rds": "See the RDS and send a RadioText",
+    "upload": "Upload music from the browser",
+    "users": "Give and take roles in the station, and see its log",
+    "dj": "Broadcast live on the station's stream"
+  },
+  "rolesadmin": {
+    "title": "Roles",
+    "intro": "A role is a set of permissions you give someone in a station. The built-in roles cannot be changed.",
+    "builtin": "Built-in",
+    "users": "Users: {{count}}",
+    "new": "New role",
+    "name": "Name",
+    "name_hint": "2 to 32 lowercase letters, digits and hyphens, starting with a letter",
+    "permissions": "Permissions",
+    "create": "Create",
+    "edit": "Change permissions",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirm_delete": "Delete the role {{name}}?",
+    "warn_sessions": "People with this role: {{count}}. They will have to sign in again. Save?",
+    "exists": "A role with that name already exists",
+    "in_use": "Someone has this role: take it from them first",
+    "builtin_locked": "Built-in roles cannot be changed",
+    "forbidden": "Only administrators manage roles"
   }
 }

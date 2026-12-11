@@ -11,7 +11,8 @@
     "sign_out": "Odjava",
     "language": "Jezik",
     "users": "Korisnici",
-    "audit": "Zapisnik"
+    "audit": "Zapisnik",
+    "roles": "Uloge"
   },
   "login": {
     "title": "Prijava",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrator",
     "manager": "Voditelj",
-    "viewer": "Promatrač"
+    "viewer": "Promatrač",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Upravo svira",
@@ -171,5 +173,54 @@
     "forbidden": "Ne možete vidjeti zapisnik ove postaje",
     "not_found": "Ta postaja ne postoji",
     "station": "Postaja"
+  },
+  "perm": {
+    "view": "Pregled",
+    "playback": "Reprodukcija",
+    "playlists": "Popisi",
+    "library": "Knjižnica",
+    "automation": "Automatizacija",
+    "schedule": "Raspored",
+    "ads": "Oglasi",
+    "carts": "Džinglovi",
+    "rds": "RDS",
+    "upload": "Učitavanje glazbe",
+    "users": "Korisnici",
+    "dj": "Emitiranje uživo"
+  },
+  "permhint": {
+    "view": "Vidjeti postaju, što svira i popis",
+    "playback": "Reproducirati, pauzirati, preskočiti i mijenjati glasnoću",
+    "playlists": "Uređivati popis i njegove kartice",
+    "library": "Pretraživati i uređivati glazbenu knjižnicu",
+    "automation": "Kategorije, satovi i generator popisa",
+    "schedule": "Zakazani događaji",
+    "ads": "Oglašivači, kampanje i izvješća o emitiranju",
+    "carts": "Banke džinglova i njihovo pokretanje",
+    "rds": "Vidjeti RDS i poslati RadioText",
+    "upload": "Učitavati glazbu iz preglednika",
+    "users": "Davati i oduzimati uloge na postaji te vidjeti njezin zapisnik",
+    "dj": "Emitirati uživo na stream postaje"
+  },
+  "rolesadmin": {
+    "title": "Uloge",
+    "intro": "Uloga je skup dopuštenja koja nekome dajete na postaji. Ugrađene uloge ne mogu se mijenjati.",
+    "builtin": "Ugrađena",
+    "users": "Korisnici: {{count}}",
+    "new": "Nova uloga",
+    "name": "Naziv",
+    "name_hint": "2 do 32 mala slova, znamenke i crtice, počinje slovom",
+    "permissions": "Dopuštenja",
+    "create": "Stvori",
+    "edit": "Promijeni dopuštenja",
+    "save": "Spremi",
+    "cancel": "Odustani",
+    "delete": "Izbriši",
+    "confirm_delete": "Izbrisati ulogu {{name}}?",
+    "warn_sessions": "Osobe s ovom ulogom: {{count}}. Morat će se ponovno prijaviti. Spremiti?",
+    "exists": "Uloga s tim nazivom već postoji",
+    "in_use": "Netko ima ovu ulogu: najprije mu je oduzmite",
+    "builtin_locked": "Ugrađene uloge ne mogu se mijenjati",
+    "forbidden": "Ulogama upravljaju samo administratori"
   }
 }

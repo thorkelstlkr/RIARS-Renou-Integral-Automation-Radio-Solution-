@@ -221,9 +221,9 @@ fn stations_for_lists_only_what_a_user_sees() {
     for slug in ["uno", "dos"] {
         s.add(&NewStation { slug: slug.into(), name: slug.into(), lang: "es".into() }, 10).unwrap();
     }
-    s.set_station_role("ana", "uno", Role::Viewer).unwrap();
-    let seen = |s: &Store, id| s.stations_for(id).unwrap().into_iter().map(|(st, a)| (st.slug, a)).collect::<Vec<_>>();
-    assert_eq!(seen(&s, ana), [("uno".to_string(), Access::Role(Role::Viewer))]);
+    s.set_station_role("ana", "uno", "viewer").unwrap();
+    let seen = |s: &Store, id| s.stations_for(id).unwrap().into_iter().map(|(st, _, a)| (st.slug, a)).collect::<Vec<_>>();
+    assert_eq!(seen(&s, ana), [("uno".to_string(), Access::Role(Role::Viewer.perms()))]);
     assert_eq!(seen(&s, root), [("dos".to_string(), Access::Admin), ("uno".to_string(), Access::Admin)]);
     assert!(seen(&s, 999).is_empty());
 }
@@ -236,26 +236,26 @@ fn role_changes_by_a_user_check_everything_in_the_transaction() {
     let ana = user(&mut s, "ana", false);
     user(&mut s, "bob", false);
     s.add(&NewStation { slug: "uno".into(), name: "Uno".into(), lang: "es".into() }, 10).unwrap();
-    s.set_station_role("boss", "uno", Role::Manager).unwrap();
-    s.set_station_role("ana", "uno", Role::Viewer).unwrap();
+    s.set_station_role("boss", "uno", "manager").unwrap();
+    s.set_station_role("ana", "uno", "viewer").unwrap();
 
     // Giving a role closes nothing; lowering one does.
     let (ana_cookie, _) = s.create_session(ana, false, "c:x", false, T0).unwrap();
-    assert_eq!(s.set_station_role_by(boss, "bob", "uno", Role::Manager).unwrap(), RoleChange::Done);
+    assert_eq!(s.set_station_role_by(boss, "bob", "uno", "manager").unwrap(), RoleChange::Done);
     let (bob_cookie, _) = s.create_session(s.get_user("bob").unwrap().unwrap().id, false, "c:x", false, T0).unwrap();
-    assert_eq!(s.set_station_role_by(boss, "ana", "uno", Role::Manager).unwrap(), RoleChange::Done);
+    assert_eq!(s.set_station_role_by(boss, "ana", "uno", "manager").unwrap(), RoleChange::Done);
     assert!(s.session(&ana_cookie, T0).unwrap().is_some());
-    assert_eq!(s.set_station_role_by(boss, "bob", "uno", Role::Viewer).unwrap(), RoleChange::Done);
+    assert_eq!(s.set_station_role_by(boss, "bob", "uno", "viewer").unwrap(), RoleChange::Done);
     assert!(s.session(&bob_cookie, T0).unwrap().is_none());
 
     // Not one's own role; not an administrator; not an unknown user; not without Users.
-    assert_eq!(s.set_station_role_by(boss, "boss", "uno", Role::Viewer).unwrap(), RoleChange::Forbidden);
+    assert_eq!(s.set_station_role_by(boss, "boss", "uno", "viewer").unwrap(), RoleChange::Forbidden);
     assert_eq!(s.remove_station_role_by(boss, "boss", "uno").unwrap(), RoleChange::Forbidden);
-    assert_eq!(s.set_station_role_by(boss, "root", "uno", Role::Viewer).unwrap(), RoleChange::NotFound);
-    assert_eq!(s.set_station_role_by(boss, "ghost", "uno", Role::Viewer).unwrap(), RoleChange::NotFound);
-    assert_eq!(s.set_station_role_by(boss, "ana", "nope", Role::Viewer).unwrap(), RoleChange::NotFound);
+    assert_eq!(s.set_station_role_by(boss, "root", "uno", "viewer").unwrap(), RoleChange::NotFound);
+    assert_eq!(s.set_station_role_by(boss, "ghost", "uno", "viewer").unwrap(), RoleChange::NotFound);
+    assert_eq!(s.set_station_role_by(boss, "ana", "nope", "viewer").unwrap(), RoleChange::NotFound);
     let viewer = s.get_user("bob").unwrap().unwrap().id;
-    assert_eq!(s.set_station_role_by(viewer, "ana", "uno", Role::Viewer).unwrap(), RoleChange::Forbidden);
+    assert_eq!(s.set_station_role_by(viewer, "ana", "uno", "viewer").unwrap(), RoleChange::Forbidden);
 
     // Removing closes the sessions; removing again finds nothing.
     let (ana_cookie, _) = s.create_session(ana, false, "c:x", false, T0).unwrap();
@@ -265,5 +265,5 @@ fn role_changes_by_a_user_check_everything_in_the_transaction() {
 
     // A manager who has just lost the role cannot use it any more.
     s.remove_station_role("boss", "uno").unwrap();
-    assert_eq!(s.set_station_role_by(boss, "ana", "uno", Role::Viewer).unwrap(), RoleChange::NotFound);
+    assert_eq!(s.set_station_role_by(boss, "ana", "uno", "viewer").unwrap(), RoleChange::NotFound);
 }

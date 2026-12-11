@@ -11,7 +11,8 @@
     "sign_out": "Kijelentkezés",
     "language": "Nyelv",
     "users": "Felhasználók",
-    "audit": "Napló"
+    "audit": "Napló",
+    "roles": "Szerepkörök"
   },
   "login": {
     "title": "Bejelentkezés",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Rendszergazda",
     "manager": "Kezelő",
-    "viewer": "Megtekintő"
+    "viewer": "Megtekintő",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Most szól",
@@ -171,5 +173,54 @@
     "forbidden": "Nem láthatja ennek az állomásnak a naplóját",
     "not_found": "Nincs ilyen állomás",
     "station": "Állomás"
+  },
+  "perm": {
+    "view": "Megtekintés",
+    "playback": "Lejátszás",
+    "playlists": "Lejátszási listák",
+    "library": "Könyvtár",
+    "automation": "Automatizálás",
+    "schedule": "Ütemezés",
+    "ads": "Reklámok",
+    "carts": "Jinglék",
+    "rds": "RDS",
+    "upload": "Zenefeltöltés",
+    "users": "Felhasználók",
+    "dj": "Élő adás"
+  },
+  "permhint": {
+    "view": "Az állomás, a műsor és a lejátszási lista megtekintése",
+    "playback": "Lejátszás, szünet, léptetés és hangerő",
+    "playlists": "A lejátszási lista és lapjai szerkesztése",
+    "library": "A zenekönyvtár beolvasása és szerkesztése",
+    "automation": "Kategóriák, órák és a listagenerátor",
+    "schedule": "Ütemezett események",
+    "ads": "Hirdetők, kampányok és sugárzási jelentések",
+    "carts": "Jinglebankok és indításuk",
+    "rds": "Az RDS megtekintése és RadioText küldése",
+    "upload": "Zene feltöltése a böngészőből",
+    "users": "Szerepkörök kiosztása és visszavonása az állomáson, a napló megtekintése",
+    "dj": "Élő adás az állomás streamjén"
+  },
+  "rolesadmin": {
+    "title": "Szerepkörök",
+    "intro": "A szerepkör jogosultságok csoportja, amelyet valakinek egy állomáson adsz. A beépített szerepkörök nem módosíthatók.",
+    "builtin": "Beépített",
+    "users": "Felhasználók: {{count}}",
+    "new": "Új szerepkör",
+    "name": "Név",
+    "name_hint": "2–32 kisbetű, számjegy és kötőjel, betűvel kezdődik",
+    "permissions": "Jogosultságok",
+    "create": "Létrehozás",
+    "edit": "Jogosultságok módosítása",
+    "save": "Mentés",
+    "cancel": "Mégse",
+    "delete": "Törlés",
+    "confirm_delete": "Törlöd a(z) {{name}} szerepkört?",
+    "warn_sessions": "Ilyen szerepkörű személyek: {{count}}. Újra be kell jelentkezniük. Mented?",
+    "exists": "Már van ilyen nevű szerepkör",
+    "in_use": "Valakinek megvan ez a szerepköre: előbb vond vissza",
+    "builtin_locked": "A beépített szerepkörök nem módosíthatók",
+    "forbidden": "Csak a rendszergazdák kezelik a szerepköröket"
   }
 }

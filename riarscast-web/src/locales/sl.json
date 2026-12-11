@@ -11,7 +11,8 @@
     "sign_out": "Odjava",
     "language": "Jezik",
     "users": "Uporabniki",
-    "audit": "Dnevnik"
+    "audit": "Dnevnik",
+    "roles": "Vloge"
   },
   "login": {
     "title": "Prijava",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Skrbnik",
     "manager": "Upravitelj",
-    "viewer": "Opazovalec"
+    "viewer": "Opazovalec",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Zdaj predvajamo",
@@ -171,5 +173,54 @@
     "forbidden": "Dnevnika te postaje ne morete videti",
     "not_found": "Te postaje ni",
     "station": "Postaja"
+  },
+  "perm": {
+    "view": "Ogled",
+    "playback": "Predvajanje",
+    "playlists": "Seznami",
+    "library": "Knjižnica",
+    "automation": "Avtomatizacija",
+    "schedule": "Razpored",
+    "ads": "Oglasi",
+    "carts": "Džingli",
+    "rds": "RDS",
+    "upload": "Nalaganje glasbe",
+    "users": "Uporabniki",
+    "dj": "Oddajanje v živo"
+  },
+  "permhint": {
+    "view": "Videti postajo, kaj se predvaja, in seznam",
+    "playback": "Predvajati, ustaviti, preskočiti in spreminjati glasnost",
+    "playlists": "Urejati seznam in njegove zavihke",
+    "library": "Pregledovati in urejati glasbeno knjižnico",
+    "automation": "Kategorije, ure in generator seznamov",
+    "schedule": "Načrtovani dogodki",
+    "ads": "Oglaševalci, kampanje in poročila o predvajanju",
+    "carts": "Banke džinglov in njihovo predvajanje",
+    "rds": "Videti RDS in poslati RadioText",
+    "upload": "Nalagati glasbo iz brskalnika",
+    "users": "Dodeljevati in odvzemati vloge na postaji ter videti njen dnevnik",
+    "dj": "Oddajati v živo na tok postaje"
+  },
+  "rolesadmin": {
+    "title": "Vloge",
+    "intro": "Vloga je nabor dovoljenj, ki jih nekomu daste na postaji. Vgrajenih vlog ni mogoče spreminjati.",
+    "builtin": "Vgrajena",
+    "users": "Uporabniki: {{count}}",
+    "new": "Nova vloga",
+    "name": "Ime",
+    "name_hint": "2 do 32 malih črk, števk in vezajev, na začetku črka",
+    "permissions": "Dovoljenja",
+    "create": "Ustvari",
+    "edit": "Spremeni dovoljenja",
+    "save": "Shrani",
+    "cancel": "Prekliči",
+    "delete": "Izbriši",
+    "confirm_delete": "Izbrišem vlogo {{name}}?",
+    "warn_sessions": "Ljudje s to vlogo: {{count}}. Znova se bodo morali prijaviti. Shranim?",
+    "exists": "Vloga s tem imenom že obstaja",
+    "in_use": "Nekdo ima to vlogo: najprej mu jo odvzemite",
+    "builtin_locked": "Vgrajenih vlog ni mogoče spreminjati",
+    "forbidden": "Vloge upravljajo samo skrbniki"
   }
 }

@@ -11,7 +11,8 @@
     "sign_out": "Salir",
     "language": "Idioma",
     "users": "Usuarios",
-    "audit": "Registro"
+    "audit": "Registro",
+    "roles": "Roles"
   },
   "login": {
     "title": "Entrar",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrador",
     "manager": "Gestor",
-    "viewer": "Oyente"
+    "viewer": "Oyente",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Sonando ahora",
@@ -171,5 +173,54 @@
     "forbidden": "No puedes ver el registro de esta emisora",
     "not_found": "No existe esa emisora",
     "station": "Emisora"
+  },
+  "perm": {
+    "view": "Ver",
+    "playback": "Reproducción",
+    "playlists": "Listas",
+    "library": "Biblioteca",
+    "automation": "Automatización",
+    "schedule": "Programación",
+    "ads": "Publicidad",
+    "carts": "Cartuchos",
+    "rds": "RDS",
+    "upload": "Subir música",
+    "users": "Usuarios",
+    "dj": "Emitir en directo"
+  },
+  "permhint": {
+    "view": "Ver la emisora, lo que suena y la lista",
+    "playback": "Reproducir, pausar, saltar y cambiar el volumen",
+    "playlists": "Editar la lista y sus pestañas",
+    "library": "Escanear y editar la biblioteca de música",
+    "automation": "Categorías, relojes y el generador de listas",
+    "schedule": "Eventos programados",
+    "ads": "Anunciantes, campañas e informes de emisión",
+    "carts": "Bancos de cartuchos y dispararlos",
+    "rds": "Ver el RDS y enviar un RadioText",
+    "upload": "Subir música desde el navegador",
+    "users": "Dar y quitar roles en la emisora, y ver su registro",
+    "dj": "Emitir en directo por el stream de la emisora"
+  },
+  "rolesadmin": {
+    "title": "Roles",
+    "intro": "Un rol es un conjunto de permisos que das a alguien en una emisora. Los roles de serie no se pueden cambiar.",
+    "builtin": "De serie",
+    "users": "Usuarios: {{count}}",
+    "new": "Rol nuevo",
+    "name": "Nombre",
+    "name_hint": "De 2 a 32 minúsculas, cifras y guiones, empezando por una letra",
+    "permissions": "Permisos",
+    "create": "Crear",
+    "edit": "Cambiar permisos",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Borrar",
+    "confirm_delete": "¿Borrar el rol {{name}}?",
+    "warn_sessions": "Personas con este rol: {{count}}. Tendrán que volver a entrar. ¿Guardar?",
+    "exists": "Ya hay un rol con ese nombre",
+    "in_use": "Alguien tiene este rol: quítaselo antes",
+    "builtin_locked": "Los roles de serie no se pueden cambiar",
+    "forbidden": "Solo los administradores gestionan los roles"
   }
 }

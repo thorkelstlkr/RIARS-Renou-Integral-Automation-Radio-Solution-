@@ -11,7 +11,8 @@
     "sign_out": "Surt",
     "language": "Idioma",
     "users": "Usuaris",
-    "audit": "Registre"
+    "audit": "Registre",
+    "roles": "Rols"
   },
   "login": {
     "title": "Entra",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrador",
     "manager": "Gestor",
-    "viewer": "Oient"
+    "viewer": "Oient",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Sonant ara",
@@ -171,5 +173,54 @@
     "forbidden": "No pots veure el registre d'aquesta emissora",
     "not_found": "No existeix aquesta emissora",
     "station": "Emissora"
+  },
+  "perm": {
+    "view": "Veure",
+    "playback": "Reproducció",
+    "playlists": "Llistes",
+    "library": "Biblioteca",
+    "automation": "Automatització",
+    "schedule": "Programació",
+    "ads": "Publicitat",
+    "carts": "Cartutxos",
+    "rds": "RDS",
+    "upload": "Pujar música",
+    "users": "Usuaris",
+    "dj": "Emetre en directe"
+  },
+  "permhint": {
+    "view": "Veure l'emissora, el que sona i la llista",
+    "playback": "Reproduir, pausar, saltar i canviar el volum",
+    "playlists": "Editar la llista i les seves pestanyes",
+    "library": "Escanejar i editar la biblioteca de música",
+    "automation": "Categories, rellotges i el generador de llistes",
+    "schedule": "Esdeveniments programats",
+    "ads": "Anunciants, campanyes i informes d'emissió",
+    "carts": "Bancs de cartutxos i disparar-los",
+    "rds": "Veure l'RDS i enviar un RadioText",
+    "upload": "Pujar música des del navegador",
+    "users": "Donar i treure rols a l'emissora, i veure'n el registre",
+    "dj": "Emetre en directe pel stream de l'emissora"
+  },
+  "rolesadmin": {
+    "title": "Rols",
+    "intro": "Un rol és un conjunt de permisos que dones a algú en una emissora. Els rols de sèrie no es poden canviar.",
+    "builtin": "De sèrie",
+    "users": "Usuaris: {{count}}",
+    "new": "Rol nou",
+    "name": "Nom",
+    "name_hint": "De 2 a 32 minúscules, xifres i guions, començant per una lletra",
+    "permissions": "Permisos",
+    "create": "Crear",
+    "edit": "Canviar permisos",
+    "save": "Desar",
+    "cancel": "Cancel·lar",
+    "delete": "Esborrar",
+    "confirm_delete": "Vols esborrar el rol {{name}}?",
+    "warn_sessions": "Persones amb aquest rol: {{count}}. Hauran de tornar a entrar. Vols desar?",
+    "exists": "Ja hi ha un rol amb aquest nom",
+    "in_use": "Algú té aquest rol: treu-l'hi abans",
+    "builtin_locked": "Els rols de sèrie no es poden canviar",
+    "forbidden": "Només els administradors gestionen els rols"
   }
 }

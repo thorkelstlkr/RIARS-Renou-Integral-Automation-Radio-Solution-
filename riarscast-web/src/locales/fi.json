@@ -11,7 +11,8 @@
     "sign_out": "Kirjaudu ulos",
     "language": "Kieli",
     "users": "Käyttäjät",
-    "audit": "Loki"
+    "audit": "Loki",
+    "roles": "Roolit"
   },
   "login": {
     "title": "Kirjaudu sisään",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Ylläpitäjä",
     "manager": "Vastaava",
-    "viewer": "Katselija"
+    "viewer": "Katselija",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Nyt soi",
@@ -171,5 +173,54 @@
     "forbidden": "Et voi nähdä tämän aseman lokia",
     "not_found": "Asemaa ei ole",
     "station": "Asema"
+  },
+  "perm": {
+    "view": "Katselu",
+    "playback": "Toisto",
+    "playlists": "Soittolistat",
+    "library": "Kirjasto",
+    "automation": "Automaatio",
+    "schedule": "Ajastus",
+    "ads": "Mainokset",
+    "carts": "Jinglet",
+    "rds": "RDS",
+    "upload": "Musiikin lataus",
+    "users": "Käyttäjät",
+    "dj": "Suora lähetys"
+  },
+  "permhint": {
+    "view": "Nähdä asema, mitä soi ja soittolista",
+    "playback": "Toistaa, keskeyttää, ohittaa ja muuttaa äänenvoimakkuutta",
+    "playlists": "Muokata soittolistaa ja sen välilehtiä",
+    "library": "Skannata ja muokata musiikkikirjastoa",
+    "automation": "Kategoriat, kellot ja soittolistageneraattori",
+    "schedule": "Ajastetut tapahtumat",
+    "ads": "Mainostajat, kampanjat ja lähetysraportit",
+    "carts": "Jinglepankit ja jinglejen soitto",
+    "rds": "Nähdä RDS ja lähettää RadioText",
+    "upload": "Ladata musiikkia selaimesta",
+    "users": "Antaa ja poistaa rooleja asemalla ja nähdä sen loki",
+    "dj": "Lähettää suorana aseman streamiin"
+  },
+  "rolesadmin": {
+    "title": "Roolit",
+    "intro": "Rooli on joukko oikeuksia, jotka annat jollekulle asemalla. Valmiita rooleja ei voi muuttaa.",
+    "builtin": "Valmis",
+    "users": "Käyttäjiä: {{count}}",
+    "new": "Uusi rooli",
+    "name": "Nimi",
+    "name_hint": "2–32 pientä kirjainta, numeroa ja yhdysmerkkiä, alkaa kirjaimella",
+    "permissions": "Oikeudet",
+    "create": "Luo",
+    "edit": "Muuta oikeuksia",
+    "save": "Tallenna",
+    "cancel": "Peruuta",
+    "delete": "Poista",
+    "confirm_delete": "Poistetaanko rooli {{name}}?",
+    "warn_sessions": "Henkilöitä tällä roolilla: {{count}}. Heidän on kirjauduttava uudelleen. Tallennetaanko?",
+    "exists": "Samanniminen rooli on jo olemassa",
+    "in_use": "Jollakulla on tämä rooli: poista se ensin",
+    "builtin_locked": "Valmiita rooleja ei voi muuttaa",
+    "forbidden": "Vain ylläpitäjät hallitsevat rooleja"
   }
 }

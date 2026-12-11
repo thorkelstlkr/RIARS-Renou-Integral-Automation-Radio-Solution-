@@ -11,7 +11,8 @@
     "sign_out": "Sair",
     "language": "Idioma",
     "users": "Usuários",
-    "audit": "Registro"
+    "audit": "Registro",
+    "roles": "Funções"
   },
   "login": {
     "title": "Entrar",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrador",
     "manager": "Gerente",
-    "viewer": "Observador"
+    "viewer": "Observador",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Tocando agora",
@@ -171,5 +173,54 @@
     "forbidden": "Você não pode ver o registro desta emissora",
     "not_found": "Essa emissora não existe",
     "station": "Emissora"
+  },
+  "perm": {
+    "view": "Ver",
+    "playback": "Reprodução",
+    "playlists": "Listas",
+    "library": "Biblioteca",
+    "automation": "Automação",
+    "schedule": "Programação",
+    "ads": "Publicidade",
+    "carts": "Vinhetas",
+    "rds": "RDS",
+    "upload": "Enviar música",
+    "users": "Usuários",
+    "dj": "Transmitir ao vivo"
+  },
+  "permhint": {
+    "view": "Ver a emissora, o que está no ar e a lista",
+    "playback": "Tocar, pausar, pular e mudar o volume",
+    "playlists": "Editar a lista e suas abas",
+    "library": "Escanear e editar a biblioteca de músicas",
+    "automation": "Categorias, relógios e o gerador de listas",
+    "schedule": "Eventos programados",
+    "ads": "Anunciantes, campanhas e relatórios de veiculação",
+    "carts": "Bancos de vinhetas e dispará-las",
+    "rds": "Ver o RDS e enviar um RadioText",
+    "upload": "Enviar música pelo navegador",
+    "users": "Dar e tirar funções na emissora e ver seu registro",
+    "dj": "Transmitir ao vivo no stream da emissora"
+  },
+  "rolesadmin": {
+    "title": "Funções",
+    "intro": "Uma função é um conjunto de permissões que você dá a alguém em uma emissora. As funções padrão não podem ser alteradas.",
+    "builtin": "Padrão",
+    "users": "Usuários: {{count}}",
+    "new": "Nova função",
+    "name": "Nome",
+    "name_hint": "De 2 a 32 minúsculas, números e hifens, começando com uma letra",
+    "permissions": "Permissões",
+    "create": "Criar",
+    "edit": "Alterar permissões",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "delete": "Excluir",
+    "confirm_delete": "Excluir a função {{name}}?",
+    "warn_sessions": "Pessoas com esta função: {{count}}. Elas terão que entrar de novo. Salvar?",
+    "exists": "Já existe uma função com esse nome",
+    "in_use": "Alguém tem esta função: retire dela antes",
+    "builtin_locked": "As funções padrão não podem ser alteradas",
+    "forbidden": "Só administradores gerenciam funções"
   }
 }

@@ -11,7 +11,8 @@
     "sign_out": "Đăng xuất",
     "language": "Ngôn ngữ",
     "users": "Người dùng",
-    "audit": "Nhật ký"
+    "audit": "Nhật ký",
+    "roles": "Vai trò"
   },
   "login": {
     "title": "Đăng nhập",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Quản trị viên",
     "manager": "Quản lý",
-    "viewer": "Người xem"
+    "viewer": "Người xem",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "Đang phát",
@@ -171,5 +173,54 @@
     "forbidden": "Bạn không thể xem nhật ký của đài này",
     "not_found": "Không có đài này",
     "station": "Đài"
+  },
+  "perm": {
+    "view": "Xem",
+    "playback": "Phát",
+    "playlists": "Danh sách phát",
+    "library": "Thư viện",
+    "automation": "Tự động hóa",
+    "schedule": "Lịch",
+    "ads": "Quảng cáo",
+    "carts": "Jingle",
+    "rds": "RDS",
+    "upload": "Tải nhạc lên",
+    "users": "Người dùng",
+    "dj": "Phát trực tiếp"
+  },
+  "permhint": {
+    "view": "Xem đài, nội dung đang phát và danh sách phát",
+    "playback": "Phát, tạm dừng, bỏ qua và đổi âm lượng",
+    "playlists": "Sửa danh sách phát và các thẻ",
+    "library": "Quét và sửa thư viện nhạc",
+    "automation": "Danh mục, đồng hồ và bộ tạo danh sách",
+    "schedule": "Sự kiện đã lên lịch",
+    "ads": "Nhà quảng cáo, chiến dịch và báo cáo phát sóng",
+    "carts": "Ngân hàng jingle và phát chúng",
+    "rds": "Xem RDS và gửi RadioText",
+    "upload": "Tải nhạc lên từ trình duyệt",
+    "users": "Cấp và thu hồi vai trò trong đài, và xem nhật ký của đài",
+    "dj": "Phát trực tiếp trên luồng của đài"
+  },
+  "rolesadmin": {
+    "title": "Vai trò",
+    "intro": "Vai trò là một tập quyền bạn cấp cho ai đó trong một đài. Không thể đổi các vai trò có sẵn.",
+    "builtin": "Có sẵn",
+    "users": "Người dùng: {{count}}",
+    "new": "Vai trò mới",
+    "name": "Tên",
+    "name_hint": "Từ 2 đến 32 chữ thường, chữ số và gạch nối, bắt đầu bằng chữ cái",
+    "permissions": "Quyền",
+    "create": "Tạo",
+    "edit": "Đổi quyền",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "delete": "Xóa",
+    "confirm_delete": "Xóa vai trò {{name}}?",
+    "warn_sessions": "Số người có vai trò này: {{count}}. Họ sẽ phải đăng nhập lại. Lưu?",
+    "exists": "Đã có vai trò mang tên này",
+    "in_use": "Có người đang giữ vai trò này: hãy thu hồi trước",
+    "builtin_locked": "Không thể đổi các vai trò có sẵn",
+    "forbidden": "Chỉ quản trị viên quản lý vai trò"
   }
 }

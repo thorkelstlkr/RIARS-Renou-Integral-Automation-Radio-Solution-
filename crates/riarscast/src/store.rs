@@ -9,7 +9,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 7;
+pub const SCHEMA_VERSION: i64 = 8;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -115,6 +115,48 @@ CREATE INDEX audit_at ON audit(at);
 CREATE INDEX audit_station ON audit(station, id);
 CREATE INDEX audit_actor ON audit(actor, id);";
 
+/// Custom roles (docs/riarscast-2b.md). The built-in ones have a row, so `station_roles`
+/// can point at every role, but their permissions are in the code (`authz::Role`).
+/// `station_roles` is rebuilt because SQLite cannot change its CHECK into a foreign key.
+const SCHEMA_8: &str = "\
+CREATE TABLE roles (
+  name TEXT NOT NULL PRIMARY KEY CHECK (
+    length(name) BETWEEN 2 AND 32 AND name GLOB '[a-z]*'
+    AND name NOT GLOB '*[^a-z0-9-]*' AND name <> 'admin'),
+  builtin INTEGER NOT NULL DEFAULT 0 CHECK (builtin IN (0, 1)),
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE role_permissions (
+  role TEXT NOT NULL REFERENCES roles(name) ON DELETE CASCADE,
+  permission TEXT NOT NULL CHECK (permission IN ('view', 'playback', 'playlists', 'library',
+    'automation', 'schedule', 'ads', 'carts', 'rds', 'upload', 'users', 'dj')),
+  PRIMARY KEY (role, permission)
+);
+INSERT INTO roles (name, builtin, created_at) VALUES ('manager', 1, 0), ('viewer', 1, 0), ('dj', 1, 0);
+CREATE TRIGGER roles_builtin_insert BEFORE INSERT ON roles WHEN NEW.builtin <> 0
+  BEGIN SELECT RAISE(ABORT, 'built-in role'); END;
+CREATE TRIGGER roles_builtin_update BEFORE UPDATE ON roles WHEN OLD.builtin = 1 OR NEW.builtin <> 0
+  BEGIN SELECT RAISE(ABORT, 'built-in role'); END;
+CREATE TRIGGER roles_builtin_delete BEFORE DELETE ON roles WHEN OLD.builtin = 1
+  BEGIN SELECT RAISE(ABORT, 'built-in role'); END;
+CREATE TRIGGER role_permissions_builtin BEFORE INSERT ON role_permissions
+  WHEN (SELECT builtin FROM roles WHERE name = NEW.role) = 1
+  BEGIN SELECT RAISE(ABORT, 'built-in role'); END;
+CREATE TRIGGER role_permissions_builtin_update BEFORE UPDATE ON role_permissions
+  WHEN (SELECT builtin FROM roles WHERE name = NEW.role) = 1
+  BEGIN SELECT RAISE(ABORT, 'built-in role'); END;
+CREATE TABLE station_roles_new (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  station_id INTEGER NOT NULL REFERENCES stations(id) ON DELETE CASCADE,
+  role TEXT NOT NULL REFERENCES roles(name) ON DELETE RESTRICT,
+  PRIMARY KEY (user_id, station_id)
+);
+INSERT INTO station_roles_new (user_id, station_id, role) SELECT user_id, station_id, role FROM station_roles;
+DROP TABLE station_roles;
+ALTER TABLE station_roles_new RENAME TO station_roles;
+CREATE INDEX station_roles_station ON station_roles(station_id);
+CREATE INDEX station_roles_role ON station_roles(role);";
+
 const SCHEMA: &str = "\
 CREATE TABLE stations (
   id INTEGER PRIMARY KEY,
@@ -192,6 +234,10 @@ impl Store {
             if version == 6 {
                 tx.execute_batch(SCHEMA_7).map_err(|e| format!("Cannot add the audit log to {path}: {e}"))?;
                 version = 7;
+            }
+            if version == 7 {
+                tx.execute_batch(SCHEMA_8).map_err(|e| format!("Cannot add the custom roles to {path}: {e}"))?;
+                version = 8;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))
@@ -607,6 +653,43 @@ mod tests {
             use std::os::unix::fs::PermissionsExt;
             assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
         }
+        drop(store);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_schema_7_database_keeps_its_roles() {
+        let (dir, path) = temp_db("migrate7");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch("PRAGMA foreign_keys=ON;").unwrap();
+            for batch in [SCHEMA, SCHEMA_2, SCHEMA_3, SCHEMA_4, SCHEMA_5, SCHEMA_6, SCHEMA_7] {
+                conn.execute_batch(batch).unwrap();
+            }
+            conn.execute_batch(
+                "PRAGMA user_version = 7;
+                 INSERT INTO stations (slug, name, lang, port, enabled, created_at) VALUES ('aa', 'A', 'en', 31100, 1, 0);
+                 INSERT INTO users (username, password_hash, totp_secret, created_at) VALUES ('ana', 'h', 'S', 0), ('bea', 'h', 'S', 0);
+                 INSERT INTO station_roles (user_id, station_id, role) VALUES (1, 1, 'manager'), (2, 1, 'viewer');",
+            )
+            .unwrap();
+        }
+        let store = Store::open(&path).unwrap();
+        assert_eq!(schema_version(&store.conn, &path).unwrap(), SCHEMA_VERSION);
+        let roles: Vec<(String, String)> = store
+            .conn
+            .prepare("SELECT u.username, r.role FROM station_roles r JOIN users u ON u.id = r.user_id ORDER BY 1")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(roles, vec![("ana".into(), "manager".into()), ("bea".into(), "viewer".into())]);
+        // The new foreign key holds: no unknown role, no removing a role in use.
+        assert!(store.conn.execute("UPDATE station_roles SET role = 'nope' WHERE user_id = 1", []).is_err());
+        assert!(store.conn.execute("DELETE FROM roles WHERE name = 'viewer'", []).is_err());
+        let fk: i64 = store.conn.query_row("SELECT COUNT(*) FROM pragma_foreign_key_check", [], |r| r.get(0)).unwrap();
+        assert_eq!(fk, 0);
         drop(store);
         let _ = std::fs::remove_dir_all(dir);
     }

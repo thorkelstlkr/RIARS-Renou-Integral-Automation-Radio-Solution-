@@ -11,7 +11,8 @@
     "sign_out": "Sair",
     "language": "Idioma",
     "users": "Utilizadores",
-    "audit": "Registo"
+    "audit": "Registo",
+    "roles": "Funções"
   },
   "login": {
     "title": "Entrar",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Administrador",
     "manager": "Gestor",
-    "viewer": "Ouvinte"
+    "viewer": "Ouvinte",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "A tocar agora",
@@ -171,5 +173,54 @@
     "forbidden": "Não pode ver o registo desta estação",
     "not_found": "Essa estação não existe",
     "station": "Estação"
+  },
+  "perm": {
+    "view": "Ver",
+    "playback": "Reprodução",
+    "playlists": "Listas",
+    "library": "Biblioteca",
+    "automation": "Automatização",
+    "schedule": "Programação",
+    "ads": "Publicidade",
+    "carts": "Cartuchos",
+    "rds": "RDS",
+    "upload": "Enviar música",
+    "users": "Utilizadores",
+    "dj": "Emitir em direto"
+  },
+  "permhint": {
+    "view": "Ver a estação, o que está no ar e a lista",
+    "playback": "Reproduzir, pausar, saltar e mudar o volume",
+    "playlists": "Editar a lista e os seus separadores",
+    "library": "Analisar e editar a biblioteca de música",
+    "automation": "Categorias, relógios e o gerador de listas",
+    "schedule": "Eventos programados",
+    "ads": "Anunciantes, campanhas e relatórios de emissão",
+    "carts": "Bancos de cartuchos e dispará-los",
+    "rds": "Ver o RDS e enviar um RadioText",
+    "upload": "Enviar música a partir do navegador",
+    "users": "Dar e retirar funções na estação e ver o seu registo",
+    "dj": "Emitir em direto no stream da estação"
+  },
+  "rolesadmin": {
+    "title": "Funções",
+    "intro": "Uma função é um conjunto de permissões que dá a alguém numa estação. As funções predefinidas não podem ser alteradas.",
+    "builtin": "Predefinida",
+    "users": "Utilizadores: {{count}}",
+    "new": "Nova função",
+    "name": "Nome",
+    "name_hint": "De 2 a 32 minúsculas, algarismos e hífenes, a começar por uma letra",
+    "permissions": "Permissões",
+    "create": "Criar",
+    "edit": "Alterar permissões",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "confirm_delete": "Eliminar a função {{name}}?",
+    "warn_sessions": "Pessoas com esta função: {{count}}. Terão de voltar a entrar. Guardar?",
+    "exists": "Já existe uma função com esse nome",
+    "in_use": "Alguém tem esta função: retire-lha primeiro",
+    "builtin_locked": "As funções predefinidas não podem ser alteradas",
+    "forbidden": "Só os administradores gerem as funções"
   }
 }

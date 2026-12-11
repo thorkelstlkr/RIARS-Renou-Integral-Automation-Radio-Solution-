@@ -11,7 +11,8 @@
     "sign_out": "Esci",
     "language": "Lingua",
     "users": "Utenti",
-    "audit": "Registro"
+    "audit": "Registro",
+    "roles": "Ruoli"
   },
   "login": {
     "title": "Accedi",
@@ -42,7 +43,8 @@
   "roles": {
     "admin": "Amministratore",
     "manager": "Responsabile",
-    "viewer": "Osservatore"
+    "viewer": "Osservatore",
+    "dj": "DJ"
   },
   "station": {
     "now_playing": "In onda ora",
@@ -171,5 +173,54 @@
     "forbidden": "Non puoi vedere il registro di questa emittente",
     "not_found": "Questa emittente non esiste",
     "station": "Emittente"
+  },
+  "perm": {
+    "view": "Vedere",
+    "playback": "Riproduzione",
+    "playlists": "Playlist",
+    "library": "Libreria",
+    "automation": "Automazione",
+    "schedule": "Programmazione",
+    "ads": "Pubblicità",
+    "carts": "Jingle",
+    "rds": "RDS",
+    "upload": "Caricare musica",
+    "users": "Utenti",
+    "dj": "Andare in diretta"
+  },
+  "permhint": {
+    "view": "Vedere l'emittente, cosa va in onda e la playlist",
+    "playback": "Riprodurre, mettere in pausa, saltare e cambiare il volume",
+    "playlists": "Modificare la playlist e le sue schede",
+    "library": "Scansionare e modificare la libreria musicale",
+    "automation": "Categorie, clock e generatore di playlist",
+    "schedule": "Eventi programmati",
+    "ads": "Inserzionisti, campagne e rapporti di messa in onda",
+    "carts": "Banchi di jingle e il loro lancio",
+    "rds": "Vedere l'RDS e inviare un RadioText",
+    "upload": "Caricare musica dal browser",
+    "users": "Dare e togliere ruoli nell'emittente e vederne il registro",
+    "dj": "Trasmettere in diretta sullo stream dell'emittente"
+  },
+  "rolesadmin": {
+    "title": "Ruoli",
+    "intro": "Un ruolo è un insieme di permessi che dai a qualcuno in un'emittente. I ruoli predefiniti non si possono modificare.",
+    "builtin": "Predefinito",
+    "users": "Utenti: {{count}}",
+    "new": "Nuovo ruolo",
+    "name": "Nome",
+    "name_hint": "Da 2 a 32 minuscole, cifre e trattini, iniziando con una lettera",
+    "permissions": "Permessi",
+    "create": "Crea",
+    "edit": "Modifica permessi",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "delete": "Elimina",
+    "confirm_delete": "Eliminare il ruolo {{name}}?",
+    "warn_sessions": "Persone con questo ruolo: {{count}}. Dovranno accedere di nuovo. Salvare?",
+    "exists": "Esiste già un ruolo con questo nome",
+    "in_use": "Qualcuno ha questo ruolo: toglilo prima",
+    "builtin_locked": "I ruoli predefiniti non si possono modificare",
+    "forbidden": "Solo gli amministratori gestiscono i ruoli"
   }
 }
