@@ -93,4 +93,58 @@ En la CI (Linux, `.github/scripts/riarscast-users.sh`), con RIARSCast lanzado co
 
 ## 1f-b: Docker y Caddy
 
-Se especifica al empezar la 1f-b, en este mismo documento: la imagen base y la versión de Icecast (la prueba de la 1b usó 2.5.0), la dirección fija de Caddy en la red interna (que será `--trusted-proxy`), las rutas que Caddy reenvía (el panel a RIARSCast, `/<slug>.mp3` a Icecast, `/admin*` rechazado), los volúmenes y sus dueños, y cómo arranca RIARSCast con `setpriv` y las cuatro capacidades.
+Archivos en `docker/riarscast/`: `Dockerfile` (RIARSCast y `riars-server`), `icecast.Dockerfile`, `docker-compose.yml`, `Caddyfile`, `entrypoint.sh`, `icecast-entrypoint.sh`, `riarscast-cli.sh`, `.env.example` y `README.md` con la instalación. Un `.dockerignore` en la raíz deja fuera `target/`, `node_modules/`, `.git/` y lo generado.
+
+### Imágenes
+
+| Imagen | Base | Contenido | Usuario |
+|---|---|---|---|
+| `riarscast` | compilación en `node:22-bookworm-slim` (panel) y `rust:1-bookworm` (`cargo build --release --locked -p riarscast -p riars-server`); se ejecuta en `ubuntu:26.04` con `libasound2t64` y `ca-certificates` | `/opt/riarscast/{riarscast,riars-server,panel/}` | arranca como root solo para preparar los volúmenes; RIARSCast corre como `riarscast` (uid y gid 990) |
+| `riarscast-icecast` | `ubuntu:26.04` con `icecast2` 2.5.0, la versión de la prueba de la 1b | `icecast-entrypoint.sh` | `cast-icecast` (uid y gid 991; el paquete ya crea un `icecast`) |
+| Caddy | `caddy:2` oficial | el `Caddyfile` montado de solo lectura | el de la imagen |
+
+### Red y direcciones
+
+Una red propia, `riarscast`, con la subred `172.30.53.0/24`. Caddy tiene la dirección fija `172.30.53.10`, que RIARSCast recibe como `--trusted-proxy`. Solo Caddy publica puertos: 80 y 443 (TCP) y 443 (UDP, HTTP/3). Ni el panel (8080), ni la autenticación de Icecast (31090), ni Icecast (8000) se publican.
+
+### Cómo arranca RIARSCast (`entrypoint.sh`)
+
+El contenedor arranca como root, con `cap_drop: ALL` y solo `CHOWN`, `SETUID`, `SETGID` y `KILL`, más `no-new-privileges` e `init: true`:
+
+1. Exige `RIARSCAST_DOMAIN`.
+2. Da a `riarscast` la carpeta de datos (`/var/lib/riarscast/riarscast-data`, volumen `riarscast-data`) y la de la configuración de Icecast (`/icecast-config`, volumen compartido); solo la carpeta, no su contenido.
+3. Como `riarscast`, escribe `/icecast-config/icecast.xml` con `riarscast icecast-config --hostname $RIARSCAST_DOMAIN --bind 0.0.0.0 --port 8000 --auth-base http://riarscast:31090 --log-dir /var/log/icecast` y deja la carpeta en `0711`. Root da el archivo (`0600`) al uid 991 de Icecast: es el único que lo lee.
+4. `exec setpriv --reuid riarscast --regid riarscast --init-groups --inh-caps … --ambient-caps …` con las cuatro capacidades, y `riarscast run --listen 0.0.0.0:8080 --origin https://$RIARSCAST_DOMAIN --trusted-proxy 172.30.53.10 --auth-listen 0.0.0.0:31090 --stream-host icecast:8000 --station-users 100000 --riars-server /opt/riarscast/riars-server --panel-dir /opt/riarscast/panel`.
+
+**Órdenes de consola.** `docker compose exec riarscast riarscast <orden>` (por ejemplo `create-admin ana` o `station add …`). `riarscast` en el `PATH` es `riarscast-cli.sh`: si lo lanza root, cambia a `riarscast` sin capacidades, así ningún archivo de los datos queda de root. La carpeta de trabajo es `/var/lib/riarscast`, de modo que el `--data-dir` por defecto (`riarscast-data`) es el volumen.
+
+### Icecast (`icecast-entrypoint.sh`)
+
+Espera a que exista `/icecast-config/icecast.xml` (volumen de solo lectura) y ejecuta `icecast2 -c` en primer plano como `cast-icecast`, sin capacidades y con `no-new-privileges`. Sus registros van a `/var/log/icecast`, en la imagen.
+
+### Caddy
+
+```
+{$RIARSCAST_DOMAIN} {
+	@listeners path_regexp ^/[a-z][a-z0-9-]*\.mp3$
+	handle @listeners {
+		reverse_proxy icecast:8000 { header_up X-Forwarded-For {remote_host} }
+	}
+	handle {
+		reverse_proxy riarscast:8080 { header_up X-Forwarded-For {remote_host} }
+	}
+}
+```
+
+Solo `/<slug>.mp3` llega a Icecast; todo lo demás, `/admin*` incluido, va a RIARSCast, que no lo conoce. `X-Forwarded-For` se sobrescribe siempre con la dirección del cliente. Caddy corre con `cap_drop: ALL` y `NET_BIND_SERVICE`.
+
+### Prueba en la CI (`.github/scripts/riarscast-docker.sh`)
+
+Construye y levanta todo con `RIARSCAST_DOMAIN=localhost` (Caddy usa su propia CA para `localhost`; `curl -k`) y comprueba:
+
+- el panel responde por HTTPS con su CSP, y `/api/session` sin sesión da 401;
+- `docker compose exec riarscast riarscast station add radio-a …` crea la emisora con archivos de `riarscast`, y `/radio-a.mp3` suena por Caddy;
+- `/admin/stats` por Caddy no llega a Icecast;
+- 8000, 8080 y 31090 no responden desde fuera;
+- RIARSCast corre con el uid 990 y `CapEff` `00000000000000e1`; la emisora, con el uid 100000 y `CapEff` 0;
+- `docker compose stop` para RIARSCast con código 0.

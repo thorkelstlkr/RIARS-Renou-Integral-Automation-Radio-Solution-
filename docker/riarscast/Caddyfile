@@ -1,0 +1,16 @@
+# HTTPS for RIARSCast (docs/riarscast-1f.md, "1f-b"). Only the listeners' paths reach
+# Icecast; everything else, /admin included, goes to RIARSCast. X-Forwarded-For is always
+# replaced with the client's address: RIARSCast believes it only from this container.
+{$RIARSCAST_DOMAIN} {
+	@listeners path_regexp ^/[a-z][a-z0-9-]*\.mp3$
+	handle @listeners {
+		reverse_proxy icecast:8000 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+	handle {
+		reverse_proxy riarscast:8080 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+}

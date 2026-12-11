@@ -46,6 +46,13 @@ jobs:
       - run: bash .github/scripts/riarscast-users.sh
       - run: bash .github/scripts/riarscast-accounts.sh
 
+  riarscast-docker:
+    name: RIARSCast in Docker (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .github/scripts/riarscast-docker.sh
+
   frontend:
     name: Frontend types
     runs-on: ubuntu-latest

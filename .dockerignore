@@ -1,0 +1,12 @@
+.git
+target
+node_modules
+dist
+riarscast-web/dist
+src-tauri/target
+src-tauri/gen
+graphify-out
+website
+.claude
+*.log
+docker/riarscast/.env
