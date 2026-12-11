@@ -71,6 +71,25 @@ enum Command {
         /// CAP_SETUID, CAP_SETGID, CAP_CHOWN and CAP_KILL). See docs/riarscast-1f.md
         #[arg(long)]
         station_users: Option<u32>,
+        /// The largest file a user may upload, in MB
+        #[arg(long, default_value_t = 500, value_parser = clap::value_parser!(u64).range(1..=1_000_000))]
+        upload_max_mb: u64,
+        /// How much music each station may hold in its media folder, in GB
+        #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u64).range(1..=1_000_000))]
+        station_quota_gb: u64,
+    },
+    /// Receive one upload on standard input and keep it if it is audio (run by `run`,
+    /// as the station's user; docs/riarscast-1g.md)
+    #[command(hide = true)]
+    CheckUpload {
+        #[arg(long)]
+        media: PathBuf,
+        #[arg(long)]
+        name: String,
+        #[arg(long)]
+        size: u64,
+        #[arg(long)]
+        quota: u64,
     },
     /// Clear a user's sign-in delays, from every address and device
     Unlock { username: String },
@@ -153,7 +172,13 @@ enum StationCommand {
 
 fn main() {
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
-    if let Err(e) = run(Cli::parse()) {
+    let cli = Cli::parse();
+    // Before the data folder is opened: this runs as the station's user, who cannot.
+    if let Command::CheckUpload { media, name, size, quota } = &cli.command {
+        let job = riarscast::upload::Job { media: media.clone(), name: name.clone(), size: *size, quota: *quota };
+        std::process::exit(riarscast::upload::run_check(&job));
+    }
+    if let Err(e) = run(cli) {
         eprintln!("Error: {e}");
         std::process::exit(1);
     }
@@ -171,6 +196,7 @@ fn run(cli: Cli) -> Result<(), String> {
         Command::ResetPassword { username } => console::reset_password(&data, &username),
         Command::ResetTotp { username } => console::reset_totp(&data, &username),
         Command::Unlock { username } => console::unlock(&data, &username),
+        Command::CheckUpload { .. } => Err("check-upload runs before the data folder is opened".to_string()),
         Command::IcecastConfig {
             out,
             hostname,
@@ -208,6 +234,8 @@ fn run(cli: Cli) -> Result<(), String> {
             panel_dir,
             max_stations,
             station_users,
+            upload_max_mb,
+            station_quota_gb,
         } => {
             let station_users = match station_users {
                 Some(first) => Some(prepare_station_users(first, &data)?),
@@ -216,6 +244,8 @@ fn run(cli: Cli) -> Result<(), String> {
             let mut panel = panel_options(listen, origin, trusted_proxy)?;
             panel.files = load_panel(panel_dir);
             panel.max_stations = max_stations;
+            panel.upload_max = upload_max_mb * 1024 * 1024;
+            panel.quota = station_quota_gb * 1024 * 1024 * 1024;
             if !cfg!(target_os = "linux") {
                 log::warn!(
                     "RIARSCast is supported on Linux only (docs/riarscast.md). Here it is for development: \
@@ -336,6 +366,9 @@ struct PanelOptions {
     trusted_proxy: Option<std::net::IpAddr>,
     files: Option<riarscast::web::panel::Panel>,
     max_stations: usize,
+    /// `--upload-max-mb` and `--station-quota-gb`, in bytes.
+    upload_max: u64,
+    quota: u64,
 }
 
 /// The panel's files, or `None` with a warning: the API works without them.
@@ -382,7 +415,7 @@ fn panel_options(
             );
         }
     }
-    Ok(PanelOptions { listen, origin, trusted_proxy, files: None, max_stations: 20 })
+    Ok(PanelOptions { listen, origin, trusted_proxy, files: None, max_stations: 20, upload_max: 0, quota: 0 })
 }
 
 /// The supervisor on its own thread; this one serves the panel and Icecast's auth route
@@ -411,7 +444,14 @@ fn serve(config: supervisor::Config, auth_listen: &str, secret: String, panel: P
         login_key,
         riarscast::web::WebOptions { max_stations: panel.max_stations, ..riarscast::web::WebOptions::default() },
         panel.files,
-    );
+    )
+    .with_uploads(riarscast::web::uploads::Uploads::new(
+        std::env::current_exe().map_err(|e| format!("Cannot find riarscast's own binary: {e}"))?,
+        config.data.clone(),
+        config.station_users,
+        panel.upload_max,
+        panel.quota,
+    ));
     let web_listener = runtime
         .block_on(tokio::net::TcpListener::bind(panel.listen))
         .map_err(|e| format!("Cannot listen on {} for the panel: {e}", panel.listen))?;

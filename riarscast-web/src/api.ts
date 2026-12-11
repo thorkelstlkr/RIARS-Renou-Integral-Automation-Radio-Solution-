@@ -57,6 +57,11 @@ export function setCsrf(token: string): void {
   csrf = token;
 }
 
+/** The session's CSRF token, for requests made without `api` (the upload). */
+export function csrfToken(): string {
+  return csrf;
+}
+
 export function setUnauthorizedHandler(handler: (() => void) | null): void {
   onUnauthorized = handler;
 }

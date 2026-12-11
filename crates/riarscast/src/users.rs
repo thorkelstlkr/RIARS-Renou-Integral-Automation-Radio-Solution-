@@ -102,8 +102,7 @@ pub fn confine(command: &mut Command, user: Option<(u32, u32)>, dir: &std::path:
     // (`last_os_error` and `from_raw_os_error` build an error from an integer).
     unsafe {
         command.pre_exec(move || {
-            if let Some((uid, gid)) = user {
-                if libc::setgroups(0, std::ptr::null()) == -1
+            if let Some((uid, gid)) = user {                if libc::setgroups(0, std::ptr::null()) == -1
                     || libc::setresgid(gid, gid, gid) == -1
                     || libc::setresuid(uid, uid, uid) == -1
                 {
@@ -137,6 +136,33 @@ pub fn confine(command: &mut Command, user: Option<(u32, u32)>, dir: &std::path:
         });
     }
     Ok(())
+}
+
+/// Hard limits for the process that checks an upload (docs/riarscast-1g.md): memory,
+/// CPU time, the largest file it may write and open files. Linux only; lowering a limit
+/// needs no privilege. Call before `confine`, so the limits are set first.
+#[cfg(target_os = "linux")]
+pub fn limit(command: &mut Command, memory: u64, cpu_seconds: u64, file_size: u64, files: u64) {
+    use std::os::unix::process::CommandExt;
+    let fail = std::io::Error::last_os_error;
+    // SAFETY: runs in the child between fork and exec; setrlimit is async-signal-safe and
+    // the closure reads only integers moved into it.
+    unsafe {
+        command.pre_exec(move || {
+            let set = |resource, value: u64| {
+                let limit = libc::rlimit { rlim_cur: value as libc::rlim_t, rlim_max: value as libc::rlim_t };
+                libc::setrlimit(resource, &limit)
+            };
+            if set(libc::RLIMIT_AS, memory) == -1
+                || set(libc::RLIMIT_CPU, cpu_seconds) == -1
+                || set(libc::RLIMIT_FSIZE, file_size) == -1
+                || set(libc::RLIMIT_NOFILE, files) == -1
+            {
+                return Err(fail());
+            }
+            Ok(())
+        });
+    }
 }
 
 /// Elsewhere (development only): no user change; the working directory is set normally.

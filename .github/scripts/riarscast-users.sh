@@ -51,6 +51,54 @@ for p in $(stations); do
 done
 expect "riarscast itself is not root" "$(id -u)" "$(ps -o uid= -p "$RPID" | tr -d ' ')"
 
+# Uploads (docs/riarscast-1g.md): an administrator signs in over HTTP and uploads to A.
+trap "" PIPE
+PW="violeta pez trompeta lunes"
+drive() { # as in riarscast-accounts.sh: $1 command, $2 user, $3 password; stdout to out.txt
+  rm -f in.fifo out.fifo; mkfifo in.fifo out.fifo
+  $R $1 "$2" <in.fifo >out.fifo 2>>err.txt &
+  local pid=$! in outfd
+  exec {in}>in.fifo {outfd}<out.fifo
+  : > out.txt
+  printf '%s\n%s\n' "$3" "$3" >&"$in"
+  while IFS= read -r line <&"$outfd"; do
+    echo "$line" >> out.txt
+    case "$line" in secret:\ *) oathtool --totp -b "${line#secret: }" >&"$in" ;; esac
+  done
+  exec {in}>&- {outfd}<&-
+  wait "$pid"
+}
+drive create-admin admin "$PW"; expect "create-admin works next to run" "0" "$?"
+SECRET=$(sed -n 's/^secret: //p' out.txt)
+P=http://127.0.0.1:8080; O="Origin: http://localhost:8080"; J="Content-Type: application/json"
+req() { curl -s -D hdr.txt -o body.txt -w '%{http_code}' "$@"; }
+cookie() { tr -d '\r' < hdr.txt | sed -n "s/^[Ss]et-[Cc]ookie: $1=\([^;]*\);.*/\1/p" | head -1; }
+req -H "$O" -H "$J" -d "{\"username\":\"admin\",\"password\":\"$PW\"}" "$P/api/login" >/dev/null
+PENDING=$(cookie __Host-riarscast)
+# create-admin used the code of its step: wait for the next one.
+S=$(( $(date +%s) / 30 )); while [ $(( $(date +%s) / 30 )) -eq $S ]; do sleep 1; done
+expect "the administrator signs in" "200" "$(req -H "$O" -H "$J" -H "Cookie: __Host-riarscast=$PENDING" \
+  -d "{\"code\":\"$(oathtool --totp -b "$SECRET")\"}" "$P/api/login/totp")"
+C="Cookie: __Host-riarscast=$(cookie __Host-riarscast)"; X="X-CSRF-Token: $(sed -n 's/.*"csrf":"\([^"]*\)".*/\1/p' body.txt)"
+up() { # $1 file, $2 name as encodeURIComponent gives it
+  req -X POST -H "$O" -H "$C" -H "$X" -H "X-File-Name: $2" -H "Content-Type: application/octet-stream" \
+    --data-binary "@$1" "$P/api/stations/radio-a/upload"
+}
+M=data/stations/radio-a/media
+ffmpeg -loglevel error -f lavfi -i sine=frequency=440:duration=3 tone.mp3
+yes 'not audio at all' | head -c 50000 > fake.mp3
+expect "an MP3 is uploaded" "201" "$(up tone.mp3 '..%2Fsub%2FTono%20de%20prueba.mp3')"
+expect "it gets a clean name" "Tono de prueba.mp3" "$(sed -n 's/.*"name":"\([^"]*\)".*/\1/p' body.txt)"
+expect "and the station adds it to its library" "true" "$(sed -n 's/.*"added_to_library":\([a-z]*\).*/\1/p' body.txt)"
+expect "the file belongs to the station's user, owner-only" "$UA 600" "$(sudo stat -c '%u %a' "$M/Tono de prueba.mp3")"
+expect "it is the file sent" "$(sha256sum < tone.mp3)" "$(sudo cat "$M/Tono de prueba.mp3" | sha256sum)"
+req -H "$C" "$P/api/stations/radio-a/v1/library/tracks" >/dev/null
+expect "the station's library has it" "yes" "$(grep -q 'Tono de prueba.mp3' body.txt && echo yes || echo no)"
+expect "the same name again gets (2)" "201" "$(up tone.mp3 'Tono%20de%20prueba.mp3')"
+expect "text called .mp3 is refused" "422" "$(up fake.mp3 fake.mp3)"
+expect "a refused file leaves nothing behind" "Tono de prueba (2).mp3|Tono de prueba.mp3|" "$(sudo ls -A "$M" | tr '\n' '|')"
+expect "B's folder got nothing" "" "$(sudo ls -A data/stations/radio-b/media)"
+
 # What station A's user can and cannot reach.
 expect "A reads its own folder" "yes" "$(can as_uid "$UA" ls data/stations/radio-a)"
 expect "A cannot list the stations" "no" "$(can as_uid "$UA" ls data/stations)"

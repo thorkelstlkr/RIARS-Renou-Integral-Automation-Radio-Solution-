@@ -134,5 +134,17 @@
     "code": "Mã từ ứng dụng mới",
     "confirm": "Xác nhận",
     "changed": "Đã đổi ứng dụng xác thực. Hãy đăng nhập bằng mã từ ứng dụng mới"
+  },
+  "upload": {
+    "title": "Tải nhạc lên",
+    "hint": "Thả tệp âm thanh vào đây (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Chọn tệp",
+    "sending": "Đang tải lên… {{percent}}%",
+    "done": "Đã tải lên",
+    "not_scanned": "Đã tải lên, chưa có trong thư viện",
+    "rejected": "Tên hoặc loại tệp không được chấp nhận",
+    "too_large": "Tệp quá lớn",
+    "not_audio": "Không phải âm thanh mà đài có thể phát",
+    "quota": "Đài không còn chỗ cho nhạc"
   }
 }

@@ -134,5 +134,17 @@
     "code": "Código do novo app",
     "confirm": "Confirmar",
     "changed": "App autenticador trocado. Entre com um código do novo"
+  },
+  "upload": {
+    "title": "Enviar música",
+    "hint": "Solte arquivos de áudio aqui (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Escolher arquivos",
+    "sending": "Enviando… {{percent}}%",
+    "done": "Enviado",
+    "not_scanned": "Enviado, ainda não está na biblioteca",
+    "rejected": "Nome ou tipo de arquivo não aceito",
+    "too_large": "O arquivo é grande demais",
+    "not_audio": "Não é um áudio que a emissora possa tocar",
+    "quota": "A emissora não tem mais espaço para música"
   }
 }

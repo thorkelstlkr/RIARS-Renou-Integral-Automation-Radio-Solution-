@@ -134,5 +134,17 @@
     "code": "Kods no jaunās lietotnes",
     "confirm": "Apstiprināt",
     "changed": "Autentifikatora lietotne nomainīta. Pierakstieties ar kodu no jaunās"
+  },
+  "upload": {
+    "title": "Augšupielādēt mūziku",
+    "hint": "Nometiet šeit audio failus (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Izvēlēties failus",
+    "sending": "Augšupielādē… {{percent}}%",
+    "done": "Augšupielādēts",
+    "not_scanned": "Augšupielādēts, vēl nav bibliotēkā",
+    "rejected": "Nosaukums vai faila tips netiek pieņemts",
+    "too_large": "Fails ir pārāk liels",
+    "not_audio": "Tas nav audio, ko stacija var atskaņot",
+    "quota": "Stacijai vairs nav vietas mūzikai"
   }
 }

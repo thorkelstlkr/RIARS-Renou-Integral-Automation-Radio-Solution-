@@ -134,5 +134,17 @@
     "code": "Codi de l'app nova",
     "confirm": "Confirma",
     "changed": "App d'autenticació canviada. Entra amb un codi de la nova"
+  },
+  "upload": {
+    "title": "Pujar música",
+    "hint": "Deixa anar aquí fitxers d'àudio (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Tria fitxers",
+    "sending": "Pujant… {{percent}} %",
+    "done": "Pujat",
+    "not_scanned": "Pujat, encara no és a la biblioteca",
+    "rejected": "Nom o tipus de fitxer no acceptat",
+    "too_large": "El fitxer és massa gran",
+    "not_audio": "No és àudio que l'emissora pugui reproduir",
+    "quota": "L'emissora no té més espai per a música"
   }
 }

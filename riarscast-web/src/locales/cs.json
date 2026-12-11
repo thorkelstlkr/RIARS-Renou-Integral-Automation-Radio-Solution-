@@ -134,5 +134,17 @@
     "code": "Kód z nové aplikace",
     "confirm": "Potvrdit",
     "changed": "Ověřovací aplikace změněna. Přihlaste se kódem z nové"
+  },
+  "upload": {
+    "title": "Nahrát hudbu",
+    "hint": "Přetáhněte sem zvukové soubory (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Vybrat soubory",
+    "sending": "Nahrávání… {{percent}} %",
+    "done": "Nahráno",
+    "not_scanned": "Nahráno, zatím není v knihovně",
+    "rejected": "Název nebo typ souboru není přijat",
+    "too_large": "Soubor je příliš velký",
+    "not_audio": "Není to zvuk, který stanice umí přehrát",
+    "quota": "Stanice už nemá místo na hudbu"
   }
 }

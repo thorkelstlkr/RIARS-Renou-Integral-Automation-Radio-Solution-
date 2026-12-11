@@ -134,5 +134,17 @@
     "code": "Kode fra den nye appen",
     "confirm": "Bekreft",
     "changed": "Autentiseringsappen er byttet. Logg inn med en kode fra den nye"
+  },
+  "upload": {
+    "title": "Last opp musikk",
+    "hint": "Slipp lydfiler her (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Velg filer",
+    "sending": "Laster opp… {{percent}} %",
+    "done": "Lastet opp",
+    "not_scanned": "Lastet opp, ennå ikke i biblioteket",
+    "rejected": "Navn eller filtype ikke godtatt",
+    "too_large": "Filen er for stor",
+    "not_audio": "Ikke lyd stasjonen kan spille av",
+    "quota": "Stasjonen har ikke mer plass til musikk"
   }
 }

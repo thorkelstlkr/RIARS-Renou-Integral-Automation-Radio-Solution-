@@ -134,5 +134,17 @@
     "code": "Kodas iš naujos programos",
     "confirm": "Patvirtinti",
     "changed": "Autentifikavimo programa pakeista. Prisijunkite nauja programa sugeneruotu kodu"
+  },
+  "upload": {
+    "title": "Įkelti muziką",
+    "hint": "Nutempkite garso failus čia (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Pasirinkti failus",
+    "sending": "Įkeliama… {{percent}} %",
+    "done": "Įkelta",
+    "not_scanned": "Įkelta, dar ne bibliotekoje",
+    "rejected": "Pavadinimas arba failo tipas nepriimami",
+    "too_large": "Failas per didelis",
+    "not_audio": "Tai ne garsas, kurį stotis gali groti",
+    "quota": "Stotyje nebėra vietos muzikai"
   }
 }

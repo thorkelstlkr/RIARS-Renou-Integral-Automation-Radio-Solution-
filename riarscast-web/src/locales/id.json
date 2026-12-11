@@ -134,5 +134,17 @@
     "code": "Kode dari aplikasi baru",
     "confirm": "Konfirmasi",
     "changed": "Aplikasi autentikator diganti. Masuk dengan kode dari aplikasi baru"
+  },
+  "upload": {
+    "title": "Unggah musik",
+    "hint": "Letakkan file audio di sini (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Pilih file",
+    "sending": "Mengunggah… {{percent}}%",
+    "done": "Terunggah",
+    "not_scanned": "Terunggah, belum ada di pustaka",
+    "rejected": "Nama atau jenis file tidak diterima",
+    "too_large": "File terlalu besar",
+    "not_audio": "Bukan audio yang dapat diputar stasiun",
+    "quota": "Stasiun tidak punya ruang lagi untuk musik"
   }
 }

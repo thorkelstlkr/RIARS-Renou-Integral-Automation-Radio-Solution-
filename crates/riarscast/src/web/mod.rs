@@ -14,6 +14,7 @@ pub mod api;
 pub mod limits;
 pub mod login;
 pub mod panel;
+pub mod uploads;
 
 use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex};
@@ -72,6 +73,8 @@ pub(crate) struct WebInner {
     pub role_changes: Mutex<limits::Window>,
     /// The panel's files, when they were found.
     pub panel: Option<panel::Panel>,
+    /// Music uploads (docs/riarscast-1g.md), when turned on.
+    pub uploads: Option<uploads::Uploads>,
 }
 
 impl WebState {
@@ -99,7 +102,15 @@ impl WebState {
             per_ip: Mutex::new(limits::Window::new(10, 60, 65_536)),
             role_changes: Mutex::new(limits::Window::new(30, 60, 65_536)),
             panel,
+            uploads: None,
         }))
+    }
+
+    /// Turn uploads on (`run` does; tests may not). Only right after `new`, before the
+    /// state is shared.
+    pub fn with_uploads(mut self, uploads: uploads::Uploads) -> Self {
+        Arc::get_mut(&mut self.0).expect("with_uploads is called right after new").uploads = Some(uploads);
+        self
     }
 
     pub(crate) fn now(&self) -> i64 {

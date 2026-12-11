@@ -500,3 +500,17 @@ body {
   list-style: none;
   font-family: var(--font-mono);
 }
+.upload-drop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-style: dashed;
+}
+.upload-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.upload-list {
+  margin-top: 12px;
+}

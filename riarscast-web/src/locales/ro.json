@@ -134,5 +134,17 @@
     "code": "Codul din aplicația nouă",
     "confirm": "Confirmați",
     "changed": "Aplicația de autentificare a fost schimbată. Autentificați-vă cu un cod din cea nouă"
+  },
+  "upload": {
+    "title": "Încarcă muzică",
+    "hint": "Trage aici fișiere audio (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Alege fișiere",
+    "sending": "Se încarcă… {{percent}}%",
+    "done": "Încărcat",
+    "not_scanned": "Încărcat, încă nu e în bibliotecă",
+    "rejected": "Nume sau tip de fișier neacceptat",
+    "too_large": "Fișierul este prea mare",
+    "not_audio": "Nu este audio pe care postul îl poate reda",
+    "quota": "Postul nu mai are spațiu pentru muzică"
   }
 }

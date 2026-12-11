@@ -134,5 +134,17 @@
     "code": "Código de la app nueva",
     "confirm": "Confirmar",
     "changed": "App de autenticación cambiada. Entra con un código de la nueva"
+  },
+  "upload": {
+    "title": "Subir música",
+    "hint": "Suelta aquí archivos de audio (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Elegir archivos",
+    "sending": "Subiendo… {{percent}} %",
+    "done": "Subido",
+    "not_scanned": "Subido, aún no está en la biblioteca",
+    "rejected": "Nombre o tipo de archivo no aceptado",
+    "too_large": "El archivo es demasiado grande",
+    "not_audio": "No es audio que la emisora pueda reproducir",
+    "quota": "La emisora no tiene más espacio para música"
   }
 }

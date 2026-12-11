@@ -134,5 +134,17 @@
     "code": "新应用中的验证码",
     "confirm": "确认",
     "changed": "身份验证器应用已更换。请用新应用的验证码登录"
+  },
+  "upload": {
+    "title": "上传音乐",
+    "hint": "将音频文件拖放到此处（MP3, FLAC, WAV, OGG, AAC, M4A）",
+    "choose": "选择文件",
+    "sending": "正在上传… {{percent}}%",
+    "done": "已上传",
+    "not_scanned": "已上传，尚未加入音乐库",
+    "rejected": "不接受该文件名或文件类型",
+    "too_large": "文件太大",
+    "not_audio": "不是电台可以播放的音频",
+    "quota": "电台已没有存放音乐的空间"
   }
 }

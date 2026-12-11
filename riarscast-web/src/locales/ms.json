@@ -134,5 +134,17 @@
     "code": "Kod daripada aplikasi baharu",
     "confirm": "Sahkan",
     "changed": "Aplikasi pengesah ditukar. Log masuk dengan kod daripada aplikasi baharu"
+  },
+  "upload": {
+    "title": "Muat naik muzik",
+    "hint": "Lepaskan fail audio di sini (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Pilih fail",
+    "sending": "Memuat naik… {{percent}}%",
+    "done": "Dimuat naik",
+    "not_scanned": "Dimuat naik, belum ada dalam pustaka",
+    "rejected": "Nama atau jenis fail tidak diterima",
+    "too_large": "Fail terlalu besar",
+    "not_audio": "Bukan audio yang boleh dimainkan stesen",
+    "quota": "Stesen tiada ruang lagi untuk muzik"
   }
 }

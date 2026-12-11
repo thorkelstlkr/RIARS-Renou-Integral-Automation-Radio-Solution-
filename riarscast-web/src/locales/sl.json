@@ -134,5 +134,17 @@
     "code": "Koda iz nove aplikacije",
     "confirm": "Potrdi",
     "changed": "Aplikacija za preverjanje pristnosti je zamenjana. Prijavite se s kodo iz nove"
+  },
+  "upload": {
+    "title": "Naloži glasbo",
+    "hint": "Spustite zvočne datoteke sem (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Izberi datoteke",
+    "sending": "Nalaganje… {{percent}} %",
+    "done": "Naloženo",
+    "not_scanned": "Naloženo, še ni v knjižnici",
+    "rejected": "Ime ali vrsta datoteke ni sprejeta",
+    "too_large": "Datoteka je prevelika",
+    "not_audio": "To ni zvok, ki ga postaja lahko predvaja",
+    "quota": "Postaja nima več prostora za glasbo"
   }
 }

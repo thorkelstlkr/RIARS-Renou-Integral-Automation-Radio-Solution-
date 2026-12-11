@@ -134,5 +134,17 @@
     "code": "Kode fra den nye app",
     "confirm": "Bekræft",
     "changed": "Godkendelsesappen er skiftet. Log ind med en kode fra den nye"
+  },
+  "upload": {
+    "title": "Upload musik",
+    "hint": "Slip lydfiler her (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Vælg filer",
+    "sending": "Uploader… {{percent}} %",
+    "done": "Uploadet",
+    "not_scanned": "Uploadet, endnu ikke i biblioteket",
+    "rejected": "Navn eller filtype ikke tilladt",
+    "too_large": "Filen er for stor",
+    "not_audio": "Ikke lyd, som stationen kan afspille",
+    "quota": "Stationen har ikke mere plads til musik"
   }
 }

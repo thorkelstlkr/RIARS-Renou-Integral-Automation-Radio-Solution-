@@ -35,10 +35,13 @@ http-body-util = "0.1"
 bytes = "1"
 tokio-tungstenite = { version = "0.29", default-features = false, features = ["connect", "handshake"] }
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+# Checks uploads (docs/riarscast-1g.md): the same version and formats as riars-core.
+symphonia = { version = "0.5", features = ["mp3", "flac", "ogg", "wav", "aac", "isomp4"] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
 riars-api = { path = "../riars-api" }
+riars-core = { path = "../riars-core" }
 regex = "1"
 
 [target.'cfg(unix)'.dependencies]

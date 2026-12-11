@@ -134,5 +134,17 @@
     "code": "Kôd iz nove aplikacije",
     "confirm": "Potvrdi",
     "changed": "Aplikacija za autentifikaciju promenjena. Prijavite se kôdom iz nove"
+  },
+  "upload": {
+    "title": "Otpremi muziku",
+    "hint": "Prevucite audio datoteke ovde (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Izaberi datoteke",
+    "sending": "Otpremanje… {{percent}} %",
+    "done": "Otpremljeno",
+    "not_scanned": "Otpremljeno, još nije u biblioteci",
+    "rejected": "Naziv ili tip datoteke nije prihvaćen",
+    "too_large": "Datoteka je prevelika",
+    "not_audio": "Nije zvuk koji stanica može da pusti",
+    "quota": "Stanica nema više mesta za muziku"
   }
 }

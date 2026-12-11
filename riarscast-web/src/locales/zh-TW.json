@@ -134,5 +134,17 @@
     "code": "新應用程式中的驗證碼",
     "confirm": "確認",
     "changed": "驗證器應用程式已更換。請以新應用程式的驗證碼登入"
+  },
+  "upload": {
+    "title": "上傳音樂",
+    "hint": "將音訊檔案拖放到這裡（MP3, FLAC, WAV, OGG, AAC, M4A）",
+    "choose": "選擇檔案",
+    "sending": "正在上傳… {{percent}}%",
+    "done": "已上傳",
+    "not_scanned": "已上傳，尚未加入音樂庫",
+    "rejected": "不接受此檔名或檔案類型",
+    "too_large": "檔案太大",
+    "not_audio": "不是電台可以播放的音訊",
+    "quota": "電台已沒有存放音樂的空間"
   }
 }

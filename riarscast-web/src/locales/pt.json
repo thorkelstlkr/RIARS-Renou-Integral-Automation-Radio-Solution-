@@ -134,5 +134,17 @@
     "code": "Código da nova app",
     "confirm": "Confirmar",
     "changed": "App de autenticação mudada. Entre com um código da nova"
+  },
+  "upload": {
+    "title": "Carregar música",
+    "hint": "Largue aqui ficheiros de áudio (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Escolher ficheiros",
+    "sending": "A carregar… {{percent}}%",
+    "done": "Carregado",
+    "not_scanned": "Carregado, ainda não está na biblioteca",
+    "rejected": "Nome ou tipo de ficheiro não aceite",
+    "too_large": "O ficheiro é demasiado grande",
+    "not_audio": "Não é áudio que a estação possa reproduzir",
+    "quota": "A estação não tem mais espaço para música"
   }
 }

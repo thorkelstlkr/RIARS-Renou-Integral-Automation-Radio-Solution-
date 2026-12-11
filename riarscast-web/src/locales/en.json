@@ -134,5 +134,17 @@
     "code": "Code from the new app",
     "confirm": "Confirm",
     "changed": "Authenticator app changed. Sign in with a code from the new one"
+  },
+  "upload": {
+    "title": "Upload music",
+    "hint": "Drop audio files here (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Choose files",
+    "sending": "Uploading… {{percent}}%",
+    "done": "Uploaded",
+    "not_scanned": "Uploaded, not in the library yet",
+    "rejected": "Name or file type not accepted",
+    "too_large": "The file is too large",
+    "not_audio": "Not audio the station can play",
+    "quota": "The station has no space left for music"
   }
 }
