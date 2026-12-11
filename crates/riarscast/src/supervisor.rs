@@ -44,6 +44,8 @@ pub struct Config {
     /// Where each running station listens, for the proxy: a station is in it only
     /// while its process runs.
     pub running: Running,
+    /// `run --station-users`: each station runs as its own system user (docs/riarscast-1f.md).
+    pub station_users: Option<crate::users::StationUsers>,
 }
 
 /// slug → address of the stations whose process runs (docs/riarscast-1d.md). The
@@ -128,7 +130,7 @@ fn record_failure(slot: &mut Slot, slug: &str, now: Instant) {
 
 /// Run until `shutdown` is set, then stop every station.
 pub fn run(config: &Config, shutdown: &AtomicBool) -> Result<(), String> {
-    let store = Store::open(&config.data.database().to_string_lossy())?;
+    let mut store = Store::open(&config.data.database().to_string_lossy())?;
     let mut slots: HashMap<String, Slot> = HashMap::new();
     while !shutdown.load(Ordering::SeqCst) {
         match store.list() {
@@ -136,7 +138,7 @@ pub fn run(config: &Config, shutdown: &AtomicBool) -> Result<(), String> {
             // follows the thread, not the process), so a panic here must not end this thread.
             Ok(stations) => {
                 let pass = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    reconcile(config, &stations, &mut slots)
+                    reconcile(config, &mut store, &stations, &mut slots)
                 }));
                 if pass.is_err() {
                     log::error!("The supervisor failed in one pass; it carries on with the next");
@@ -169,7 +171,7 @@ pub fn run(config: &Config, shutdown: &AtomicBool) -> Result<(), String> {
     Ok(())
 }
 
-fn reconcile(config: &Config, stations: &[Station], slots: &mut HashMap<String, Slot>) {
+fn reconcile(config: &Config, store: &mut Store, stations: &[Station], slots: &mut HashMap<String, Slot>) {
     let now = Instant::now();
     let wanted: HashMap<&str, &Station> =
         stations.iter().filter(|s| s.enabled).map(|s| (s.slug.as_str(), s)).collect();
@@ -237,7 +239,7 @@ fn reconcile(config: &Config, stations: &[Station], slots: &mut HashMap<String, 
         if slot.restarts.given_up() || now < slot.next_start {
             continue;
         }
-        match start(config, station) {
+        match start(config, store, station) {
             Ok(child) => {
                 log::info!("Station {}: started on 127.0.0.1:{} (pid {})", station.slug, station.port, child.id());
                 slot.child = Some(child);
@@ -316,9 +318,20 @@ fn start_stream(config: &Config, station: &Station, slot: &mut Slot, now: Instan
 
 /// Start the station's riars-server. Arguments are passed one by one, never through a
 /// shell; the token goes in the environment, where other users cannot read it.
-fn start(config: &Config, station: &Station) -> Result<Child, String> {
+fn start(config: &Config, store: &mut Store, station: &Station) -> Result<Child, String> {
     let dir = config.data.station(&station.slug)?;
-    dir.create()?;
+    let user = match config.station_users {
+        Some(users) => {
+            let id = users.id(store.station_uid_offset(&station.slug)?)?;
+            Some((id, id))
+        }
+        None => None,
+    };
+    match user {
+        #[cfg(unix)]
+        Some((uid, gid)) => dir.hand_over(uid, gid)?,
+        _ => dir.create()?,
+    }
     // Another program on the station's port would receive the token: refuse to start.
     // (The window between this check and riars-server binding closes in 1f, with
     // Unix sockets owned by the station's user.)
@@ -330,6 +343,15 @@ fn start(config: &Config, station: &Station) -> Result<Child, String> {
     let log = open_log(&dir)?;
     let err = log.try_clone().map_err(|e| format!("Cannot open the log: {e}"))?;
     let mut command = Command::new(&config.riars_server);
+    // Only what riars-server needs: nothing of RIARSCast's environment reaches a station.
+    // (Not on Windows, where a process needs a few variables to start at all.)
+    #[cfg(unix)]
+    {
+        command.env_clear().env("HOME", dir.path());
+        if let Some(level) = std::env::var_os("RUST_LOG") {
+            command.env("RUST_LOG", level);
+        }
+    }
     command
         .arg("--remote-profile")
         .args(["--bind", "127.0.0.1"])
@@ -344,11 +366,10 @@ fn start(config: &Config, station: &Station) -> Result<Child, String> {
         .arg("--lang")
         .arg(&station.lang)
         .env("RIARS_API_TOKEN", token)
-        .current_dir(dir.path())
         .stdin(Stdio::null())
         .stdout(log)
         .stderr(err);
-    die_with_parent(&mut command);
+    crate::users::confine(&mut command, user, dir.path())?;
     command.spawn().map_err(|e| format!("Cannot start {}: {e}", config.riars_server.display()))
 }
 
@@ -364,34 +385,15 @@ fn open_log(dir: &StationDir) -> Result<File, String> {
         .map_err(|e| format!("Cannot open {}: {e}", path.display()))
 }
 
-/// On Linux, the kernel stops the station if RIARSCast itself dies, so no orphan keeps
-/// the station's port and database lock.
-#[cfg(target_os = "linux")]
-fn die_with_parent(command: &mut Command) {
-    use std::os::unix::process::CommandExt;
-    // SAFETY: runs in the child between fork and exec; prctl is async-signal-safe and
-    // touches no memory of the parent.
-    unsafe {
-        command.pre_exec(|| {
-            if libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGTERM) == -1 {
-                return Err(std::io::Error::last_os_error());
-            }
-            Ok(())
-        });
-    }
-}
-
-#[cfg(not(target_os = "linux"))]
-fn die_with_parent(_command: &mut Command) {}
-
 /// Ask the process to end (SIGTERM on Unix), wait up to `grace`, then kill it.
 fn stop(slug: &str, mut child: Child, grace: Duration) {
     #[cfg(unix)]
     {
         if let Ok(pid) = libc::pid_t::try_from(child.id()) {
             // SAFETY: kill only sends a signal; the pid is our own child, not yet reaped.
-            unsafe {
-                libc::kill(pid, libc::SIGTERM);
+            // With station users, this needs CAP_KILL (docs/riarscast-1f.md).
+            if unsafe { libc::kill(pid, libc::SIGTERM) } == -1 {
+                log::warn!("Station {slug}: cannot send SIGTERM ({})", std::io::Error::last_os_error());
             }
         }
     }
@@ -433,8 +435,9 @@ mod tests {
             stream_host: "127.0.0.1:8000".into(),
             stop_grace: Duration::from_secs(1),
             running: Running::default(),
+            station_users: None,
         };
-        let err = start(&config, &station).err().unwrap();
+        let err = start(&config, &mut store, &station).err().unwrap();
         assert!(err.contains("in use by another program"), "{err}");
         assert_eq!(config.data.station("uno").unwrap().read_token(), None, "no token was made for the squatter");
         drop(squatter);

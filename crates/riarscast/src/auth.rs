@@ -273,7 +273,7 @@ mod tests {
         let store = Store::open(&f.data.database().to_string_lossy()).unwrap();
         store.set_enabled("radio-a", false).unwrap();
         assert_eq!(check(&f, &request("/radio-a.mp3", "radio-a", &f.pass_a)), Err("station disabled"));
-        std::fs::remove_file(f.data.station("radio-b").unwrap().path().join("icecast_source_password")).unwrap();
+        std::fs::remove_file(f.data.station("radio-b").unwrap().source_password_path()).unwrap();
         assert!(check(&f, &request("/radio-b.mp3", "radio-b", &f.pass_b)).is_err());
     }
 

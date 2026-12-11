@@ -9,7 +9,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 5;
+pub const SCHEMA_VERSION: i64 = 6;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -89,6 +89,14 @@ CREATE TABLE invitations (
   expires_at INTEGER NOT NULL
 );";
 
+/// The system user of each station (docs/riarscast-1f.md): `--station-users` plus this
+/// offset. Kept when the station is removed, so a slug's folder only ever has one owner.
+const SCHEMA_6: &str = "\
+CREATE TABLE station_uids (
+  slug TEXT PRIMARY KEY,
+  uid_offset INTEGER NOT NULL UNIQUE CHECK (uid_offset BETWEEN 0 AND 65535)
+);";
+
 const SCHEMA: &str = "\
 CREATE TABLE stations (
   id INTEGER PRIMARY KEY,
@@ -158,6 +166,10 @@ impl Store {
             if version == 4 {
                 tx.execute_batch(SCHEMA_5).map_err(|e| format!("Cannot add the invitations to {path}: {e}"))?;
                 version = 5;
+            }
+            if version == 5 {
+                tx.execute_batch(SCHEMA_6).map_err(|e| format!("Cannot add the station users to {path}: {e}"))?;
+                version = 6;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))
@@ -304,6 +316,47 @@ impl Store {
             return Err(format!("No station \"{slug}\""));
         }
         Ok(())
+    }
+
+    /// The slug's offset in the station users' range: the one it had, or the lowest free
+    /// one, recorded for good (docs/riarscast-1f.md). One IMMEDIATE transaction, so two
+    /// processes never hand out the same offset.
+    pub fn station_uid_offset(&mut self, slug: &str) -> Result<u32, String> {
+        let tx = self
+            .conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(|e| format!("Cannot lock the station users: {e}"))?;
+        let known: Option<i64> = tx
+            .query_row("SELECT uid_offset FROM station_uids WHERE slug = ?1", [slug], |row| row.get(0))
+            .optional()
+            .map_err(|e| format!("Cannot read the user of station \"{slug}\": {e}"))?;
+        if let Some(offset) = known {
+            return u32::try_from(offset).map_err(|_| format!("Bad user offset for station \"{slug}\""));
+        }
+        let mut stmt = tx
+            .prepare("SELECT uid_offset FROM station_uids ORDER BY uid_offset")
+            .map_err(|e| format!("Cannot read the station users: {e}"))?;
+        let used = stmt
+            .query_map([], |row| row.get::<_, i64>(0))
+            .map_err(|e| format!("Cannot read the station users: {e}"))?
+            .collect::<Result<Vec<i64>, _>>()
+            .map_err(|e| format!("Cannot read a station user: {e}"))?;
+        drop(stmt);
+        // `used` is sorted: the first gap is the lowest free offset.
+        let mut offset: i64 = 0;
+        for taken in used {
+            if taken != offset {
+                break;
+            }
+            offset += 1;
+        }
+        if offset > 65535 {
+            return Err("No free system user for a new station".to_string());
+        }
+        tx.execute("INSERT INTO station_uids (slug, uid_offset) VALUES (?1, ?2)", params![slug, offset])
+            .map_err(|e| format!("Cannot record the user of station \"{slug}\": {e}"))?;
+        tx.commit().map_err(|e| format!("Cannot record the user of station \"{slug}\": {e}"))?;
+        Ok(offset as u32)
     }
 }
 
@@ -532,6 +585,23 @@ mod tests {
         }
         drop(store);
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn station_users_take_the_lowest_free_offset_and_keep_it() {
+        let mut store = Store::open(":memory:").unwrap();
+        assert_eq!(store.station_uid_offset("radio-a").unwrap(), 0);
+        assert_eq!(store.station_uid_offset("radio-b").unwrap(), 1);
+        assert_eq!(store.station_uid_offset("radio-a").unwrap(), 0);
+        // A removed station keeps its user: the same slug gets it back, nobody else does.
+        store.add(&new_station("radio-c"), 20).unwrap();
+        assert_eq!(store.station_uid_offset("radio-c").unwrap(), 2);
+        store.remove("radio-c").unwrap();
+        assert_eq!(store.station_uid_offset("radio-d").unwrap(), 3);
+        assert_eq!(store.station_uid_offset("radio-c").unwrap(), 2);
+        // A gap is filled first.
+        store.conn.execute("DELETE FROM station_uids WHERE slug = 'radio-b'", []).unwrap();
+        assert_eq!(store.station_uid_offset("radio-e").unwrap(), 1);
     }
 
     #[test]
