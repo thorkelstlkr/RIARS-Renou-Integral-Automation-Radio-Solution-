@@ -5,7 +5,7 @@
 pub mod roles;
 pub mod routes;
 
-/// Station permissions. `upload` (1g) and `dj` (phase 2) come with their routes.
+/// Station permissions. `Upload` is for the own API's upload route (1g); `dj` comes in phase 2.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Permission {
     View,
@@ -17,6 +17,7 @@ pub enum Permission {
     Ads,
     Carts,
     Rds,
+    Upload,
     Users,
 }
 
@@ -30,6 +31,7 @@ const ALL: &[Permission] = &[
     Permission::Ads,
     Permission::Carts,
     Permission::Rds,
+    Permission::Upload,
     Permission::Users,
 ];
 

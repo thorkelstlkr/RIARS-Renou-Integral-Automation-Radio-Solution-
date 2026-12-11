@@ -53,6 +53,12 @@ impl Drop for World {
 }
 
 fn world(name: &str, permits: usize, trusted_proxy: Option<IpAddr>) -> World {
+    world_with(name, permits, trusted_proxy, None)
+}
+
+/// With uploads on: files up to `max_file` bytes, checked by a program that does not exist
+/// (these tests stop before it runs).
+fn world_with(name: &str, permits: usize, trusted_proxy: Option<IpAddr>, max_file: Option<u64>) -> World {
     CLOCK.with(|c| c.set(T0));
     let root = std::env::temp_dir().join(format!("riarscast-web-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
@@ -90,7 +96,11 @@ fn world(name: &str, permits: usize, trusted_proxy: Option<IpAddr>) -> World {
     }
     let panel = panel::Panel::load(&files).unwrap();
     let _ = std::fs::remove_dir_all(&files);
-    let state = WebState::new(Arc::clone(&store), running, proxy, ORIGIN.into(), trusted_proxy, [3; 32], options, Some(panel));
+    let mut state = WebState::new(Arc::clone(&store), running, proxy, ORIGIN.into(), trusted_proxy, [3; 32], options, Some(panel));
+    if let Some(max_file) = max_file {
+        let data = crate::paths::DataDir::open(&root).unwrap();
+        state = state.with_uploads(uploads::Uploads::new(root.join("no-such-program"), data, None, max_file, 1 << 30));
+    }
     World { state, store, root, recovery }
 }
 
@@ -699,6 +709,48 @@ async fn changing_ones_totp() {
     assert_ne!(w.code(&pending, &code_now(), &Call::default()).await.status, StatusCode::OK, "the old secret is gone");
     let pending = w.password("ana", PASSWORD, &Call::default()).await.cookie(SESSION_COOKIE).unwrap();
     assert_eq!(w.code(&pending, &code_of(&secret), &Call::default()).await.status, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn uploads_are_checked_before_anything_runs() {
+    let off = world("upload-off", 2, None);
+    let (boss, _) = off.sign_in("boss", &Call::default()).await;
+    let file = |call: &Call, name: &str, length: Option<&str>| {
+        let mut call = call.clone();
+        call.headers.push(("x-file-name", name.to_string()));
+        if let Some(length) = length {
+            call.headers.push(("content-length", length.to_string()));
+        }
+        call
+    };
+    let path = "/api/stations/uno/upload";
+    assert_eq!(off.call("POST", path, "0123456789", &file(&boss, "a.mp3", Some("10"))).await.status, StatusCode::SERVICE_UNAVAILABLE);
+
+    let w = world_with("upload", 2, None, Some(1000));
+    let (boss, _) = w.sign_in("boss", &Call::default()).await;
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let (bob, _) = w.sign_in("bob", &Call::default()).await;
+    let (root, _) = w.sign_in("root", &Call::default()).await;
+    let ok = |call: &Call| file(call, "Song%20One.mp3", Some("10"));
+    let status = |call: Call| {
+        let w = &w;
+        async move { w.call("POST", path, "0123456789", &call).await.status }
+    };
+    assert_eq!(status(ok(&Call::default())).await, StatusCode::UNAUTHORIZED, "no session");
+    assert_eq!(status(ok(&Call { csrf: None, ..boss.clone() })).await, StatusCode::FORBIDDEN);
+    assert_eq!(status(ok(&ana)).await, StatusCode::FORBIDDEN, "a viewer cannot upload");
+    assert_eq!(status(ok(&bob)).await, StatusCode::NOT_FOUND, "nor see a station without a role");
+    assert_eq!(w.call("POST", "/api/stations/tres/upload", "0123456789", &ok(&root)).await.status, StatusCode::NOT_FOUND);
+    assert_eq!(status(file(&boss, "a.mp3", None)).await, StatusCode::LENGTH_REQUIRED);
+    assert_eq!(status(file(&boss, "a.mp3", Some("1001"))).await, StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(status(file(&boss, "a.mp3", Some("0"))).await, StatusCode::BAD_REQUEST);
+    for bad in ["", "a.exe", "..%2F..", "%zz.mp3"] {
+        assert_eq!(status(file(&boss, bad, Some("10"))).await, StatusCode::BAD_REQUEST, "{bad:?}");
+    }
+    let answer = w.call("POST", path, "0123456789", &ok(&boss)).await;
+    assert_eq!((answer.status, answer.body["error"].clone()), (StatusCode::CONFLICT, "The station is not running".into()));
+    assert_eq!(status(ok(&root)).await, StatusCode::CONFLICT, "an administrator gets as far");
+    assert_eq!(w.call("GET", path, "", &boss).await.status, StatusCode::NOT_FOUND, "only POST");
 }
 
 #[tokio::test]

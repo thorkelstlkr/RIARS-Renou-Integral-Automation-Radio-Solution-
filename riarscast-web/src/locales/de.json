@@ -134,5 +134,17 @@
     "code": "Code der neuen App",
     "confirm": "Bestätigen",
     "changed": "Authenticator-App gewechselt. Melden Sie sich mit einem Code der neuen an"
+  },
+  "upload": {
+    "title": "Musik hochladen",
+    "hint": "Audiodateien hier ablegen (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Dateien auswählen",
+    "sending": "Wird hochgeladen… {{percent}} %",
+    "done": "Hochgeladen",
+    "not_scanned": "Hochgeladen, noch nicht in der Bibliothek",
+    "rejected": "Name oder Dateityp nicht zulässig",
+    "too_large": "Die Datei ist zu groß",
+    "not_audio": "Kein Audio, das der Sender abspielen kann",
+    "quota": "Der Sender hat keinen Platz mehr für Musik"
   }
 }

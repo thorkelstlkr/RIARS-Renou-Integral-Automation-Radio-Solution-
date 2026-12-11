@@ -134,5 +134,17 @@
     "code": "Kod z nowej aplikacji",
     "confirm": "Potwierdź",
     "changed": "Aplikacja uwierzytelniająca zmieniona. Zaloguj się kodem z nowej"
+  },
+  "upload": {
+    "title": "Prześlij muzykę",
+    "hint": "Upuść tutaj pliki audio (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Wybierz pliki",
+    "sending": "Przesyłanie… {{percent}}%",
+    "done": "Przesłano",
+    "not_scanned": "Przesłano, jeszcze nie ma w bibliotece",
+    "rejected": "Nazwa lub typ pliku nie są akceptowane",
+    "too_large": "Plik jest za duży",
+    "not_audio": "To nie jest dźwięk, który stacja może odtworzyć",
+    "quota": "Stacja nie ma już miejsca na muzykę"
   }
 }

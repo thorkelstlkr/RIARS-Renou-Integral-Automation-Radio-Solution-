@@ -134,5 +134,17 @@
     "code": "Kôd iz nove aplikacije",
     "confirm": "Potvrdi",
     "changed": "Aplikacija za autentifikaciju promijenjena. Prijavite se kôdom iz nove"
+  },
+  "upload": {
+    "title": "Prenesi glazbu",
+    "hint": "Ispustite zvučne datoteke ovdje (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Odaberi datoteke",
+    "sending": "Prijenos… {{percent}} %",
+    "done": "Preneseno",
+    "not_scanned": "Preneseno, još nije u knjižnici",
+    "rejected": "Naziv ili vrsta datoteke nisu prihvaćeni",
+    "too_large": "Datoteka je prevelika",
+    "not_audio": "Nije zvuk koji postaja može reproducirati",
+    "quota": "Postaja nema više mjesta za glazbu"
   }
 }

@@ -13,6 +13,7 @@ use crate::station::Station;
 pub const BITRATE: u32 = 128;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(1);
 const IO_TIMEOUT: Duration = Duration::from_secs(5);
+const SCAN_TIMEOUT: Duration = Duration::from_secs(300);
 
 /// Split `host:port` (as given to `--stream-host`).
 pub fn split_host(stream_host: &str) -> Result<(String, u16), String> {
@@ -49,20 +50,27 @@ pub fn start_body(station: &Station, stream_host: &str, password: &str) -> Resul
 /// Call `stream/start` on the station's riars-server at 127.0.0.1:`port`. Errors carry
 /// only the status line, never the response body (it echoes the password).
 pub fn post_start(port: u16, token: &str, body: &str) -> Result<(), String> {
-    request(port, token, "POST", "/api/v1/stream/start", body)
+    request(port, token, "POST", "/api/v1/stream/start", body, IO_TIMEOUT)
 }
 
 /// `GET /api/v1/status` with the token: the station is up and is the one that holds
 /// this token.
 pub fn probe(port: u16, token: &str) -> Result<(), String> {
-    request(port, token, "GET", "/api/v1/status", "")
+    request(port, token, "GET", "/api/v1/status", "", IO_TIMEOUT)
+}
+
+/// `POST /api/v1/library/scan` on `media` after an upload (docs/riarscast-1g.md): makes
+/// it a library folder if it is not one yet, and adds what is new. May take minutes.
+pub fn scan_media(port: u16, token: &str, media: &std::path::Path) -> Result<(), String> {
+    let body = serde_json::json!({ "path": media.to_string_lossy() }).to_string();
+    request(port, token, "POST", "/api/v1/library/scan", &body, SCAN_TIMEOUT)
 }
 
 /// One request to the station on 127.0.0.1; `Ok` on a 2xx answer.
-fn request(port: u16, token: &str, method: &str, path: &str, body: &str) -> Result<(), String> {
+fn request(port: u16, token: &str, method: &str, path: &str, body: &str, timeout: Duration) -> Result<(), String> {
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let mut socket = TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT).map_err(|e| e.to_string())?;
-    socket.set_read_timeout(Some(IO_TIMEOUT)).map_err(|e| e.to_string())?;
+    socket.set_read_timeout(Some(timeout)).map_err(|e| e.to_string())?;
     socket.set_write_timeout(Some(IO_TIMEOUT)).map_err(|e| e.to_string())?;
     let request = format!(
         "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\n\

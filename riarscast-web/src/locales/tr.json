@@ -134,5 +134,17 @@
     "code": "Yeni uygulamadaki kod",
     "confirm": "Onayla",
     "changed": "Kimlik doğrulama uygulaması değişti. Yenisindeki bir kodla oturum açın"
+  },
+  "upload": {
+    "title": "Müzik yükle",
+    "hint": "Ses dosyalarını buraya bırakın (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Dosya seç",
+    "sending": "Yükleniyor… %{{percent}}",
+    "done": "Yüklendi",
+    "not_scanned": "Yüklendi, henüz kitaplıkta değil",
+    "rejected": "Ad veya dosya türü kabul edilmedi",
+    "too_large": "Dosya çok büyük",
+    "not_audio": "İstasyonun çalabileceği bir ses değil",
+    "quota": "İstasyonda müzik için yer kalmadı"
   }
 }

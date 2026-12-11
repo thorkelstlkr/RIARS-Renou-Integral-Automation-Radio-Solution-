@@ -134,5 +134,17 @@
     "code": "Kód az új alkalmazásból",
     "confirm": "Megerősítés",
     "changed": "A hitelesítő alkalmazás lecserélve. Jelentkezzen be az új alkalmazás kódjával"
+  },
+  "upload": {
+    "title": "Zene feltöltése",
+    "hint": "Húzzon ide hangfájlokat (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Fájlok kiválasztása",
+    "sending": "Feltöltés… {{percent}}%",
+    "done": "Feltöltve",
+    "not_scanned": "Feltöltve, még nincs a zenetárban",
+    "rejected": "A név vagy a fájltípus nem elfogadott",
+    "too_large": "A fájl túl nagy",
+    "not_audio": "Nem olyan hang, amelyet az állomás le tud játszani",
+    "quota": "Az állomáson nincs több hely zenének"
   }
 }

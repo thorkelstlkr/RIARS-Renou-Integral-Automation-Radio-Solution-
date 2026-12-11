@@ -134,5 +134,17 @@
     "code": "Koodi uudesta sovelluksesta",
     "confirm": "Vahvista",
     "changed": "Todennussovellus vaihdettu. Kirjaudu uuden sovelluksen koodilla"
+  },
+  "upload": {
+    "title": "Lataa musiikkia",
+    "hint": "Pudota äänitiedostot tähän (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Valitse tiedostot",
+    "sending": "Ladataan… {{percent}} %",
+    "done": "Ladattu",
+    "not_scanned": "Ladattu, ei vielä kirjastossa",
+    "rejected": "Nimeä tai tiedostotyyppiä ei hyväksytä",
+    "too_large": "Tiedosto on liian suuri",
+    "not_audio": "Ei ääntä, jota asema voi soittaa",
+    "quota": "Asemalla ei ole enää tilaa musiikille"
   }
 }

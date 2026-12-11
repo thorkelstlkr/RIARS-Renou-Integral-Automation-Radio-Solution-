@@ -134,5 +134,17 @@
     "code": "Code uit de nieuwe app",
     "confirm": "Bevestigen",
     "changed": "Authenticator-app gewijzigd. Meld u aan met een code uit de nieuwe"
+  },
+  "upload": {
+    "title": "Muziek uploaden",
+    "hint": "Sleep audiobestanden hierheen (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Bestanden kiezen",
+    "sending": "Uploaden… {{percent}}%",
+    "done": "Geüpload",
+    "not_scanned": "Geüpload, nog niet in de bibliotheek",
+    "rejected": "Naam of bestandstype niet toegestaan",
+    "too_large": "Het bestand is te groot",
+    "not_audio": "Geen audio die de zender kan afspelen",
+    "quota": "De zender heeft geen ruimte meer voor muziek"
   }
 }

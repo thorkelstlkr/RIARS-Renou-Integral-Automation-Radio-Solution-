@@ -1,0 +1,409 @@
+//! Music uploads (docs/riarscast-1g.md). `clean_name` runs in RIARSCast; `receive` runs
+//! in the separate process `riarscast check-upload`, as the station's user and under
+//! resource limits, so a file that breaks the decoder gets no more than the station
+//! that will play it already has.
+
+use std::fs::File;
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+
+use unicode_normalization::UnicodeNormalization;
+
+/// The extensions a station's library takes (riars-core `library::folders::AUDIO_EXTENSIONS`;
+/// a test keeps both equal).
+pub const AUDIO_EXTENSIONS: [&str; 6] = ["mp3", "flac", "wav", "ogg", "aac", "m4a"];
+/// The temporary file of the upload in progress; one per station, as only one upload
+/// per station runs at a time.
+pub const TEMP_NAME: &str = ".riarscast-upload.part";
+/// The longest name before the extension, in characters.
+const MAX_STEM: usize = 150;
+/// How far down `media` is walked to add up its size.
+const MAX_DEPTH: usize = 16;
+/// How much audio the check decodes.
+const CHECK_SECONDS: u64 = 60;
+/// How many free names are tried: `name.ext`, `name (2).ext` … `name (99).ext`.
+const MAX_COPIES: u32 = 99;
+
+/// Why the process refused a file. The names are what it prints, and what RIARSCast reads.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Refusal {
+    /// The station's quota would be passed.
+    Quota,
+    /// The body was not as long as announced.
+    Short,
+    /// The decoder cannot open it, or finds no audio.
+    NotAudio,
+    /// Every free name is taken.
+    Exists,
+    /// Anything else: a bad argument, `media` is not a plain folder, a disk error.
+    Io(String),
+}
+
+impl Refusal {
+    pub fn code(&self) -> &'static str {
+        match self {
+            Refusal::Quota => "quota",
+            Refusal::Short => "short",
+            Refusal::NotAudio => "not_audio",
+            Refusal::Exists => "exists",
+            Refusal::Io(_) => "io",
+        }
+    }
+}
+
+/// The file name from the `X-File-Name` header (`encodeURIComponent`), cleaned.
+pub fn clean_name(header: &str) -> Result<String, String> {
+    sanitize(&percent_decode(header)?)
+}
+
+fn percent_decode(text: &str) -> Result<String, String> {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' {
+            let hex = bytes.get(i + 1..i + 3).ok_or("Bad file name")?;
+            let hex = std::str::from_utf8(hex).map_err(|_| "Bad file name")?;
+            out.push(u8::from_str_radix(hex, 16).map_err(|_| "Bad file name")?);
+            i += 3;
+        } else {
+            out.push(bytes[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8(out).map_err(|_| "Bad file name".to_string())
+}
+
+/// A safe name in `media`: no folders, no control or reserved characters, not hidden,
+/// a supported extension in lower case. `sanitize(sanitize(x)) == sanitize(x)`.
+pub fn sanitize(name: &str) -> Result<String, String> {
+    let base = name.rsplit(['/', '\\']).next().unwrap_or("");
+    let cleaned: String = base
+        .nfc()
+        .filter(|c| !c.is_control())
+        .map(|c| if matches!(c, '<' | '>' | ':' | '"' | '|' | '?' | '*') { '_' } else { c })
+        .collect();
+    let edge = |c: char| c == '.' || c.is_whitespace();
+    let trimmed = cleaned.trim_matches(edge);
+    let (stem, ext) = trimmed.rsplit_once('.').ok_or("The file has no extension")?;
+    let ext = ext.to_lowercase();
+    if !AUDIO_EXTENSIONS.contains(&ext.as_str()) {
+        return Err(format!("Unsupported file type .{ext}"));
+    }
+    let stem: String = stem.trim_end_matches(edge).chars().take(MAX_STEM).collect();
+    let stem = stem.trim_end_matches(edge);
+    if stem.is_empty() {
+        return Err("Bad file name".to_string());
+    }
+    Ok(format!("{stem}.{ext}"))
+}
+
+/// What `check-upload` gets on its command line.
+#[derive(Debug, Clone)]
+pub struct Job {
+    pub media: PathBuf,
+    pub name: String,
+    pub size: u64,
+    pub quota: u64,
+}
+
+/// Receive `job.size` bytes from `input` into `job.media` and keep them only if they are
+/// audio; returns the final name. Leaves no temporary file behind when it refuses.
+pub fn receive(input: &mut impl Read, job: &Job) -> Result<String, Refusal> {
+    if sanitize(&job.name).as_deref() != Ok(job.name.as_str()) {
+        return Err(Refusal::Io("bad name".to_string()));
+    }
+    let media = plain_folder(&job.media)?;
+    let temp = media.join(TEMP_NAME);
+    match std::fs::symlink_metadata(&temp) {
+        Ok(meta) if meta.is_dir() => return Err(Refusal::Io("the temporary file is a folder".to_string())),
+        Ok(_) => std::fs::remove_file(&temp).map_err(io)?,
+        Err(_) => {}
+    }
+    let used = usage(&media, 0)?;
+    if used.checked_add(job.size).is_none_or(|total| total > job.quota) {
+        return Err(Refusal::Quota);
+    }
+    let result = write_and_check(input, job, &temp).and_then(|()| keep(&media, &temp, &job.name));
+    if result.is_err() {
+        let _ = std::fs::remove_file(&temp);
+    }
+    result
+}
+
+/// `media` itself as a real folder, not a link (RIARSCast made the folders above it).
+fn plain_folder(media: &Path) -> Result<PathBuf, Refusal> {
+    let meta = std::fs::symlink_metadata(media).map_err(io)?;
+    if !meta.is_dir() {
+        return Err(Refusal::Io("media is not a plain folder".to_string()));
+    }
+    Ok(media.to_path_buf())
+}
+
+/// Bytes in the regular files under `dir`, links not followed.
+fn usage(dir: &Path, depth: usize) -> Result<u64, Refusal> {
+    let mut total = 0u64;
+    for entry in std::fs::read_dir(dir).map_err(io)? {
+        let entry = entry.map_err(io)?;
+        let meta = entry.path().symlink_metadata().map_err(io)?;
+        if meta.is_file() {
+            total = total.saturating_add(meta.len());
+        } else if meta.is_dir() && depth < MAX_DEPTH {
+            total = total.saturating_add(usage(&entry.path(), depth + 1)?);
+        }
+    }
+    Ok(total)
+}
+
+fn write_and_check(input: &mut impl Read, job: &Job, temp: &Path) -> Result<(), Refusal> {
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600).custom_flags(libc::O_NOFOLLOW);
+    }
+    let mut file = options.open(temp).map_err(io)?;
+    let copied = std::io::copy(&mut input.take(job.size), &mut file).map_err(io)?;
+    let mut extra = [0u8; 1];
+    if copied != job.size || input.read(&mut extra).map_err(io)? != 0 {
+        return Err(Refusal::Short);
+    }
+    file.flush().map_err(io)?;
+    file.sync_all().map_err(io)?;
+    drop(file);
+    let ext = job.name.rsplit_once('.').map(|(_, e)| e).unwrap_or("");
+    check_audio(temp, ext).map_err(|e| {
+        log::debug!("Not audio: {e}");
+        Refusal::NotAudio
+    })
+}
+
+/// Open the file as riars-core would and decode up to `CHECK_SECONDS` of it.
+pub fn check_audio(path: &Path, ext: &str) -> Result<(), String> {
+    use symphonia::core::codecs::{DecoderOptions, CODEC_TYPE_NULL};
+    use symphonia::core::errors::Error;
+    use symphonia::core::formats::FormatOptions;
+    use symphonia::core::io::MediaSourceStream;
+    use symphonia::core::meta::MetadataOptions;
+    use symphonia::core::probe::Hint;
+
+    let file = File::open(path).map_err(|e| e.to_string())?;
+    let stream = MediaSourceStream::new(Box::new(file), Default::default());
+    let mut hint = Hint::new();
+    hint.with_extension(ext);
+    let probed = symphonia::default::get_probe()
+        .format(&hint, stream, &FormatOptions::default(), &MetadataOptions::default())
+        .map_err(|e| e.to_string())?;
+    let mut format = probed.format;
+    let track = format
+        .tracks()
+        .iter()
+        .find(|t| t.codec_params.codec != CODEC_TYPE_NULL)
+        .ok_or("no audio track")?;
+    let rate = u64::from(track.codec_params.sample_rate.ok_or("no sample rate")?);
+    let track_id = track.id;
+    let mut decoder = symphonia::default::get_codecs()
+        .make(&track.codec_params, &DecoderOptions::default())
+        .map_err(|e| e.to_string())?;
+    let limit = rate.saturating_mul(CHECK_SECONDS);
+    let mut frames = 0u64;
+    loop {
+        let packet = match format.next_packet() {
+            Ok(packet) => packet,
+            Err(Error::IoError(e)) if e.kind() == std::io::ErrorKind::UnexpectedEof => break,
+            Err(Error::ResetRequired) => break,
+            Err(e) => return Err(e.to_string()),
+        };
+        if packet.track_id() != track_id {
+            continue;
+        }
+        match decoder.decode(&packet) {
+            Ok(decoded) => {
+                frames = frames.saturating_add(decoded.frames() as u64);
+                if frames >= limit {
+                    break;
+                }
+            }
+            Err(Error::DecodeError(_)) => continue,
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+    if frames == 0 {
+        return Err("no audio decoded".to_string());
+    }
+    Ok(())
+}
+
+/// Give the checked file its name, never over another file: `hard_link` fails on an
+/// existing name, link or not.
+fn keep(media: &Path, temp: &Path, name: &str) -> Result<String, Refusal> {
+    let (stem, ext) = name.rsplit_once('.').unwrap_or((name, ""));
+    for n in 1..=MAX_COPIES {
+        let candidate = if n == 1 { name.to_string() } else { format!("{stem} ({n}).{ext}") };
+        match std::fs::hard_link(temp, media.join(&candidate)) {
+            Ok(()) => {
+                std::fs::remove_file(temp).map_err(io)?;
+                return Ok(candidate);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(io(e)),
+        }
+    }
+    Err(Refusal::Exists)
+}
+
+fn io(e: std::io::Error) -> Refusal {
+    Refusal::Io(e.to_string())
+}
+
+/// `riarscast check-upload`: one JSON line on standard output, and exit code 0 only when
+/// the file was kept. Its standard error goes nowhere: RIARSCast logs the `detail`.
+pub fn run_check(job: &Job) -> i32 {
+    let mut stdin = std::io::stdin().lock();
+    let (line, code) = match receive(&mut stdin, job) {
+        Ok(name) => (serde_json::json!({ "name": name }), 0),
+        Err(Refusal::Io(detail)) => (serde_json::json!({ "error": "io", "detail": detail }), 1),
+        Err(refusal) => (serde_json::json!({ "error": refusal.code() }), 1),
+    };
+    println!("{line}");
+    code
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn extensions_match_the_library() {
+        assert_eq!(AUDIO_EXTENSIONS, riars_core::library::folders::AUDIO_EXTENSIONS);
+    }
+
+    #[test]
+    fn names_are_cleaned() {
+        let ok = |raw: &str, want: &str| assert_eq!(clean_name(raw).as_deref(), Ok(want), "{raw}");
+        ok("song.mp3", "song.mp3");
+        ok("Song%20One.MP3", "Song One.mp3");
+        ok("..%2F..%2Fetc%2Fpasswd.mp3", "passwd.mp3");
+        ok("C%3A%5Cmusic%5Ctrack.flac", "track.flac");
+        ok("...hidden.ogg", "hidden.ogg");
+        ok("  a\u{0007}b?c.wav  ", "ab_c.wav");
+        ok("cafe%CC%81.m4a", "caf\u{e9}.m4a");
+        ok("a.b.c.aac", "a.b.c.aac");
+        let long = format!("{}.mp3", "x".repeat(400));
+        assert_eq!(clean_name(&long).unwrap(), format!("{}.mp3", "x".repeat(MAX_STEM)));
+        for bad in ["", ".mp3", "...mp3", "song", "song.exe", "song.mp3.sh", "%zz.mp3", "%E9.mp3", "a/", "%2E%2E", "%2E%2E.mp3"] {
+            assert!(clean_name(bad).is_err(), "{bad:?}");
+        }
+        for raw in ["Song One.MP3", "...hidden.ogg", "  a?b.wav", &long] {
+            let once = sanitize(raw).unwrap();
+            assert_eq!(sanitize(&once).unwrap(), once);
+        }
+    }
+
+    struct Dir(PathBuf);
+    impl Drop for Dir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn media(name: &str) -> Dir {
+        let dir = std::env::temp_dir().join(format!("riarscast-upload-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        Dir(dir)
+    }
+
+    /// One second of 8 kHz mono 16-bit silence as a WAV file.
+    fn wav() -> Vec<u8> {
+        let samples = 8000u32;
+        let data = samples * 2;
+        let mut out = Vec::new();
+        out.extend_from_slice(b"RIFF");
+        out.extend_from_slice(&(36 + data).to_le_bytes());
+        out.extend_from_slice(b"WAVEfmt ");
+        out.extend_from_slice(&16u32.to_le_bytes());
+        out.extend_from_slice(&1u16.to_le_bytes());
+        out.extend_from_slice(&1u16.to_le_bytes());
+        out.extend_from_slice(&8000u32.to_le_bytes());
+        out.extend_from_slice(&16000u32.to_le_bytes());
+        out.extend_from_slice(&2u16.to_le_bytes());
+        out.extend_from_slice(&16u16.to_le_bytes());
+        out.extend_from_slice(b"data");
+        out.extend_from_slice(&data.to_le_bytes());
+        out.resize(out.len() + data as usize, 0);
+        out
+    }
+
+    fn job(dir: &Path, name: &str, size: usize) -> Job {
+        Job { media: dir.to_path_buf(), name: name.into(), size: size as u64, quota: 1 << 20 }
+    }
+
+    fn files(dir: &Path) -> Vec<String> {
+        let mut names: Vec<String> = std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn audio_is_kept_under_a_free_name() {
+        let dir = media("keep");
+        let body = wav();
+        assert_eq!(receive(&mut body.as_slice(), &job(&dir.0, "tone.wav", body.len())), Ok("tone.wav".into()));
+        assert_eq!(receive(&mut body.as_slice(), &job(&dir.0, "tone.wav", body.len())), Ok("tone (2).wav".into()));
+        assert_eq!(files(&dir.0), ["tone (2).wav", "tone.wav"]);
+        assert_eq!(std::fs::read(dir.0.join("tone.wav")).unwrap(), body);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(dir.0.join("tone.wav")).unwrap().permissions().mode();
+            assert_eq!(mode & 0o777, 0o600);
+        }
+    }
+
+    #[test]
+    fn what_is_not_audio_leaves_nothing() {
+        let dir = media("refuse");
+        let text = b"this is not an mp3 at all, only some words".repeat(100);
+        assert_eq!(receive(&mut text.as_slice(), &job(&dir.0, "fake.mp3", text.len())), Err(Refusal::NotAudio));
+        let body = wav();
+        assert_eq!(receive(&mut body.as_slice(), &job(&dir.0, "short.wav", body.len() + 10)), Err(Refusal::Short));
+        assert_eq!(receive(&mut body.as_slice(), &job(&dir.0, "long.wav", body.len() - 10)), Err(Refusal::Short));
+        let mut tight = job(&dir.0, "big.wav", body.len());
+        tight.quota = body.len() as u64 - 1;
+        assert_eq!(receive(&mut body.as_slice(), &tight), Err(Refusal::Quota));
+        let bad = job(&dir.0, "../escape.wav", body.len());
+        assert!(matches!(receive(&mut body.as_slice(), &bad), Err(Refusal::Io(_))));
+        assert!(files(&dir.0).is_empty(), "{:?}", files(&dir.0));
+    }
+
+    #[test]
+    fn the_quota_counts_what_is_there_and_an_old_temporary_goes() {
+        let dir = media("quota");
+        let body = wav();
+        std::fs::create_dir(dir.0.join("sub")).unwrap();
+        std::fs::write(dir.0.join("sub").join("old.mp3"), vec![0u8; 1000]).unwrap();
+        std::fs::write(dir.0.join(TEMP_NAME), vec![0u8; 5000]).unwrap();
+        let mut j = job(&dir.0, "tone.wav", body.len());
+        j.quota = body.len() as u64 + 1000;
+        assert_eq!(receive(&mut body.as_slice(), &j), Ok("tone.wav".into()));
+        let mut j = job(&dir.0, "tone.wav", body.len());
+        j.quota = 2 * body.len() as u64 + 999;
+        assert_eq!(receive(&mut body.as_slice(), &j), Err(Refusal::Quota));
+        assert!(!dir.0.join(TEMP_NAME).exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_media_folder_is_refused() {
+        let dir = media("link");
+        let real = dir.0.join("real");
+        std::fs::create_dir(&real).unwrap();
+        let link = dir.0.join("media");
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        let body = wav();
+        assert!(matches!(receive(&mut body.as_slice(), &job(&link, "tone.wav", body.len())), Err(Refusal::Io(_))));
+        assert!(files(&real).is_empty());
+    }
+}

@@ -48,19 +48,28 @@ pub(crate) struct Ctx {
     /// The session of the request: full, or waiting for its code.
     pub session: Option<Session>,
     pub params: HashMap<String, String>,
+    /// The body, read up to `MAX_BODY`; empty for a streamed route.
     pub body: Bytes,
+    /// The unread body of a streamed route (the upload). In a `Mutex` only so that `Ctx`
+    /// is `Sync`, as handlers hold `&Ctx` across awaits; `Body` is not.
+    pub stream: std::sync::Mutex<Option<axum::body::Body>>,
 }
 
 pub(crate) struct ApiRoute {
     pub method: Method,
     pub path: &'static str,
     pub need: Need,
+    /// The handler reads the body itself, in a stream: `dispatch` leaves it unread.
+    pub streamed: bool,
     handler: fn(Ctx) -> BoxResponse,
 }
 
 macro_rules! route {
     ($method:ident, $path:literal, $need:expr, $handler:path) => {
-        ApiRoute { method: Method::$method, path: $path, need: $need, handler: $handler }
+        ApiRoute { method: Method::$method, path: $path, need: $need, streamed: false, handler: $handler }
+    };
+    ($method:ident, $path:literal, $need:expr, $handler:path, streamed) => {
+        ApiRoute { method: Method::$method, path: $path, need: $need, streamed: true, handler: $handler }
     };
 }
 
@@ -95,6 +104,7 @@ pub(crate) fn api_routes() -> Vec<ApiRoute> {
         route!(GET, "/api/stations/{slug}/roles", Need::Station(Permission::Users), roles),
         route!(PUT, "/api/stations/{slug}/roles/{username}", Need::Station(Permission::Users), set_role),
         route!(DELETE, "/api/stations/{slug}/roles/{username}", Need::Station(Permission::Users), remove_role),
+        route!(POST, "/api/stations/{slug}/upload", Need::Station(Permission::Upload), super::uploads::upload, streamed),
     ]
 }
 
@@ -153,11 +163,15 @@ async fn dispatch(state: WebState, index: usize, req: Request) -> Response {
         }
     }
 
-    let body = match axum::body::to_bytes(body, MAX_BODY).await {
-        Ok(body) => body,
-        Err(_) => return json_error(StatusCode::PAYLOAD_TOO_LARGE, "Request too large"),
+    let (body, stream) = if route.streamed {
+        (Bytes::new(), Some(body))
+    } else {
+        match axum::body::to_bytes(body, MAX_BODY).await {
+            Ok(body) => (body, None),
+            Err(_) => return json_error(StatusCode::PAYLOAD_TOO_LARGE, "Request too large"),
+        }
     };
-    let ctx = Ctx { state, ip, headers: parts.headers, session, params, body };
+    let ctx = Ctx { state, ip, headers: parts.headers, session, params, body, stream: std::sync::Mutex::new(stream) };
     (route.handler)(ctx).await
 }
 

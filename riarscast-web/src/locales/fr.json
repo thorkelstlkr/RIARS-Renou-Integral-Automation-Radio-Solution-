@@ -134,5 +134,17 @@
     "code": "Code de la nouvelle application",
     "confirm": "Confirmer",
     "changed": "Application d'authentification changée. Connectez-vous avec un code de la nouvelle"
+  },
+  "upload": {
+    "title": "Envoyer de la musique",
+    "hint": "Déposez des fichiers audio ici (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Choisir des fichiers",
+    "sending": "Envoi… {{percent}} %",
+    "done": "Envoyé",
+    "not_scanned": "Envoyé, pas encore dans la bibliothèque",
+    "rejected": "Nom ou type de fichier refusé",
+    "too_large": "Le fichier est trop volumineux",
+    "not_audio": "Ce n'est pas de l'audio que la station peut lire",
+    "quota": "La station n'a plus de place pour la musique"
   }
 }

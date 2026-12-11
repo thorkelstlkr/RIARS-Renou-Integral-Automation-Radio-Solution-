@@ -134,5 +134,17 @@
     "code": "Kód z novej aplikácie",
     "confirm": "Potvrdiť",
     "changed": "Overovacia aplikácia zmenená. Prihláste sa kódom z novej"
+  },
+  "upload": {
+    "title": "Nahrať hudbu",
+    "hint": "Presuňte sem zvukové súbory (MP3, FLAC, WAV, OGG, AAC, M4A)",
+    "choose": "Vybrať súbory",
+    "sending": "Nahráva sa… {{percent}} %",
+    "done": "Nahrané",
+    "not_scanned": "Nahrané, zatiaľ nie je v knižnici",
+    "rejected": "Názov alebo typ súboru nie je prijatý",
+    "too_large": "Súbor je príliš veľký",
+    "not_audio": "Nie je to zvuk, ktorý stanica vie prehrať",
+    "quota": "Stanica už nemá miesto na hudbu"
   }
 }

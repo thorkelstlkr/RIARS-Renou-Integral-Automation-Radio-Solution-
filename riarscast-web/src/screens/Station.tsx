@@ -8,6 +8,7 @@ import {
   Playlist,
   Station as StationInfo,
 } from "../api";
+import Upload from "./Upload";
 
 interface StationProps {
   slug: string;
@@ -294,6 +295,8 @@ export default function Station({ slug, onBack, onOpenUsers }: StationProps) {
           })}
         </ol>
       )}
+
+      {canControl && <Upload slug={station.slug} />}
     </section>
   );
 }
