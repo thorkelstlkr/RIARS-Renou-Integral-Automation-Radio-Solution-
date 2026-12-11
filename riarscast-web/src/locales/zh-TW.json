@@ -10,7 +10,8 @@
     "account": "我的帳號",
     "sign_out": "登出",
     "language": "語言",
-    "users": "使用者"
+    "users": "使用者",
+    "audit": "日誌"
   },
   "login": {
     "title": "登入",
@@ -58,7 +59,8 @@
     "empty": "播放清單是空的",
     "not_running": "電台未執行",
     "users": "使用者",
-    "back": "返回電台列表"
+    "back": "返回電台列表",
+    "audit": "日誌"
   },
   "users": {
     "title": "電台使用者",
@@ -146,5 +148,28 @@
     "too_large": "檔案太大",
     "not_audio": "不是電台可以播放的音訊",
     "quota": "電台已沒有存放音樂的空間"
+  },
+  "audit": {
+    "title": "操作日誌",
+    "station_title": "電台操作日誌",
+    "back": "返回電台",
+    "user": "使用者",
+    "action": "操作",
+    "from": "從",
+    "to": "到",
+    "all": "全部",
+    "apply": "顯示",
+    "more": "更多",
+    "when": "時間",
+    "who": "操作者",
+    "result": "結果",
+    "detail": "詳細資料",
+    "empty": "尚無紀錄",
+    "ok": "完成",
+    "denied": "已拒絕",
+    "failed": "失敗",
+    "forbidden": "你無法查看此電台的日誌",
+    "not_found": "沒有這個電台",
+    "station": "電台"
   }
 }

@@ -10,7 +10,8 @@
     "account": "A minha conta",
     "sign_out": "Sair",
     "language": "Idioma",
-    "users": "Utilizadores"
+    "users": "Utilizadores",
+    "audit": "Registo"
   },
   "login": {
     "title": "Entrar",
@@ -58,7 +59,8 @@
     "empty": "A lista está vazia",
     "not_running": "A emissora não está em funcionamento",
     "users": "Utilizadores",
-    "back": "Voltar às emissoras"
+    "back": "Voltar às emissoras",
+    "audit": "Registo"
   },
   "users": {
     "title": "Utilizadores da emissora",
@@ -146,5 +148,28 @@
     "too_large": "O ficheiro é demasiado grande",
     "not_audio": "Não é áudio que a estação possa reproduzir",
     "quota": "A estação não tem mais espaço para música"
+  },
+  "audit": {
+    "title": "Registo de atividade",
+    "station_title": "Registo da estação",
+    "back": "Voltar à estação",
+    "user": "Utilizador",
+    "action": "Ação",
+    "from": "De",
+    "to": "Até",
+    "all": "Todas",
+    "apply": "Mostrar",
+    "more": "Mais",
+    "when": "Quando",
+    "who": "Quem",
+    "result": "Resultado",
+    "detail": "Detalhe",
+    "empty": "Nada registado",
+    "ok": "Feito",
+    "denied": "Recusado",
+    "failed": "Falhou",
+    "forbidden": "Não pode ver o registo desta estação",
+    "not_found": "Essa estação não existe",
+    "station": "Estação"
   }
 }

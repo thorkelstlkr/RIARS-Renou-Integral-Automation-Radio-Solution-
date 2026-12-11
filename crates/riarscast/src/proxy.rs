@@ -7,7 +7,7 @@
 //! The session layer of 1e puts `CurrentUser` in the request; tests put it by hand.
 
 use std::collections::HashMap;
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -26,11 +26,13 @@ use hyper_util::client::legacy::Client;
 use hyper_util::rt::TokioExecutor;
 use tokio_tungstenite::tungstenite::{self, client::IntoClientRequest, protocol::WebSocketConfig};
 
+use crate::audit::{self, Action, Actor, Entry, Outcome};
 use crate::authz::{allows, routes::match_route, Access, Permission, Rule};
 use crate::paths::DataDir;
 use crate::station::{validate_slug, Station};
 use crate::store::Store;
 use crate::supervisor::Running;
+use crate::web::ClientIp;
 
 /// The signed-in user, put in the request by the session layer (1e). Only the id
 /// counts for authorization: `station_access` reads the rest from the database.
@@ -224,7 +226,7 @@ fn split_path(raw: &str) -> Option<(&str, String)> {
 /// Steps 1 to 6 of the spec. `Err` is the answer to give (a cold path: its size is
 /// no concern).
 #[allow(clippy::result_large_err)]
-async fn check(state: &ProxyState, user: Option<&CurrentUser>, method: &Method, raw_path: &str) -> Result<(Station, Target, &'static str), Response> {
+async fn check(state: &ProxyState, user: Option<&CurrentUser>, ip: Option<IpAddr>, method: &Method, raw_path: &str) -> Result<(Station, Target, &'static str), Response> {
     let Some(user) = user else {
         return Err(error(StatusCode::UNAUTHORIZED, "Not signed in"));
     };
@@ -254,6 +256,11 @@ async fn check(state: &ProxyState, user: Option<&CurrentUser>, method: &Method, 
     let (access, token) = found;
     let deny = |status: StatusCode, response: Response| {
         log::info!("Proxy: denied {} {method} {slug:?} {station_path:?} ({})", user.username, status.as_u16());
+        let actor = Actor::User { id: user.id, name: user.username.clone() };
+        let mut entry = Entry::new(actor, Action::ProxyDenied, Outcome::Denied).station(slug);
+        entry.ip = ip;
+        let detail = serde_json::json!({ "method": method.as_str(), "path": station_path });
+        audit::record_later(&state.0.store, entry.detail(detail), crate::store::now_secs().unwrap_or(0));
         response
     };
     let Some((station, access)) = access else {
@@ -279,7 +286,8 @@ async fn http(axum::extract::State(state): axum::extract::State<ProxyState>, req
     let (parts, body) = req.into_parts();
     let user = parts.extensions.get::<CurrentUser>().cloned();
     let raw_path = parts.uri.path().to_string();
-    let (station, target, pattern) = match check(&state, user.as_ref(), &parts.method, &raw_path).await {
+    let ip = parts.extensions.get::<ClientIp>().map(|c| c.0);
+    let (station, target, pattern) = match check(&state, user.as_ref(), ip, &parts.method, &raw_path).await {
         Ok(found) => found,
         Err(response) => return response,
     };
@@ -326,6 +334,35 @@ async fn http(axum::extract::State(state): axum::extract::State<ProxyState>, req
     };
 
     let limit = if LONG_ROUTES.contains(&(parts.method.as_str(), pattern)) { LONG_TIMEOUT } else { TIMEOUT };
+    let is_read = parts.method == Method::GET;
+    let finish = forward(state, upstream, limit, parts.method, user, ip, station.slug, station_path);
+    if is_read {
+        return finish.await;
+    }
+    // A change runs in its own task: if the browser goes away, the station may still
+    // make the change, and its audit line is written all the same.
+    match tokio::spawn(finish).await {
+        Ok(response) => response,
+        Err(e) => {
+            log::error!("Proxy: a forwarded change failed: {e}");
+            error(StatusCode::INTERNAL_SERVER_ERROR, "Internal error")
+        }
+    }
+}
+
+/// Sends `upstream` to the station, passes its answer back and, for a change, writes
+/// the audit line with the status the browser gets.
+#[allow(clippy::too_many_arguments)]
+async fn forward(
+    state: ProxyState,
+    upstream: axum::http::Request<Full<Bytes>>,
+    limit: Duration,
+    method: Method,
+    user: CurrentUser,
+    ip: Option<IpAddr>,
+    slug: String,
+    station_path: String,
+) -> Response {
     let client = state.0.client.clone();
     let answer = tokio::time::timeout(limit, async move {
         let response = client.request(upstream).await.map_err(|e| e.to_string())?;
@@ -338,17 +375,28 @@ async fn http(axum::extract::State(state): axum::extract::State<ProxyState>, req
         Ok(Ok((head, _))) => head.status.as_u16(),
         _ => 0,
     };
-    if parts.method != Method::GET {
-        log::info!("Proxy: {} {} {:?} {:?} -> {}", user.username, parts.method, station.slug, station_path, status);
+    if method != Method::GET {
+        log::info!("Proxy: {} {} {:?} {:?} -> {}", user.username, method, slug, station_path, status);
     }
-    match answer {
+    let response = match answer {
         Err(_) => error(StatusCode::GATEWAY_TIMEOUT, "The station took too long"),
         Ok(Err(e)) => {
-            log::warn!("Proxy: station {:?}: {e}", station.slug);
+            log::warn!("Proxy: station {slug:?}: {e}");
             error(StatusCode::BAD_GATEWAY, "The station gave an invalid answer")
         }
-        Ok(Ok((head, body))) => pass_back(&station.slug, &station_path, head.status, &head.headers, body),
+        Ok(Ok((head, body))) => pass_back(&slug, &station_path, head.status, &head.headers, body),
+    };
+    // What the browser gets, after `pass_back`: not the station's own status.
+    if method != Method::GET {
+        let status = response.status().as_u16();
+        let actor = Actor::User { id: user.id, name: user.username.clone() };
+        let outcome = if response.status().is_success() { Outcome::Ok } else { Outcome::Failed };
+        let mut entry = Entry::new(actor, Action::ProxyChange, outcome).station(&slug);
+        entry.ip = ip;
+        let detail = serde_json::json!({ "method": method.as_str(), "path": station_path, "status": status });
+        audit::record_later(&state.0.store, entry.detail(detail), crate::store::now_secs().unwrap_or(0));
     }
+    response
 }
 
 /// The station's answer, if it is plain data: its status, type and body, with headers
@@ -390,12 +438,14 @@ fn pass_back(slug: &str, station_path: &str, status: StatusCode, headers: &Heade
 async fn events(
     axum::extract::State(state): axum::extract::State<ProxyState>,
     user: Option<axum::Extension<CurrentUser>>,
+    ip: Option<axum::Extension<ClientIp>>,
     method: Method,
     uri: axum::http::Uri,
     upgrade: WebSocketUpgrade,
 ) -> Response {
     let user = user.map(|u| u.0);
-    let (station, target, _) = match check(&state, user.as_ref(), &method, uri.path()).await {
+    let ip = ip.map(|i| i.0 .0);
+    let (station, target, _) = match check(&state, user.as_ref(), ip, &method, uri.path()).await {
         Ok(found) => found,
         Err(response) => return response,
     };

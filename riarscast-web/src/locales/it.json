@@ -10,7 +10,8 @@
     "account": "Il mio account",
     "sign_out": "Esci",
     "language": "Lingua",
-    "users": "Utenti"
+    "users": "Utenti",
+    "audit": "Registro"
   },
   "login": {
     "title": "Accedi",
@@ -58,7 +59,8 @@
     "empty": "La playlist è vuota",
     "not_running": "La stazione non è in funzione",
     "users": "Utenti",
-    "back": "Torna alle stazioni"
+    "back": "Torna alle stazioni",
+    "audit": "Registro"
   },
   "users": {
     "title": "Utenti della stazione",
@@ -146,5 +148,28 @@
     "too_large": "Il file è troppo grande",
     "not_audio": "Non è audio che la stazione può riprodurre",
     "quota": "La stazione non ha più spazio per la musica"
+  },
+  "audit": {
+    "title": "Registro attività",
+    "station_title": "Registro dell'emittente",
+    "back": "Torna all'emittente",
+    "user": "Utente",
+    "action": "Azione",
+    "from": "Dal",
+    "to": "Al",
+    "all": "Tutte",
+    "apply": "Mostra",
+    "more": "Altro",
+    "when": "Quando",
+    "who": "Chi",
+    "result": "Esito",
+    "detail": "Dettaglio",
+    "empty": "Nessuna voce registrata",
+    "ok": "Fatto",
+    "denied": "Rifiutato",
+    "failed": "Non riuscito",
+    "forbidden": "Non puoi vedere il registro di questa emittente",
+    "not_found": "Questa emittente non esiste",
+    "station": "Emittente"
   }
 }

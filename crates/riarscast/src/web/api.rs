@@ -18,6 +18,7 @@ use serde::Deserialize;
 
 use super::{internal, json, json_error, session_of, too_many, ClientIp, WebState};
 use crate::accounts::sessions::Session;
+use crate::audit::{Action, Actor, Entry, Outcome};
 use crate::authz::roles::RoleChange;
 use crate::authz::{allows, Access, Permission, Role, Rule};
 use crate::station::NewStation;
@@ -50,6 +51,8 @@ pub(crate) struct Ctx {
     pub params: HashMap<String, String>,
     /// The body, read up to `MAX_BODY`; empty for a streamed route.
     pub body: Bytes,
+    /// The query string's parameters, decoded; the last one wins.
+    pub query: HashMap<String, String>,
     /// The unread body of a streamed route (the upload). In a `Mutex` only so that `Ctx`
     /// is `Sync`, as handlers hold `&Ctx` across awaits; `Body` is not.
     pub stream: std::sync::Mutex<Option<axum::body::Body>>,
@@ -105,6 +108,8 @@ pub(crate) fn api_routes() -> Vec<ApiRoute> {
         route!(PUT, "/api/stations/{slug}/roles/{username}", Need::Station(Permission::Users), set_role),
         route!(DELETE, "/api/stations/{slug}/roles/{username}", Need::Station(Permission::Users), remove_role),
         route!(POST, "/api/stations/{slug}/upload", Need::Station(Permission::Upload), super::uploads::upload, streamed),
+        route!(GET, "/api/audit", Need::Admin, audit_all),
+        route!(GET, "/api/stations/{slug}/audit", Need::Station(Permission::Users), audit_station),
     ]
 }
 
@@ -171,8 +176,32 @@ async fn dispatch(state: WebState, index: usize, req: Request) -> Response {
             Err(_) => return json_error(StatusCode::PAYLOAD_TOO_LARGE, "Request too large"),
         }
     };
-    let ctx = Ctx { state, ip, headers: parts.headers, session, params, body, stream: std::sync::Mutex::new(stream) };
-    (route.handler)(ctx).await
+    let query = parts.uri.query().map(query_params).unwrap_or_default();
+    let ctx = Ctx { state, ip, headers: parts.headers, session, params, query, body, stream: std::sync::Mutex::new(stream) };
+    if route.method == Method::GET {
+        return (route.handler)(ctx).await;
+    }
+    // A change runs in its own task: if the browser goes away, the change and its
+    // audit line still both happen, instead of the change alone.
+    match tokio::spawn((route.handler)(ctx)).await {
+        Ok(response) => response,
+        Err(e) => {
+            log::error!("Panel API: a request handler failed: {e}");
+            json_error(StatusCode::INTERNAL_SERVER_ERROR, "Internal error")
+        }
+    }
+}
+
+/// The parameters of a query string, form-decoded. A badly encoded one is left out.
+fn query_params(query: &str) -> HashMap<String, String> {
+    query
+        .split('&')
+        .filter_map(|pair| {
+            let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
+            Some((crate::auth::percent_decode(name)?, crate::auth::percent_decode(value)?))
+        })
+        .filter(|(name, _)| !name.is_empty())
+        .collect()
 }
 
 /// The JSON body, or the 400 to answer.
@@ -185,6 +214,61 @@ pub(crate) fn no_content() -> Response {
     *response.body_mut() = axum::body::Body::empty();
     response.headers_mut().remove(axum::http::header::CONTENT_TYPE);
     response
+}
+
+/// An audit line by the session's user, from the request's address.
+pub(crate) fn audit_entry(ctx: &Ctx, action: Action, outcome: Outcome) -> Entry {
+    let actor = match &ctx.session {
+        Some(s) => Actor::User { id: s.user_id, name: s.username.clone() },
+        None => Actor::Anonymous,
+    };
+    Entry::new(actor, action, outcome).ip(ctx.ip)
+}
+
+/// `GET /api/audit` (an administrator: every line) and `GET /api/stations/{slug}/audit`
+/// (`Users` there: only that station's lines).
+fn audit_all(ctx: Ctx) -> BoxResponse {
+    Box::pin(audit_page(ctx, None))
+}
+
+fn audit_station(ctx: Ctx) -> BoxResponse {
+    let station = slug(&ctx);
+    Box::pin(audit_page(ctx, Some(station)))
+}
+
+async fn audit_page(ctx: Ctx, station: Option<String>) -> Response {
+    let number = |name: &str| -> Result<Option<i64>, Response> {
+        match ctx.query.get(name) {
+            None => Ok(None),
+            Some(text) => text.parse::<i64>().map(Some).map_err(|_| json_error(StatusCode::BAD_REQUEST, &format!("Bad {name}"))),
+        }
+    };
+    let (from, to, before, limit) = match (number("from"), number("to"), number("before"), number("limit")) {
+        (Ok(from), Ok(to), Ok(before), Ok(limit)) => (from, to, before, limit),
+        (Err(r), _, _, _) | (_, Err(r), _, _) | (_, _, Err(r), _) | (_, _, _, Err(r)) => return r,
+    };
+    let limit = match limit {
+        None => 50,
+        Some(n) if (1..=crate::audit::MAX_PAGE as i64).contains(&n) => n as usize,
+        Some(_) => return json_error(StatusCode::BAD_REQUEST, "Bad limit"),
+    };
+    let action = match ctx.query.get("action") {
+        None => None,
+        Some(text) => match crate::audit::action_filter(text) {
+            Some(action) => Some(action),
+            None => return json_error(StatusCode::BAD_REQUEST, "Unknown action"),
+        },
+    };
+    let actor = ctx.query.get("actor").cloned();
+    let station = station.or_else(|| ctx.query.get("station").cloned());
+    let filter = crate::audit::AuditFilter { station, actor, action, from, to };
+    match ctx.state.with_store(move |store| store.audit_page(&filter, before, limit)).await {
+        Ok(lines) => {
+            let next = if lines.len() == limit { lines.last().map(|l| l.id) } else { None };
+            json(StatusCode::OK, &serde_json::json!({ "lines": lines, "next": next }))
+        }
+        Err(e) => internal(e),
+    }
 }
 
 /// The full session `dispatch` already checked.
@@ -243,6 +327,7 @@ fn create_station(ctx: Ctx) -> BoxResponse {
         match ctx.state.with_store(move |store| store.add_checked(&new, max)).await {
             Ok(Ok(station)) => {
                 log::info!("{who} created station {}", station.slug);
+                ctx.state.audit(audit_entry(&ctx, Action::StationCreate, Outcome::Ok).station(&station.slug)).await;
                 json(
                     StatusCode::CREATED,
                     &serde_json::json!({
@@ -286,6 +371,8 @@ async fn set_enabled(ctx: Ctx, enabled: bool) -> Response {
     match done {
         Ok(true) => {
             log::info!("{who} {} station {slug}", if enabled { "enabled" } else { "disabled" });
+            let action = if enabled { Action::StationEnable } else { Action::StationDisable };
+            ctx.state.audit(audit_entry(&ctx, action, Outcome::Ok).station(&slug)).await;
             no_content()
         }
         Ok(false) => json_error(StatusCode::NOT_FOUND, "Not found"),
@@ -308,6 +395,7 @@ fn restart(ctx: Ctx) -> BoxResponse {
         match done {
             Ok(StatusCode::NO_CONTENT) => {
                 log::info!("{who} restarted station {slug}");
+                ctx.state.audit(audit_entry(&ctx, Action::StationRestart, Outcome::Ok).station(&slug)).await;
                 no_content()
             }
             Ok(StatusCode::CONFLICT) => json_error(StatusCode::CONFLICT, "The station is disabled"),
@@ -345,7 +433,16 @@ pub(crate) fn role_limit(ctx: &Ctx, user_id: i64) -> Result<(), Response> {
     window.hit(&user_id.to_string(), now).map_err(too_many)
 }
 
-fn change_answer(change: Result<RoleChange, String>) -> Response {
+/// The answer to a role change, after its audit line.
+async fn change_answer(ctx: &Ctx, action: Action, detail: serde_json::Value, change: Result<RoleChange, String>) -> Response {
+    let outcome = match &change {
+        Ok(RoleChange::Done) => Some(Outcome::Ok),
+        Ok(RoleChange::Forbidden) => Some(Outcome::Denied),
+        _ => None,
+    };
+    if let Some(outcome) = outcome {
+        ctx.state.audit(audit_entry(ctx, action, outcome).station(&slug(ctx)).detail(detail)).await;
+    }
     match change {
         Ok(RoleChange::Done) => no_content(),
         Ok(RoleChange::Forbidden) => json_error(StatusCode::FORBIDDEN, "Forbidden"),
@@ -368,7 +465,9 @@ fn set_role(ctx: Ctx) -> BoxResponse {
             return response;
         }
         let (slug, username) = (slug(&ctx), ctx.params.get("username").cloned().unwrap_or_default());
-        change_answer(ctx.state.with_store(move |store| store.set_station_role_by(actor, &username, &slug, role)).await)
+        let detail = serde_json::json!({ "username": username, "role": role.as_str() });
+        let change = ctx.state.with_store(move |store| store.set_station_role_by(actor, &username, &slug, role)).await;
+        change_answer(&ctx, Action::RoleSet, detail, change).await
     })
 }
 
@@ -379,6 +478,8 @@ fn remove_role(ctx: Ctx) -> BoxResponse {
             return response;
         }
         let (slug, username) = (slug(&ctx), ctx.params.get("username").cloned().unwrap_or_default());
-        change_answer(ctx.state.with_store(move |store| store.remove_station_role_by(actor, &username, &slug)).await)
+        let detail = serde_json::json!({ "username": username });
+        let change = ctx.state.with_store(move |store| store.remove_station_role_by(actor, &username, &slug)).await;
+        change_answer(&ctx, Action::RoleRemove, detail, change).await
     })
 }

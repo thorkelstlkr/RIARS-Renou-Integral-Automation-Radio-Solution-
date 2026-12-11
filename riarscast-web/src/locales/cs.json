@@ -10,7 +10,8 @@
     "account": "Můj účet",
     "sign_out": "Odhlásit se",
     "language": "Jazyk",
-    "users": "Uživatelé"
+    "users": "Uživatelé",
+    "audit": "Záznam"
   },
   "login": {
     "title": "Přihlášení",
@@ -58,7 +59,8 @@
     "empty": "Playlist je prázdný",
     "not_running": "Stanice neběží",
     "users": "Uživatelé",
-    "back": "Zpět na stanice"
+    "back": "Zpět na stanice",
+    "audit": "Záznam"
   },
   "users": {
     "title": "Uživatelé stanice",
@@ -146,5 +148,28 @@
     "too_large": "Soubor je příliš velký",
     "not_audio": "Není to zvuk, který stanice umí přehrát",
     "quota": "Stanice už nemá místo na hudbu"
+  },
+  "audit": {
+    "title": "Záznam činnosti",
+    "station_title": "Záznam stanice",
+    "back": "Zpět na stanici",
+    "user": "Uživatel",
+    "action": "Akce",
+    "from": "Od",
+    "to": "Do",
+    "all": "Vše",
+    "apply": "Zobrazit",
+    "more": "Další",
+    "when": "Kdy",
+    "who": "Kdo",
+    "result": "Výsledek",
+    "detail": "Podrobnosti",
+    "empty": "Nic nezaznamenáno",
+    "ok": "Hotovo",
+    "denied": "Odmítnuto",
+    "failed": "Selhalo",
+    "forbidden": "Záznam této stanice nemůžete zobrazit",
+    "not_found": "Taková stanice neexistuje",
+    "station": "Stanice"
   }
 }

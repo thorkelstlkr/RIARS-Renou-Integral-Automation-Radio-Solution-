@@ -10,7 +10,8 @@
     "account": "Contul meu",
     "sign_out": "Deconectare",
     "language": "Limbă",
-    "users": "Utilizatori"
+    "users": "Utilizatori",
+    "audit": "Jurnal"
   },
   "login": {
     "title": "Autentificare",
@@ -58,7 +59,8 @@
     "empty": "Playlistul este gol",
     "not_running": "Postul nu rulează",
     "users": "Utilizatori",
-    "back": "Înapoi la posturi"
+    "back": "Înapoi la posturi",
+    "audit": "Jurnal"
   },
   "users": {
     "title": "Utilizatorii postului",
@@ -146,5 +148,28 @@
     "too_large": "Fișierul este prea mare",
     "not_audio": "Nu este audio pe care postul îl poate reda",
     "quota": "Postul nu mai are spațiu pentru muzică"
+  },
+  "audit": {
+    "title": "Jurnal de activitate",
+    "station_title": "Jurnalul postului",
+    "back": "Înapoi la post",
+    "user": "Utilizator",
+    "action": "Acțiune",
+    "from": "De la",
+    "to": "Până la",
+    "all": "Toate",
+    "apply": "Afișează",
+    "more": "Mai mult",
+    "when": "Când",
+    "who": "Cine",
+    "result": "Rezultat",
+    "detail": "Detalii",
+    "empty": "Nimic înregistrat",
+    "ok": "Efectuat",
+    "denied": "Refuzat",
+    "failed": "Eșuat",
+    "forbidden": "Nu puteți vedea jurnalul acestui post",
+    "not_found": "Postul nu există",
+    "station": "Post"
   }
 }

@@ -10,6 +10,7 @@
 
 use std::collections::HashMap;
 use std::future::Future;
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::Arc;
 
 use axum::extract::{DefaultBodyLimit, Path, State};
@@ -18,6 +19,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use axum::{Form, Router};
 
+use crate::audit::{self, Action, Actor, Entry, Outcome};
 use crate::icecast::{ACTION_METADATA, ACTION_SOURCE, AUTH_PATH_PREFIX};
 use crate::paths::DataDir;
 use crate::station::validate_slug;
@@ -51,6 +53,16 @@ pub async fn serve(
     axum::serve(listener, router(data, secret)).with_graceful_shutdown(shutdown).await
 }
 
+/// When the last call with a wrong secret was written to the audit log.
+static LAST_BAD_SECRET: AtomicI64 = AtomicI64::new(0);
+
+/// True for the first call of each minute, which then writes its line. Only that call
+/// moves the clock, so a steady flood still gets a line every minute.
+fn claim_minute(last_written: &AtomicI64, now: i64) -> bool {
+    let last = last_written.load(Ordering::Relaxed);
+    now - last >= 60 && last_written.compare_exchange(last, now, Ordering::Relaxed, Ordering::Relaxed).is_ok()
+}
+
 async fn handle(
     State(state): State<Arc<AuthState>>,
     Path(secret): Path<String>,
@@ -58,6 +70,18 @@ async fn handle(
 ) -> Response {
     if !same(&secret, &state.secret) {
         log::warn!("Icecast auth: a call with a wrong secret was refused");
+        // At most one line a minute: whoever calls with a wrong secret cannot fill the log.
+        let now = crate::store::now_secs().unwrap_or(0);
+        if !claim_minute(&LAST_BAD_SECRET, now) {
+            return StatusCode::NOT_FOUND.into_response();
+        }
+        let data = state.data.clone();
+        tokio::task::spawn_blocking(move || {
+            if let Ok(store) = Store::open(&data.database().to_string_lossy()) {
+                let entry = Entry::new(Actor::Icecast, Action::IcecastSecret, Outcome::Denied);
+                audit::record(&store, &entry, now);
+            }
+        });
         return StatusCode::NOT_FOUND.into_response();
     }
     let field = |name: &str| form.get(name).map(String::as_str).unwrap_or("");
@@ -71,7 +95,25 @@ async fn handle(
     let state = Arc::clone(&state);
     let decision = tokio::task::spawn_blocking(move || {
         let store = Store::open(&state.data.database().to_string_lossy())?;
-        Ok::<_, String>(decide(&state.data, &store, &request).map_err(|why| (request.mount, why)))
+        let decision = decide(&state.data, &store, &request);
+        // Title updates come with every song: only their refusals are kept. The mount of
+        // a refusal comes from the network, so only its path, never a query.
+        let entry = match &decision {
+            Ok(slug) if request.action == ACTION_SOURCE => Some(
+                Entry::new(Actor::Icecast, Action::IcecastSource, Outcome::Ok)
+                    .station(slug)
+                    .detail(serde_json::json!({ "mount": request.mount })),
+            ),
+            Ok(_) => None,
+            Err(why) => {
+                let path = request.mount.split('?').next().unwrap_or("");
+                Some(Entry::new(Actor::Icecast, Action::IcecastSource, Outcome::Denied).detail(serde_json::json!({ "mount": path, "why": why })))
+            }
+        };
+        if let Some(entry) = entry {
+            audit::record(&store, &entry, crate::store::now_secs().unwrap_or(0));
+        }
+        Ok::<_, String>(decision.map_err(|why| (request.mount, why)))
     })
     .await;
     match decision {
@@ -159,7 +201,7 @@ fn metadata_mount(uri: &str) -> Option<String> {
 }
 
 /// Decode `%XX` and `+`; `None` for a bad escape or text that is not UTF-8.
-fn percent_decode(text: &str) -> Option<String> {
+pub(crate) fn percent_decode(text: &str) -> Option<String> {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
@@ -245,6 +287,18 @@ mod tests {
     }
 
     #[test]
+    fn a_flood_of_wrong_secrets_still_gets_one_line_a_minute() {
+        let clock = AtomicI64::new(0);
+        assert!(claim_minute(&clock, 1000));
+        // A call every second: none written for a minute, then one.
+        for now in 1001..1060 {
+            assert!(!claim_minute(&clock, now), "{now}");
+        }
+        assert!(claim_minute(&clock, 1060));
+        assert!(!claim_minute(&clock, 1061));
+    }
+
+    #[test]
     fn each_station_gets_in_with_its_own_password_only() {
         let f = fixture("own");
         assert_eq!(check(&f, &request("/radio-a.mp3", "radio-a", &f.pass_a)), Ok("radio-a".into()));
@@ -305,6 +359,17 @@ mod tests {
         let response = post(&f, &"t".repeat(64), good).await;
         assert_eq!(response.status(), StatusCode::NOT_FOUND);
         assert!(response.headers().get(ACCEPT_HEADER).is_none());
+
+        // The source that got in and the one that did not, never with a password.
+        let store = Store::open(&f.data.database().to_string_lossy()).unwrap();
+        let filter = crate::audit::AuditFilter { action: Some("icecast.source".into()), ..Default::default() };
+        let lines = store.audit_page(&filter, None, 50).unwrap();
+        assert_eq!(lines.len(), 2, "{lines:?}");
+        assert_eq!((lines[1].outcome.as_str(), lines[1].station.as_deref(), lines[1].actor.as_str()), ("ok", Some("radio-a"), "icecast"));
+        assert_eq!(lines[0].outcome, "denied");
+        assert_eq!(lines[0].detail["why"], "wrong user or password");
+        let all = store.audit_page(&Default::default(), None, 50).unwrap();
+        assert!(all.iter().all(|l| !l.detail.to_string().contains(&f.pass_a) && !l.detail.to_string().contains(&f.pass_b)));
     }
 
     #[tokio::test]

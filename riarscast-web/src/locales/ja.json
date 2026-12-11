@@ -10,7 +10,8 @@
     "account": "マイアカウント",
     "sign_out": "サインアウト",
     "language": "言語",
-    "users": "ユーザー"
+    "users": "ユーザー",
+    "audit": "ログ"
   },
   "login": {
     "title": "サインイン",
@@ -58,7 +59,8 @@
     "empty": "プレイリストは空です",
     "not_running": "局は稼働していません",
     "users": "ユーザー",
-    "back": "局の一覧に戻る"
+    "back": "局の一覧に戻る",
+    "audit": "ログ"
   },
   "users": {
     "title": "局のユーザー",
@@ -146,5 +148,28 @@
     "too_large": "ファイルが大きすぎます",
     "not_audio": "局で再生できる音声ではありません",
     "quota": "局に音楽用の空き容量がありません"
+  },
+  "audit": {
+    "title": "操作ログ",
+    "station_title": "局の操作ログ",
+    "back": "局に戻る",
+    "user": "ユーザー",
+    "action": "操作",
+    "from": "開始日",
+    "to": "終了日",
+    "all": "すべて",
+    "apply": "表示",
+    "more": "さらに表示",
+    "when": "日時",
+    "who": "実行者",
+    "result": "結果",
+    "detail": "詳細",
+    "empty": "記録はありません",
+    "ok": "完了",
+    "denied": "拒否",
+    "failed": "失敗",
+    "forbidden": "この局のログは表示できません",
+    "not_found": "その局はありません",
+    "station": "局"
   }
 }

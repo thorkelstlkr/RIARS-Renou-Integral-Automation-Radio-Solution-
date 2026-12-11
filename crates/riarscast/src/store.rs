@@ -9,7 +9,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 6;
+pub const SCHEMA_VERSION: i64 = 7;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -97,6 +97,24 @@ CREATE TABLE station_uids (
   uid_offset INTEGER NOT NULL UNIQUE CHECK (uid_offset BETWEEN 0 AND 65535)
 );";
 
+/// The audit log (docs/riarscast-2a.md). `actor` and `station` are plain text, so a line
+/// still says who and where after the user or the station is removed.
+const SCHEMA_7: &str = "\
+CREATE TABLE audit (
+  id INTEGER PRIMARY KEY,
+  at INTEGER NOT NULL,
+  actor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  actor TEXT NOT NULL CHECK (length(actor) <= 64),
+  ip TEXT CHECK (ip IS NULL OR length(ip) <= 45),
+  station TEXT CHECK (station IS NULL OR length(station) <= 64),
+  action TEXT NOT NULL CHECK (length(action) <= 40),
+  outcome TEXT NOT NULL CHECK (outcome IN ('ok', 'denied', 'failed')),
+  detail TEXT NOT NULL DEFAULT '{}' CHECK (length(detail) <= 1024)
+);
+CREATE INDEX audit_at ON audit(at);
+CREATE INDEX audit_station ON audit(station, id);
+CREATE INDEX audit_actor ON audit(actor, id);";
+
 const SCHEMA: &str = "\
 CREATE TABLE stations (
   id INTEGER PRIMARY KEY,
@@ -170,6 +188,10 @@ impl Store {
             if version == 5 {
                 tx.execute_batch(SCHEMA_6).map_err(|e| format!("Cannot add the station users to {path}: {e}"))?;
                 version = 6;
+            }
+            if version == 6 {
+                tx.execute_batch(SCHEMA_7).map_err(|e| format!("Cannot add the audit log to {path}: {e}"))?;
+                version = 7;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))
@@ -578,6 +600,8 @@ mod tests {
         assert_eq!(store.get("aa").unwrap().unwrap().port, 31100);
         let users: i64 = store.conn.query_row("SELECT COUNT(*) FROM users", [], |r| r.get(0)).unwrap();
         assert_eq!(users, 0);
+        let lines: i64 = store.conn.query_row("SELECT COUNT(*) FROM audit", [], |r| r.get(0)).unwrap();
+        assert_eq!(lines, 0);
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;

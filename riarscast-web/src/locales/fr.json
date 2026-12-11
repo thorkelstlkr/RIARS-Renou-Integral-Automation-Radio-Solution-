@@ -10,7 +10,8 @@
     "account": "Mon compte",
     "sign_out": "Se déconnecter",
     "language": "Langue",
-    "users": "Utilisateurs"
+    "users": "Utilisateurs",
+    "audit": "Journal"
   },
   "login": {
     "title": "Connexion",
@@ -58,7 +59,8 @@
     "empty": "La playlist est vide",
     "not_running": "La station n'est pas en marche",
     "users": "Utilisateurs",
-    "back": "Retour aux stations"
+    "back": "Retour aux stations",
+    "audit": "Journal"
   },
   "users": {
     "title": "Utilisateurs de la station",
@@ -146,5 +148,28 @@
     "too_large": "Le fichier est trop volumineux",
     "not_audio": "Ce n'est pas de l'audio que la station peut lire",
     "quota": "La station n'a plus de place pour la musique"
+  },
+  "audit": {
+    "title": "Journal d'activité",
+    "station_title": "Journal de la station",
+    "back": "Retour à la station",
+    "user": "Utilisateur",
+    "action": "Action",
+    "from": "Du",
+    "to": "Au",
+    "all": "Toutes",
+    "apply": "Afficher",
+    "more": "Plus",
+    "when": "Quand",
+    "who": "Qui",
+    "result": "Résultat",
+    "detail": "Détail",
+    "empty": "Rien d'enregistré",
+    "ok": "Fait",
+    "denied": "Refusé",
+    "failed": "Échec",
+    "forbidden": "Vous ne pouvez pas voir le journal de cette station",
+    "not_found": "Station introuvable",
+    "station": "Station"
   }
 }

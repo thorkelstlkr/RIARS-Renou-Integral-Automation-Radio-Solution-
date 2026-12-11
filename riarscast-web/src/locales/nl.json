@@ -10,7 +10,8 @@
     "account": "Mijn account",
     "sign_out": "Afmelden",
     "language": "Taal",
-    "users": "Gebruikers"
+    "users": "Gebruikers",
+    "audit": "Logboek"
   },
   "login": {
     "title": "Aanmelden",
@@ -58,7 +59,8 @@
     "empty": "De afspeellijst is leeg",
     "not_running": "De zender is niet actief",
     "users": "Gebruikers",
-    "back": "Terug naar de zenders"
+    "back": "Terug naar de zenders",
+    "audit": "Logboek"
   },
   "users": {
     "title": "Gebruikers van de zender",
@@ -146,5 +148,28 @@
     "too_large": "Het bestand is te groot",
     "not_audio": "Geen audio die de zender kan afspelen",
     "quota": "De zender heeft geen ruimte meer voor muziek"
+  },
+  "audit": {
+    "title": "Activiteitenlogboek",
+    "station_title": "Logboek van de zender",
+    "back": "Terug naar de zender",
+    "user": "Gebruiker",
+    "action": "Actie",
+    "from": "Van",
+    "to": "Tot",
+    "all": "Alle",
+    "apply": "Tonen",
+    "more": "Meer",
+    "when": "Wanneer",
+    "who": "Wie",
+    "result": "Resultaat",
+    "detail": "Details",
+    "empty": "Niets vastgelegd",
+    "ok": "Gedaan",
+    "denied": "Geweigerd",
+    "failed": "Mislukt",
+    "forbidden": "Je kunt het logboek van deze zender niet zien",
+    "not_found": "Deze zender bestaat niet",
+    "station": "Zender"
   }
 }

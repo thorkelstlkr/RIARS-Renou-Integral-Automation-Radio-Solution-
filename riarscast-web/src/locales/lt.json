@@ -10,7 +10,8 @@
     "account": "Mano paskyra",
     "sign_out": "Atsijungti",
     "language": "Kalba",
-    "users": "Naudotojai"
+    "users": "Naudotojai",
+    "audit": "Žurnalas"
   },
   "login": {
     "title": "Prisijungti",
@@ -58,7 +59,8 @@
     "empty": "Grojaraštis tuščias",
     "not_running": "Stotis neveikia",
     "users": "Naudotojai",
-    "back": "Atgal į stotis"
+    "back": "Atgal į stotis",
+    "audit": "Žurnalas"
   },
   "users": {
     "title": "Stoties naudotojai",
@@ -146,5 +148,28 @@
     "too_large": "Failas per didelis",
     "not_audio": "Tai ne garsas, kurį stotis gali groti",
     "quota": "Stotyje nebėra vietos muzikai"
+  },
+  "audit": {
+    "title": "Veiklos žurnalas",
+    "station_title": "Stoties žurnalas",
+    "back": "Grįžti į stotį",
+    "user": "Naudotojas",
+    "action": "Veiksmas",
+    "from": "Nuo",
+    "to": "Iki",
+    "all": "Visi",
+    "apply": "Rodyti",
+    "more": "Daugiau",
+    "when": "Kada",
+    "who": "Kas",
+    "result": "Rezultatas",
+    "detail": "Išsami informacija",
+    "empty": "Nieko neužregistruota",
+    "ok": "Atlikta",
+    "denied": "Atmesta",
+    "failed": "Nepavyko",
+    "forbidden": "Negalite matyti šios stoties žurnalo",
+    "not_found": "Tokios stoties nėra",
+    "station": "Stotis"
   }
 }

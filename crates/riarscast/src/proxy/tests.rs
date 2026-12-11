@@ -359,3 +359,38 @@ async fn events_need_access_and_respect_the_socket_limit() {
     }
     drop(first);
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn changes_and_refusals_reach_the_audit_log_and_reads_do_not() {
+    let w = world("audit", Limits::default()).await;
+    assert_eq!(w.get(&w.admin, "/api/stations/uno/v1/status").await.0, StatusCode::OK);
+    assert_eq!(w.post(&w.admin, "/api/stations/uno/v1/player/play?secret=no").await, StatusCode::OK);
+    assert_eq!(w.post(&w.viewer, "/api/stations/uno/v1/player/play").await, StatusCode::FORBIDDEN);
+    // A station that answers with a redirect is a 502 to the browser, and so in the log.
+    w.answer(302, "application/json", "{}");
+    assert_eq!(w.post(&w.admin, "/api/stations/uno/v1/player/stop").await, StatusCode::BAD_GATEWAY);
+
+    // The lines are written after the answers, on other threads.
+    let mut lines = Vec::new();
+    for _ in 0..100 {
+        lines = w.store.lock().unwrap().audit_page(&crate::audit::AuditFilter::default(), None, 50).unwrap();
+        if lines.len() >= 3 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert_eq!(lines.len(), 3, "{lines:?}");
+    let by = |action: &str, actor: &str| lines.iter().filter(|l| l.action == action && l.actor == actor).cloned().collect::<Vec<_>>();
+    let changes = by("proxy.change", "root");
+    assert_eq!(changes.len(), 2);
+    let play = changes.iter().find(|l| l.detail["path"] == "/api/v1/player/play").unwrap();
+    assert_eq!((play.outcome.as_str(), play.detail["status"].as_i64()), ("ok", Some(200)));
+    assert_eq!(play.station.as_deref(), Some("uno"));
+    let stop = changes.iter().find(|l| l.detail["path"] == "/api/v1/player/stop").unwrap();
+    assert_eq!((stop.outcome.as_str(), stop.detail["status"].as_i64()), ("failed", Some(502)));
+    let denied = by("proxy.denied", "ana");
+    assert_eq!(denied.len(), 1);
+    assert_eq!(denied[0].detail, serde_json::json!({ "method": "POST", "path": "/api/v1/player/play" }));
+    // The query string is never kept.
+    assert!(lines.iter().all(|l| !l.detail.to_string().contains("secret")));
+}

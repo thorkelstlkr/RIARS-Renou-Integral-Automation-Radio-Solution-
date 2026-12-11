@@ -514,3 +514,56 @@ body {
 .upload-list {
   margin-top: 12px;
 }
+
+/* Audit log (docs/riarscast-2a.md) */
+.audit-filters {
+  display: flex;
+  flex-direction: row;
+  max-width: none;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 16px;
+}
+.audit-filters .field {
+  margin: 0;
+}
+.audit-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+}
+.audit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.audit-table th,
+.audit-table td {
+  padding: 8px 12px;
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+.audit-table th {
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.audit-table tr:last-child td {
+  border-bottom: none;
+}
+.audit-table td:first-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.audit-ok {
+  color: var(--text-secondary);
+}
+.audit-denied,
+.audit-failed {
+  color: var(--red);
+}
+.audit-more {
+  margin-top: 12px;
+}

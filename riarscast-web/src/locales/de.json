@@ -10,7 +10,8 @@
     "account": "Mein Konto",
     "sign_out": "Abmelden",
     "language": "Sprache",
-    "users": "Benutzer"
+    "users": "Benutzer",
+    "audit": "Protokoll"
   },
   "login": {
     "title": "Anmelden",
@@ -58,7 +59,8 @@
     "empty": "Die Playlist ist leer",
     "not_running": "Der Sender läuft nicht",
     "users": "Benutzer",
-    "back": "Zurück zu den Sendern"
+    "back": "Zurück zu den Sendern",
+    "audit": "Protokoll"
   },
   "users": {
     "title": "Benutzer des Senders",
@@ -146,5 +148,28 @@
     "too_large": "Die Datei ist zu groß",
     "not_audio": "Kein Audio, das der Sender abspielen kann",
     "quota": "Der Sender hat keinen Platz mehr für Musik"
+  },
+  "audit": {
+    "title": "Aktivitätsprotokoll",
+    "station_title": "Protokoll des Senders",
+    "back": "Zurück zum Sender",
+    "user": "Benutzer",
+    "action": "Aktion",
+    "from": "Von",
+    "to": "Bis",
+    "all": "Alle",
+    "apply": "Anzeigen",
+    "more": "Mehr",
+    "when": "Wann",
+    "who": "Wer",
+    "result": "Ergebnis",
+    "detail": "Details",
+    "empty": "Nichts aufgezeichnet",
+    "ok": "Erledigt",
+    "denied": "Abgelehnt",
+    "failed": "Fehlgeschlagen",
+    "forbidden": "Sie können das Protokoll dieses Senders nicht sehen",
+    "not_found": "Diesen Sender gibt es nicht",
+    "station": "Sender"
   }
 }

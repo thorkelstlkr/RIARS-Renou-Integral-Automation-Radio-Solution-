@@ -10,7 +10,8 @@
     "account": "My account",
     "sign_out": "Sign out",
     "language": "Language",
-    "users": "Users"
+    "users": "Users",
+    "audit": "Audit log"
   },
   "login": {
     "title": "Sign in",
@@ -58,7 +59,8 @@
     "empty": "The playlist is empty",
     "not_running": "The station is not running",
     "users": "Users",
-    "back": "Back to stations"
+    "back": "Back to stations",
+    "audit": "Audit log"
   },
   "users": {
     "title": "Users of the station",
@@ -146,5 +148,28 @@
     "too_large": "The file is too large",
     "not_audio": "Not audio the station can play",
     "quota": "The station has no space left for music"
+  },
+  "audit": {
+    "title": "Audit log",
+    "station_title": "Audit log of the station",
+    "back": "Back to the station",
+    "user": "User",
+    "action": "Action",
+    "from": "From",
+    "to": "To",
+    "all": "All",
+    "apply": "Show",
+    "more": "More",
+    "when": "When",
+    "who": "Who",
+    "result": "Result",
+    "detail": "Detail",
+    "empty": "Nothing recorded",
+    "ok": "Done",
+    "denied": "Refused",
+    "failed": "Failed",
+    "forbidden": "You cannot see this station's log",
+    "not_found": "No such station",
+    "station": "Station"
   }
 }

@@ -764,3 +764,55 @@ async fn new_routes_need_origin_and_csrf() {
         assert_eq!(w.call("POST", "/api/invite", r#"{"token":"x"}"#, &call).await.status, StatusCode::FORBIDDEN, "{origin:?}");
     }
 }
+
+#[tokio::test]
+async fn the_audit_log_keeps_what_happened_and_shows_it_only_to_who_may_see_it() {
+    let w = world("audit", 2, None);
+    assert_eq!(w.password("ana", "wrong password here", &at("203.0.113.9")).await.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(w.password("ghost-typed-secret", PASSWORD, &at("203.0.113.9")).await.status, StatusCode::UNAUTHORIZED);
+    let (boss, _) = w.sign_in("boss", &Call::default()).await;
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let (root, _) = w.sign_in("root", &Call::default()).await;
+    assert_eq!(w.call("PUT", "/api/stations/uno/roles/bob", r#"{"role":"viewer"}"#, &boss).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(w.call("PUT", "/api/stations/uno/roles/boss", r#"{"role":"viewer"}"#, &boss).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(w.call("POST", "/api/stations/dos/disable", "", &root).await.status, StatusCode::NO_CONTENT);
+
+    // The administrator sees everything, newest first.
+    let all = w.call("GET", "/api/audit", "", &root).await;
+    assert_eq!(all.status, StatusCode::OK, "{}", all.raw);
+    let lines = all.body["lines"].as_array().unwrap();
+    let find = |action: &str, outcome: &str| {
+        lines.iter().find(|l| l["action"] == action && l["outcome"] == outcome).cloned().unwrap_or_else(|| panic!("no {action} {outcome}"))
+    };
+    let failed = find("login.password", "denied");
+    assert_eq!(failed["ip"], "203.0.113.9");
+    let unknown: Vec<_> = lines.iter().filter(|l| l["action"] == "login.password" && l["actor"] == "-").collect();
+    assert_eq!(unknown.len(), 1);
+    assert_eq!(find("login.code", "ok")["detail"], serde_json::json!({ "recovery": false }));
+    let set = find("role.set", "ok");
+    assert_eq!((set["actor"].clone(), set["station"].clone()), ("boss".into(), "uno".into()));
+    assert_eq!(set["detail"], serde_json::json!({ "username": "bob", "role": "viewer" }));
+    find("role.set", "denied");
+    assert_eq!(find("station.disable", "ok")["station"], "dos");
+    // Never the password, the code or a name typed in by someone unknown.
+    assert!(!all.raw.contains(PASSWORD) && !all.raw.contains("wrong password here") && !all.raw.contains("ghost-typed-secret"));
+
+    // A station's manager sees that station only; a viewer there and outsiders see nothing.
+    let mine = w.call("GET", "/api/stations/uno/audit?station=dos", "", &boss).await;
+    assert_eq!(mine.status, StatusCode::OK);
+    assert!(mine.body["lines"].as_array().unwrap().iter().all(|l| l["station"] == "uno"));
+    assert!(!mine.body["lines"].as_array().unwrap().is_empty());
+    assert_eq!(w.call("GET", "/api/stations/uno/audit", "", &ana).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(w.call("GET", "/api/stations/dos/audit", "", &boss).await.status, StatusCode::NOT_FOUND);
+    assert_eq!(w.call("GET", "/api/audit", "", &boss).await.status, StatusCode::FORBIDDEN);
+
+    // Filters and pages.
+    assert_eq!(w.call("GET", "/api/audit?action=nothing", "", &root).await.status, StatusCode::BAD_REQUEST);
+    assert_eq!(w.call("GET", "/api/audit?limit=0", "", &root).await.status, StatusCode::BAD_REQUEST);
+    let logins = w.call("GET", "/api/audit?action=login.&actor=ana", "", &root).await.body;
+    assert!(logins["lines"].as_array().unwrap().iter().all(|l| l["actor"] == "ana" && l["action"].as_str().unwrap().starts_with("login.")));
+    let first = w.call("GET", "/api/audit?limit=2", "", &root).await.body;
+    let next = first["next"].as_i64().unwrap();
+    let second = w.call("GET", &format!("/api/audit?limit=2&before={next}"), "", &root).await.body;
+    assert!(second["lines"][0]["id"].as_i64().unwrap() < next);
+}

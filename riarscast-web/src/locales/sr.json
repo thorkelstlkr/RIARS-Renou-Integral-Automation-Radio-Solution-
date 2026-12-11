@@ -10,7 +10,8 @@
     "account": "Moj nalog",
     "sign_out": "Odjavi se",
     "language": "Jezik",
-    "users": "Korisnici"
+    "users": "Korisnici",
+    "audit": "Дневник"
   },
   "login": {
     "title": "Prijava",
@@ -58,7 +59,8 @@
     "empty": "Plejlista je prazna",
     "not_running": "Stanica ne radi",
     "users": "Korisnici",
-    "back": "Nazad na stanice"
+    "back": "Nazad na stanice",
+    "audit": "Дневник"
   },
   "users": {
     "title": "Korisnici stanice",
@@ -146,5 +148,28 @@
     "too_large": "Datoteka je prevelika",
     "not_audio": "Nije zvuk koji stanica može da pusti",
     "quota": "Stanica nema više mesta za muziku"
+  },
+  "audit": {
+    "title": "Дневник активности",
+    "station_title": "Дневник станице",
+    "back": "Назад на станицу",
+    "user": "Корисник",
+    "action": "Радња",
+    "from": "Од",
+    "to": "До",
+    "all": "Све",
+    "apply": "Прикажи",
+    "more": "Више",
+    "when": "Када",
+    "who": "Ко",
+    "result": "Резултат",
+    "detail": "Детаљи",
+    "empty": "Ништа није забележено",
+    "ok": "Урађено",
+    "denied": "Одбијено",
+    "failed": "Није успело",
+    "forbidden": "Не можете да видите дневник ове станице",
+    "not_found": "Та станица не постоји",
+    "station": "Станица"
   }
 }

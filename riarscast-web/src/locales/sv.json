@@ -10,7 +10,8 @@
     "account": "Mitt konto",
     "sign_out": "Logga ut",
     "language": "Språk",
-    "users": "Användare"
+    "users": "Användare",
+    "audit": "Logg"
   },
   "login": {
     "title": "Logga in",
@@ -58,7 +59,8 @@
     "empty": "Spellistan är tom",
     "not_running": "Stationen är inte igång",
     "users": "Användare",
-    "back": "Tillbaka till stationerna"
+    "back": "Tillbaka till stationerna",
+    "audit": "Logg"
   },
   "users": {
     "title": "Stationens användare",
@@ -146,5 +148,28 @@
     "too_large": "Filen är för stor",
     "not_audio": "Inte ljud som stationen kan spela",
     "quota": "Stationen har inte mer plats för musik"
+  },
+  "audit": {
+    "title": "Aktivitetslogg",
+    "station_title": "Stationens logg",
+    "back": "Tillbaka till stationen",
+    "user": "Användare",
+    "action": "Åtgärd",
+    "from": "Från",
+    "to": "Till",
+    "all": "Alla",
+    "apply": "Visa",
+    "more": "Mer",
+    "when": "När",
+    "who": "Vem",
+    "result": "Resultat",
+    "detail": "Detaljer",
+    "empty": "Inget registrerat",
+    "ok": "Klart",
+    "denied": "Nekad",
+    "failed": "Misslyckades",
+    "forbidden": "Du kan inte se den här stationens logg",
+    "not_found": "Stationen finns inte",
+    "station": "Station"
   }
 }

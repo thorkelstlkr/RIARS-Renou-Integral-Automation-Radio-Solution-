@@ -10,7 +10,8 @@
     "account": "Oma tili",
     "sign_out": "Kirjaudu ulos",
     "language": "Kieli",
-    "users": "Käyttäjät"
+    "users": "Käyttäjät",
+    "audit": "Loki"
   },
   "login": {
     "title": "Kirjaudu sisään",
@@ -58,7 +59,8 @@
     "empty": "Soittolista on tyhjä",
     "not_running": "Asema ei ole käynnissä",
     "users": "Käyttäjät",
-    "back": "Takaisin asemiin"
+    "back": "Takaisin asemiin",
+    "audit": "Loki"
   },
   "users": {
     "title": "Aseman käyttäjät",
@@ -146,5 +148,28 @@
     "too_large": "Tiedosto on liian suuri",
     "not_audio": "Ei ääntä, jota asema voi soittaa",
     "quota": "Asemalla ei ole enää tilaa musiikille"
+  },
+  "audit": {
+    "title": "Tapahtumaloki",
+    "station_title": "Aseman loki",
+    "back": "Takaisin asemalle",
+    "user": "Käyttäjä",
+    "action": "Toiminto",
+    "from": "Alkaen",
+    "to": "Asti",
+    "all": "Kaikki",
+    "apply": "Näytä",
+    "more": "Lisää",
+    "when": "Milloin",
+    "who": "Kuka",
+    "result": "Tulos",
+    "detail": "Tiedot",
+    "empty": "Ei kirjauksia",
+    "ok": "Tehty",
+    "denied": "Hylätty",
+    "failed": "Epäonnistui",
+    "forbidden": "Et voi nähdä tämän aseman lokia",
+    "not_found": "Asemaa ei ole",
+    "station": "Asema"
   }
 }

@@ -10,7 +10,8 @@
     "account": "Minha conta",
     "sign_out": "Sair",
     "language": "Idioma",
-    "users": "Usuários"
+    "users": "Usuários",
+    "audit": "Registro"
   },
   "login": {
     "title": "Entrar",
@@ -58,7 +59,8 @@
     "empty": "A playlist está vazia",
     "not_running": "A emissora não está em execução",
     "users": "Usuários",
-    "back": "Voltar às emissoras"
+    "back": "Voltar às emissoras",
+    "audit": "Registro"
   },
   "users": {
     "title": "Usuários da emissora",
@@ -146,5 +148,28 @@
     "too_large": "O arquivo é grande demais",
     "not_audio": "Não é um áudio que a emissora possa tocar",
     "quota": "A emissora não tem mais espaço para música"
+  },
+  "audit": {
+    "title": "Registro de atividade",
+    "station_title": "Registro da emissora",
+    "back": "Voltar para a emissora",
+    "user": "Usuário",
+    "action": "Ação",
+    "from": "De",
+    "to": "Até",
+    "all": "Todas",
+    "apply": "Mostrar",
+    "more": "Mais",
+    "when": "Quando",
+    "who": "Quem",
+    "result": "Resultado",
+    "detail": "Detalhe",
+    "empty": "Nada registrado",
+    "ok": "Feito",
+    "denied": "Recusado",
+    "failed": "Falhou",
+    "forbidden": "Você não pode ver o registro desta emissora",
+    "not_found": "Essa emissora não existe",
+    "station": "Emissora"
   }
 }

@@ -9,11 +9,14 @@ import StationUsers from "./screens/StationUsers";
 import Account from "./screens/Account";
 import Invite from "./screens/Invite";
 import Users from "./screens/Users";
+import Audit from "./screens/Audit";
 
 type Route =
   | { kind: "stations" }
   | { kind: "station"; slug: string }
   | { kind: "users"; slug: string }
+  | { kind: "station-audit"; slug: string }
+  | { kind: "audit" }
   | { kind: "account" }
   | { kind: "admin" }
   | { kind: "invite" };
@@ -37,9 +40,11 @@ function parseRoute(): { route: Route; known: boolean } {
     const slug = parts[1];
     if (parts.length === 2) return { route: { kind: "station", slug }, known: true };
     if (parts.length === 3 && parts[2] === "users") return { route: { kind: "users", slug }, known: true };
+    if (parts.length === 3 && parts[2] === "audit") return { route: { kind: "station-audit", slug }, known: true };
   }
   if (parts[0] === "account" && parts.length === 1) return { route: { kind: "account" }, known: true };
   if (parts[0] === "users" && parts.length === 1) return { route: { kind: "admin" }, known: true };
+  if (parts[0] === "audit" && parts.length === 1) return { route: { kind: "audit" }, known: true };
   if (parts[0] === "invite" && parts.length <= 2) return { route: { kind: "invite" }, known: true };
 
   return { route: { kind: "stations" }, known: false };
@@ -141,6 +146,9 @@ export default function App() {
   const openUsers = (slug: string) => {
     location.hash = `#/s/${encodeURIComponent(slug)}/users`;
   };
+  const openAudit = (slug: string) => {
+    location.hash = `#/s/${encodeURIComponent(slug)}/audit`;
+  };
 
   if (route.kind === "invite") {
     return (
@@ -168,7 +176,9 @@ export default function App() {
     return <Login notice={notice} onSignedIn={handleSignedIn} />;
   }
 
-  const stationsActive = route.kind === "stations" || route.kind === "station" || route.kind === "users";
+  const stationsActive =
+    route.kind === "stations" || route.kind === "station" || route.kind === "users" || route.kind === "station-audit";
+  const auditActive = route.kind === "audit";
   const accountActive = route.kind === "account";
   const adminActive = route.kind === "admin";
 
@@ -183,6 +193,11 @@ export default function App() {
           {session.is_admin && (
             <a className={`nav-link${adminActive ? " is-active" : ""}`} href="#/users">
               {t("nav.users")}
+            </a>
+          )}
+          {session.is_admin && (
+            <a className={`nav-link${auditActive ? " is-active" : ""}`} href="#/audit">
+              {t("nav.audit")}
             </a>
           )}
           <a className={`nav-link${accountActive ? " is-active" : ""}`} href="#/account">
@@ -220,6 +235,7 @@ export default function App() {
               location.hash = "#/";
             }}
             onOpenUsers={openUsers}
+            onOpenAudit={openAudit}
           />
         )}
         {route.kind === "users" && (
@@ -231,7 +247,17 @@ export default function App() {
             }}
           />
         )}
+        {route.kind === "station-audit" && (
+          <Audit
+            key={`audit-${route.slug}`}
+            slug={route.slug}
+            onBack={() => {
+              location.hash = `#/s/${encodeURIComponent(route.slug)}`;
+            }}
+          />
+        )}
         {route.kind === "admin" && session.is_admin && <Users session={session} />}
+        {route.kind === "audit" && session.is_admin && <Audit />}
         {route.kind === "account" && (
           <Account onSignedOut={handleSignedOut} onSignOut={() => void signOut()} />
         )}

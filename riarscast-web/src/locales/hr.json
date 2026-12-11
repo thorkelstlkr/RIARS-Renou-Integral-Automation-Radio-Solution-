@@ -10,7 +10,8 @@
     "account": "Moj račun",
     "sign_out": "Odjava",
     "language": "Jezik",
-    "users": "Korisnici"
+    "users": "Korisnici",
+    "audit": "Zapisnik"
   },
   "login": {
     "title": "Prijava",
@@ -58,7 +59,8 @@
     "empty": "Playlista je prazna",
     "not_running": "Postaja ne radi",
     "users": "Korisnici",
-    "back": "Natrag na postaje"
+    "back": "Natrag na postaje",
+    "audit": "Zapisnik"
   },
   "users": {
     "title": "Korisnici postaje",
@@ -146,5 +148,28 @@
     "too_large": "Datoteka je prevelika",
     "not_audio": "Nije zvuk koji postaja može reproducirati",
     "quota": "Postaja nema više mjesta za glazbu"
+  },
+  "audit": {
+    "title": "Zapisnik aktivnosti",
+    "station_title": "Zapisnik postaje",
+    "back": "Natrag na postaju",
+    "user": "Korisnik",
+    "action": "Radnja",
+    "from": "Od",
+    "to": "Do",
+    "all": "Sve",
+    "apply": "Prikaži",
+    "more": "Više",
+    "when": "Kada",
+    "who": "Tko",
+    "result": "Rezultat",
+    "detail": "Pojedinosti",
+    "empty": "Ništa nije zabilježeno",
+    "ok": "Gotovo",
+    "denied": "Odbijeno",
+    "failed": "Nije uspjelo",
+    "forbidden": "Ne možete vidjeti zapisnik ove postaje",
+    "not_found": "Ta postaja ne postoji",
+    "station": "Postaja"
   }
 }

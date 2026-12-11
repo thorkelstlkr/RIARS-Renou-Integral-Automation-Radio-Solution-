@@ -10,7 +10,8 @@
     "account": "Moj račun",
     "sign_out": "Odjava",
     "language": "Jezik",
-    "users": "Uporabniki"
+    "users": "Uporabniki",
+    "audit": "Dnevnik"
   },
   "login": {
     "title": "Prijava",
@@ -58,7 +59,8 @@
     "empty": "Seznam predvajanja je prazen",
     "not_running": "Postaja ne deluje",
     "users": "Uporabniki",
-    "back": "Nazaj na postaje"
+    "back": "Nazaj na postaje",
+    "audit": "Dnevnik"
   },
   "users": {
     "title": "Uporabniki postaje",
@@ -146,5 +148,28 @@
     "too_large": "Datoteka je prevelika",
     "not_audio": "To ni zvok, ki ga postaja lahko predvaja",
     "quota": "Postaja nima več prostora za glasbo"
+  },
+  "audit": {
+    "title": "Dnevnik dejavnosti",
+    "station_title": "Dnevnik postaje",
+    "back": "Nazaj na postajo",
+    "user": "Uporabnik",
+    "action": "Dejanje",
+    "from": "Od",
+    "to": "Do",
+    "all": "Vse",
+    "apply": "Prikaži",
+    "more": "Več",
+    "when": "Kdaj",
+    "who": "Kdo",
+    "result": "Rezultat",
+    "detail": "Podrobnosti",
+    "empty": "Nič zabeleženo",
+    "ok": "Opravljeno",
+    "denied": "Zavrnjeno",
+    "failed": "Ni uspelo",
+    "forbidden": "Dnevnika te postaje ne morete videti",
+    "not_found": "Te postaje ni",
+    "station": "Postaja"
   }
 }

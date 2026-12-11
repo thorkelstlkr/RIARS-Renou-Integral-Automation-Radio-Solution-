@@ -10,7 +10,8 @@
     "account": "Akaun saya",
     "sign_out": "Log keluar",
     "language": "Bahasa",
-    "users": "Pengguna"
+    "users": "Pengguna",
+    "audit": "Log"
   },
   "login": {
     "title": "Log masuk",
@@ -58,7 +59,8 @@
     "empty": "Senarai main kosong",
     "not_running": "Stesen tidak berjalan",
     "users": "Pengguna",
-    "back": "Kembali ke stesen"
+    "back": "Kembali ke stesen",
+    "audit": "Log"
   },
   "users": {
     "title": "Pengguna stesen",
@@ -146,5 +148,28 @@
     "too_large": "Fail terlalu besar",
     "not_audio": "Bukan audio yang boleh dimainkan stesen",
     "quota": "Stesen tiada ruang lagi untuk muzik"
+  },
+  "audit": {
+    "title": "Log aktiviti",
+    "station_title": "Log stesen",
+    "back": "Kembali ke stesen",
+    "user": "Pengguna",
+    "action": "Tindakan",
+    "from": "Dari",
+    "to": "Hingga",
+    "all": "Semua",
+    "apply": "Tunjukkan",
+    "more": "Lagi",
+    "when": "Bila",
+    "who": "Siapa",
+    "result": "Keputusan",
+    "detail": "Butiran",
+    "empty": "Tiada rekod",
+    "ok": "Selesai",
+    "denied": "Ditolak",
+    "failed": "Gagal",
+    "forbidden": "Anda tidak boleh melihat log stesen ini",
+    "not_found": "Stesen tidak wujud",
+    "station": "Stesen"
   }
 }

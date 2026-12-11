@@ -10,7 +10,8 @@
     "account": "El meu compte",
     "sign_out": "Surt",
     "language": "Idioma",
-    "users": "Usuaris"
+    "users": "Usuaris",
+    "audit": "Registre"
   },
   "login": {
     "title": "Entra",
@@ -58,7 +59,8 @@
     "empty": "La llista és buida",
     "not_running": "L'emissora no està en marxa",
     "users": "Usuaris",
-    "back": "Torna a les emissores"
+    "back": "Torna a les emissores",
+    "audit": "Registre"
   },
   "users": {
     "title": "Usuaris de l'emissora",
@@ -146,5 +148,28 @@
     "too_large": "El fitxer és massa gran",
     "not_audio": "No és àudio que l'emissora pugui reproduir",
     "quota": "L'emissora no té més espai per a música"
+  },
+  "audit": {
+    "title": "Registre d'activitat",
+    "station_title": "Registre de l'emissora",
+    "back": "Torna a l'emissora",
+    "user": "Usuari",
+    "action": "Acció",
+    "from": "Des de",
+    "to": "Fins a",
+    "all": "Totes",
+    "apply": "Mostra",
+    "more": "Més",
+    "when": "Quan",
+    "who": "Qui",
+    "result": "Resultat",
+    "detail": "Detall",
+    "empty": "No hi ha res registrat",
+    "ok": "Fet",
+    "denied": "Rebutjat",
+    "failed": "Ha fallat",
+    "forbidden": "No pots veure el registre d'aquesta emissora",
+    "not_found": "No existeix aquesta emissora",
+    "station": "Emissora"
   }
 }
