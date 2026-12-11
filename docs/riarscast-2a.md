@@ -71,7 +71,7 @@ La lista es cerrada: una prueba comprueba que `Action::ALL` y `as_str`/`parse` c
 
 | Acción | Dónde | Detalle |
 |---|---|---|
-| `login.password` | `login.rs`, contraseña aceptada o no. Con un usuario que no existe: actor `-` | Nada. El nombre que se escribió no se guarda nunca si no existe: a veces es la contraseña escrita en el campo equivocado |
+| `login.password` | `login.rs`, contraseña aceptada o no. Con contraseña equivocada, el actor es la cuenta que se intentó (resultado `denied`); con un usuario que no existe, `-` | Nada. El nombre que se escribió no se guarda nunca si no existe: a veces es la contraseña escrita en el campo equivocado |
 | `login.code` | `login.rs`, código TOTP o de recuperación aceptado o no | `{"recovery": bool}` |
 | `logout` | `login.rs` | |
 | `account.password` | cambio de la propia contraseña, aceptado o con la actual equivocada | |
@@ -93,7 +93,7 @@ Lo que no se apunta: los `GET` permitidos del reenvío (son la mayoría del trá
 
 ## Cuándo se escribe
 
-- Justo después del cambio, con `WebState::audit`, que espera a que la línea esté escrita antes de responder. No es la misma transacción SQL que el cambio, porque las funciones del almacén abren la suya; si la línea no se puede escribir, el cambio ya está hecho y `record` lo deja en el registro del proceso con nivel de error. El plan pedía la misma transacción para cuentas y permisos; se cambia por esto para no tocar las firmas de `set_station_role_by`, `set_admin_by` y las demás. El plan se corrige en esta misma PR.
+- Justo después del cambio, con `WebState::audit`, que espera a que la línea esté escrita antes de responder. Toda petición que cambia algo (lo que no es `GET`, en la API propia y en el reenvío) corre en su propia tarea: si el navegador se va a medias, el cambio y su línea se hacen igual, y no el cambio solo. No es la misma transacción SQL que el cambio, porque las funciones del almacén abren la suya; si la línea no se puede escribir, el cambio ya está hecho y `record` lo deja en el registro del proceso con nivel de error. El plan pedía la misma transacción para cuentas y permisos; se cambia por esto para no tocar las firmas de `set_station_role_by`, `set_admin_by` y las demás. El plan se corrige en esta misma PR.
 - En el reenvío y en `auth.rs`, en un `spawn_blocking` aparte después de responder; si falla, igual: registro del proceso.
 - La consola abre el almacén y escribe la línea tras cada orden que cambia algo.
 

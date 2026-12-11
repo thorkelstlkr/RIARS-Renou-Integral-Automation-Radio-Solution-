@@ -178,7 +178,18 @@ async fn dispatch(state: WebState, index: usize, req: Request) -> Response {
     };
     let query = parts.uri.query().map(query_params).unwrap_or_default();
     let ctx = Ctx { state, ip, headers: parts.headers, session, params, query, body, stream: std::sync::Mutex::new(stream) };
-    (route.handler)(ctx).await
+    if route.method == Method::GET {
+        return (route.handler)(ctx).await;
+    }
+    // A change runs in its own task: if the browser goes away, the change and its
+    // audit line still both happen, instead of the change alone.
+    match tokio::spawn((route.handler)(ctx)).await {
+        Ok(response) => response,
+        Err(e) => {
+            log::error!("Panel API: a request handler failed: {e}");
+            json_error(StatusCode::INTERNAL_SERVER_ERROR, "Internal error")
+        }
+    }
 }
 
 /// The parameters of a query string, form-decoded. A badly encoded one is left out.

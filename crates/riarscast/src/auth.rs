@@ -56,6 +56,13 @@ pub async fn serve(
 /// When the last call with a wrong secret was written to the audit log.
 static LAST_BAD_SECRET: AtomicI64 = AtomicI64::new(0);
 
+/// True for the first call of each minute, which then writes its line. Only that call
+/// moves the clock, so a steady flood still gets a line every minute.
+fn claim_minute(last_written: &AtomicI64, now: i64) -> bool {
+    let last = last_written.load(Ordering::Relaxed);
+    now - last >= 60 && last_written.compare_exchange(last, now, Ordering::Relaxed, Ordering::Relaxed).is_ok()
+}
+
 async fn handle(
     State(state): State<Arc<AuthState>>,
     Path(secret): Path<String>,
@@ -65,7 +72,7 @@ async fn handle(
         log::warn!("Icecast auth: a call with a wrong secret was refused");
         // At most one line a minute: whoever calls with a wrong secret cannot fill the log.
         let now = crate::store::now_secs().unwrap_or(0);
-        if now - LAST_BAD_SECRET.swap(now, Ordering::Relaxed) < 60 {
+        if !claim_minute(&LAST_BAD_SECRET, now) {
             return StatusCode::NOT_FOUND.into_response();
         }
         let data = state.data.clone();
@@ -277,6 +284,18 @@ mod tests {
     fn check(f: &Fixture, r: &SourceAuth) -> Result<String, &'static str> {
         let store = Store::open(&f.data.database().to_string_lossy()).unwrap();
         decide(&f.data, &store, r)
+    }
+
+    #[test]
+    fn a_flood_of_wrong_secrets_still_gets_one_line_a_minute() {
+        let clock = AtomicI64::new(0);
+        assert!(claim_minute(&clock, 1000));
+        // A call every second: none written for a minute, then one.
+        for now in 1001..1060 {
+            assert!(!claim_minute(&clock, now), "{now}");
+        }
+        assert!(claim_minute(&clock, 1060));
+        assert!(!claim_minute(&clock, 1061));
     }
 
     #[test]

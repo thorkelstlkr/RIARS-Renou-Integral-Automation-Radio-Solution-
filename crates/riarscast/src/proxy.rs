@@ -334,6 +334,35 @@ async fn http(axum::extract::State(state): axum::extract::State<ProxyState>, req
     };
 
     let limit = if LONG_ROUTES.contains(&(parts.method.as_str(), pattern)) { LONG_TIMEOUT } else { TIMEOUT };
+    let is_read = parts.method == Method::GET;
+    let finish = forward(state, upstream, limit, parts.method, user, ip, station.slug, station_path);
+    if is_read {
+        return finish.await;
+    }
+    // A change runs in its own task: if the browser goes away, the station may still
+    // make the change, and its audit line is written all the same.
+    match tokio::spawn(finish).await {
+        Ok(response) => response,
+        Err(e) => {
+            log::error!("Proxy: a forwarded change failed: {e}");
+            error(StatusCode::INTERNAL_SERVER_ERROR, "Internal error")
+        }
+    }
+}
+
+/// Sends `upstream` to the station, passes its answer back and, for a change, writes
+/// the audit line with the status the browser gets.
+#[allow(clippy::too_many_arguments)]
+async fn forward(
+    state: ProxyState,
+    upstream: axum::http::Request<Full<Bytes>>,
+    limit: Duration,
+    method: Method,
+    user: CurrentUser,
+    ip: Option<IpAddr>,
+    slug: String,
+    station_path: String,
+) -> Response {
     let client = state.0.client.clone();
     let answer = tokio::time::timeout(limit, async move {
         let response = client.request(upstream).await.map_err(|e| e.to_string())?;
@@ -346,25 +375,25 @@ async fn http(axum::extract::State(state): axum::extract::State<ProxyState>, req
         Ok(Ok((head, _))) => head.status.as_u16(),
         _ => 0,
     };
-    if parts.method != Method::GET {
-        log::info!("Proxy: {} {} {:?} {:?} -> {}", user.username, parts.method, station.slug, station_path, status);
+    if method != Method::GET {
+        log::info!("Proxy: {} {} {:?} {:?} -> {}", user.username, method, slug, station_path, status);
     }
     let response = match answer {
         Err(_) => error(StatusCode::GATEWAY_TIMEOUT, "The station took too long"),
         Ok(Err(e)) => {
-            log::warn!("Proxy: station {:?}: {e}", station.slug);
+            log::warn!("Proxy: station {slug:?}: {e}");
             error(StatusCode::BAD_GATEWAY, "The station gave an invalid answer")
         }
-        Ok(Ok((head, body))) => pass_back(&station.slug, &station_path, head.status, &head.headers, body),
+        Ok(Ok((head, body))) => pass_back(&slug, &station_path, head.status, &head.headers, body),
     };
     // What the browser gets, after `pass_back`: not the station's own status.
-    if parts.method != Method::GET {
+    if method != Method::GET {
         let status = response.status().as_u16();
         let actor = Actor::User { id: user.id, name: user.username.clone() };
         let outcome = if response.status().is_success() { Outcome::Ok } else { Outcome::Failed };
-        let mut entry = Entry::new(actor, Action::ProxyChange, outcome).station(&station.slug);
+        let mut entry = Entry::new(actor, Action::ProxyChange, outcome).station(&slug);
         entry.ip = ip;
-        let detail = serde_json::json!({ "method": parts.method.as_str(), "path": station_path, "status": status });
+        let detail = serde_json::json!({ "method": method.as_str(), "path": station_path, "status": status });
         audit::record_later(&state.0.store, entry.detail(detail), crate::store::now_secs().unwrap_or(0));
     }
     response
