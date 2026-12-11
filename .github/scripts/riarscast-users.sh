@@ -101,7 +101,9 @@ expect "B's folder got nothing" "" "$(sudo ls -A data/stations/radio-b/media)"
 
 # The audit log (docs/riarscast-2a.md) has the sign-in, the uploads and the console command.
 req -H "$C" "$P/api/audit?limit=200" >/dev/null
-has() { grep -q "\"action\":\"$1\",\"outcome\":\"$2\"" body.txt && echo yes || echo no; }
+has() { # one line per audit entry (keys come sorted: action first)
+  sed 's/{"action"/\n&/g' body.txt | grep "\"action\":\"$1\"" | grep -q "\"outcome\":\"$2\"" && echo yes || echo no
+}
 expect "the audit log has the sign-in" "yes" "$(has login.code ok)"
 expect "the upload" "yes" "$(has upload ok)"
 expect "the refused upload" "yes" "$(has upload denied)"
