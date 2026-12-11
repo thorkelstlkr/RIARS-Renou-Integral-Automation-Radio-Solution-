@@ -26,7 +26,9 @@ Hoy los inicios de sesión, los cambios de permisos y las acciones de emisora so
 - Retención: `--audit-keep-days` (365 por defecto, 0 lo guarda todo), borrado al arrancar y una vez al día, como el registro de emisiones de RIARS.
 - La escritura no puede tumbar la petición: si falla, se registra en el proceso y la petición sigue. Excepto los cambios de cuentas y permisos, que se apuntan en la misma transacción.
 
-La especificación fija: la lista cerrada de acciones, el formato del detalle, el tamaño máximo por línea y el índice.
+- La IP es la misma que usa el límite de intentos: `X-Forwarded-For` solo si la petición viene de la dirección fija de Caddy (fase 1).
+
+La especificación fija: la lista cerrada de acciones, el formato del detalle, el tamaño máximo por línea y el índice. Cada subfase posterior añade sus acciones a la lista: claves creadas, usadas por primera vez y revocadas (2d), conexiones y rechazos de DJ (2c), copias descargadas y restauradas (2e) e importaciones (2f).
 
 ## 2b. Roles personalizados y rol DJ
 
@@ -44,30 +46,42 @@ Antes de escribir nada, la prueba del apartado 7: comprobar con Icecast 2.5 que 
 1. **Montaje público con sustituto.** Los oyentes siguen en `/<slug>`. La emisora emite en `/<slug>-auto`, que es el sustituto (`fallback-mount` con `fallback-override`) de `/<slug>`. El DJ emite en `/<slug>`. La URL de escucha no cambia, pero el montaje de cada emisora cambia en su configuración de stream.
 2. **Montaje de directo aparte.** El DJ emite en `/<slug>-live`, con `/<slug>` como sustituto. Los oyentes tendrían que escuchar en `/<slug>-live`, así que la URL pública cambia.
 
-Las dos necesitan un `<mount>` por emisora en `icecast.xml`: el montaje por defecto no sabe el nombre del sustituto. Entonces la configuración cambia al crear o borrar una emisora y RIARSCast tiene que recargar Icecast. La prueba comprueba también que la recarga no corta a nadie. Si no se puede recargar sin cortes, se busca otra forma antes de seguir.
+Las dos necesitan un `<mount>` por emisora en `icecast.xml`: el montaje por defecto no sabe el nombre del sustituto. Eso trae tres consecuencias que la prueba y la especificación tienen que resolver:
 
-Lo demás, ya decidido en el diseño:
+- **Autenticación en cada montaje.** No está claro que un `<mount>` normal herede los roles del montaje por defecto. Si no los hereda, un montaje sin ellos aceptaría la contraseña global de fuente, justo lo que la fase 1 evitó. Cada `<mount>` generado lleva entonces sus propios roles de URL, y una prueba comprueba que la contraseña global se rechaza en todos los montajes.
+- **Recarga.** La configuración cambia al crear o borrar una emisora, e Icecast está en otro contenedor. Nada de montar el socket de Docker. El punto de entrada del contenedor de Icecast vigila el archivo y manda la señal de recarga. RIARSCast escribe el archivo nuevo en un temporal, lo comprueba y lo cambia de golpe, para que un archivo roto no tumbe todas las emisoras. La prueba comprueba también que la recarga no corta a nadie. Si no se puede recargar sin cortes, se busca otra forma antes de seguir.
+- **Mismo formato.** Icecast no convierte el audio. Si el DJ emite con otro códec, frecuencia o bitrate que la emisora, el paso de uno a otro puede fallar en los reproductores. La prueba lo comprueba. El panel le dice al DJ qué ajustes usar, y si Icecast deja exigirlos, se exigen.
 
-- Cada DJ tiene usuario y contraseña de fuente propios, distintos de los del panel, generados por RIARSCast (como las contraseñas de montaje de la 1b) y mostrados una vez. Se guardan como hash Argon2id.
-- La autenticación por URL de Icecast que ya existe (`auth.rs`) acepta además las credenciales de DJ en el montaje de DJ, si el usuario tiene `Dj` en esa emisora.
-- Solo por TLS en Docker (Caddy no reenvía el protocolo de fuente; hay que abrir el puerto de Icecast con TLS o un túnel). La especificación lo decide con la prueba.
+La prueba se hace con el `icecast.xml` que genere el código, con la autenticación por URL y la misma disposición de contenedores que la imagen Docker, no con una configuración de laboratorio.
+
+Lo demás:
+
+- Cada DJ tiene usuario y contraseña de fuente propios, distintos de los del panel, generados por RIARSCast (como las contraseñas de montaje de la 1b) y mostrados una vez. Se guardan como hash Argon2id. El nombre de usuario es obligatorio y único: se busca por nombre y se comprueba una sola contraseña, nunca todas. Muchos programas mandan `source` por defecto, así que el panel explica dónde se cambia y la prueba lo comprueba con BUTT.
+- La autenticación por URL de Icecast que ya existe (`auth.rs`) acepta además las credenciales de DJ en el montaje de DJ, si el usuario tiene `Dj` en esa emisora. Los fallos llevan el mismo retraso creciente que el inicio de sesión, para que Argon2id no se pueda usar para gastar la CPU del servidor.
+- El acceso del DJ va por TLS y nunca publica el puerto de Icecast tal cual: Icecast sirve `/admin` en todos sus puertos. Opciones: un proxy delante que solo deje pasar `PUT` y `SOURCE` a los montajes de DJ y cierre `/admin`, o un puerto de Icecast con TLS cuyos roles rechacen la administración. La especificación lo decide con la prueba.
 - El panel muestra si hay un DJ en directo (leído de `/admin/stats`, como los oyentes).
 - La emisora no se entera: el registro de emisiones no ve al DJ. Eso llega en la fase 3.
 
 ## 2d. Claves de API por usuario
 
 - Formato `rcst_` y 256 bits aleatorios. Se guarda solo el SHA-256, como las sesiones. Se muestra una vez.
-- Tienen los permisos de su dueño en ese momento: si el dueño pierde un rol, la clave también.
-- Solo para las rutas de emisora (el reenvío y la subida). Nunca para lo del administrador global (usuarios, emisoras, Icecast), aunque el dueño sea administrador: eso exige sesión con TOTP.
-- Caducidad obligatoria (máximo un año), nombre, último uso. Se revocan una a una o todas.
-- Van en `Authorization: Bearer` y no necesitan CSRF. El límite de intentos se aplica a las claves equivocadas por IP.
+- Cada clave nombra las emisoras en las que vale, elegidas al crearla entre las del dueño. Dentro de ellas tiene los permisos que el dueño tenga en cada petición, no los que tenía al crearla: si el dueño pierde un rol, la clave lo pierde a la vez.
+- Solo para las rutas de emisora (el reenvío y la subida). Nunca para lo del administrador global (usuarios, emisoras, Icecast), aunque el dueño sea administrador: eso exige sesión con TOTP. La clave de un administrador tampoco vale en todas las emisoras: solo en las que nombre.
+- Caducidad obligatoria (máximo un año), nombre, último uso. Se revocan una a una o todas. Cambiar la contraseña del dueño o quitarle el TOTP las revoca todas.
+- Solo en la cabecera `Authorization: Bearer`, nunca en la URL, ni siquiera en el WebSocket, para que no acaben en registros. No necesitan CSRF. El límite de intentos se aplica a las claves equivocadas por IP.
+- El reenvío ya cambia `Authorization` por el token de la emisora. Una prueba comprueba que la clave nunca llega a `riars-server`.
 
 ## 2e. Copias de seguridad
 
 - `riarscast backup <archivo>` y `riarscast restore <archivo>` por consola, y descarga de la copia desde el panel (solo el administrador).
 - Contenido: `riarscast.db` y, por emisora, su base de datos, la sesión, la programación y los ajustes. La música no va: es grande y ya está en la carpeta `media`.
 - Las bases SQLite se copian con la API de copia en caliente, sin parar las emisoras.
-- **Decisión pendiente:** el apartado 6 deja elegir entre cifrar la copia o dejar fuera los secretos. La propuesta es dejarlos fuera (contraseñas de montaje, secreto de autenticación de Icecast, tokens de emisora) y regenerarlos al restaurar. No hace falta criptografía nueva y la copia no sirve para entrar en nada. Las contraseñas de usuario (hash Argon2id) y los secretos TOTP sí van, porque sin ellos nadie podría entrar. Por eso la copia sigue siendo sensible y se crea con permisos `0600`.
+- Los secretos de la infraestructura (contraseñas de montaje, secreto de autenticación de Icecast, tokens de emisora) se dejan fuera siempre y se regeneran al restaurar.
+- **Decisión pendiente:** las cuentas. Sin los hash de contraseña y los secretos TOTP nadie podría entrar tras restaurar, pero con ellos la copia ayuda a un atacante: puede probar contraseñas sin límite y generar códigos TOTP. Dos opciones:
+  - **Cifrar la copia** con una frase que elige el administrador. Es la propuesta. Necesita un crate de cifrado nuevo (`age` u otro auditado) y la frase no se guarda en ningún sitio.
+  - No cifrar, guardar los hash pero no los secretos TOTP, y obligar a todos a configurar el TOTP otra vez al entrar.
+- Al restaurar: se comprueba la versión del esquema y el tamaño de cada entrada, los nombres no pueden salir de la carpeta de datos, y se cierran todas las sesiones y se revocan todas las claves de API.
+- La copia se crea con permisos `0600`.
 
 ## 2f. Importar una emisora de AzuraCast
 
@@ -82,7 +96,8 @@ Lo demás, ya decidido en el diseño:
 
 - Nueva opción `--rds-host`, repetible, como `--stream-host`: la lista de direcciones a las que el RDS por TCP o UDP puede enviar. Sin ella no cambia nada para quien usa `riars-server` solo.
 - RIARSCast la pasa a cada emisora con lo que el administrador fije para ella. El reenvío deja entonces cambiar el RDS por red, comprobado contra esa lista.
-- La comprobación se hace después de resolver el nombre, en `riars-rds` justo antes de conectar, para que un DNS cambiante no la salte.
+- La comprobación se hace en `riars-rds` justo antes de conectar: se resuelve el nombre una vez, se comprueba la dirección y se conecta a esa misma dirección, no otra vez al nombre. Así un DNS cambiante no la salta. Se repite en cada reconexión.
+- Una lista repetible no puede expresar «vacía», así que hace falta otra opción, `--rds-restrict`, que activa la lista aunque no tenga ninguna dirección. RIARSCast siempre la pasa, y una lista vacía no deja enviar a ningún sitio. Si una emisora arranca sin la lista, el reenvío sigue sin dejar cambiar el RDS.
 
 ## Lo que queda fuera de la fase 2
 
