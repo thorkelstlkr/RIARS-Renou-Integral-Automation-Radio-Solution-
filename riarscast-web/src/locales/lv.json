@@ -10,7 +10,8 @@
     "account": "Mans konts",
     "sign_out": "Izrakstīties",
     "language": "Valoda",
-    "users": "Lietotāji"
+    "users": "Lietotāji",
+    "audit": "Žurnāls"
   },
   "login": {
     "title": "Pierakstīties",
@@ -58,7 +59,8 @@
     "empty": "Saraksts ir tukšs",
     "not_running": "Stacija nedarbojas",
     "users": "Lietotāji",
-    "back": "Atpakaļ uz stacijām"
+    "back": "Atpakaļ uz stacijām",
+    "audit": "Žurnāls"
   },
   "users": {
     "title": "Stacijas lietotāji",
@@ -146,5 +148,28 @@
     "too_large": "Fails ir pārāk liels",
     "not_audio": "Tas nav audio, ko stacija var atskaņot",
     "quota": "Stacijai vairs nav vietas mūzikai"
+  },
+  "audit": {
+    "title": "Darbību žurnāls",
+    "station_title": "Stacijas žurnāls",
+    "back": "Atpakaļ uz staciju",
+    "user": "Lietotājs",
+    "action": "Darbība",
+    "from": "No",
+    "to": "Līdz",
+    "all": "Visas",
+    "apply": "Rādīt",
+    "more": "Vairāk",
+    "when": "Kad",
+    "who": "Kas",
+    "result": "Rezultāts",
+    "detail": "Sīkāk",
+    "empty": "Nekas nav reģistrēts",
+    "ok": "Izpildīts",
+    "denied": "Noraidīts",
+    "failed": "Neizdevās",
+    "forbidden": "Jūs nevarat skatīt šīs stacijas žurnālu",
+    "not_found": "Šādas stacijas nav",
+    "station": "Stacija"
   }
 }

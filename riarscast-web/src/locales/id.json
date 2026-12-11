@@ -10,7 +10,8 @@
     "account": "Akun saya",
     "sign_out": "Keluar",
     "language": "Bahasa",
-    "users": "Pengguna"
+    "users": "Pengguna",
+    "audit": "Log"
   },
   "login": {
     "title": "Masuk",
@@ -58,7 +59,8 @@
     "empty": "Playlist kosong",
     "not_running": "Stasiun tidak berjalan",
     "users": "Pengguna",
-    "back": "Kembali ke stasiun"
+    "back": "Kembali ke stasiun",
+    "audit": "Log"
   },
   "users": {
     "title": "Pengguna stasiun",
@@ -146,5 +148,28 @@
     "too_large": "File terlalu besar",
     "not_audio": "Bukan audio yang dapat diputar stasiun",
     "quota": "Stasiun tidak punya ruang lagi untuk musik"
+  },
+  "audit": {
+    "title": "Log aktivitas",
+    "station_title": "Log stasiun",
+    "back": "Kembali ke stasiun",
+    "user": "Pengguna",
+    "action": "Tindakan",
+    "from": "Dari",
+    "to": "Sampai",
+    "all": "Semua",
+    "apply": "Tampilkan",
+    "more": "Lainnya",
+    "when": "Kapan",
+    "who": "Siapa",
+    "result": "Hasil",
+    "detail": "Rincian",
+    "empty": "Belum ada catatan",
+    "ok": "Selesai",
+    "denied": "Ditolak",
+    "failed": "Gagal",
+    "forbidden": "Anda tidak dapat melihat log stasiun ini",
+    "not_found": "Stasiun tidak ada",
+    "station": "Stasiun"
   }
 }

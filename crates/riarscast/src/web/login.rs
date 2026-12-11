@@ -17,6 +17,7 @@ use crate::accounts::sessions::{
 };
 use crate::accounts::users::validate_username;
 use crate::accounts::{password, recovery, totp};
+use crate::audit::{Action, Actor, Entry, Outcome};
 use crate::store::Store;
 
 /// A known device is remembered this long (seconds).
@@ -143,14 +144,21 @@ pub(crate) fn login(ctx: Ctx) -> BoxResponse {
         .map_err(|e| format!("A sign-in task failed: {e}"))
         .and_then(|r| r);
         let shown = if user_id.is_some() { body.username.as_str() } else { "<unknown>" };
+        // An unknown name is never kept: people type their password there by mistake.
+        let actor = match user_id {
+            Some(id) => Actor::User { id, name: body.username.clone() },
+            None => Actor::Anonymous,
+        };
         match outcome {
             Ok(Attempt::Bad) => {
                 log::info!("Sign-in: wrong password for {shown} from {}", ctx.ip);
+                state.audit(Entry::new(actor, Action::LoginPassword, Outcome::Denied).ip(ctx.ip)).await;
                 json_error(StatusCode::UNAUTHORIZED, "Incorrect username or password")
             }
             Ok(Attempt::Wait(seconds)) => too_many(seconds),
             Ok(Attempt::Pending(cookie)) => {
                 log::info!("Sign-in: password accepted for {shown} from {}; waiting for the code", ctx.ip);
+                state.audit(Entry::new(actor, Action::LoginPassword, Outcome::Ok).ip(ctx.ip)).await;
                 let mut response = json(StatusCode::OK, &serde_json::json!({ "totp": true }));
                 response.headers_mut().append(header::SET_COOKIE, set_cookie(SESSION_COOKIE, Some(&cookie), None));
                 response
@@ -162,7 +170,7 @@ pub(crate) fn login(ctx: Ctx) -> BoxResponse {
 
 enum CodeOutcome {
     Bad,
-    Done { cookie: String, session: Session, device: Option<String> },
+    Done { cookie: String, session: Session, device: Option<String>, recovery: bool },
 }
 
 /// `POST /api/login/totp`.
@@ -214,6 +222,7 @@ pub(crate) fn login_totp(ctx: Ctx) -> BoxResponse {
             .with_store(move |store| {
                 let session = pending;
                 let user = store.get_user(&session.username)?.filter(|u| u.id == session.user_id);
+                let mut recovery = false;
                 let ok = match &user {
                     Some(user) if code.len() == 6 && code.bytes().all(|b| b.is_ascii_digit()) => {
                         let secret = user.totp_secret.as_deref().unwrap_or("");
@@ -224,7 +233,10 @@ pub(crate) fn login_totp(ctx: Ctx) -> BoxResponse {
                         }
                     }
                     Some(user) => match recovery::normalize(&code) {
-                        Some(code) => store.use_recovery_code(user.id, &recovery::hash_code(&code))?,
+                        Some(code) => {
+                            recovery = true;
+                            store.use_recovery_code(user.id, &recovery::hash_code(&code))?
+                        }
                         None => false,
                     },
                     None => false,
@@ -248,16 +260,21 @@ pub(crate) fn login_totp(ctx: Ctx) -> BoxResponse {
                 store.login_cleared(&account)?;
                 let (cookie, full) = store.create_session(session.user_id, false, &session.bucket, session.by_device, now)?;
                 let device = if session.by_device { None } else { Some(store.create_device(session.user_id, now)?) };
-                Ok(CodeOutcome::Done { cookie, session: full, device })
+                Ok(CodeOutcome::Done { cookie, session: full, device, recovery })
             })
             .await;
         match outcome {
             Ok(CodeOutcome::Bad) => {
                 log::info!("Sign-in: wrong code for {} from {}", session.username, ctx.ip);
+                let actor = Actor::User { id: session.user_id, name: session.username.clone() };
+                state.audit(Entry::new(actor, Action::LoginCode, Outcome::Denied).ip(ctx.ip)).await;
                 json_error(StatusCode::UNAUTHORIZED, "Incorrect code")
             }
-            Ok(CodeOutcome::Done { cookie, session, device }) => {
+            Ok(CodeOutcome::Done { cookie, session, device, recovery }) => {
                 log::info!("Sign-in: {} signed in from {}", session.username, ctx.ip);
+                let actor = Actor::User { id: session.user_id, name: session.username.clone() };
+                let entry = Entry::new(actor, Action::LoginCode, Outcome::Ok).ip(ctx.ip);
+                state.audit(entry.detail(serde_json::json!({ "recovery": recovery }))).await;
                 let mut response = json(StatusCode::OK, &session_json(&session));
                 let headers = response.headers_mut();
                 headers.append(header::SET_COOKIE, set_cookie(SESSION_COOKIE, Some(&cookie), None));
@@ -280,6 +297,8 @@ pub(crate) fn logout(ctx: Ctx) -> BoxResponse {
                 return internal(e);
             }
             log::info!("{} signed out", session.username);
+            let actor = Actor::User { id: session.user_id, name: session.username.clone() };
+            ctx.state.audit(Entry::new(actor, Action::Logout, Outcome::Ok).ip(ctx.ip)).await;
         }
         signed_out()
     })
@@ -308,6 +327,7 @@ pub(crate) async fn with_current_password<T, F>(
     ctx: &Ctx,
     session: &Session,
     current: String,
+    action: Action,
     then: F,
 ) -> Result<Option<T>, Response>
 where
@@ -357,6 +377,8 @@ where
     match outcome {
         Ok(None) => {
             log::info!("{username}: wrong current password from {}", ctx.ip);
+            let actor = Actor::User { id: session.user_id, name: username.clone() };
+            state.audit(Entry::new(actor, action, Outcome::Denied).ip(ctx.ip)).await;
             Ok(None)
         }
         Ok(Some(done)) => Ok(Some(done)),
@@ -375,7 +397,7 @@ pub(crate) fn change_password(ctx: Ctx) -> BoxResponse {
             Err(response) => return response,
         };
         let username = session.username.clone();
-        let changed = with_current_password(&ctx, &session, body.current, move |store| {
+        let changed = with_current_password(&ctx, &session, body.current, Action::AccountPassword, move |store| {
             let new = password::normalize(&body.new);
             if let Err(why) = password::check_policy(&username, &new) {
                 return Ok(PasswordOutcome::Policy(why));
@@ -391,6 +413,8 @@ pub(crate) fn change_password(ctx: Ctx) -> BoxResponse {
             Ok(Some(PasswordOutcome::Policy(why))) => json_error(StatusCode::BAD_REQUEST, &why),
             Ok(Some(PasswordOutcome::Changed)) => {
                 log::info!("{} changed their password from {}", session.username, ctx.ip);
+                let actor = Actor::User { id: session.user_id, name: session.username.clone() };
+                ctx.state.audit(Entry::new(actor, Action::AccountPassword, Outcome::Ok).ip(ctx.ip)).await;
                 signed_out()
             }
         }

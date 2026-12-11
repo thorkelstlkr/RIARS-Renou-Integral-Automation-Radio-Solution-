@@ -10,7 +10,8 @@
     "account": "Tài khoản của tôi",
     "sign_out": "Đăng xuất",
     "language": "Ngôn ngữ",
-    "users": "Người dùng"
+    "users": "Người dùng",
+    "audit": "Nhật ký"
   },
   "login": {
     "title": "Đăng nhập",
@@ -58,7 +59,8 @@
     "empty": "Playlist trống",
     "not_running": "Đài không chạy",
     "users": "Người dùng",
-    "back": "Quay lại danh sách đài"
+    "back": "Quay lại danh sách đài",
+    "audit": "Nhật ký"
   },
   "users": {
     "title": "Người dùng của đài",
@@ -146,5 +148,28 @@
     "too_large": "Tệp quá lớn",
     "not_audio": "Không phải âm thanh mà đài có thể phát",
     "quota": "Đài không còn chỗ cho nhạc"
+  },
+  "audit": {
+    "title": "Nhật ký hoạt động",
+    "station_title": "Nhật ký của đài",
+    "back": "Quay lại đài",
+    "user": "Người dùng",
+    "action": "Hành động",
+    "from": "Từ",
+    "to": "Đến",
+    "all": "Tất cả",
+    "apply": "Hiển thị",
+    "more": "Thêm",
+    "when": "Khi nào",
+    "who": "Ai",
+    "result": "Kết quả",
+    "detail": "Chi tiết",
+    "empty": "Chưa có gì được ghi lại",
+    "ok": "Đã xong",
+    "denied": "Bị từ chối",
+    "failed": "Thất bại",
+    "forbidden": "Bạn không thể xem nhật ký của đài này",
+    "not_found": "Không có đài này",
+    "station": "Đài"
   }
 }

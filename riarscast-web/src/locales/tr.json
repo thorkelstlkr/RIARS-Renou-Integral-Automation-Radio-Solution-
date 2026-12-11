@@ -10,7 +10,8 @@
     "account": "Hesabım",
     "sign_out": "Oturumu kapat",
     "language": "Dil",
-    "users": "Kullanıcılar"
+    "users": "Kullanıcılar",
+    "audit": "Kayıt"
   },
   "login": {
     "title": "Oturum aç",
@@ -58,7 +59,8 @@
     "empty": "Çalma listesi boş",
     "not_running": "İstasyon çalışmıyor",
     "users": "Kullanıcılar",
-    "back": "İstasyonlara dön"
+    "back": "İstasyonlara dön",
+    "audit": "Kayıt"
   },
   "users": {
     "title": "İstasyonun kullanıcıları",
@@ -146,5 +148,28 @@
     "too_large": "Dosya çok büyük",
     "not_audio": "İstasyonun çalabileceği bir ses değil",
     "quota": "İstasyonda müzik için yer kalmadı"
+  },
+  "audit": {
+    "title": "Etkinlik kaydı",
+    "station_title": "İstasyonun kaydı",
+    "back": "İstasyona dön",
+    "user": "Kullanıcı",
+    "action": "İşlem",
+    "from": "Başlangıç",
+    "to": "Bitiş",
+    "all": "Tümü",
+    "apply": "Göster",
+    "more": "Daha fazla",
+    "when": "Ne zaman",
+    "who": "Kim",
+    "result": "Sonuç",
+    "detail": "Ayrıntı",
+    "empty": "Kayıt yok",
+    "ok": "Yapıldı",
+    "denied": "Reddedildi",
+    "failed": "Başarısız",
+    "forbidden": "Bu istasyonun kaydını göremezsiniz",
+    "not_found": "Böyle bir istasyon yok",
+    "station": "İstasyon"
   }
 }

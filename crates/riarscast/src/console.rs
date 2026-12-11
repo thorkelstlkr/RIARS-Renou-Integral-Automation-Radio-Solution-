@@ -7,6 +7,7 @@
 use std::io::{BufRead, IsTerminal, Write};
 
 use riarscast::accounts::users::{validate_username, NewUser};
+use riarscast::audit::{Action, Actor, Entry, Outcome};
 use riarscast::accounts::{password, recovery, totp};
 use riarscast::authz::Role;
 use riarscast::paths::DataDir;
@@ -114,6 +115,19 @@ fn show_recovery_codes() -> Result<Vec<String>, String> {
 
 fn open(data: &DataDir) -> Result<Store, String> {
     Store::open(&data.database().to_string_lossy())
+}
+
+/// An audit line for a console command that changed something (docs/riarscast-2a.md).
+/// The command is already done: a failure here is only reported.
+pub fn audit(data: &DataDir, action: Action, station: Option<&str>, detail: serde_json::Value) {
+    match open(data) {
+        Ok(store) => {
+            let mut entry = Entry::new(Actor::Console, action, Outcome::Ok).detail(detail);
+            entry.station = station.map(str::to_string);
+            riarscast::audit::record(&store, &entry, riarscast::store::now_secs().unwrap_or(0));
+        }
+        Err(e) => log::error!("Audit: {} not written: {e}", action.as_str()),
+    }
 }
 
 pub fn create_admin(data: &DataDir, username: &str) -> Result<(), String> {

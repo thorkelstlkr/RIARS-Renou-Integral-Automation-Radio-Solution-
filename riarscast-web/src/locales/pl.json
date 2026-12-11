@@ -10,7 +10,8 @@
     "account": "Moje konto",
     "sign_out": "Wyloguj",
     "language": "Język",
-    "users": "Użytkownicy"
+    "users": "Użytkownicy",
+    "audit": "Dziennik"
   },
   "login": {
     "title": "Logowanie",
@@ -58,7 +59,8 @@
     "empty": "Playlista jest pusta",
     "not_running": "Stacja nie działa",
     "users": "Użytkownicy",
-    "back": "Powrót do stacji"
+    "back": "Powrót do stacji",
+    "audit": "Dziennik"
   },
   "users": {
     "title": "Użytkownicy stacji",
@@ -146,5 +148,28 @@
     "too_large": "Plik jest za duży",
     "not_audio": "To nie jest dźwięk, który stacja może odtworzyć",
     "quota": "Stacja nie ma już miejsca na muzykę"
+  },
+  "audit": {
+    "title": "Dziennik aktywności",
+    "station_title": "Dziennik stacji",
+    "back": "Wróć do stacji",
+    "user": "Użytkownik",
+    "action": "Działanie",
+    "from": "Od",
+    "to": "Do",
+    "all": "Wszystkie",
+    "apply": "Pokaż",
+    "more": "Więcej",
+    "when": "Kiedy",
+    "who": "Kto",
+    "result": "Wynik",
+    "detail": "Szczegóły",
+    "empty": "Nic nie zapisano",
+    "ok": "Wykonano",
+    "denied": "Odrzucono",
+    "failed": "Niepowodzenie",
+    "forbidden": "Nie możesz zobaczyć dziennika tej stacji",
+    "not_found": "Nie ma takiej stacji",
+    "station": "Stacja"
   }
 }

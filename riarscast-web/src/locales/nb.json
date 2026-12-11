@@ -10,7 +10,8 @@
     "account": "Min konto",
     "sign_out": "Logg ut",
     "language": "Språk",
-    "users": "Brukere"
+    "users": "Brukere",
+    "audit": "Logg"
   },
   "login": {
     "title": "Logg inn",
@@ -58,7 +59,8 @@
     "empty": "Spillelisten er tom",
     "not_running": "Stasjonen kjører ikke",
     "users": "Brukere",
-    "back": "Tilbake til stasjonene"
+    "back": "Tilbake til stasjonene",
+    "audit": "Logg"
   },
   "users": {
     "title": "Brukere av stasjonen",
@@ -146,5 +148,28 @@
     "too_large": "Filen er for stor",
     "not_audio": "Ikke lyd stasjonen kan spille av",
     "quota": "Stasjonen har ikke mer plass til musikk"
+  },
+  "audit": {
+    "title": "Aktivitetslogg",
+    "station_title": "Stasjonens logg",
+    "back": "Tilbake til stasjonen",
+    "user": "Bruker",
+    "action": "Handling",
+    "from": "Fra",
+    "to": "Til",
+    "all": "Alle",
+    "apply": "Vis",
+    "more": "Mer",
+    "when": "Når",
+    "who": "Hvem",
+    "result": "Resultat",
+    "detail": "Detaljer",
+    "empty": "Ingenting registrert",
+    "ok": "Utført",
+    "denied": "Avvist",
+    "failed": "Mislyktes",
+    "forbidden": "Du kan ikke se loggen til denne stasjonen",
+    "not_found": "Stasjonen finnes ikke",
+    "station": "Stasjon"
   }
 }

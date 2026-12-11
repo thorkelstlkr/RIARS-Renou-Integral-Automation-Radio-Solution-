@@ -7,7 +7,8 @@ use axum::http::{header, StatusCode};
 use axum::response::Response;
 use serde::Deserialize;
 
-use super::api::{me, no_content, parse, BoxResponse, Ctx};
+use super::api::{audit_entry, me, no_content, parse, BoxResponse, Ctx};
+use crate::audit::{Action, Actor, Entry, Outcome};
 use super::login::{per_ip, signed_out, with_current_password};
 use super::{internal, json, json_error};
 use crate::accounts::invitations::{Accepted, InviteRefused};
@@ -59,7 +60,17 @@ async fn set_admin(ctx: Ctx, admin: bool) -> Response {
         return response;
     }
     let target = username(&ctx);
-    match ctx.state.with_store(move |store| store.set_admin_by(actor, &target, admin)).await {
+    let detail = serde_json::json!({ "username": target, "admin": admin });
+    let change = ctx.state.with_store(move |store| store.set_admin_by(actor, &target, admin)).await;
+    let outcome = match &change {
+        Ok(AdminChange::Done) => Some(Outcome::Ok),
+        Ok(AdminChange::Forbidden | AdminChange::LastAdmin) => Some(Outcome::Denied),
+        _ => None,
+    };
+    if let Some(outcome) = outcome {
+        ctx.state.audit(audit_entry(&ctx, Action::UserAdmin, outcome).detail(detail)).await;
+    }
+    match change {
         Ok(AdminChange::Done) => no_content(),
         Ok(AdminChange::Forbidden) => json_error(StatusCode::FORBIDDEN, "Forbidden"),
         Ok(AdminChange::NotFound) => json_error(StatusCode::NOT_FOUND, "Not found"),
@@ -102,10 +113,11 @@ pub(crate) fn invite(ctx: Ctx) -> BoxResponse {
         }
         let (actor, now, name) = (me(&ctx).user_id, ctx.state.now(), body.username.clone());
         match ctx.state.with_store(move |store| store.create_invitation(actor, &name, now)).await {
-            Ok(Ok((token, expires_at))) => json(
-                StatusCode::CREATED,
-                &serde_json::json!({ "username": body.username, "token": token, "expires_at": expires_at }),
-            ),
+            Ok(Ok((token, expires_at))) => {
+                let detail = serde_json::json!({ "username": body.username });
+                ctx.state.audit(audit_entry(&ctx, Action::InvitationCreate, Outcome::Ok).detail(detail)).await;
+                json(StatusCode::CREATED, &serde_json::json!({ "username": body.username, "token": token, "expires_at": expires_at }))
+            }
             Ok(Err(InviteRefused::UserExists)) => json_error(StatusCode::CONFLICT, "The user already exists"),
             Ok(Err(InviteRefused::TooMany)) => json_error(StatusCode::CONFLICT, "Too many invitations"),
             Err(e) => internal(e),
@@ -117,8 +129,12 @@ pub(crate) fn invite(ctx: Ctx) -> BoxResponse {
 pub(crate) fn revoke(ctx: Ctx) -> BoxResponse {
     Box::pin(async move {
         let name = username(&ctx);
+        let detail = serde_json::json!({ "username": name });
         match ctx.state.with_store(move |store| store.revoke_invitation(&name)).await {
-            Ok(true) => no_content(),
+            Ok(true) => {
+                ctx.state.audit(audit_entry(&ctx, Action::InvitationRevoke, Outcome::Ok).detail(detail)).await;
+                no_content()
+            }
             Ok(false) => json_error(StatusCode::NOT_FOUND, "Not found"),
             Err(e) => internal(e),
         }
@@ -219,6 +235,8 @@ pub(crate) fn accept_invitation(ctx: Ctx) -> BoxResponse {
         match outcome {
             Ok((Accepted::Created(user), codes)) => {
                 log::info!("{} accepted their invitation from {}", user.username, ctx.ip);
+                let actor = Actor::User { id: user.id, name: user.username.clone() };
+                ctx.state.audit(Entry::new(actor, Action::InvitationAccept, Outcome::Ok).ip(ctx.ip)).await;
                 json(StatusCode::CREATED, &serde_json::json!({ "recovery_codes": codes }))
             }
             Ok((Accepted::NotFound, _)) => json_error(StatusCode::NOT_FOUND, "Not found"),
@@ -263,7 +281,7 @@ pub(crate) fn change_totp(ctx: Ctx) -> BoxResponse {
             Err(response) => return response,
         };
         let (name, secret) = (session.username.clone(), body.secret);
-        let changed = with_current_password(&ctx, &session, body.current, move |store| {
+        let changed = with_current_password(&ctx, &session, body.current, Action::AccountTotp, move |store| {
             let (codes, hashes) = recovery::new_codes_hashed()?;
             store.lock().unwrap_or_else(|e| e.into_inner()).set_totp(&name, &secret, step, &hashes)?;
             Ok(codes)
@@ -274,6 +292,7 @@ pub(crate) fn change_totp(ctx: Ctx) -> BoxResponse {
             Ok(None) => json_error(StatusCode::UNAUTHORIZED, "Incorrect password"),
             Ok(Some(codes)) => {
                 log::info!("{} changed their TOTP from {}", session.username, ctx.ip);
+                ctx.state.audit(audit_entry(&ctx, Action::AccountTotp, Outcome::Ok)).await;
                 let mut response = json(StatusCode::OK, &serde_json::json!({ "recovery_codes": codes }));
                 if let Some(cookie) = signed_out().headers().get(header::SET_COOKIE) {
                     response.headers_mut().append(header::SET_COOKIE, cookie.clone());

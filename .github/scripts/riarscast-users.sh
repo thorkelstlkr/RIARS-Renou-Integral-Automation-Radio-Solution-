@@ -99,6 +99,15 @@ expect "text called .mp3 is refused" "422" "$(up fake.mp3 fake.mp3)"
 expect "a refused file leaves nothing behind" "Tono de prueba (2).mp3|Tono de prueba.mp3|" "$(sudo ls -A "$M" | tr '\n' '|')"
 expect "B's folder got nothing" "" "$(sudo ls -A data/stations/radio-b/media)"
 
+# The audit log (docs/riarscast-2a.md) has the sign-in, the uploads and the console command.
+req -H "$C" "$P/api/audit?limit=200" >/dev/null
+has() { grep -q "\"action\":\"$1\",\"outcome\":\"$2\"" body.txt && echo yes || echo no; }
+expect "the audit log has the sign-in" "yes" "$(has login.code ok)"
+expect "the upload" "yes" "$(has upload ok)"
+expect "the refused upload" "yes" "$(has upload denied)"
+expect "and create-admin" "yes" "$(has console.create_admin ok)"
+expect "but never the password" "no" "$(grep -q "$PW" body.txt && echo yes || echo no)"
+
 # What station A's user can and cannot reach.
 expect "A reads its own folder" "yes" "$(can as_uid "$UA" ls data/stations/radio-a)"
 expect "A cannot list the stations" "no" "$(can as_uid "$UA" ls data/stations)"

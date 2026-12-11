@@ -10,7 +10,8 @@
     "account": "Fiókom",
     "sign_out": "Kijelentkezés",
     "language": "Nyelv",
-    "users": "Felhasználók"
+    "users": "Felhasználók",
+    "audit": "Napló"
   },
   "login": {
     "title": "Bejelentkezés",
@@ -58,7 +59,8 @@
     "empty": "A lejátszási lista üres",
     "not_running": "Az állomás nem fut",
     "users": "Felhasználók",
-    "back": "Vissza az állomásokhoz"
+    "back": "Vissza az állomásokhoz",
+    "audit": "Napló"
   },
   "users": {
     "title": "Az állomás felhasználói",
@@ -146,5 +148,28 @@
     "too_large": "A fájl túl nagy",
     "not_audio": "Nem olyan hang, amelyet az állomás le tud játszani",
     "quota": "Az állomáson nincs több hely zenének"
+  },
+  "audit": {
+    "title": "Tevékenységnapló",
+    "station_title": "Az állomás naplója",
+    "back": "Vissza az állomáshoz",
+    "user": "Felhasználó",
+    "action": "Művelet",
+    "from": "Ettől",
+    "to": "Eddig",
+    "all": "Mind",
+    "apply": "Megjelenítés",
+    "more": "Továbbiak",
+    "when": "Mikor",
+    "who": "Ki",
+    "result": "Eredmény",
+    "detail": "Részletek",
+    "empty": "Nincs bejegyzés",
+    "ok": "Kész",
+    "denied": "Elutasítva",
+    "failed": "Sikertelen",
+    "forbidden": "Nem láthatja ennek az állomásnak a naplóját",
+    "not_found": "Nincs ilyen állomás",
+    "station": "Állomás"
   }
 }

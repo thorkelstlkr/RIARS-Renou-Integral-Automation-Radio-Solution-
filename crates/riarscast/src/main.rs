@@ -6,7 +6,9 @@ use std::time::Duration;
 use clap::{Parser, Subcommand};
 
 mod console;
+use riarscast::audit::Action;
 use riarscast::icecast::{self, Secrets};
+use serde_json::json;
 use riarscast::paths::DataDir;
 use riarscast::station::NewStation;
 use riarscast::store::Store;
@@ -77,6 +79,9 @@ enum Command {
         /// How much music each station may hold in its media folder, in GB
         #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u64).range(1..=1_000_000))]
         station_quota_gb: u64,
+        /// Days the audit log is kept; 0 keeps it all (docs/riarscast-2a.md)
+        #[arg(long, default_value_t = 365, value_parser = clap::value_parser!(u32).range(0..=3650))]
+        audit_keep_days: u32,
     },
     /// Receive one upload on standard input and keep it if it is audio (run by `run`,
     /// as the station's user; docs/riarscast-1g.md)
@@ -188,14 +193,42 @@ fn run(cli: Cli) -> Result<(), String> {
     let data = DataDir::open(&cli.data_dir)?;
     match cli.command {
         Command::Station(command) => station(&data, command),
-        Command::User(UserCommand::Add { username }) => console::add_user(&data, &username),
-        Command::Role(RoleCommand::Grant { username, station, role }) => console::role_grant(&data, &username, &station, &role),
-        Command::Role(RoleCommand::Revoke { username, station }) => console::role_revoke(&data, &username, &station),
+        Command::User(UserCommand::Add { username }) => {
+            console::add_user(&data, &username)?;
+            console::audit(&data, Action::ConsoleUserAdd, None, json!({ "username": username }));
+            Ok(())
+        }
+        Command::Role(RoleCommand::Grant { username, station, role }) => {
+            console::role_grant(&data, &username, &station, &role)?;
+            console::audit(&data, Action::ConsoleRoleGrant, Some(&station), json!({ "username": username, "role": role }));
+            Ok(())
+        }
+        Command::Role(RoleCommand::Revoke { username, station }) => {
+            console::role_revoke(&data, &username, &station)?;
+            console::audit(&data, Action::ConsoleRoleRevoke, Some(&station), json!({ "username": username }));
+            Ok(())
+        }
         Command::Role(RoleCommand::List { station }) => console::role_list(&data, station.as_deref()),
-        Command::CreateAdmin { username } => console::create_admin(&data, &username),
-        Command::ResetPassword { username } => console::reset_password(&data, &username),
-        Command::ResetTotp { username } => console::reset_totp(&data, &username),
-        Command::Unlock { username } => console::unlock(&data, &username),
+        Command::CreateAdmin { username } => {
+            console::create_admin(&data, &username)?;
+            console::audit(&data, Action::ConsoleCreateAdmin, None, json!({ "username": username }));
+            Ok(())
+        }
+        Command::ResetPassword { username } => {
+            console::reset_password(&data, &username)?;
+            console::audit(&data, Action::ConsoleResetPassword, None, json!({ "username": username }));
+            Ok(())
+        }
+        Command::ResetTotp { username } => {
+            console::reset_totp(&data, &username)?;
+            console::audit(&data, Action::ConsoleResetTotp, None, json!({ "username": username }));
+            Ok(())
+        }
+        Command::Unlock { username } => {
+            console::unlock(&data, &username)?;
+            console::audit(&data, Action::ConsoleUnlock, None, json!({ "username": username }));
+            Ok(())
+        }
         Command::CheckUpload { .. } => Err("check-upload runs before the data folder is opened".to_string()),
         Command::IcecastConfig {
             out,
@@ -236,6 +269,7 @@ fn run(cli: Cli) -> Result<(), String> {
             station_users,
             upload_max_mb,
             station_quota_gb,
+            audit_keep_days,
         } => {
             let station_users = match station_users {
                 Some(first) => Some(prepare_station_users(first, &data)?),
@@ -246,6 +280,7 @@ fn run(cli: Cli) -> Result<(), String> {
             panel.max_stations = max_stations;
             panel.upload_max = upload_max_mb * 1024 * 1024;
             panel.quota = station_quota_gb * 1024 * 1024 * 1024;
+            panel.audit_keep_days = audit_keep_days;
             if !cfg!(target_os = "linux") {
                 log::warn!(
                     "RIARSCast is supported on Linux only (docs/riarscast.md). Here it is for development: \
@@ -317,6 +352,7 @@ fn station(data: &DataDir, command: StationCommand) -> Result<(), String> {
             dir.create()?;
             dir.source_password()?;
             println!("Added {} on 127.0.0.1:{}, Icecast mount {}", station.slug, station.port, station.mount());
+            console::audit(data, Action::ConsoleStationAdd, Some(&station.slug), json!({}));
         }
         StationCommand::List => {
             let stations = store.list()?;
@@ -332,10 +368,12 @@ fn station(data: &DataDir, command: StationCommand) -> Result<(), String> {
             // Off and on again: a supervisor that gave the station up starts it afresh.
             store.set_enabled(&slug, true)?;
             println!("Enabled {slug}");
+            console::audit(data, Action::ConsoleStationEnable, Some(&slug), json!({}));
         }
         StationCommand::Disable { slug } => {
             store.set_enabled(&slug, false)?;
             println!("Disabled {slug}");
+            console::audit(data, Action::ConsoleStationDisable, Some(&slug), json!({}));
         }
         StationCommand::NewSourcePassword { slug } => {
             if store.get(&slug)?.is_none() {
@@ -344,10 +382,12 @@ fn station(data: &DataDir, command: StationCommand) -> Result<(), String> {
             data.station(&slug)?.new_source_password()?;
             store.request_restart(&slug)?;
             println!("New source password for {slug}; a running station restarts with it");
+            console::audit(data, Action::ConsoleSourcePassword, Some(&slug), json!({}));
         }
         StationCommand::Remove { slug } => {
             store.remove(&slug)?;
             println!("Removed {slug}; its folder is kept: {}", data.station(&slug)?.path().display());
+            console::audit(data, Action::ConsoleStationRemove, Some(&slug), json!({}));
         }
     }
     Ok(())
@@ -369,6 +409,7 @@ struct PanelOptions {
     /// `--upload-max-mb` and `--station-quota-gb`, in bytes.
     upload_max: u64,
     quota: u64,
+    audit_keep_days: u32,
 }
 
 /// The panel's files, or `None` with a warning: the API works without them.
@@ -415,7 +456,7 @@ fn panel_options(
             );
         }
     }
-    Ok(PanelOptions { listen, origin, trusted_proxy, files: None, max_stations: 20, upload_max: 0, quota: 0 })
+    Ok(PanelOptions { listen, origin, trusted_proxy, files: None, max_stations: 20, upload_max: 0, quota: 0, audit_keep_days: 365 })
 }
 
 /// The supervisor on its own thread; this one serves the panel and Icecast's auth route
@@ -442,7 +483,11 @@ fn serve(config: supervisor::Config, auth_listen: &str, secret: String, panel: P
         panel.origin.clone(),
         panel.trusted_proxy,
         login_key,
-        riarscast::web::WebOptions { max_stations: panel.max_stations, ..riarscast::web::WebOptions::default() },
+        riarscast::web::WebOptions {
+            max_stations: panel.max_stations,
+            audit_keep_days: panel.audit_keep_days,
+            ..riarscast::web::WebOptions::default()
+        },
         panel.files,
     )
     .with_uploads(riarscast::web::uploads::Uploads::new(

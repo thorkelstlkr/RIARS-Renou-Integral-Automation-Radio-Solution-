@@ -10,7 +10,8 @@
     "account": "Min konto",
     "sign_out": "Log ud",
     "language": "Sprog",
-    "users": "Brugere"
+    "users": "Brugere",
+    "audit": "Log"
   },
   "login": {
     "title": "Log ind",
@@ -58,7 +59,8 @@
     "empty": "Playlisten er tom",
     "not_running": "Stationen kører ikke",
     "users": "Brugere",
-    "back": "Tilbage til stationerne"
+    "back": "Tilbage til stationerne",
+    "audit": "Log"
   },
   "users": {
     "title": "Stationens brugere",
@@ -146,5 +148,28 @@
     "too_large": "Filen er for stor",
     "not_audio": "Ikke lyd, som stationen kan afspille",
     "quota": "Stationen har ikke mere plads til musik"
+  },
+  "audit": {
+    "title": "Aktivitetslog",
+    "station_title": "Stationens log",
+    "back": "Tilbage til stationen",
+    "user": "Bruger",
+    "action": "Handling",
+    "from": "Fra",
+    "to": "Til",
+    "all": "Alle",
+    "apply": "Vis",
+    "more": "Mere",
+    "when": "Hvornår",
+    "who": "Hvem",
+    "result": "Resultat",
+    "detail": "Detaljer",
+    "empty": "Intet registreret",
+    "ok": "Udført",
+    "denied": "Afvist",
+    "failed": "Mislykkedes",
+    "forbidden": "Du kan ikke se denne stations log",
+    "not_found": "Stationen findes ikke",
+    "station": "Station"
   }
 }

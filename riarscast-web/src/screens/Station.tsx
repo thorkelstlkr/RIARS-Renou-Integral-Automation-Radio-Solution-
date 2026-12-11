@@ -14,6 +14,7 @@ interface StationProps {
   slug: string;
   onBack: () => void;
   onOpenUsers: (slug: string) => void;
+  onOpenAudit: (slug: string) => void;
 }
 
 function formatTime(ms: number): string {
@@ -23,7 +24,7 @@ function formatTime(ms: number): string {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
-export default function Station({ slug, onBack, onOpenUsers }: StationProps) {
+export default function Station({ slug, onBack, onOpenUsers, onOpenAudit }: StationProps) {
   const { t } = useTranslation();
   const [station, setStation] = useState<StationInfo | null | undefined>(undefined);
   const [engine, setEngine] = useState<EngineState | null>(null);
@@ -200,6 +201,11 @@ export default function Station({ slug, onBack, onOpenUsers }: StationProps) {
         {canControl && (
           <button type="button" className="link-button" onClick={() => onOpenUsers(station.slug)}>
             {t("station.users")}
+          </button>
+        )}
+        {canControl && (
+          <button type="button" className="link-button" onClick={() => onOpenAudit(station.slug)}>
+            {t("station.audit")}
           </button>
         )}
       </div>

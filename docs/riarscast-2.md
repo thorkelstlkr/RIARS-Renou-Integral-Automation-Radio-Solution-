@@ -6,7 +6,7 @@ La fase 2 del diseño (`docs/riarscast.md`, apartados 5, 7 y 8) trae seis funcio
 
 | Subfase | Contenido | Por qué en este orden | Toca RIARS |
 |---|---|---|---|
-| 2a | Auditoría consultable | Las demás subfases escriben en ella desde el primer día | No |
+| 2a | Auditoría consultable. Hecha: `docs/riarscast-2a.md` | Las demás subfases escriben en ella desde el primer día | No |
 | 2b | Roles personalizados y rol DJ de serie | Los DJ necesitan el permiso `Dj` y un rol que lo tenga | No |
 | 2c | DJ en directo a través de RIARS, en tres PR | Necesita el rol DJ; es la parte más delicada | Sí: entrada de directo por red en `riars-stream` y `riars-core`, y emitir como DJ en la app |
 | 2d | Claves de API por usuario | Usa la auditoría y los roles | No |
@@ -24,7 +24,7 @@ Hoy los inicios de sesión, los cambios de permisos y las acciones de emisora so
 - Se apunta: inicio y cierre de sesión, intentos fallidos, cambios de TOTP y de contraseña, invitaciones, usuarios, roles y emisoras, subidas, y en el reenvío cada petición que cambia algo (método, ruta y respuesta; sin el cuerpo).
 - Lectura: el administrador lo ve todo; quien tiene `Users` en una emisora ve lo de esa emisora. Paginada por cursor y con filtros (usuario, emisora, acción, fechas).
 - Retención: `--audit-keep-days` (365 por defecto, 0 lo guarda todo), borrado al arrancar y una vez al día, como el registro de emisiones de RIARS.
-- La escritura no puede tumbar la petición: si falla, se registra en el proceso y la petición sigue. Excepto los cambios de cuentas y permisos, que se apuntan en la misma transacción.
+- La escritura no puede tumbar la petición: si falla, se registra en el proceso y la petición sigue. (La especificación de la 2a explica por qué tampoco los cambios de cuentas y permisos van en la misma transacción.)
 
 - La IP es la misma que usa el límite de intentos: `X-Forwarded-For` solo si la petición viene de la dirección fija de Caddy (fase 1).
 

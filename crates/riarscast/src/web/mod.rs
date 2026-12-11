@@ -42,6 +42,8 @@ pub struct WebOptions {
     pub now: fn() -> i64,
     pub argon2_permits: usize,
     pub max_stations: usize,
+    /// Days the audit log is kept; 0 keeps it all.
+    pub audit_keep_days: u32,
 }
 
 impl Default for WebOptions {
@@ -50,6 +52,7 @@ impl Default for WebOptions {
             now: || crate::store::now_secs().unwrap_or(0),
             argon2_permits: std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1),
             max_stations: 20,
+            audit_keep_days: 365,
         }
     }
 }
@@ -67,6 +70,7 @@ pub(crate) struct WebInner {
     pub now: fn() -> i64,
     pub argon2: Arc<tokio::sync::Semaphore>,
     pub max_stations: usize,
+    pub audit_keep_days: u32,
     /// Sign-in attempts per client: 10 a minute.
     pub per_ip: Mutex<limits::Window>,
     /// Role changes per user: 30 a minute.
@@ -99,6 +103,7 @@ impl WebState {
             now: options.now,
             argon2: Arc::new(tokio::sync::Semaphore::new(options.argon2_permits)),
             max_stations: options.max_stations,
+            audit_keep_days: options.audit_keep_days,
             per_ip: Mutex::new(limits::Window::new(10, 60, 65_536)),
             role_changes: Mutex::new(limits::Window::new(30, 60, 65_536)),
             panel,
@@ -115,6 +120,18 @@ impl WebState {
 
     pub(crate) fn now(&self) -> i64 {
         (self.0.now)()
+    }
+
+    /// Write an audit line (docs/riarscast-2a.md) and wait for it; a failure only goes
+    /// to the process log.
+    pub(crate) async fn audit(&self, entry: crate::audit::Entry) {
+        let now = self.now();
+        let _ = self
+            .with_store(move |store| {
+                crate::audit::record(store, &entry, now);
+                Ok(())
+            })
+            .await;
     }
 
     /// Run `f` with the store on a blocking thread.
@@ -154,9 +171,20 @@ pub async fn serve(listener: tokio::net::TcpListener, state: WebState, mut shutd
         let state = state.clone();
         tokio::spawn(async move {
             let mut every = tokio::time::interval(Duration::from_secs(600));
+            let mut pruned_at: Option<i64> = None;
             loop {
                 every.tick().await;
                 let now = state.now();
+                // The audit log: at start, then once a day.
+                let keep = i64::from(state.0.audit_keep_days) * 86_400;
+                if keep > 0 && pruned_at.is_none_or(|at| now - at >= 86_400) {
+                    pruned_at = Some(now);
+                    match state.with_store(move |store| store.audit_prune(now - keep)).await {
+                        Ok(n) if n > 0 => log::info!("Removed {n} audit lines older than the kept days"),
+                        Ok(_) => {}
+                        Err(e) => log::warn!("{e}"),
+                    }
+                }
                 match state.with_store(move |store| store.delete_expired(now)).await {
                     Ok(n) if n > 0 => log::debug!("Removed {n} ran-out sessions and delays"),
                     Ok(_) => {}

@@ -13,7 +13,8 @@ use axum::http::{header, StatusCode};
 use futures_util::StreamExt;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-use super::api::{me, BoxResponse, Ctx};
+use super::api::{audit_entry, me, BoxResponse, Ctx};
+use crate::audit::{Action, Outcome};
 use super::{internal, json, json_error};
 use crate::paths::DataDir;
 use crate::users::StationUsers;
@@ -196,6 +197,10 @@ pub(crate) fn upload(mut ctx: Ctx) -> BoxResponse {
         let Some(kept) = kept else {
             let error = answer.get("error").and_then(|e| e.as_str()).unwrap_or("");
             log::info!("Upload: {username} -> {slug}: {name:?} ({size} bytes) refused: {error:?} ({status})");
+            let outcome = if error == "io" { Outcome::Failed } else { Outcome::Denied };
+            let shown = if error.is_empty() { "not_audio" } else { error };
+            let detail = serde_json::json!({ "name": name, "size": size, "error": shown });
+            ctx.state.audit(audit_entry(&ctx, Action::Upload, outcome).station(&slug).detail(detail)).await;
             return match error {
                 "quota" => json_error(StatusCode::INSUFFICIENT_STORAGE, "The station's music space is full"),
                 "short" => json_error(StatusCode::BAD_REQUEST, "The file was not as long as announced"),
@@ -206,6 +211,8 @@ pub(crate) fn upload(mut ctx: Ctx) -> BoxResponse {
             };
         };
         log::info!("Upload: {username} -> {slug}: {kept:?} ({size} bytes)");
+        let detail = serde_json::json!({ "name": kept, "size": size });
+        ctx.state.audit(audit_entry(&ctx, Action::Upload, Outcome::Ok).station(&slug).detail(detail)).await;
 
         let added = match dir.read_token() {
             Some(token) => {

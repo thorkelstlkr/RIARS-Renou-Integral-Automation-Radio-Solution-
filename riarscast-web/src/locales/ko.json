@@ -10,7 +10,8 @@
     "account": "내 계정",
     "sign_out": "로그아웃",
     "language": "언어",
-    "users": "사용자"
+    "users": "사용자",
+    "audit": "기록"
   },
   "login": {
     "title": "로그인",
@@ -58,7 +59,8 @@
     "empty": "재생목록이 비어 있습니다",
     "not_running": "방송국이 실행 중이 아닙니다",
     "users": "사용자",
-    "back": "방송국 목록으로"
+    "back": "방송국 목록으로",
+    "audit": "기록"
   },
   "users": {
     "title": "방송국 사용자",
@@ -146,5 +148,28 @@
     "too_large": "파일이 너무 큽니다",
     "not_audio": "방송국에서 재생할 수 있는 오디오가 아닙니다",
     "quota": "방송국에 음악을 둘 공간이 없습니다"
+  },
+  "audit": {
+    "title": "활동 기록",
+    "station_title": "방송국 활동 기록",
+    "back": "방송국으로 돌아가기",
+    "user": "사용자",
+    "action": "작업",
+    "from": "시작일",
+    "to": "종료일",
+    "all": "전체",
+    "apply": "표시",
+    "more": "더 보기",
+    "when": "시간",
+    "who": "사용자",
+    "result": "결과",
+    "detail": "세부 정보",
+    "empty": "기록이 없습니다",
+    "ok": "완료",
+    "denied": "거부됨",
+    "failed": "실패",
+    "forbidden": "이 방송국의 기록을 볼 수 없습니다",
+    "not_found": "해당 방송국이 없습니다",
+    "station": "방송국"
   }
 }

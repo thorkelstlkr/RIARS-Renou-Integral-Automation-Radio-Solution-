@@ -10,7 +10,8 @@
     "account": "我的账户",
     "sign_out": "退出登录",
     "language": "语言",
-    "users": "用户"
+    "users": "用户",
+    "audit": "日志"
   },
   "login": {
     "title": "登录",
@@ -58,7 +59,8 @@
     "empty": "播放列表为空",
     "not_running": "电台未运行",
     "users": "用户",
-    "back": "返回电台列表"
+    "back": "返回电台列表",
+    "audit": "日志"
   },
   "users": {
     "title": "电台用户",
@@ -146,5 +148,28 @@
     "too_large": "文件太大",
     "not_audio": "不是电台可以播放的音频",
     "quota": "电台已没有存放音乐的空间"
+  },
+  "audit": {
+    "title": "操作日志",
+    "station_title": "电台操作日志",
+    "back": "返回电台",
+    "user": "用户",
+    "action": "操作",
+    "from": "从",
+    "to": "到",
+    "all": "全部",
+    "apply": "显示",
+    "more": "更多",
+    "when": "时间",
+    "who": "操作者",
+    "result": "结果",
+    "detail": "详情",
+    "empty": "暂无记录",
+    "ok": "完成",
+    "denied": "已拒绝",
+    "failed": "失败",
+    "forbidden": "你无法查看此电台的日志",
+    "not_found": "没有这个电台",
+    "station": "电台"
   }
 }
