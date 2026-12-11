@@ -25,10 +25,10 @@ impl DataDir {
     /// Create the folder if needed. On Unix it is made readable by its owner only.
     pub fn open(root: &Path) -> Result<Self, String> {
         std::fs::create_dir_all(root).map_err(|e| format!("Cannot create {}: {e}", root.display()))?;
-        restrict_to_owner(root)?;
+        restrict_root(root)?;
         let stations = root.join("stations");
         std::fs::create_dir_all(&stations).map_err(|e| format!("Cannot create {}: {e}", stations.display()))?;
-        restrict_to_owner(&stations)?;
+        restrict_root(&stations)?;
         let root = root.canonicalize().map_err(|e| format!("{}: {e}", root.display()))?;
         Ok(Self { root })
     }
@@ -88,45 +88,121 @@ impl DataDir {
 
     /// The station's folder. The slug is checked again here, so no path built from a
     /// slug can leave `<data>/stations`.
+    ///
+    /// What RIARSCast writes for a station (its token, its source password, the log of
+    /// its riars-server) lives outside the station's folder, in `secrets/<slug>/` and
+    /// `logs/`: a station that owns its folder could put links there (docs/riarscast-1f.md).
     pub fn station(&self, slug: &str) -> Result<StationDir, String> {
         validate_slug(slug)?;
-        Ok(StationDir(self.root.join("stations").join(slug)))
+        Ok(StationDir {
+            dir: self.root.join("stations").join(slug),
+            secrets: self.root.join("secrets").join(slug),
+            log: self.root.join("logs").join(format!("{slug}.log")),
+        })
     }
 }
 
 #[derive(Debug, Clone)]
-pub struct StationDir(PathBuf);
+pub struct StationDir {
+    dir: PathBuf,
+    secrets: PathBuf,
+    log: PathBuf,
+}
+
+/// The files RIARSCast used to keep in the station's folder, before phase 1f.
+const MOVED_SECRETS: [&str; 2] = ["riarscast_token", "icecast_source_password"];
 
 impl StationDir {
     pub fn path(&self) -> &Path {
-        &self.0
+        &self.dir
     }
 
     pub fn library_db(&self) -> PathBuf {
-        self.0.join("riars_library.db")
+        self.dir.join("riars_library.db")
     }
 
     pub fn media(&self) -> PathBuf {
-        self.0.join("media")
+        self.dir.join("media")
     }
 
     pub fn log(&self) -> PathBuf {
-        self.0.join("riars-server.log")
+        self.log.clone()
     }
 
     fn token_path(&self) -> PathBuf {
-        self.0.join("riarscast_token")
+        self.secrets.join("riarscast_token")
     }
 
-    fn source_password_path(&self) -> PathBuf {
-        self.0.join("icecast_source_password")
+    pub(crate) fn source_password_path(&self) -> PathBuf {
+        self.secrets.join("icecast_source_password")
     }
 
-    /// Create the folder and its media folder.
+    /// Create the folder, its media folder and RIARSCast's own folders for it, and move
+    /// the secrets an older RIARSCast left in the station's folder.
+    ///
+    /// A folder already handed over to the station is not looked into: RIARSCast cannot.
     pub fn create(&self) -> Result<(), String> {
-        std::fs::create_dir_all(self.media()).map_err(|e| format!("Cannot create {}: {e}", self.0.display()))?;
-        restrict_to_owner(&self.0)?;
-        restrict_to_owner(&self.media())
+        if std::fs::symlink_metadata(&self.dir).is_err() {
+            std::fs::create_dir_all(&self.dir).map_err(|e| format!("Cannot create {}: {e}", self.dir.display()))?;
+        }
+        if is_ours(&self.dir)? {
+            restrict_to_owner(&self.dir)?;
+            std::fs::create_dir_all(self.media())
+                .map_err(|e| format!("Cannot create {}: {e}", self.media().display()))?;
+            restrict_to_owner(&self.media())?;
+            self.move_old_secrets()?;
+        }
+        self.private_dirs()
+    }
+
+    /// `secrets/<slug>/` and `logs/`, owner-only.
+    fn private_dirs(&self) -> Result<(), String> {
+        for dir in [&self.secrets, self.log.parent().unwrap_or(&self.secrets)] {
+            std::fs::create_dir_all(dir).map_err(|e| format!("Cannot create {}: {e}", dir.display()))?;
+            restrict_to_owner(dir)?;
+        }
+        if let Some(secrets) = self.secrets.parent() {
+            restrict_to_owner(secrets)?;
+        }
+        Ok(())
+    }
+
+    /// Move each old secret into `secrets/<slug>/`: only a plain file (never a link),
+    /// only if the new one is missing, and only while RIARSCast owns the station's folder.
+    fn move_old_secrets(&self) -> Result<(), String> {
+        if !is_ours(&self.dir)? {
+            return Ok(());
+        }
+        self.private_dirs()?;
+        for name in MOVED_SECRETS {
+            let old = self.dir.join(name);
+            let new = self.secrets.join(name);
+            let plain_file = std::fs::symlink_metadata(&old).is_ok_and(|m| m.file_type().is_file());
+            if plain_file && std::fs::symlink_metadata(&new).is_err() {
+                std::fs::rename(&old, &new)
+                    .map_err(|e| format!("Cannot move {} to {}: {e}", old.display(), new.display()))?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Get the folder ready for a station that runs as `uid`:`gid` (docs/riarscast-1f.md):
+    /// a folder RIARSCast owns is handed over, whole; one the station owns is left alone;
+    /// one owned by anybody else is refused.
+    #[cfg(unix)]
+    pub fn hand_over(&self, uid: u32, gid: u32) -> Result<(), String> {
+        use std::os::unix::fs::MetadataExt;
+        self.create()?;
+        let owner = std::fs::symlink_metadata(&self.dir)
+            .map_err(|e| format!("Cannot read {}: {e}", self.dir.display()))?
+            .uid();
+        if owner == uid {
+            return Ok(());
+        }
+        if owner != own_uid() {
+            return Err(format!("{} belongs to uid {owner}, not to the station's uid {uid}", self.dir.display()));
+        }
+        chown_tree(&self.dir, uid, gid)
     }
 
     /// A new API token for the station, written owner-only. The supervisor makes one at
@@ -186,6 +262,9 @@ fn read_or_create_secret(path: &Path) -> Result<String, String> {
 
 /// Write a file only its owner can read, replacing any old one.
 pub(crate) fn write_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| format!("Cannot create {}: {e}", dir.display()))?;
+    }
     let tmp = path.with_extension("tmp");
     let _ = std::fs::remove_file(&tmp);
     let mut options = std::fs::OpenOptions::new();
@@ -213,6 +292,86 @@ fn restrict_to_owner(_dir: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// The data folder and `stations/`: owner-only, except that the 0711 of
+/// `run --station-users` (cross, but not list or write) is kept.
+#[cfg(unix)]
+fn restrict_root(dir: &Path) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+    let mode = std::fs::metadata(dir).map_err(|e| format!("Cannot read {}: {e}", dir.display()))?.permissions().mode();
+    if mode & 0o066 != 0 || mode & 0o700 != 0o700 {
+        restrict_to_owner(dir)?;
+    }
+    Ok(())
+}
+
+#[cfg(not(unix))]
+fn restrict_root(_dir: &Path) -> Result<(), String> {
+    Ok(())
+}
+
+#[cfg(unix)]
+fn own_uid() -> u32 {
+    // SAFETY: geteuid has no preconditions and cannot fail.
+    unsafe { libc::geteuid() }
+}
+
+/// Whether this process owns the path (always on systems without owners).
+#[cfg(unix)]
+fn is_ours(path: &Path) -> Result<bool, String> {
+    use std::os::unix::fs::MetadataExt;
+    let meta = std::fs::symlink_metadata(path).map_err(|e| format!("Cannot read {}: {e}", path.display()))?;
+    Ok(meta.uid() == own_uid())
+}
+
+#[cfg(not(unix))]
+fn is_ours(_path: &Path) -> Result<bool, String> {
+    Ok(true)
+}
+
+/// Give the whole tree to `uid`:`gid` without following links (`lchown`). Children go
+/// first: once a folder is the station's (0700), RIARSCast can no longer read it.
+#[cfg(unix)]
+fn chown_tree(path: &Path, uid: u32, gid: u32) -> Result<(), String> {
+    let meta = std::fs::symlink_metadata(path).map_err(|e| format!("Cannot read {}: {e}", path.display()))?;
+    if meta.file_type().is_dir() {
+        let entries = std::fs::read_dir(path).map_err(|e| format!("Cannot read {}: {e}", path.display()))?;
+        for entry in entries {
+            let entry = entry.map_err(|e| format!("Cannot read {}: {e}", path.display()))?;
+            chown_tree(&entry.path(), uid, gid)?;
+        }
+    }
+    std::os::unix::fs::lchown(path, Some(uid), Some(gid))
+        .map_err(|e| format!("Cannot give {} to uid {uid}: {e}", path.display()))
+}
+
+/// For `run --station-users` (docs/riarscast-1f.md): the stations may cross the data
+/// folder and `stations/` to reach their own folder, but not list them; everything else
+/// at the top of the data folder becomes owner-only. Links are left alone.
+#[cfg(unix)]
+pub fn open_to_station_users(root: &Path) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+    let set = |path: &Path, mode: u32| {
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode))
+            .map_err(|e| format!("Cannot set the permissions of {}: {e}", path.display()))
+    };
+    let entries = std::fs::read_dir(root).map_err(|e| format!("Cannot read {}: {e}", root.display()))?;
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("Cannot read {}: {e}", root.display()))?;
+        let path = entry.path();
+        if entry.file_name() == "stations" {
+            continue;
+        }
+        let kind = std::fs::symlink_metadata(&path).map_err(|e| format!("Cannot read {}: {e}", path.display()))?;
+        if kind.file_type().is_dir() {
+            set(&path, 0o700)?;
+        } else if kind.file_type().is_file() {
+            set(&path, 0o600)?;
+        }
+    }
+    set(&root.join("stations"), 0o711)?;
+    set(root, 0o711)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -232,6 +391,88 @@ mod tests {
         assert!(station.path().starts_with(data.root().join("stations")));
         station.create().unwrap();
         assert!(station.media().is_dir());
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn secrets_and_log_live_outside_the_station_folder() {
+        let root = temp_root("outside");
+        let data = DataDir::open(&root).unwrap();
+        let station = data.station("radio-1").unwrap();
+        station.create().unwrap();
+        station.new_token().unwrap();
+        station.source_password().unwrap();
+        for path in [station.token_path(), station.source_password_path(), station.log()] {
+            assert!(!path.starts_with(station.path()), "{}", path.display());
+            assert!(path.starts_with(data.root()), "{}", path.display());
+        }
+        assert!(station.token_path().starts_with(data.root().join("secrets").join("radio-1")));
+        assert_eq!(station.log(), data.root().join("logs").join("radio-1.log"));
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn old_secrets_are_moved_once() {
+        let root = temp_root("move");
+        let data = DataDir::open(&root).unwrap();
+        let station = data.station("radio-1").unwrap();
+        std::fs::create_dir_all(station.path()).unwrap();
+        std::fs::write(station.path().join("riarscast_token"), "t".repeat(64)).unwrap();
+        std::fs::write(station.path().join("icecast_source_password"), "p".repeat(64)).unwrap();
+        station.create().unwrap();
+        assert_eq!(station.read_token(), Some("t".repeat(64)));
+        assert_eq!(station.read_source_password(), Some("p".repeat(64)));
+        assert!(!station.path().join("riarscast_token").exists());
+        // An old file that comes back later does not replace the moved one.
+        std::fs::write(station.path().join("icecast_source_password"), "x".repeat(64)).unwrap();
+        station.create().unwrap();
+        assert_eq!(station.read_source_password(), Some("p".repeat(64)));
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_with_an_old_name_is_not_followed() {
+        let root = temp_root("link");
+        let data = DataDir::open(&root).unwrap();
+        std::fs::write(data.root().join("icecast_secrets"), "admin=secret").unwrap();
+        let station = data.station("radio-1").unwrap();
+        std::fs::create_dir_all(station.path()).unwrap();
+        std::os::unix::fs::symlink("../../icecast_secrets", station.path().join("riarscast_token")).unwrap();
+        station.create().unwrap();
+        assert_eq!(station.read_token(), None);
+        assert!(std::fs::symlink_metadata(station.path().join("riarscast_token")).unwrap().file_type().is_symlink());
+        assert_eq!(std::fs::read_to_string(data.root().join("icecast_secrets")).unwrap(), "admin=secret");
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn station_users_can_cross_the_data_folder_and_nothing_more() {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = |p: &Path| std::fs::symlink_metadata(p).unwrap().permissions().mode() & 0o777;
+        let root = temp_root("open");
+        let data = DataDir::open(&root).unwrap();
+        let station = data.station("radio-1").unwrap();
+        station.create().unwrap();
+        station.new_token().unwrap();
+        let db = data.database();
+        std::fs::write(&db, "").unwrap();
+        std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o644)).unwrap();
+        std::os::unix::fs::symlink("/etc/hostname", data.root().join("a-link")).unwrap();
+        open_to_station_users(data.root()).unwrap();
+        assert_eq!(mode(data.root()), 0o711);
+        assert_eq!(mode(&data.root().join("stations")), 0o711);
+        assert_eq!(mode(&db), 0o600);
+        assert_eq!(mode(&data.root().join("secrets")), 0o700);
+        assert_eq!(mode(&data.root().join("logs")), 0o700);
+        assert_eq!(mode(station.path()), 0o700);
+        // Opening the folder again (any command) keeps 0711; a looser mode is closed.
+        DataDir::open(data.root()).unwrap();
+        assert_eq!(mode(data.root()), 0o711);
+        std::fs::set_permissions(data.root(), std::fs::Permissions::from_mode(0o755)).unwrap();
+        DataDir::open(data.root()).unwrap();
+        assert_eq!(mode(data.root()), 0o700);
         let _ = std::fs::remove_dir_all(root);
     }
 

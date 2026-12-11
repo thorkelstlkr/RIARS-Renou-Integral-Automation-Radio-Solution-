@@ -14,4 +14,5 @@ pub mod station;
 pub mod store;
 pub mod stream;
 pub mod supervisor;
+pub mod users;
 pub mod web;

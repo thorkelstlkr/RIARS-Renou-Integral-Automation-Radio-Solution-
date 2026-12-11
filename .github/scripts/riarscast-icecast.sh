@@ -18,10 +18,10 @@ alive() { kill -0 "$1" 2>/dev/null && echo yes || echo no; }
 R="$BIN/riarscast --data-dir $W/data"
 $R station add radio-a --name "Radio A" >/dev/null
 $R station add radio-b --name "Radio B" >/dev/null
-PA=$(cat data/stations/radio-a/icecast_source_password)
-PB=$(cat data/stations/radio-b/icecast_source_password)
+PA=$(cat data/secrets/radio-a/icecast_source_password)
+PB=$(cat data/secrets/radio-b/icecast_source_password)
 expect "source passwords are 64 characters" "64 64" "${#PA} ${#PB}"
-expect "source password file is owner-only" "600" "$(stat -c %a data/stations/radio-a/icecast_source_password)"
+expect "source password file is owner-only" "600" "$(stat -c %a data/secrets/radio-a/icecast_source_password)"
 
 $R icecast-config --out icecast.xml --log-dir "$W" >/dev/null
 expect "icecast.xml is owner-only" "600" "$(stat -c %a icecast.xml)"
@@ -74,7 +74,7 @@ expect "both stations stream by themselves" "/radio-a.mp3 /radio-b.mp3 " "$(moun
 expect "listeners hear a station" "yes"   "$( [ "$(curl -s -m 3 http://127.0.0.1:8000/radio-b.mp3 | wc -c)" -gt 10000 ] && echo yes || echo no)"
 OLD=$PA
 $R station new-source-password radio-a >/dev/null
-PA=$(cat data/stations/radio-a/icecast_source_password)
+PA=$(cat data/secrets/radio-a/icecast_source_password)
 expect "the new source password differs" "yes" "$( [ "$PA" != "$OLD" ] && echo yes || echo no)"
 sleep 3
 for i in $(seq 1 30); do [ "$(grep -c 'radio-a: streaming to' riarscast2.log)" -ge 2 ] && break; sleep 1; done

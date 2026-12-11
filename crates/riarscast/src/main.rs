@@ -67,6 +67,10 @@ enum Command {
         /// The most stations an administrator can create from the panel
         #[arg(long, default_value_t = 20)]
         max_stations: usize,
+        /// Run each station as its own system user, from this uid up (Linux only; needs
+        /// CAP_SETUID, CAP_SETGID, CAP_CHOWN and CAP_KILL). See docs/riarscast-1f.md
+        #[arg(long)]
+        station_users: Option<u32>,
     },
     /// Clear a user's sign-in delays, from every address and device
     Unlock { username: String },
@@ -203,7 +207,12 @@ fn run(cli: Cli) -> Result<(), String> {
             trusted_proxy,
             panel_dir,
             max_stations,
+            station_users,
         } => {
+            let station_users = match station_users {
+                Some(first) => Some(prepare_station_users(first, &data)?),
+                None => None,
+            };
             let mut panel = panel_options(listen, origin, trusted_proxy)?;
             panel.files = load_panel(panel_dir);
             panel.max_stations = max_stations;
@@ -238,6 +247,7 @@ fn run(cli: Cli) -> Result<(), String> {
                 stream_host,
                 stop_grace: Duration::from_secs(stop_grace),
                 running: supervisor::Running::default(),
+                station_users,
             };
             let secret = Secrets::load_or_create(&config.data)?.auth_secret;
             let result = serve(config, &auth_listen, secret, panel);
@@ -245,6 +255,27 @@ fn run(cli: Cli) -> Result<(), String> {
             result
         }
     }
+}
+
+/// Before anything else with `--station-users` (docs/riarscast-1f.md): check the range
+/// and the capabilities, make everything RIARSCast creates from now on owner-only, and
+/// let the stations cross the data folder to reach their own.
+#[cfg(target_os = "linux")]
+fn prepare_station_users(first: u32, data: &DataDir) -> Result<riarscast::users::StationUsers, String> {
+    let (uid, gid) = riarscast::users::own_ids();
+    let users = riarscast::users::StationUsers::new(first, uid, gid)?;
+    riarscast::users::check_capabilities()?;
+    // SAFETY: umask only sets this process's file mode mask and cannot fail.
+    unsafe {
+        libc::umask(0o077);
+    }
+    riarscast::paths::open_to_station_users(data.root())?;
+    Ok(users)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn prepare_station_users(_first: u32, _data: &DataDir) -> Result<riarscast::users::StationUsers, String> {
+    Err("--station-users works on Linux only".to_string())
 }
 
 fn station(data: &DataDir, command: StationCommand) -> Result<(), String> {
