@@ -1,6 +1,6 @@
 # RIARSCast, fase 2: plan
 
-La fase 2 del diseño (`docs/riarscast.md`, apartados 5, 7 y 8) trae seis funciones: DJ remotos básicos, roles personalizados, auditoría consultable, claves de API, copias de seguridad e importación desde AzuraCast. Además, `riars-server` recibe una lista de destinos RDS permitidos. Este documento las ordena en subfases y fija lo que cada una debe decidir. Cada subfase tendrá su especificación (archivos, firmas, esquema, pruebas) antes de escribir código, como en la fase 1.
+La fase 2 del diseño (`docs/riarscast.md`, apartados 5, 7 y 8) trae seis funciones: DJ en directo, roles personalizados, auditoría consultable, claves de API, copias de seguridad e importación desde AzuraCast. Además, `riars-server` recibe una lista de destinos RDS permitidos. Este documento las ordena en subfases y fija lo que cada una debe decidir. Cada subfase tendrá su especificación (archivos, firmas, esquema, pruebas) antes de escribir código, como en la fase 1.
 
 ## Orden
 
@@ -8,7 +8,7 @@ La fase 2 del diseño (`docs/riarscast.md`, apartados 5, 7 y 8) trae seis funcio
 |---|---|---|---|
 | 2a | Auditoría consultable | Las demás subfases escriben en ella desde el primer día | No |
 | 2b | Roles personalizados y rol DJ de serie | Los DJ necesitan el permiso `Dj` y un rol que lo tenga | No |
-| 2c | DJ remotos básicos | Empieza con la prueba de Icecast que pide el apartado 7 | No |
+| 2c | DJ en directo a través de RIARS, en tres PR | Necesita el rol DJ; es la parte más delicada | Sí: entrada de directo por red en `riars-stream` y `riars-core`, y emitir como DJ en la app |
 | 2d | Claves de API por usuario | Usa la auditoría y los roles | No |
 | 2e | Copias de seguridad | Debe incluir todo lo anterior (roles, DJ, claves) | No |
 | 2f | Importar una emisora de AzuraCast | Reutiliza la subida (1g) y la copia (2e) | No |
@@ -28,7 +28,7 @@ Hoy los inicios de sesión, los cambios de permisos y las acciones de emisora so
 
 - La IP es la misma que usa el límite de intentos: `X-Forwarded-For` solo si la petición viene de la dirección fija de Caddy (fase 1).
 
-La especificación fija: la lista cerrada de acciones, el formato del detalle, el tamaño máximo por línea y el índice. Cada subfase posterior añade sus acciones a la lista: claves creadas, usadas por primera vez y revocadas (2d), conexiones y rechazos de DJ (2c), copias descargadas y restauradas (2e) e importaciones (2f).
+La especificación fija: la lista cerrada de acciones, el formato del detalle, el tamaño máximo por línea y el índice. Cada subfase posterior añade sus acciones a la lista: claves creadas, usadas por primera vez y revocadas (2d), conexiones, desconexiones y rechazos de DJ (2c), copias descargadas y restauradas (2e) e importaciones (2f).
 
 ## 2b. Roles personalizados y rol DJ
 
@@ -39,28 +39,47 @@ La especificación fija: la lista cerrada de acciones, el formato del detalle, e
 - Cambiar los permisos de un rol cierra las sesiones de todos sus usuarios, como pide el apartado 6.
 - Borrar un rol que alguien tiene se rechaza (409).
 
-## 2c. DJ remotos básicos
+## 2c. DJ en directo a través de RIARS
 
-Antes de escribir nada, la prueba del apartado 7: comprobar con Icecast 2.5 que los oyentes pasan al DJ y vuelven a la emisora sin que se corte su conexión. La prueba decide entre estas dos formas:
+Decidido el 11-12-2026: el DJ emite desde la app de escritorio RIARS, y su señal entra en el `riars-server` de la emisora, que aparta la automatización con un fundido y la recupera al acabar. Esto adelanta a la fase 2 el punto 4 del apartado 7, que el diseño dejaba para la fase 3. Ya no hace falta que Icecast pase a los oyentes de un montaje a otro: la emisora sigue siendo la única fuente de su montaje público, y el registro de emisiones ve al DJ.
 
-1. **Montaje público con sustituto.** Los oyentes siguen en `/<slug>`. La emisora emite en `/<slug>-auto`, que es el sustituto (`fallback-mount` con `fallback-override`) de `/<slug>`. El DJ emite en `/<slug>`. La URL de escucha no cambia, pero el montaje de cada emisora cambia en su configuración de stream.
-2. **Montaje de directo aparte.** El DJ emite en `/<slug>-live`, con `/<slug>` como sustituto. Los oyentes tendrían que escuchar en `/<slug>-live`, así que la URL pública cambia.
+Camino de la señal:
 
-Las dos necesitan un `<mount>` por emisora en `icecast.xml`: el montaje por defecto no sabe el nombre del sustituto. Eso trae tres consecuencias que la prueba y la especificación tienen que resolver:
+1. El DJ, en RIARS de escritorio, elige «Emitir como DJ en RIARSCast» y pone la dirección del servidor, su usuario y su contraseña de DJ. RIARS envía su salida de antena por `riars-stream`, como ya hace con Icecast, pero a un montaje de entrada de la emisora (`/<slug>-dj`). También sirve cualquier programa que hable el protocolo de fuente de Icecast (BUTT, Mixxx).
+2. Icecast pregunta a RIARSCast por la autenticación por URL que ya existe (`auth.rs`), que acepta las credenciales del DJ en ese montaje si tiene el permiso `Dj` en esa emisora.
+3. El `riars-server` de la emisora lee ese montaje como un oyente, por la red interna, lo decodifica y lo entrega a riars-core por un búfer `rtrb`, como el micrófono.
+4. riars-core trata esa entrada como un directo: fundido de la automatización, título del stream con el nombre del DJ, entrada en el registro de emisiones, y vuelta a la automatización cuando la entrada se queda en silencio o se corta.
 
-- **Autenticación en cada montaje.** No está claro que un `<mount>` normal herede los roles del montaje por defecto. Si no los hereda, un montaje sin ellos aceptaría la contraseña global de fuente, justo lo que la fase 1 evitó. Cada `<mount>` generado lleva entonces sus propios roles de URL, y una prueba comprueba que la contraseña global se rechaza en todos los montajes.
-- **Recarga.** La configuración cambia al crear o borrar una emisora, e Icecast está en otro contenedor. Nada de montar el socket de Docker. El punto de entrada del contenedor de Icecast vigila el archivo y manda la señal de recarga. RIARSCast escribe el archivo nuevo en un temporal, lo comprueba y lo cambia de golpe, para que un archivo roto no tumbe todas las emisoras. La prueba comprueba también que la recarga no corta a nadie. Si no se puede recargar sin cortes, se busca otra forma antes de seguir.
-- **Mismo formato.** Icecast no convierte el audio. Si el DJ emite con otro códec, frecuencia o bitrate que la emisora, el paso de uno a otro puede fallar en los reproductores. La prueba lo comprueba. El panel le dice al DJ qué ajustes usar, y si Icecast deja exigirlos, se exigen.
+Es la parte más delicada de la fase (tiempo real y concurrencia) y se divide en tres PR, cada una con su especificación:
 
-La prueba se hace con el `icecast.xml` que genere el código, con la autenticación por URL y la misma disposición de contenedores que la imagen Docker, no con una configuración de laboratorio.
+| PR | Contenido | Dónde |
+|---|---|---|
+| 2c-1 | Entrada de directo por red. En `riars-stream`: lector del montaje con reconexión, decodificación (`symphonia`) a muestras estéreo f32 a la frecuencia de origen. En `riars-core`, sin red: el canal de directo en el motor, con remuestreo, control de la deriva, fundidos, título del stream, salida al terminar y entrada en el registro de emisiones | `riars-stream` y `riars-core`. Probada sin RIARSCast, con Icecast local |
+| 2c-2 | Lado de RIARSCast: permiso y rol DJ (2b), usuario y contraseña de DJ, montaje de entrada y quién lo puede leer, autenticación, el proxy que solo deja pasar al DJ, decirle a cada emisora qué montaje leer, estado «DJ en directo» en el panel y las acciones de auditoría | `riarscast` y la imagen Docker |
+| 2c-3 | Lado del DJ en RIARS de escritorio: el modo «DJ remoto», la conexión con TLS y el título por la misma conexión cifrada | `riars-stream` (TLS) y la app |
 
-Lo demás:
+**Modo «DJ remoto» de la app (propuesta).** El DJ no necesita la biblioteca grande, la automatización, el RDS ni la programación. En lugar de una segunda app, la misma app tiene dos modos:
 
-- Cada DJ tiene usuario y contraseña de fuente propios, distintos de los del panel, generados por RIARSCast (como las contraseñas de montaje de la 1b) y mostrados una vez. Se guardan como hash Argon2id. El nombre de usuario es obligatorio y único: se busca por nombre y se comprueba una sola contraseña, nunca todas. Muchos programas mandan `source` por defecto, así que el panel explica dónde se cambia y la prueba lo comprueba con BUTT.
-- La autenticación por URL de Icecast que ya existe (`auth.rs`) acepta además las credenciales de DJ en el montaje de DJ, si el usuario tiene `Dj` en esa emisora. Los fallos llevan el mismo retraso creciente que el inicio de sesión, para que Argon2id no se pueda usar para gastar la CPU del servidor.
-- El acceso del DJ va por TLS y nunca publica el puerto de Icecast tal cual: Icecast sirve `/admin` en todos sus puertos. Opciones: un proxy delante que solo deje pasar `PUT` y `SOURCE` a los montajes de DJ y cierre `/admin`, o un puerto de Icecast con TLS cuyos roles rechacen la administración. La especificación lo decide con la prueba.
-- El panel muestra si hay un DJ en directo (leído de `/admin/stats`, como los oyentes).
-- La emisora no se entera: el registro de emisiones no ve al DJ. Eso llega en la fase 3.
+- **Completo**, el de siempre.
+- **DJ remoto**: una pantalla con la conexión a RIARSCast, el micrófono, una lista corta de temas o cartas para lanzar, los vúmetros y el botón «En directo». Sin automatización ni programación. El resto de la app sigue ahí, pero no se carga ni se ve.
+
+El modo se elige la primera vez que se abre la app y se cambia en Ajustes. En Windows, el instalador puede preguntar también y dejar el modo elegido. En macOS y Linux (`.dmg`, AppImage, `.deb`) no hay instalador con preguntas, así que allí se elige al abrirla. Una sola app tiene ventajas: un solo instalador por sistema, el mismo aviso de actualización, las mismas traducciones y el mismo motor de audio probado. Una app aparte solo pesaría un poco menos: el motor, que es lo que más ocupa, lo necesitan las dos.
+
+Lo que cada especificación tiene que resolver:
+
+- **Tiempo real.** Nada de red, bloqueos ni reservas de memoria en el hilo de audio. El lector y el decodificador van en su propio hilo y entregan al búfer muestras estéreo intercaladas en f32, ya convertidas. El motor solo lee del búfer.
+- **Remuestreo, en riars-core.** La frecuencia del motor la conoce riars-core, así que el remuestreo va allí, como en el micrófono. Si la frecuencia o el formato cambian al reconectar, el canal se reconstruye con la nueva, por órdenes del motor, nunca en el hilo de audio.
+- **Deriva de reloj.** El reloj de la tarjeta del DJ y el del servidor no van igual. El micrófono no sirve de modelo: usa una relación fija y tira audio cuando se pasa, con márgenes de milisegundos. La entrada de red necesita un remuestreo con relación ajustable, controlada por el nivel del búfer, y márgenes de segundos, configurables. Se mide en una prueba larga.
+- **Búfer vacío o lleno.** Una sola política para los dos casos, con histéresis: si se vacía, silencio hasta volver al nivel objetivo; si se llena, se descarta lo más antiguo. Cada caso cuenta una vez por suceso, no por muestra, y el nivel y los contadores salen en el estado.
+- **Reconexión.** Máquina de estados: esperando, llenando, en directo, cortado. Si el DJ se corta, el motor mantiene unos segundos de silencio y después vuelve a la automatización con un fundido. Si vuelve, entra otra vez con fundido. El lector reintenta con espera creciente, como ya hace el cliente de fuente de `riars-stream`.
+- **Formatos.** `riars-stream` no tiene decodificador; se añade `symphonia`, que ya usa riars-core. La especificación fija los formatos aceptados (MP3 y Ogg Vorbis seguro; Opus y AAC si `symphonia` los decodifica bien) y qué pasa con los demás: el lector no entra en directo y el panel lo dice.
+- **Retardo.** Icecast más el búfer añaden unos segundos. El DJ no se oye a sí mismo desde la emisora; escucha su propia salida. El panel lo explica.
+- **TLS.** `riars-stream` no tiene TLS hoy. Hace falta en el lado del DJ para que su contraseña no viaje en claro. La especificación elige el crate (`rustls` es el candidato) y cómo se comprueba el certificado. La actualización del título abre hoy otra conexión sin cifrar con la misma contraseña; en modo DJ va también por TLS. El lector de la emisora va por la red interna y no lo necesita.
+- **No publicar `/admin` de Icecast.** Icecast sirve `/admin` en todos sus puertos, y la contraseña de una fuente puede llegar a parte de él. El proxy es obligatorio: solo deja pasar `PUT` y `SOURCE` a los montajes `-dj` y cierra `/admin` y todo lo demás.
+- **Que nadie más escuche el montaje de entrada.** El rol anónimo de escucha de la fase 1 deja escuchar cualquier montaje. La escucha de los montajes `-dj` pasa por la autenticación por URL con las credenciales de la propia emisora, y una prueba comprueba que una escucha anónima se rechaza.
+- **Credenciales del DJ.** Usuario y contraseña propios, distintos de los del panel, generados por RIARSCast y mostrados una vez, guardados como hash Argon2id. El usuario es obligatorio y único: se busca por nombre y se comprueba una sola contraseña. Los fallos llevan el retraso creciente del inicio de sesión.
+- **Un DJ a la vez por emisora.** Icecast ya rechaza una segunda fuente en el mismo montaje; el panel dice quién está conectado.
+- **Lo que no cambia en la fase 1:** el montaje público y su autenticación, y `icecast.xml` sigue sin cambiar al crear emisoras si los montajes `-dj` se pueden cubrir con el montaje por defecto. La especificación lo comprueba.
 
 ## 2d. Claves de API por usuario
 
@@ -101,4 +120,4 @@ Lo demás:
 
 ## Lo que queda fuera de la fase 2
 
-Lo de la fase 3: que la emisora sepa que hay un DJ (fundido, automatización que se aparta, registro de emisiones), el horario de DJ, la web pública y el historial de oyentes.
+Lo de la fase 3: el horario de DJ y la grabación de sus directos, la web pública, los widgets y el historial de oyentes.

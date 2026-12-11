@@ -129,8 +129,8 @@ Lista hecha a partir de las funciones que AzuraCast anuncia; se revisará contra
 | Registro de auditoría consultable | 2 | Quién hizo qué y cuándo; en la fase 1 solo en el registro del proceso |
 | Copias de seguridad | 2 | Configuración y bases de datos; la música aparte |
 | Claves de API por usuario | 2 | Con los permisos de su dueño, revocables |
-| DJ remotos básicos (BUTT, Mixxx…) | 2 | Apartado 7: Icecast pasa a los oyentes al montaje del DJ y los devuelve al acabar; sin cambios en RIARS |
-| Directo dentro de RIARS (fundido, automatización que se aparta) | 3 | Apartado 7 |
+| DJ en directo desde RIARS (o BUTT, Mixxx…) | 2 | Apartado 7. Cambiado el 11-12-2026: la señal del DJ entra en el `riars-server` de la emisora (`docs/riarscast-2.md`, 2c) |
+| Directo dentro de RIARS (fundido, automatización que se aparta) | 2 | Adelantado a la fase 2 con los DJ |
 | Horario de DJ y grabación de sus directos | 3 | |
 | Web pública por emisora | 3 | Reproductor, sonando ahora, historial, programación |
 | Widgets para incrustar y API pública de "sonando ahora" | 3 | Solo lectura, con límite de peticiones |
@@ -195,7 +195,7 @@ Lo mínimo para dar por buena cada fase. Nada de esto es opcional. Los valores c
 
 ## 7. DJ remotos
 
-En dos pasos. **Fase 2, básicos:** el montaje de la emisora tiene como sustituto (`fallback-override` de Icecast) el montaje de directo; cuando un DJ conecta, Icecast pasa a él a los oyentes y los devuelve a la emisora al desconectarse. Solo hacen falta los puntos 1 a 3. La emisora sigue sonando por debajo sin saberlo, así que el registro de emisiones no ve al DJ. La prueba de que Icecast cambia sin cortar a los oyentes se hace antes de empezar la fase 2. **Fase 3, completos:** el punto 4.
+**Cambiado el 11-12-2026:** el DJ emite desde RIARS y su señal entra en la emisora ya en la fase 2 (puntos 1 a 4); el plan está en `docs/riarscast-2.md`, 2c. Lo que sigue es el diseño original. En dos pasos. **Fase 2, básicos:** el montaje de la emisora tiene como sustituto (`fallback-override` de Icecast) el montaje de directo; cuando un DJ conecta, Icecast pasa a él a los oyentes y los devuelve a la emisora al desconectarse. Solo hacen falta los puntos 1 a 3. La emisora sigue sonando por debajo sin saberlo, así que el registro de emisiones no ve al DJ. La prueba de que Icecast cambia sin cortar a los oyentes se hace antes de empezar la fase 2. **Fase 3, completos:** el punto 4.
 
 
 1. Cada DJ tiene usuario y contraseña de fuente propios, distintos de los del panel.
@@ -212,8 +212,8 @@ El punto 4 necesita código nuevo en RIARS, y no es poco: hoy `riars-stream` sol
 | 1a | Registro de emisoras y supervisor, por línea de órdenes (hecha) | Sí, poco: `--remote-profile` en riars-server (hecho) |
 | 1b–1g | Icecast, usuarios, sesiones, roles, TOTP, reenvío a la API, panel mínimo, Docker + Caddy (apartado 8.2) | Sí, poco: SIGTERM ordenado en riars-server (hecho en la 1b) |
 | 1g | Subida de música desde el navegador, con cuota por emisora | No |
-| 2 | DJ remotos básicos, roles personalizados, importar de AzuraCast, auditoría consultable, copias, claves de API; plan en `docs/riarscast-2.md` | Lista de destinos RDS en riars-server |
-| 3 | Directo dentro de RIARS, horario de DJ, web pública, widgets, historial de oyentes | Sí: entrada de directo en riars-stream |
+| 2 | DJ en directo a través de RIARS, roles personalizados, importar de AzuraCast, auditoría consultable, copias, claves de API; plan en `docs/riarscast-2.md` | Sí: entrada de directo por red (`riars-stream`, `riars-core`), emitir como DJ en la app, lista de destinos RDS en riars-server |
+| 3 | Horario de DJ y grabación de directos, web pública, widgets, historial de oyentes | Por ver |
 | 4 | Peticiones, webhooks, Web DJ, MCP por emisora | Sí: cola de peticiones en riars-core, MCP por HTTP en riars-server |
 | 5 | Varios montajes, HLS, podcasts, relays | Por ver |
 
