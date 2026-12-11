@@ -63,6 +63,14 @@ Es la parte más delicada de la fase (tiempo real y concurrencia) y se divide en
 - **Completo**, el de siempre.
 - **DJ remoto**: una pantalla con la conexión a RIARSCast, el micrófono, una lista corta de temas o cartas para lanzar, los vúmetros y el botón «En directo». Sin automatización ni programación. El resto de la app sigue ahí, pero no se carga ni se ve.
 
+**Compatible con AzuraCast (decidido el 11-12-2026).** El modo «DJ remoto» no está atado a RIARSCast. La conexión tiene tres tipos:
+
+- **RIARSCast**: el montaje de entrada de la emisora, con TLS. La señal entra en la emisora como se describe arriba.
+- **AzuraCast**: según su documentación (guías de programas de emisión y de cuentas de DJ en azuracast.com/docs), el DJ se conecta al Liquidsoap de la emisora con el protocolo de fuente de Icecast. Los datos los da su página «Streamers/DJ Accounts»: servidor, puerto, montaje (normalmente `/`), usuario y contraseña de DJ. Es el mismo protocolo que ya habla `riars-stream`, así que no hace falta código distinto para el audio. Allí AzuraCast hace el fundido y el registro, no RIARS.
+- **Icecast genérico**: servidor, puerto, montaje, usuario y contraseña, para cualquier otro servidor.
+
+La documentación de AzuraCast no dice si su puerto de DJ admite TLS, cómo recibe los títulos ni qué formato exige (recomienda el mismo que la emisora; MP3 u Ogg Vorbis). La especificación de la 2c-3 lo comprueba con un AzuraCast de prueba en Docker y, si no hay TLS, la app avisa de que la contraseña viaja sin cifrar antes de conectar.
+
 El modo se elige la primera vez que se abre la app y se cambia en Ajustes. En Windows, el instalador puede preguntar también y dejar el modo elegido. En macOS y Linux (`.dmg`, AppImage, `.deb`) no hay instalador con preguntas, así que allí se elige al abrirla. Una sola app tiene ventajas: un solo instalador por sistema, el mismo aviso de actualización, las mismas traducciones y el mismo motor de audio probado. Una app aparte solo pesaría un poco menos: el motor, que es lo que más ocupa, lo necesitan las dos.
 
 Lo que cada especificación tiene que resolver:
