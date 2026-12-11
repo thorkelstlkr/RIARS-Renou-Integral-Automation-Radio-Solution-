@@ -96,8 +96,8 @@ Lo que cada especificación tiene que resolver:
 - Contenido: `riarscast.db` y, por emisora, su base de datos, la sesión, la programación y los ajustes. La música no va: es grande y ya está en la carpeta `media`.
 - Las bases SQLite se copian con la API de copia en caliente, sin parar las emisoras.
 - Los secretos de la infraestructura (contraseñas de montaje, secreto de autenticación de Icecast, tokens de emisora) se dejan fuera siempre y se regeneran al restaurar.
-- **Decisión pendiente:** las cuentas. Sin los hash de contraseña y los secretos TOTP nadie podría entrar tras restaurar, pero con ellos la copia ayuda a un atacante: puede probar contraseñas sin límite y generar códigos TOTP. Dos opciones:
-  - **Cifrar la copia** con una frase que elige el administrador. Es la propuesta. Necesita un crate de cifrado nuevo (`age` u otro auditado) y la frase no se guarda en ningún sitio.
+- **Decidido el 11-12-2026: la copia va cifrada** con una frase que elige el administrador. Por qué: las cuentas. Sin los hash de contraseña y los secretos TOTP nadie podría entrar tras restaurar, pero con ellos la copia ayuda a un atacante: puede probar contraseñas sin límite y generar códigos TOTP. Dos opciones:
+  - **Cifrar la copia** con una frase que elige el administrador. Es la elegida. Necesita un crate de cifrado nuevo (`age` u otro auditado) y la frase no se guarda en ningún sitio.
   - No cifrar, guardar los hash pero no los secretos TOTP, y obligar a todos a configurar el TOTP otra vez al entrar.
 - Al restaurar: se comprueba la versión del esquema y el tamaño de cada entrada, los nombres no pueden salir de la carpeta de datos, y se cierran todas las sesiones y se revocan todas las claves de API.
 - La copia se crea con permisos `0600`.
@@ -106,8 +106,8 @@ Lo que cada especificación tiene que resolver:
 
 - Música: entra por la misma vía que las subidas (la comprobación como usuario de la emisora, la cuota, el escaneo).
 - Listas de reproducción y ajustes básicos (nombre, montaje, bitrate).
-- **Decisión pendiente:** de dónde se lee.
-  - **Desde una carpeta del servidor** donde el operador haya copiado la carpeta de la emisora de AzuraCast y su exportación. No hay red ni secretos de por medio. Es la propuesta.
+- **Decidido el 11-12-2026: se lee desde una carpeta del servidor.** Las dos opciones eran:
+  - **Desde una carpeta del servidor** donde el operador haya copiado la carpeta de la emisora de AzuraCast y su exportación. No hay red ni secretos de por medio. Es la elegida.
   - Desde la API de AzuraCast con una clave suya. Es más cómodo, pero RIARSCast se conectaría a una dirección que da el usuario, con las reglas de "Salidas" del apartado 6.
 - No se copia código ni formato interno de AzuraCast (AGPL). Solo se leen sus archivos de exportación documentados.
 
