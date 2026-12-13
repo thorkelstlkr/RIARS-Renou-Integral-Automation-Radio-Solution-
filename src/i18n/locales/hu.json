@@ -745,6 +745,8 @@
     "aboutTitle": "A RIARS névjegye",
     "aboutText": "Nyílt forráskódú rádióautomatizálás natív MI-ügynök-támogatással: lejátszási listák, órák, műsorsávok, reklám és streamelés, Raspberry Pi-tól stúdió-PC-ig.",
     "aboutLicense": "MIT-licenc",
+    "aboutAuthor": "Készítette: {{name}}",
+    "aboutDonate": "Támogasd a projektet",
     "soundCards": "Hangkártyák…",
     "normalization": "Normalizálás…",
     "normalizationTitle": "Normalizálás",

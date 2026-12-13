@@ -745,6 +745,8 @@
     "aboutTitle": "Om RIARS",
     "aboutText": "Radioautomatisering med åben kildekode og indbygget understøttelse af AI-agenter: playlister, ure, dagsdele, reklame og streaming, fra en Raspberry Pi til en studiecomputer.",
     "aboutLicense": "MIT-licens",
+    "aboutAuthor": "Lavet af {{name}}",
+    "aboutDonate": "Støt projektet",
     "soundCards": "Lydkort…",
     "normalization": "Normalisering…",
     "normalizationTitle": "Normalisering",

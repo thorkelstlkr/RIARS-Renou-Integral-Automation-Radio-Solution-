@@ -738,6 +738,8 @@
     "aboutTitle": "Über RIARS",
     "aboutText": "Open-Source-Radioautomation mit nativer Unterstützung für KI-Agenten: Playlists, Uhren, Sendeplan, Werbung und Streaming, vom Raspberry Pi bis zum Studio-PC.",
     "aboutLicense": "MIT-Lizenz",
+    "aboutAuthor": "Erstellt von {{name}}",
+    "aboutDonate": "Projekt unterstützen",
     "soundCards": "Soundkarten…",
     "normalization": "Normalisierung…",
     "normalizationTitle": "Normalisierung",

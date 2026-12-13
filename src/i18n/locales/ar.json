@@ -813,6 +813,8 @@
     "aboutTitle": "حول RIARS",
     "aboutText": "أتمتة إذاعية مفتوحة المصدر بدعم مدمج لوكلاء الذكاء الاصطناعي: قوائم التشغيل والساعات وفترات اليوم والإعلانات والبث عبر الإنترنت، من Raspberry Pi إلى حاسوب الاستوديو.",
     "aboutLicense": "رخصة MIT",
+    "aboutAuthor": "أنشأه {{name}}",
+    "aboutDonate": "ادعم المشروع",
     "soundCards": "بطاقات الصوت…",
     "normalization": "تسوية الصوت…",
     "normalizationTitle": "تسوية الصوت",

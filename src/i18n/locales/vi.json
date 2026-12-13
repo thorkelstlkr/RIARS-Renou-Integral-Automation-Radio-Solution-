@@ -728,6 +728,8 @@
     "aboutTitle": "Giới thiệu RIARS",
     "aboutText": "Tự động hóa radio mã nguồn mở có sẵn hỗ trợ tác tử AI: danh sách phát, đồng hồ, khung giờ, quảng cáo và truyền trực tuyến, từ Raspberry Pi đến máy tính phòng thu.",
     "aboutLicense": "Giấy phép MIT",
+    "aboutAuthor": "Tạo bởi {{name}}",
+    "aboutDonate": "Ủng hộ dự án",
     "soundCards": "Card âm thanh…",
     "normalization": "Chuẩn hóa…",
     "normalizationTitle": "Chuẩn hóa",

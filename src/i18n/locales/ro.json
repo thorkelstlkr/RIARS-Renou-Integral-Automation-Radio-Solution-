@@ -748,6 +748,8 @@
     "aboutTitle": "Despre RIARS",
     "aboutText": "Automatizare radio open-source cu suport nativ pentru agenți AI: playlisturi, ceasuri, intervale orare, publicitate și streaming, de la un Raspberry Pi la un PC de studio.",
     "aboutLicense": "Licență MIT",
+    "aboutAuthor": "Creat de {{name}}",
+    "aboutDonate": "Susține proiectul",
     "soundCards": "Plăci de sunet…",
     "normalization": "Normalizare…",
     "normalizationTitle": "Normalizare",

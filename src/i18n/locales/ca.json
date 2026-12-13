@@ -738,6 +738,8 @@
     "aboutTitle": "Quant a RIARS",
     "aboutText": "Automatització de ràdio de codi obert amb suport natiu per a agents d'IA: llistes, rellotges, graella, publicitat i emissió, des d'una Raspberry Pi fins a l'ordinador de l'estudi.",
     "aboutLicense": "Llicència MIT",
+    "aboutAuthor": "Creat per {{name}}",
+    "aboutDonate": "Dona suport al projecte",
     "soundCards": "Targetes de so…",
     "normalization": "Normalització…",
     "normalizationTitle": "Normalització",

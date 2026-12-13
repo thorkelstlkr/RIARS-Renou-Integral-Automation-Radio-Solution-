@@ -67,6 +67,27 @@ fn open_release_page(url: &str) -> Result<(), String> {
     if !url.starts_with(&prefix) || url.contains(['"', ' ', '\n']) {
         return Err("Not a RIARS release page".to_string());
     }
+    open_in_browser(url)
+}
+
+/// The author's website.
+pub const AUTHOR_URL: &str = "https://www.kikesilva.es";
+/// Where donations go.
+pub const DONATE_URL: &str = "https://www.paypal.me/kikesilva";
+
+/// Help ▸ About: open the author's website (`"author"`) or the donation page (`"donate"`).
+/// The page sends only the name of the link, never an address.
+#[tauri::command]
+pub fn open_about_link(link: String) -> Result<(), String> {
+    match link.as_str() {
+        "author" => open_in_browser(AUTHOR_URL),
+        "donate" => open_in_browser(DONATE_URL),
+        _ => Err("Unknown link".to_string()),
+    }
+}
+
+/// Hand a fixed https address to the system browser.
+fn open_in_browser(url: &str) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     let mut command = std::process::Command::new("explorer");
     #[cfg(target_os = "macos")]

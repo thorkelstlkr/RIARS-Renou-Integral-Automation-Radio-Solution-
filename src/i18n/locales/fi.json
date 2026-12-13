@@ -745,6 +745,8 @@
     "aboutTitle": "Tietoja RIARSista",
     "aboutText": "Avoimen lähdekoodin radioautomaatio, jossa on sisäänrakennettu tuki tekoälyagenteille: soittolistat, kellot, vuorokaudenajat, mainonta ja striimaus Raspberry Pistä studiotietokoneeseen.",
     "aboutLicense": "MIT-lisenssi",
+    "aboutAuthor": "Tekijä: {{name}}",
+    "aboutDonate": "Tue projektia",
     "soundCards": "Äänikortit…",
     "normalization": "Normalisointi…",
     "normalizationTitle": "Normalisointi",

@@ -779,6 +779,8 @@
     "aboutTitle": "O programu RIARS",
     "aboutText": "Odprtokodna radijska avtomatizacija z izvorno podporo za agente AI: seznami predvajanja, ure, časovni pasovi, oglaševanje in pretakanje, od Raspberry Pi do studijskega računalnika.",
     "aboutLicense": "Licenca MIT",
+    "aboutAuthor": "Ustvaril {{name}}",
+    "aboutDonate": "Podprite projekt",
     "soundCards": "Zvočne kartice …",
     "normalization": "Normalizacija …",
     "normalizationTitle": "Normalizacija",

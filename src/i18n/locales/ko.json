@@ -728,6 +728,8 @@
     "aboutTitle": "RIARS 정보",
     "aboutText": "AI 에이전트를 기본 지원하는 오픈 소스 라디오 자동화: 재생목록, 클록, 시간대, 광고, 스트리밍을 Raspberry Pi부터 스튜디오 PC까지.",
     "aboutLicense": "MIT 라이선스",
+    "aboutAuthor": "만든 사람: {{name}}",
+    "aboutDonate": "프로젝트 후원하기",
     "soundCards": "사운드 카드…",
     "normalization": "정규화…",
     "normalizationTitle": "정규화",

@@ -745,6 +745,8 @@
     "aboutTitle": "За RIARS",
     "aboutText": "Радиоавтоматизация с отворен код и вградена поддръжка на AI агенти: плейлисти, часовници, части от деня, реклама и стрийминг — от Raspberry Pi до студиен компютър.",
     "aboutLicense": "Лиценз MIT",
+    "aboutAuthor": "Създаден от {{name}}",
+    "aboutDonate": "Подкрепете проекта",
     "soundCards": "Звукови карти…",
     "normalization": "Нормализиране…",
     "normalizationTitle": "Нормализиране",

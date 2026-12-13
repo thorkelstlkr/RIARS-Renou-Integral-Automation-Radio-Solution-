@@ -762,6 +762,8 @@
     "aboutTitle": "Informazioni su RIARS",
     "aboutText": "Automazione radiofonica open source con supporto nativo per agenti IA: playlist, clock, fasce orarie, pubblicità e streaming, da un Raspberry Pi a un PC da studio.",
     "aboutLicense": "Licenza MIT",
+    "aboutAuthor": "Creato da {{name}}",
+    "aboutDonate": "Sostieni il progetto",
     "soundCards": "Schede audio…",
     "normalization": "Normalizzazione…",
     "normalizationTitle": "Normalizzazione",

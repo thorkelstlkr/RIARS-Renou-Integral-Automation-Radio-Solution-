@@ -779,6 +779,8 @@
     "aboutTitle": "Apie RIARS",
     "aboutText": "Atvirojo kodo radijo automatizacija su įtaisytu DI agentų palaikymu: grojaraščiai, laikrodžiai, paros dalys, reklama ir transliacija – nuo Raspberry Pi iki studijos kompiuterio.",
     "aboutLicense": "MIT licencija",
+    "aboutAuthor": "Sukūrė {{name}}",
+    "aboutDonate": "Paremkite projektą",
     "soundCards": "Garso plokštės…",
     "normalization": "Normalizavimas…",
     "normalizationTitle": "Normalizavimas",

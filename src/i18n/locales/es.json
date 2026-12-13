@@ -738,6 +738,8 @@
     "aboutTitle": "Acerca de RIARS",
     "aboutText": "Automatización de radio de código abierto con soporte nativo para agentes de IA: playlists, relojes, parrilla, publicidad y emisión, desde una Raspberry Pi hasta el PC del estudio.",
     "aboutLicense": "Licencia MIT",
+    "aboutAuthor": "Creado por {{name}}",
+    "aboutDonate": "Apoya el proyecto",
     "soundCards": "Tarjetas de sonido…",
     "normalization": "Normalización…",
     "normalizationTitle": "Normalización",

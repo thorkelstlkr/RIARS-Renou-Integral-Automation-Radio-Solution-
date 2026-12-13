@@ -748,6 +748,8 @@
     "aboutTitle": "Par RIARS",
     "aboutText": "Atvērtā koda radio automatizācija ar iebūvētu AI aģentu atbalstu: atskaņošanas saraksti, pulksteņi, dienas daļas, reklāma un straumēšana — no Raspberry Pi līdz studijas datoram.",
     "aboutLicense": "MIT licence",
+    "aboutAuthor": "Izveidoja {{name}}",
+    "aboutDonate": "Atbalstiet projektu",
     "soundCards": "Skaņas kartes…",
     "normalization": "Normalizācija…",
     "normalizationTitle": "Normalizācija",

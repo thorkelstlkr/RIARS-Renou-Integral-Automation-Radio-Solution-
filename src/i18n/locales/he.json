@@ -748,6 +748,8 @@
     "aboutTitle": "אודות RIARS",
     "aboutText": "אוטומציית רדיו בקוד פתוח עם תמיכה מובנית בסוכני AI: רשימות השמעה, שעוני שידור, רצועות זמן, פרסום וסטרימינג, מ־Raspberry Pi ועד מחשב אולפן.",
     "aboutLicense": "רישיון MIT",
+    "aboutAuthor": "נוצר על ידי {{name}}",
+    "aboutDonate": "תמכו בפרויקט",
     "soundCards": "כרטיסי קול…",
     "normalization": "נרמול…",
     "normalizationTitle": "נרמול",

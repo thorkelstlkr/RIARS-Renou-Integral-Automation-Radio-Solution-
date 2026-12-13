@@ -728,6 +728,8 @@
     "aboutTitle": "關於 RIARS",
     "aboutText": "開放原始碼的廣播自動化軟體，原生支援 AI 代理：播放清單、時鐘、時段、廣告與串流，從 Raspberry Pi 到錄音室電腦皆可使用。",
     "aboutLicense": "MIT 授權",
+    "aboutAuthor": "作者：{{name}}",
+    "aboutDonate": "支持本專案",
     "soundCards": "音效卡…",
     "normalization": "音量標準化…",
     "normalizationTitle": "音量標準化",

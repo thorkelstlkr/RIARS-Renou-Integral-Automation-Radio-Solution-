@@ -728,6 +728,8 @@
     "aboutTitle": "Tentang RIARS",
     "aboutText": "Otomasi radio open source dengan dukungan bawaan untuk agen AI: playlist, clock, daypart, iklan, dan streaming, dari Raspberry Pi hingga PC studio.",
     "aboutLicense": "Lisensi MIT",
+    "aboutAuthor": "Dibuat oleh {{name}}",
+    "aboutDonate": "Dukung proyek ini",
     "soundCards": "Kartu suara…",
     "normalization": "Normalisasi…",
     "normalizationTitle": "Normalisasi",
