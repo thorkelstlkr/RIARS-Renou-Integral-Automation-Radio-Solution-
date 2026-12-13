@@ -758,6 +758,8 @@
     "aboutTitle": "O RIARS",
     "aboutText": "Otwartoźródłowa automatyka radiowa z natywną obsługą agentów AI: playlisty, zegary, pasma, reklama i streaming, od Raspberry Pi po komputer studyjny.",
     "aboutLicense": "Licencja MIT",
+    "aboutAuthor": "Autor: {{name}}",
+    "aboutDonate": "Wesprzyj projekt",
     "soundCards": "Karty dźwiękowe…",
     "normalization": "Normalizacja…",
     "normalizationTitle": "Normalizacja",

@@ -27,6 +27,8 @@ RIARS is free, open-source (MIT) radio automation that runs a whole station 24/7
 
 [Download the latest release](#descargar) and read the [English manual](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/). Issues and discussions in English or Spanish are welcome.
 
+RIARS is made by [Kike Silva](https://www.kikesilva.es). If it is useful to you, you can [support the project](https://www.paypal.me/kikesilva).
+
 ## Descargar
 
 Versión actual: **0.6.0 beta**. Tiene todas sus funciones, pero aún le falta rodaje en emisoras reales.
@@ -202,6 +204,10 @@ Los agentes se conectan via el servidor MCP (para Claude y compatibles) o via la
 ## Participar
 
 ¿Llevas una emisora y lo has probado? Cuéntalo en [Discussions](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/discussions). Los fallos y las peticiones van en [Issues](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/issues), y la guía para colaborar con código está en [CONTRIBUTING.md](CONTRIBUTING.md). Se puede escribir en español o en inglés.
+
+## Autor
+
+RIARS lo crea [Kike Silva](https://www.kikesilva.es). Si te resulta útil, puedes [apoyar el proyecto](https://www.paypal.me/kikesilva).
 
 ## Licencia
 

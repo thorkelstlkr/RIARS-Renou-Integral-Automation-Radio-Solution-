@@ -728,6 +728,8 @@
     "aboutTitle": "Perihal RIARS",
     "aboutText": "Automasi radio sumber terbuka dengan sokongan ejen AI terbina dalam: senarai main, jam, bahagian hari, iklan dan penstriman, dari Raspberry Pi hingga komputer studio.",
     "aboutLicense": "Lesen MIT",
+    "aboutAuthor": "Dicipta oleh {{name}}",
+    "aboutDonate": "Sokong projek ini",
     "soundCards": "Kad bunyi…",
     "normalization": "Penormalan…",
     "normalizationTitle": "Penormalan",

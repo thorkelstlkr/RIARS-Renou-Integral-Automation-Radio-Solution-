@@ -779,6 +779,8 @@
     "aboutTitle": "O aplikaci RIARS",
     "aboutText": "Rozhlasová automatizace s otevřeným kódem a vestavěnou podporou AI agentů: playlisty, hodiny, části dne, reklama a streamování, od Raspberry Pi po studiový počítač.",
     "aboutLicense": "Licence MIT",
+    "aboutAuthor": "Vytvořil {{name}}",
+    "aboutDonate": "Podpořte projekt",
     "soundCards": "Zvukové karty…",
     "normalization": "Normalizace…",
     "normalizationTitle": "Normalizace",

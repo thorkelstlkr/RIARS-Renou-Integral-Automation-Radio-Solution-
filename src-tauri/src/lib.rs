@@ -781,6 +781,7 @@ pub fn run() {
             updates::update_check,
             updates::update_install,
             updates::update_open_page,
+            updates::open_about_link,
             rds_cmds::rds_get,
             rds_cmds::rds_set_config,
             rds_cmds::rds_set_text,

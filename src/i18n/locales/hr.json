@@ -762,6 +762,8 @@
     "aboutTitle": "O RIARS-u",
     "aboutText": "Radijska automatizacija otvorenog koda s ugrađenom podrškom za AI agente: popisi, satovi, dijelovi dana, oglašavanje i strujanje, od Raspberry Pija do studijskog računala.",
     "aboutLicense": "MIT licenca",
+    "aboutAuthor": "Izradio {{name}}",
+    "aboutDonate": "Podržite projekt",
     "soundCards": "Zvučne kartice…",
     "normalization": "Normalizacija…",
     "normalizationTitle": "Normalizacija",

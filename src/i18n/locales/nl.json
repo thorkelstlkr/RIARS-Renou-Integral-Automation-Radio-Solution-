@@ -745,6 +745,8 @@
     "aboutTitle": "Over RIARS",
     "aboutText": "Open-source radioautomatisering met ingebouwde ondersteuning voor AI-agents: afspeellijsten, klokken, dagdelen, reclame en streaming, van een Raspberry Pi tot een studio-pc.",
     "aboutLicense": "MIT-licentie",
+    "aboutAuthor": "Gemaakt door {{name}}",
+    "aboutDonate": "Steun het project",
     "soundCards": "Geluidskaarten…",
     "normalization": "Normalisatie…",
     "normalizationTitle": "Normalisatie",

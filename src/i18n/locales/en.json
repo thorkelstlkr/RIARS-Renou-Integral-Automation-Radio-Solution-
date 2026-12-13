@@ -738,6 +738,8 @@
     "aboutTitle": "About RIARS",
     "aboutText": "Open-source radio automation with native AI agent support: playlists, clocks, dayparts, advertising and streaming, from a Raspberry Pi to a studio PC.",
     "aboutLicense": "MIT licence",
+    "aboutAuthor": "Created by {{name}}",
+    "aboutDonate": "Support the project",
     "soundCards": "Sound cards…",
     "normalization": "Normalisation…",
     "normalizationTitle": "Normalisation",

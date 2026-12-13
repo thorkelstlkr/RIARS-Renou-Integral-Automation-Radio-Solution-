@@ -46,6 +46,8 @@ const LANGS = {
       mainNav: "Principal",
       footerNav: "Pie de página",
       footer: "RIARS — Renou Integral Automation Radio Solution. Software libre con licencia MIT.",
+      author: "Creado por",
+      donate: "Apoya el proyecto",
       issues: "Incidencias",
       license: "Licencia",
       signing: "Política de firma de código",
@@ -87,6 +89,8 @@ const LANGS = {
       mainNav: "Main",
       footerNav: "Footer",
       footer: "RIARS — Renou Integral Automation Radio Solution. Free software under the MIT licence.",
+      author: "Made by",
+      donate: "Support the project",
       issues: "Issues",
       license: "Licence",
       signing: "Code signing policy",
@@ -523,6 +527,7 @@ function footer(lang) {
         <img src="${L.up}img/logo-horizontal.png" alt="RIARS" width="117" height="28" loading="lazy">
         <p>${L.t.footer}</p>
         <p>© 2026 RIARS Contributors</p>
+        <p>${L.t.author} <a href="https://www.kikesilva.es" target="_blank" rel="noopener">Kike Silva</a> · <a href="https://www.paypal.me/kikesilva" target="_blank" rel="noopener">${L.t.donate}</a></p>
       </div>
       <nav aria-label="${L.t.footerNav}">
         <a href="${REPO}" target="_blank" rel="noopener">GitHub</a>

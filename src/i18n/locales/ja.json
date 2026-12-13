@@ -728,6 +728,8 @@
     "aboutTitle": "RIARS について",
     "aboutText": "AI エージェントをネイティブにサポートするオープンソースのラジオオートメーション：プレイリスト、クロック、時間帯、広告、配信を、Raspberry Pi からスタジオの PC まで。",
     "aboutLicense": "MIT ライセンス",
+    "aboutAuthor": "作者: {{name}}",
+    "aboutDonate": "プロジェクトを支援する",
     "soundCards": "サウンドカード…",
     "normalization": "ノーマライズ…",
     "normalizationTitle": "ノーマライズ",

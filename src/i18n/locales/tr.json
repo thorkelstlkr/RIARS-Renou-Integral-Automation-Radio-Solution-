@@ -745,6 +745,8 @@
     "aboutTitle": "RIARS hakkında",
     "aboutText": "Yapay zekâ ajanlarına yerleşik destek sunan açık kaynaklı radyo otomasyonu: çalma listeleri, saatler, gün dilimleri, reklam ve akış; Raspberry Pi'dan stüdyo bilgisayarına.",
     "aboutLicense": "MIT lisansı",
+    "aboutAuthor": "Geliştiren: {{name}}",
+    "aboutDonate": "Projeyi destekle",
     "soundCards": "Ses kartları…",
     "normalization": "Normalleştirme…",
     "normalizationTitle": "Normalleştirme",

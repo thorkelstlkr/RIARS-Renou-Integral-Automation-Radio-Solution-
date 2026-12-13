@@ -728,6 +728,8 @@
     "aboutTitle": "关于 RIARS",
     "aboutText": "原生支持 AI 智能体的开源电台自动化软件：播放列表、时钟、时段、广告和推流，从树莓派到录音室电脑皆可运行。",
     "aboutLicense": "MIT 许可证",
+    "aboutAuthor": "作者：{{name}}",
+    "aboutDonate": "支持本项目",
     "soundCards": "声卡…",
     "normalization": "响度标准化…",
     "normalizationTitle": "响度标准化",
