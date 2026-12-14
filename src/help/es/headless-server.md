@@ -10,6 +10,60 @@ keywords: servidor, raspberry pi, headless, linux, opciones, línea de comandos,
 
 `riars-server` es RIARS sin ventana: reproduce, automatiza y emite por Internet, y se maneja desde el [panel web](topic:web-panel), la [API](topic:api-agents) o agentes de IA. Funciona en Linux, en Windows y en una **Raspberry Pi** (64 y 32 bits).
 
+## Instalarlo en Linux
+
+Descarga el archivo de tu equipo desde la [última versión](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest): `riars-server-linux-x86_64.tar.gz` para un PC o servidor, `-arm64` o `-armv7` para una Raspberry Pi. Funciona en Debian 12 y 13, Ubuntu 22.04 o posterior y Raspberry Pi OS. Necesita la biblioteca de sonido ALSA:
+
+```
+sudo apt install libasound2t64     # Debian 13, Ubuntu 24.04 o posterior
+sudo apt install libasound2        # Debian 12, Ubuntu 22.04, Raspberry Pi OS 12
+tar xzf riars-server-linux-x86_64.tar.gz
+sudo install -m 0755 riars-server /usr/local/bin/
+```
+
+### Como servicio
+
+Para que arranque solo al encender el equipo, créale un usuario propio, sin permisos de administrador y con acceso a la tarjeta de sonido:
+
+```
+sudo useradd --system --create-home --home-dir /var/lib/riars --shell /usr/sbin/nologin --groups audio riars
+```
+
+Guarda esto en `/etc/systemd/system/riars-server.service`, con las opciones que quieras en `ExecStart` (por ejemplo `--bind` y `--scan`):
+
+```
+[Unit]
+Description=RIARS
+Wants=network-online.target
+After=network-online.target sound.target
+
+[Service]
+User=riars
+SupplementaryGroups=audio
+WorkingDirectory=/var/lib/riars
+ExecStart=/usr/local/bin/riars-server --db-path /var/lib/riars/riars_library.db --lang es
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/riars
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Y actívalo:
+
+```
+sudo systemctl daemon-reload
+sudo systemctl enable --now riars-server
+journalctl -u riars-server -f
+```
+
+El token del panel queda en `/var/lib/riars/riars_api_token`. Con `ProtectSystem=strict` el servidor solo puede escribir en `/var/lib/riars`, y `ProtectHome=read-only` le deja leer la música que esté en `/home`.
+
 ## Arrancarlo
 
 ```

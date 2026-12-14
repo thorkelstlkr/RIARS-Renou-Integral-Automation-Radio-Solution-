@@ -87,7 +87,10 @@ jobs:
   server:
     name: Headless server (${{ matrix.name }})
     needs: create
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: the x86_64 build links against the runner's glibc, and a
+    # binary built on the newest Ubuntu does not start on Debian 12/13 or Ubuntu 22.04/24.04.
+    # (cross builds the Raspberry Pi files in its own older images.)
+    runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
@@ -128,6 +131,14 @@ jobs:
             cargo build --release -p riars-server --target ${{ matrix.target }}
           else
             cross build --release -p riars-server --target ${{ matrix.target }}
+          fi
+      - name: Check it runs on older Linux (glibc 2.35 or older)
+        run: |
+          need=$(readelf -V target/${{ matrix.target }}/release/riars-server | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -V | tail -1)
+          echo "riars-server needs glibc $need"
+          if [ "$(printf '%s\n' "$need" 2.35 | sort -V | tail -1)" != 2.35 ]; then
+            echo "::error::riars-server needs glibc $need, newer than 2.35"
+            exit 1
           fi
       - name: Upload with a fixed name
         run: |

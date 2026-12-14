@@ -10,6 +10,60 @@ keywords: server, Raspberry Pi, flags, port, api token, db path, data folder, SD
 
 `riars-server` runs RIARS without a window on Linux, including a Raspberry Pi. It hosts the REST API, the WebSocket and the browser panel, and can run the MCP server for AI agents.
 
+## Installing it on Linux
+
+Download the file for your machine from the [latest release](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest): `riars-server-linux-x86_64.tar.gz` for a PC or server, `-arm64` or `-armv7` for a Raspberry Pi. It runs on Debian 12 and 13, Ubuntu 22.04 or later and Raspberry Pi OS. It needs the ALSA sound library:
+
+```
+sudo apt install libasound2t64     # Debian 13, Ubuntu 24.04 or later
+sudo apt install libasound2        # Debian 12, Ubuntu 22.04, Raspberry Pi OS 12
+tar xzf riars-server-linux-x86_64.tar.gz
+sudo install -m 0755 riars-server /usr/local/bin/
+```
+
+### As a service
+
+To start it when the machine boots, give it a user of its own, with no administrator rights and access to the sound card:
+
+```
+sudo useradd --system --create-home --home-dir /var/lib/riars --shell /usr/sbin/nologin --groups audio riars
+```
+
+Save this as `/etc/systemd/system/riars-server.service`, with the flags you want in `ExecStart` (for example `--bind` and `--scan`):
+
+```
+[Unit]
+Description=RIARS
+Wants=network-online.target
+After=network-online.target sound.target
+
+[Service]
+User=riars
+SupplementaryGroups=audio
+WorkingDirectory=/var/lib/riars
+ExecStart=/usr/local/bin/riars-server --db-path /var/lib/riars/riars_library.db --lang en
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/riars
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Then turn it on:
+
+```
+sudo systemctl daemon-reload
+sudo systemctl enable --now riars-server
+journalctl -u riars-server -f
+```
+
+The panel's token is in `/var/lib/riars/riars_api_token`. With `ProtectSystem=strict` the server can write only to `/var/lib/riars`, and `ProtectHome=read-only` lets it read music under `/home`.
+
 ## Starting it
 
 From a terminal:
