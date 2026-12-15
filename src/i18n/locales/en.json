@@ -1044,5 +1044,23 @@
     "httpTitle": "Agents that take an address (Claude Code, Cursor…)",
     "stdioTitle": "Agents that launch a program (Claude Desktop…)",
     "stdioHelp": "Add this to the agent's MCP settings. RIARS must be open, with the server on."
+  },
+  "web": {
+    "tokenHelp": "Enter the API token (riars-server --api-token, or the one printed at startup).",
+    "enter": "Enter",
+    "badToken": "Wrong token",
+    "lost": "Connection lost, retrying…",
+    "signOut": "Sign out",
+    "noFolders": "This server has no music folder yet. Start it with --media-root.",
+    "upload": {
+      "title": "Upload music",
+      "hint": "Drop audio files here (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "Choose files",
+      "sending": "Uploading… {{percent}}%",
+      "done": "Uploaded",
+      "rejected": "Name or file type not accepted",
+      "too_large": "The file is too large",
+      "not_audio": "Not audio the station can play"
+    }
   }
 }

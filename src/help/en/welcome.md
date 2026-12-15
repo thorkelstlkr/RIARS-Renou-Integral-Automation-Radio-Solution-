@@ -28,7 +28,7 @@ The desktop app has the full graphical interface. The headless `riars-server` ru
 
 ## How to use this manual
 
-Each topic explains one job. Start with [First steps](topic:first-steps) to add music and get on air, then read [The main window](topic:main-window) to learn where everything is. If you run a station without a screen, read [Web panel](topic:web-panel) and [Headless server](topic:headless-server).
+Each topic explains one job. Start with [First steps](topic:first-steps) to add music and get on air, then read [The main window](topic:main-window) to learn where everything is. If you run a station without a screen, read [Web console](topic:web-panel) and [Headless server](topic:headless-server).
 
 > Tip: press **F1** in the desktop app to open this manual at any time.
 

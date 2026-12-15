@@ -1058,5 +1058,23 @@
     "httpTitle": "Agenter, der bruger en adresse (Claude Code, Cursor…)",
     "stdioTitle": "Agenter, der starter et program (Claude Desktop…)",
     "stdioHelp": "Føj dette til agentens MCP-indstillinger. RIARS skal være åben, og serveren slået til."
+  },
+  "web": {
+    "tokenHelp": "Indtast API-tokenet (riars-server --api-token eller det, der vises ved start).",
+    "enter": "Gå ind",
+    "badToken": "Forkert token",
+    "lost": "Forbindelsen blev afbrudt, prøver igen…",
+    "signOut": "Log ud",
+    "noFolders": "Denne server har endnu ingen musikmappe. Start den med --media-root.",
+    "upload": {
+      "title": "Upload musik",
+      "hint": "Slip lydfiler her (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "Vælg filer",
+      "sending": "Uploader… {{percent}} %",
+      "done": "Uploadet",
+      "rejected": "Navn eller filtype ikke tilladt",
+      "too_large": "Filen er for stor",
+      "not_audio": "Ikke lyd, som stationen kan afspille"
+    }
   }
 }

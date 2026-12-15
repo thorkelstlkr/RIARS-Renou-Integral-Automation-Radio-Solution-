@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::audio::engine::AudioEngine;
 use crate::library::db::MediaLibrary;
+use crate::library::folders::{expand_dropped, tracks_for_files};
 use crate::library::tabs::{PlaylistTab, MAX_TAB_NAME};
 use crate::playlist::playlist::{Playlist, PlaylistItem};
 
@@ -52,6 +53,47 @@ pub fn edit_list<R>(
     let result = edit(&mut playlist);
     library.save_tab(&playlist)?;
     Ok((result, playlist))
+}
+
+/// Most files one drop adds.
+pub const DROP_LIMIT: usize = 10_000;
+
+/// What [`drop_files`] added to a list.
+#[derive(Debug, Clone, Serialize)]
+pub struct DropResult {
+    pub added: usize,
+    /// Dropped paths that were not audio or a folder.
+    pub skipped: usize,
+    /// Audio files that could not be read.
+    pub failed: usize,
+    /// More than `DROP_LIMIT` files: the rest were left out.
+    pub truncated: bool,
+    /// The library tracks added, to analyse the new ones.
+    #[serde(skip)]
+    pub track_ids: Vec<i64>,
+}
+
+/// Add files and folders to a list, before the item `before_id`, or at the end when it
+/// is missing or gone. Files not in the library join it first, so they get analysis,
+/// normalisation and marks like the rest. `progress` gets the files read and their total.
+pub fn drop_files(
+    engine: &Mutex<AudioEngine>,
+    library: &Mutex<MediaLibrary>,
+    tab: Option<&str>,
+    paths: &[String],
+    before_id: Option<&str>,
+    progress: &mut dyn FnMut(usize, usize),
+) -> Result<DropResult, String> {
+    let dropped = expand_dropped(paths, DROP_LIMIT);
+    let (tracks, failed) = tracks_for_files(library, &dropped.files, progress)?;
+    let track_ids: Vec<i64> = tracks.iter().map(|t| t.id).collect();
+    let items =
+        tracks.into_iter().map(|t| PlaylistItem::new(t.file_path, t.title, t.artist, t.duration_ms)).collect();
+    edit_list(engine, library, tab, |playlist| {
+        let at = before_id.and_then(|id| playlist.index_of(id)).unwrap_or(playlist.len());
+        playlist.insert_items(at, items);
+    })?;
+    Ok(DropResult { added: track_ids.len(), skipped: dropped.skipped, failed, truncated: dropped.truncated, track_ids })
 }
 
 /// The open tabs. The list on air always has one (created on first use); its item

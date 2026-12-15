@@ -1,32 +1,44 @@
 ---
 id: web-panel
-title: Web panel
+title: Web console
 section: remote
 order: 1
-keywords: web panel, browser, token, phone, remote, automation card
+keywords: web console, upload music, web panel, browser, token, phone, remote, automation card
 ---
 
-# Web panel
+# Web console
 
-`riars-server` serves a small control panel in the browser. Start the server with `--bind 0.0.0.0` (without it, it only accepts connections from the same machine), then open `http://YOUR-SERVER:3100/`, replacing `YOUR-SERVER` with the machine's name or IP address. It is designed to work on a phone as well as on a computer. The desktop app does not serve this panel.
+The headless server (`riars-server`) is run from the browser with **the same interface as the desktop app**: playlist tabs, library, schedule, clocks, grid, advertising, log, live, Internet streaming and RDS. What this manual explains applies here too.
 
 ## Signing in
 
-The panel asks for the API token. Use the token given with `--api-token`, the value of `RIARS_API_TOKEN`, or the token the server generated and saved in the `riars_api_token` file, next to the database. The browser remembers it on that device; use the token only on trusted devices. A wrong token shows **Wrong token**.
+1. Start the server with `--bind 0.0.0.0`; without it, it only accepts connections from the same machine.
+2. Open `http://<server>:3100/` in the browser, for example `http://192.168.1.50:3100/`.
+3. Enter the **API token**: the one given with `--api-token`, or the one the server generated and saved in the `riars_api_token` file, next to the database.
+4. Press **Enter**. The browser remembers it; **File ▸ Sign out** forgets it.
 
-## What you can do
+## Uploading music
 
-The panel has these cards:
+1. In the library, press **Upload music**, or drag files from your computer to anywhere on the page.
+2. Check the destination folder. Click it to choose another one.
+3. Press **Choose files**.
 
-- **Player:** the current track, a progress bar you can click to seek, **Play**, **Pause**, **Stop**, **Next**, a volume slider and the speaker button that mutes the station computer's speakers while on air goes on (see [Playback](topic:playback)).
-- **Playlist:** the current list with the item on air marked.
-- **Library:** a search box and a **+** button to add a track to the playlist.
-- **Automation:** the **ON**/**OFF** toggle, the **Clock** or **Playlist** and **Period** being prepared, the **Rule**, recent **Warnings**, and **Coming up** for the next hour.
-- **Today's advertising:** **Advertiser**, **Campaign**, **Target**, **Aired** and **Missed**, with missed figures in red.
-- **Downloads:** **Play log (CSV)**, **Delivery (CSV)** and **Spot log (CSV)**.
+MP3, FLAC, WAV, OGG, AAC and M4A files of up to 1 GB each are accepted. The server checks that each file is audio, never overwrites another one (it adds a number to the name) and puts it in the library. You can close the window: the upload goes on as long as the page stays open.
 
-The header shows the streaming state and a **SILENCE** badge when the dead-air detector is active. If the connection drops, the panel says **Connection lost, retrying…** and reconnects by itself.
+You only see, and can only upload to, the **library folders** and the `--media-root` folders. The server's user needs permission to write in them; with systemd, add the folder to `ReadWritePaths=` ([Headless server](topic:headless-server)).
 
-> Note: **Coming up** is a preview. It says so: **Preview only. The Playlist card shows what is really on air.**
+## Differences from the desktop app
 
-The panel is for control and monitoring; full editing of clocks, the grid, campaigns and settings is in the desktop app and the API. See [Headless server](topic:headless-server), [API and AI agents](topic:api-agents) and [Streaming](topic:streaming).
+- The sound comes out of the server, not your browser. That is why there is no pre-listening and no choice of sound card.
+- The microphone is the one connected to the server.
+- When you add a folder, you choose among the server's folders, not your computer's.
+- **F5** reloads the page instead of playing.
+- CSV files are downloaded by the browser.
+
+## Simple panel
+
+`http://<server>:3100/simple` is a light page for phones: what is playing, the playback buttons, the volume, the playlist, the search, the automation state and today's advertising. It uses the same token.
+
+> Warning: the token gives full control of the station. Do not share it. If you open the port to the Internet, do it through a VPN or an HTTPS proxy.
+
+See also [Headless server](topic:headless-server).

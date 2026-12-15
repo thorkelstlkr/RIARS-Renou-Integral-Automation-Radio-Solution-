@@ -514,6 +514,32 @@ impl MediaLibrary {
             .map_err(|e| format!("Query error: {e}"))
     }
 
+    /// The library tracks under `folder`.
+    fn tracks_under(&self, folder: &str) -> Result<Vec<(i64, String)>, String> {
+        let (lo, hi) = prefix_range(folder);
+        self.conn()
+            .prepare("SELECT id, file_path FROM tracks WHERE file_path >= ?1 AND file_path < ?2")
+            .and_then(|mut stmt| stmt.query_map(params![lo, hi], |r| Ok((r.get(0)?, r.get(1)?)))?.collect())
+            .map_err(|e| format!("Query error: {e}"))
+    }
+
+    /// Take `gone` out of the library, in one transaction; returns how many went. A
+    /// track whose file moved meanwhile (same id, another path) stays.
+    fn delete_gone(&mut self, gone: &[(i64, String)]) -> Result<usize, String> {
+        let tx = self.conn_mut().transaction().map_err(|e| format!("DB error: {e}"))?;
+        let mut removed = 0;
+        for (id, path) in gone {
+            removed += tx
+                .execute("DELETE FROM tracks WHERE id = ?1 AND file_path = ?2", params![id, path])
+                .map_err(|e| format!("Delete error: {e}"))?;
+        }
+        tx.commit().map_err(|e| format!("DB error: {e}"))?;
+        if removed > 0 {
+            self.bump_revision();
+        }
+        Ok(removed)
+    }
+
     /// Fill `FileEntry::track` for the files of `listing` that are in the library.
     /// One query per 500 files, not one per file.
     pub fn fill_tracks(&self, listing: &mut DirListing) -> Result<(), String> {
@@ -569,7 +595,40 @@ pub fn scan_into(library: &Mutex<MediaLibrary>, folder: &str) -> Result<usize, S
     Ok(added)
 }
 
-/// Rescan every library folder into a shared library (see [`scan_into`]).
+/// Whether the file was deleted, and not merely out of reach: it is not found, and the
+/// nearest folder that still exists, `root` at the most, is readable and not empty. A
+/// disk that is not mounted leaves its folder missing or empty, so its tracks stay.
+fn is_gone(path: &Path, root: &Path) -> bool {
+    let missing = |p: &Path| matches!(std::fs::symlink_metadata(p), Err(e) if e.kind() == std::io::ErrorKind::NotFound);
+    if !missing(path) {
+        return false;
+    }
+    let mut dir = path.parent();
+    while let Some(d) = dir.filter(|d| d.starts_with(root)) {
+        if !missing(d) {
+            return std::fs::read_dir(d).is_ok_and(|mut entries| entries.any(|e| e.is_ok()));
+        }
+        dir = d.parent();
+    }
+    false
+}
+
+/// Take out of a shared library the tracks under `folder` whose file was deleted (see
+/// [`is_gone`]); the disk is checked without holding the lock. Returns how many went.
+pub fn prune_gone(library: &Mutex<MediaLibrary>, folder: &str) -> Result<usize, String> {
+    let tracks = library.lock().map_err(|e| e.to_string())?.tracks_under(folder)?;
+    let root = Path::new(folder);
+    let gone: Vec<_> = tracks.into_iter().filter(|(_, path)| is_gone(Path::new(path), root)).collect();
+    if gone.is_empty() {
+        return Ok(0);
+    }
+    let removed = library.lock().map_err(|e| e.to_string())?.delete_gone(&gone)?;
+    log::info!("{folder}: {removed} tracks whose file was deleted left the library");
+    Ok(removed)
+}
+
+/// Rescan every library folder into a shared library (see [`scan_into`]), and take out
+/// the tracks whose file was deleted (see [`prune_gone`]).
 /// A folder that fails is logged and skipped; returns the new tracks in total.
 pub fn rescan_all(library: &Mutex<MediaLibrary>) -> Result<usize, String> {
     let folders = library.lock().map_err(|e| e.to_string())?.folders_to_scan()?;
@@ -577,7 +636,13 @@ pub fn rescan_all(library: &Mutex<MediaLibrary>) -> Result<usize, String> {
     for folder in folders {
         match scan_into(library, &folder) {
             Ok(n) => added += n,
-            Err(e) => log::warn!("Cannot rescan {folder}: {e}"),
+            Err(e) => {
+                log::warn!("Cannot rescan {folder}: {e}");
+                continue;
+            }
+        }
+        if let Err(e) = prune_gone(library, &folder) {
+            log::warn!("Cannot look for deleted files in {folder}: {e}");
         }
     }
     Ok(added)
@@ -602,6 +667,25 @@ fn resolved(path: &str) -> Result<String, String> {
 pub struct MediaGuard(Option<Vec<String>>);
 
 impl MediaGuard {
+    /// Where a remote client's folder tree starts: the allowed folders that are not
+    /// inside another one. `None` when anything goes (the desktop app).
+    pub fn roots(&self) -> Option<Vec<DirEntry>> {
+        let bases = self.0.as_ref()?;
+        let mut roots: Vec<&String> =
+            bases.iter().filter(|b| !bases.iter().any(|o| o != *b && is_within(b, o))).collect();
+        roots.sort();
+        roots.dedup();
+        Some(
+            roots
+                .into_iter()
+                .map(|path| DirEntry {
+                    name: Path::new(path).file_name().map_or_else(|| path.clone(), |n| n.to_string_lossy().into_owned()),
+                    path: path.clone(),
+                })
+                .collect(),
+        )
+    }
+
     /// Whether a remote client may use `path` (a file or a folder): it must exist and,
     /// once links and `..` are resolved, lie inside a media root or a library folder.
     /// Missing and outside paths get the same answer, so clients cannot probe the disk.
@@ -838,6 +922,35 @@ mod tests {
         assert_eq!(seen, [(0, 2), (1, 2), (2, 2)]);
         assert_eq!(lib.lock().unwrap().track_count().unwrap(), 2);
     }
+    #[test]
+    fn deleted_files_leave_the_library_but_an_unmounted_disk_does_not() {
+        let dir = temp_dir("prune");
+        let music = dir.join("music");
+        for name in ["a.mp3", "b.mp3", "old/c.mp3", "usb/d.mp3"] {
+            touch(&music.join(name));
+        }
+        let mut lib = library(&dir);
+        let folder = lib.add_folder(&music.to_string_lossy()).unwrap();
+        let lib = Mutex::new(lib);
+        assert_eq!(rescan_all(&lib).unwrap(), 4);
+        let count = || lib.lock().unwrap().folders().unwrap()[0].track_count;
+
+        std::fs::remove_file(music.join("a.mp3")).unwrap();
+        std::fs::remove_dir_all(music.join("old")).unwrap();
+        // As an unmounted disk leaves it: the folder is there, with nothing inside.
+        std::fs::remove_file(music.join("usb/d.mp3")).unwrap();
+        rescan_all(&lib).unwrap();
+        assert_eq!(count(), 2);
+
+        std::fs::remove_dir_all(&music).unwrap();
+        assert_eq!(prune_gone(&lib, &folder).unwrap(), 0, "the library folder itself is missing");
+        std::fs::create_dir(&music).unwrap();
+        assert_eq!(prune_gone(&lib, &folder).unwrap(), 0, "the library folder is empty");
+        assert_eq!(count(), 2);
+        drop(lib);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn media_roots_keep_remote_paths_inside_roots_and_library_folders() {
         let dir = temp_dir("roots");

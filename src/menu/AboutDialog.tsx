@@ -1,12 +1,17 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
 import Dialog from "./Dialog";
+import { isWeb } from "../platform";
 
 /** Help ▸ About RIARS. */
 export default function AboutDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   // The addresses live in the desktop app (updates.rs); the page only names the link.
   const open = (link: "author" | "donate") => {
+    if (isWeb) {
+      window.open(link === "author" ? "https://www.kikesilva.es" : "https://www.paypal.me/kikesilva", "_blank", "noopener,noreferrer");
+      return;
+    }
     invoke("open_about_link", { link }).catch((e) => console.error(e));
   };
   return (

@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "..",
+    "paths": {
+      "@tauri-apps/api/core": ["web-console/shims/core.ts"],
+      "@tauri-apps/api/event": ["web-console/shims/event.ts"],
+      "@tauri-apps/api/app": ["web-console/shims/app.ts"],
+      "@tauri-apps/api/webview": ["web-console/shims/webview.ts"],
+      "@tauri-apps/api/window": ["web-console/shims/window.ts"],
+      "@tauri-apps/plugin-dialog": ["web-console/shims/dialog.tsx"]
+    }
+  },
+  "include": ["src", "shims", "../src"],
+  "exclude": ["../src/main.tsx"]
+}

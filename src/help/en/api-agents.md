@@ -56,4 +56,4 @@ For safety:
 
 > Note: give the token only to the clients you trust. Anyone with it can control the station.
 
-See [Headless server](topic:headless-server), [Web panel](topic:web-panel) and [Automation overview](topic:automation-overview).
+See [Headless server](topic:headless-server), [Web console](topic:web-panel) and [Automation overview](topic:automation-overview).

@@ -28,7 +28,7 @@ En el [servidor sin pantalla](topic:headless-server), `--scan` añade una carpet
 
 ## La pestaña Carpetas
 
-Arriba está la lista de **Carpetas de la biblioteca**, con cuántas pistas tiene cada una, y el botón **Reescanear** para buscar música nueva sin reiniciar.
+Arriba está la lista de **Carpetas de la biblioteca**, con cuántas pistas tiene cada una, y el botón **Reescanear** para buscar música nueva sin reiniciar. Al reescanear también salen de la biblioteca las pistas cuyo archivo has borrado. Si una carpeta se queda vacía o desaparece, por ejemplo porque su disco no está conectado, sus pistas se conservan.
 
 Debajo está el árbol del equipo:
 

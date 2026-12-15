@@ -1034,5 +1034,23 @@
     "httpTitle": "使用網址的代理（Claude Code、Cursor…）",
     "stdioTitle": "啟動程式的代理（Claude Desktop…）",
     "stdioHelp": "將此內容加入代理的 MCP 設定。RIARS 必須保持開啟，且伺服器已啟用。"
+  },
+  "web": {
+    "tokenHelp": "請輸入 API 權杖（riars-server --api-token，或啟動時顯示的權杖）。",
+    "enter": "進入",
+    "badToken": "權杖錯誤",
+    "lost": "連線中斷，正在重試…",
+    "signOut": "登出",
+    "noFolders": "此伺服器還沒有音樂資料夾。請使用 --media-root 啟動。",
+    "upload": {
+      "title": "上傳音樂",
+      "hint": "將音訊檔案拖放到這裡（MP3, FLAC, WAV, OGG, AAC, M4A）",
+      "choose": "選擇檔案",
+      "sending": "正在上傳… {{percent}}%",
+      "done": "已上傳",
+      "rejected": "不接受此檔名或檔案類型",
+      "too_large": "檔案太大",
+      "not_audio": "不是電台可以播放的音訊"
+    }
   }
 }

@@ -14,6 +14,7 @@ import { metadata, type TrackMetadata } from "./metadataReview";
 import PlaylistTabBar, { tabName } from "./PlaylistTabBar";
 import { plannedStarts, setShownTab, tabsApi, type TabList, type Tabs } from "./playlistTabs";
 import { IconClose, IconDown, IconMic, IconStopAfter, IconUp } from "./icons";
+import { isWeb } from "../platform";
 
 interface Playlist {
   name?: string;
@@ -532,10 +533,10 @@ export default function PlaylistPanel() {
         action: () => { if (menuItem) void run("playlist_play_next", { id: menuItem.id }); },
       },
     ] : []),
-    {
+    ...(isWeb ? [] : [{
       label: t("contextMenu.prelisten"), disabled: menuIndex === null,
       action: () => { void prelisten(); },
-    },
+    }]),
     {
       label: t("contextMenu.stopAfter"), checked: menuItem?.stop_after ?? false,
       disabled: menuIndex === null,
@@ -582,12 +583,12 @@ export default function PlaylistPanel() {
     },
     ...(copyEntries().length > 0 ? ["separator" as const, ...copyEntries()] : []),
     "separator",
-    {
+    ...(isWeb ? [] : [{
       label: t("contextMenu.openFolder"), disabled: menuItem === null,
       action: () => {
         if (menuItem) invoke("reveal_in_folder", { path: menuItem.track_path }).catch((e) => setError(String(e)));
       },
-    },
+    }]),
     {
       label: t("contextMenu.copyPath"), disabled: menuIndexes.length === 0,
       action: () => { void copyPaths(); },

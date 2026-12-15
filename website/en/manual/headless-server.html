@@ -77,7 +77,7 @@ WantedBy=multi-user.target</code></pre>
 <pre><code>sudo systemctl daemon-reload
 sudo systemctl enable --now riars-server
 journalctl -u riars-server -f</code></pre>
-<p>The panel's token is in <code>/var/lib/riars/riars_api_token</code>. With <code>ProtectSystem=strict</code> the server can write only to <code>/var/lib/riars</code>, and <code>ProtectHome=read-only</code> lets it read music under <code>/home</code>.</p>
+<p>The console's token is in <code>/var/lib/riars/riars_api_token</code>. With <code>ProtectSystem=strict</code> the server can write only to <code>/var/lib/riars</code>, and <code>ProtectHome=read-only</code> lets it read music under <code>/home</code>. To upload music from the console, add its folder too: <code>ReadWritePaths=/var/lib/riars /path/to/music</code>.</p>
 <h2 id="starting-it">Starting it</h2>
 <p>From a terminal:</p>
 <pre><code>riars-server --port 3100 --api-token MY_SECRET_TOKEN --bind 0.0.0.0</code></pre>
@@ -116,9 +116,9 @@ journalctl -u riars-server -f</code></pre>
 </ul>
 <h2 id="raspberry-pi-and-sd-cards">Raspberry Pi and SD cards</h2>
 <p>Use a good power supply and shut the machine down cleanly. SQLite runs in WAL mode to reduce writes, but a power cut can still corrupt a card. Keep backups of the data folder and export the CSV reports regularly. <code>--no-sound-card</code> is intended for a Pi that only streams; without it, RIARS tries to use a sound device.</p>
-<p>See <a href="web-panel.html">Web panel</a>, <a href="api-agents.html">API and AI agents</a> and <a href="events.html">Scheduled events</a>.</p>
+<p>See <a href="web-panel.html">Web console</a>, <a href="api-agents.html">API and AI agents</a> and <a href="events.html">Scheduled events</a>.</p>
         <nav class="manual-pager" aria-label="Manual contents">
-          <a class="prev" href="web-panel.html" rel="prev"><span>Previous</span>Web panel</a>
+          <a class="prev" href="web-panel.html" rel="prev"><span>Previous</span>Web console</a>
           <a class="next" href="api-agents.html" rel="next"><span>Next</span>API and AI agents</a>
         </nav>
         <p class="manual-edit"><a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/src/help/en/headless-server.md" target="_blank" rel="noopener">Improve this page on GitHub</a></p>
@@ -178,7 +178,7 @@ journalctl -u riars-server -f</code></pre>
           </ul>
           <h2>Remote control and servers</h2>
           <ul>
-            <li><a href="web-panel.html">Web panel</a></li>
+            <li><a href="web-panel.html">Web console</a></li>
             <li><a href="headless-server.html" aria-current="page">Headless server</a></li>
             <li><a href="api-agents.html">API and AI agents</a></li>
           </ul>

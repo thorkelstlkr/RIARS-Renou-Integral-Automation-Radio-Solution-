@@ -20,7 +20,7 @@ There are three ways to add folders:
 - **Add folder**, above the library, or **File ▸ Add folder to the library…** (**Ctrl+Shift+A**): the chooser lets you pick several folders at once.
 - **Add…** in the Folders tab does the same.
 
-RIARS scans in the background, subfolders included, and the notice line says which folder it is reading and how many new tracks it found. You can keep working meanwhile. Rescanning only adds what is new: tracks already in the library are not duplicated and their tags are not read again.
+RIARS scans in the background, subfolders included, and the notice line says which folder it is reading and how many new tracks it found. You can keep working meanwhile. Tracks already in the library are not duplicated and their tags are not read again.
 
 It reads **MP3, FLAC, WAV, OGG, AAC and M4A** files, taking title, artist, album, genre and duration from their tags; a file without tags uses its file name as the title. What is missing can be [completed from MusicBrainz](topic:metadata).
 
@@ -28,7 +28,7 @@ On the [headless server](topic:headless-server), `--scan` adds a library folder 
 
 ## The Folders tab
 
-At the top is the list of **Library folders**, with how many tracks each holds, and **Rescan** to look for new music without restarting.
+At the top is the list of **Library folders**, with how many tracks each holds, and **Rescan** to look for new music without restarting. Rescanning also takes out of the library the tracks whose file you deleted. If a folder is left empty or disappears, for example because its disk is not connected, its tracks stay.
 
 Below it is the tree of the computer:
 

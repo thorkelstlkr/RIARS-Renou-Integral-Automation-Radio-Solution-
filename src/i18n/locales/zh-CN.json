@@ -1034,5 +1034,23 @@
     "httpTitle": "使用地址连接的智能体（Claude Code、Cursor…）",
     "stdioTitle": "启动程序的智能体（Claude Desktop…）",
     "stdioHelp": "将此内容添加到智能体的 MCP 设置中。RIARS 必须处于打开状态，且服务器已开启。"
+  },
+  "web": {
+    "tokenHelp": "请输入 API 令牌（riars-server --api-token，或启动时显示的令牌）。",
+    "enter": "进入",
+    "badToken": "令牌错误",
+    "lost": "连接中断，正在重试…",
+    "signOut": "退出登录",
+    "noFolders": "此服务器还没有音乐文件夹。请使用 --media-root 启动。",
+    "upload": {
+      "title": "上传音乐",
+      "hint": "将音频文件拖放到此处（MP3, FLAC, WAV, OGG, AAC, M4A）",
+      "choose": "选择文件",
+      "sending": "正在上传… {{percent}}%",
+      "done": "已上传",
+      "rejected": "不接受该文件名或文件类型",
+      "too_large": "文件太大",
+      "not_audio": "不是电台可以播放的音频"
+    }
   }
 }

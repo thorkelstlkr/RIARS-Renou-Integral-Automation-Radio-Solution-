@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Web panel — RIARS manual</title>
-  <meta name="description" content="riars-server serves a small control panel in the browser. Start the server with --bind 0.0.0.0 (without it, it only accepts connections from the same…">
+  <title>Web console — RIARS manual</title>
+  <meta name="description" content="The headless server (riars-server) is run from the browser with the same interface as the desktop app: playlist tabs, library, schedule, clocks, grid…">
   <meta name="theme-color" content="#0d1117">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Web panel — RIARS manual">
-  <meta property="og:description" content="riars-server serves a small control panel in the browser. Start the server with --bind 0.0.0.0 (without it, it only accepts connections from the same…">
+  <meta property="og:title" content="Web console — RIARS manual">
+  <meta property="og:description" content="The headless server (riars-server) is run from the browser with the same interface as the desktop app: playlist tabs, library, schedule, clocks, grid…">
   <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/web-panel.html">
   <meta property="og:site_name" content="RIARS">
   <meta property="og:locale" content="en_GB">
@@ -41,25 +41,37 @@
     <div class="wrap manual-layout">
       <article class="manual-body">
         <p class="kicker"><a href="./">Manual</a> · Remote control and servers<a class="to-toc" href="#manual-toc">Contents</a></p>
-        <h1 id="web-panel">Web panel</h1>
-<p><code>riars-server</code> serves a small control panel in the browser. Start the server with <code>--bind 0.0.0.0</code> (without it, it only accepts connections from the same machine), then open <code>http://YOUR-SERVER:3100/</code>, replacing <code>YOUR-SERVER</code> with the machine's name or IP address. It is designed to work on a phone as well as on a computer. The desktop app does not serve this panel.</p>
+        <h1 id="web-console">Web console</h1>
+<p>The headless server (<code>riars-server</code>) is run from the browser with <strong>the same interface as the desktop app</strong>: playlist tabs, library, schedule, clocks, grid, advertising, log, live, Internet streaming and RDS. What this manual explains applies here too.</p>
 <h2 id="signing-in">Signing in</h2>
-<p>The panel asks for the API token. Use the token given with <code>--api-token</code>, the value of <code>RIARS_API_TOKEN</code>, or the token the server generated and saved in the <code>riars_api_token</code> file, next to the database. The browser remembers it on that device; use the token only on trusted devices. A wrong token shows <strong>Wrong token</strong>.</p>
-<h2 id="what-you-can-do">What you can do</h2>
-<p>The panel has these cards:</p>
+<ol>
+<li>Start the server with <code>--bind 0.0.0.0</code>; without it, it only accepts connections from the same machine.</li>
+<li>Open <code>http://&lt;server&gt;:3100/</code> in the browser, for example <code>http://192.168.1.50:3100/</code>.</li>
+<li>Enter the <strong>API token</strong>: the one given with <code>--api-token</code>, or the one the server generated and saved in the <code>riars_api_token</code> file, next to the database.</li>
+<li>Press <strong>Enter</strong>. The browser remembers it; <strong>File ▸ Sign out</strong> forgets it.</li>
+</ol>
+<h2 id="uploading-music">Uploading music</h2>
+<ol>
+<li>In the library, press <strong>Upload music</strong>, or drag files from your computer to anywhere on the page.</li>
+<li>Check the destination folder. Click it to choose another one.</li>
+<li>Press <strong>Choose files</strong>.</li>
+</ol>
+<p>MP3, FLAC, WAV, OGG, AAC and M4A files of up to 1 GB each are accepted. The server checks that each file is audio, never overwrites another one (it adds a number to the name) and puts it in the library. You can close the window: the upload goes on as long as the page stays open.</p>
+<p>You only see, and can only upload to, the <strong>library folders</strong> and the <code>--media-root</code> folders. The server's user needs permission to write in them; with systemd, add the folder to <code>ReadWritePaths=</code> (<a href="headless-server.html">Headless server</a>).</p>
+<h2 id="differences-from-the-desktop-app">Differences from the desktop app</h2>
 <ul>
-<li><strong>Player:</strong> the current track, a progress bar you can click to seek, <strong>Play</strong>, <strong>Pause</strong>, <strong>Stop</strong>, <strong>Next</strong>, a volume slider and the speaker button that mutes the station computer's speakers while on air goes on (see <a href="playback.html">Playback</a>).</li>
-<li><strong>Playlist:</strong> the current list with the item on air marked.</li>
-<li><strong>Library:</strong> a search box and a <strong>+</strong> button to add a track to the playlist.</li>
-<li><strong>Automation:</strong> the <strong>ON</strong>/<strong>OFF</strong> toggle, the <strong>Clock</strong> or <strong>Playlist</strong> and <strong>Period</strong> being prepared, the <strong>Rule</strong>, recent <strong>Warnings</strong>, and <strong>Coming up</strong> for the next hour.</li>
-<li><strong>Today's advertising:</strong> <strong>Advertiser</strong>, <strong>Campaign</strong>, <strong>Target</strong>, <strong>Aired</strong> and <strong>Missed</strong>, with missed figures in red.</li>
-<li><strong>Downloads:</strong> <strong>Play log (CSV)</strong>, <strong>Delivery (CSV)</strong> and <strong>Spot log (CSV)</strong>.</li>
+<li>The sound comes out of the server, not your browser. That is why there is no pre-listening and no choice of sound card.</li>
+<li>The microphone is the one connected to the server.</li>
+<li>When you add a folder, you choose among the server's folders, not your computer's.</li>
+<li><strong>F5</strong> reloads the page instead of playing.</li>
+<li>CSV files are downloaded by the browser.</li>
 </ul>
-<p>The header shows the streaming state and a <strong>SILENCE</strong> badge when the dead-air detector is active. If the connection drops, the panel says <strong>Connection lost, retrying…</strong> and reconnects by itself.</p>
-<div class="callout callout-note">
-<p><strong>Note:</strong> <strong>Coming up</strong> is a preview. It says so: <strong>Preview only. The Playlist card shows what is really on air.</strong></p>
+<h2 id="simple-panel">Simple panel</h2>
+<p><code>http://&lt;server&gt;:3100/simple</code> is a light page for phones: what is playing, the playback buttons, the volume, the playlist, the search, the automation state and today's advertising. It uses the same token.</p>
+<div class="callout callout-warning">
+<p><strong>Warning:</strong> the token gives full control of the station. Do not share it. If you open the port to the Internet, do it through a VPN or an HTTPS proxy.</p>
 </div>
-<p>The panel is for control and monitoring; full editing of clocks, the grid, campaigns and settings is in the desktop app and the API. See <a href="headless-server.html">Headless server</a>, <a href="api-agents.html">API and AI agents</a> and <a href="streaming.html">Streaming</a>.</p>
+<p>See also <a href="headless-server.html">Headless server</a>.</p>
         <nav class="manual-pager" aria-label="Manual contents">
           <a class="prev" href="proof-of-play.html" rel="prev"><span>Previous</span>Proof of play</a>
           <a class="next" href="headless-server.html" rel="next"><span>Next</span>Headless server</a>
@@ -121,7 +133,7 @@
           </ul>
           <h2>Remote control and servers</h2>
           <ul>
-            <li><a href="web-panel.html" aria-current="page">Web panel</a></li>
+            <li><a href="web-panel.html" aria-current="page">Web console</a></li>
             <li><a href="headless-server.html">Headless server</a></li>
             <li><a href="api-agents.html">API and AI agents</a></li>
           </ul>

@@ -1106,5 +1106,23 @@
     "httpTitle": "Agenti, ktorí používajú adresu (Claude Code, Cursor…)",
     "stdioTitle": "Agenti, ktorí spúšťajú program (Claude Desktop…)",
     "stdioHelp": "Pridajte toto do nastavení MCP agenta. RIARS musí byť otvorený a server zapnutý."
+  },
+  "web": {
+    "tokenHelp": "Zadajte token API (riars-server --api-token alebo ten vypísaný pri spustení).",
+    "enter": "Vstúpiť",
+    "badToken": "Nesprávny token",
+    "lost": "Spojenie stratené, skúšam znova…",
+    "signOut": "Odhlásiť sa",
+    "noFolders": "Tento server zatiaľ nemá priečinok s hudbou. Spustite ho s voľbou --media-root.",
+    "upload": {
+      "title": "Nahrať hudbu",
+      "hint": "Presuňte sem zvukové súbory (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "Vybrať súbory",
+      "sending": "Nahráva sa… {{percent}} %",
+      "done": "Nahrané",
+      "rejected": "Názov alebo typ súboru nie je prijatý",
+      "too_large": "Súbor je príliš veľký",
+      "not_audio": "Nie je to zvuk, ktorý stanica vie prehrať"
+    }
   }
 }

@@ -1058,5 +1058,23 @@
     "httpTitle": "Agents die een adres gebruiken (Claude Code, Cursor…)",
     "stdioTitle": "Agents die een programma starten (Claude Desktop…)",
     "stdioHelp": "Voeg dit toe aan de MCP-instellingen van de agent. RIARS moet open zijn, met de server aan."
+  },
+  "web": {
+    "tokenHelp": "Voer het API-token in (riars-server --api-token, of het token dat bij het starten wordt getoond).",
+    "enter": "Openen",
+    "badToken": "Onjuist token",
+    "lost": "Verbinding verbroken, opnieuw proberen…",
+    "signOut": "Afmelden",
+    "noFolders": "Deze server heeft nog geen muziekmap. Start hem met --media-root.",
+    "upload": {
+      "title": "Muziek uploaden",
+      "hint": "Sleep audiobestanden hierheen (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "Bestanden kiezen",
+      "sending": "Uploaden… {{percent}}%",
+      "done": "Geüpload",
+      "rejected": "Naam of bestandstype niet toegestaan",
+      "too_large": "Het bestand is te groot",
+      "not_audio": "Geen audio die de zender kan afspelen"
+    }
   }
 }

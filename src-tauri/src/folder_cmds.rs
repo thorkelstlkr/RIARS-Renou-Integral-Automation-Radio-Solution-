@@ -6,8 +6,8 @@
 
 use std::sync::Mutex;
 
-use riars_core::library::folders::{expand_dropped, list_dir, roots, scan_into, track_for_file, tracks_for_files};
-use riars_core::playlist::playlist::PlaylistItem;
+use riars_core::library::folders::{list_dir, prune_gone, roots, scan_into, track_for_file};
+use riars_core::playlist::tabs::{drop_files, DropResult};
 use riars_core::{DirEntry, DirListing, LibraryFolder, Track};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -47,6 +47,10 @@ pub fn spawn_scan(app: AppHandle, folders: Vec<String>) {
             let event = match scan_into(&state.library, &folder) {
                 Ok(added) => {
                     total += added;
+                    // Songs deleted from the disk since the last scan.
+                    if let Err(e) = prune_gone(&state.library, &folder) {
+                        log::warn!("Cannot look for deleted files in {folder}: {e}");
+                    }
                     ScanEvent { state: "done", folder, added, error: None }
                 }
                 Err(e) => {
@@ -156,9 +160,6 @@ pub async fn library_track_for_file(path: String, app: AppHandle) -> Result<Trac
         .map_err(|e| e.to_string())?
 }
 
-/// Most files one drop adds, as `playlist_insert` allows.
-const DROP_LIMIT: usize = 10_000;
-
 /// Payload of the `playlist-drop` event, for the drop `job` the UI numbered.
 #[derive(Clone, Serialize)]
 struct DropProgress {
@@ -168,18 +169,6 @@ struct DropProgress {
     state: &'static str,
     done: usize,
     total: usize,
-}
-
-/// What a drop added to the playlist.
-#[derive(Serialize)]
-pub struct DropResult {
-    added: usize,
-    /// Dropped paths that were not audio or a folder.
-    skipped: usize,
-    /// Audio files that could not be read.
-    failed: usize,
-    /// More than `DROP_LIMIT` files: the rest were left out.
-    truncated: bool,
 }
 
 /// Add files and folders dropped from the system's file manager (or a track dragged
@@ -197,28 +186,19 @@ pub async fn playlist_drop_files(
 ) -> Result<DropResult, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let _ = app.emit("playlist-drop", DropProgress { job, state: "listing", done: 0, total: 0 });
-        let dropped = expand_dropped(&paths, DROP_LIMIT);
         let state = app.state::<AppState>();
         let mut last = std::time::Instant::now();
-        let (tracks, failed) = tracks_for_files(&state.library, &dropped.files, &mut |done, total| {
+        let mut progress = |done, total| {
             // A few events a second are enough for a progress line.
             if done == 0 || done == total || last.elapsed().as_millis() >= 100 {
                 last = std::time::Instant::now();
                 let _ = app.emit("playlist-drop", DropProgress { job, state: "reading", done, total });
             }
-        })?;
-        let ids: Vec<i64> = tracks.iter().map(|t| t.id).collect();
-        let added = tracks.len();
-        let items = tracks
-            .into_iter()
-            .map(|t| PlaylistItem::new(t.file_path, t.title, t.artist, t.duration_ms))
-            .collect();
-        crate::tab_cmds::edit_list(&state, tab.as_deref(), |playlist| {
-            let at = before_id.and_then(|id| playlist.index_of(&id)).unwrap_or(playlist.len());
-            playlist.insert_items(at, items);
-        })?;
-        crate::analysis_cmds::analyze_new_tracks(&app, ids);
-        Ok(DropResult { added, skipped: dropped.skipped, failed, truncated: dropped.truncated })
+        };
+        let result =
+            drop_files(&state.engine, &state.library, tab.as_deref(), &paths, before_id.as_deref(), &mut progress)?;
+        crate::analysis_cmds::analyze_new_tracks(&app, result.track_ids.clone());
+        Ok(result)
     })
     .await
     .map_err(|e| e.to_string())?

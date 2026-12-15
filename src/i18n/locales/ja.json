@@ -1034,5 +1034,23 @@
     "httpTitle": "アドレスを指定するエージェント（Claude Code、Cursor…）",
     "stdioTitle": "プログラムを起動するエージェント（Claude Desktop…）",
     "stdioHelp": "これをエージェントの MCP 設定に追加してください。RIARS を開き、サーバーをオンにしておく必要があります。"
+  },
+  "web": {
+    "tokenHelp": "API トークンを入力してください（riars-server --api-token、または起動時に表示されたもの）。",
+    "enter": "ログイン",
+    "badToken": "トークンが正しくありません",
+    "lost": "接続が切れました。再試行中…",
+    "signOut": "サインアウト",
+    "noFolders": "このサーバーにはまだ音楽フォルダーがありません。--media-root を付けて起動してください。",
+    "upload": {
+      "title": "音楽をアップロード",
+      "hint": "ここに音声ファイルをドロップ（MP3, FLAC, WAV, OGG, AAC, M4A）",
+      "choose": "ファイルを選択",
+      "sending": "アップロード中… {{percent}}%",
+      "done": "アップロード済み",
+      "rejected": "ファイル名または形式が受け付けられません",
+      "too_large": "ファイルが大きすぎます",
+      "not_audio": "局で再生できる音声ではありません"
+    }
   }
 }

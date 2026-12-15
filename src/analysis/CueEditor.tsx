@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Dialog from "../menu/Dialog";
 import Waveform, { type WaveformMark, type WaveformMarkId } from "./Waveform";
+import { isWeb } from "../platform";
 import {
   analysis, audio, preview,
   type AudioDevices, type CueAnalysis, type CueSource, type NormalizationConfig, type TrackCues,
@@ -489,6 +490,7 @@ export default function CueEditor({ trackId, title, onClose }: {
         </div>
       )}
 
+      {!isWeb && (
       <div style={S.prelisten}>
         <span style={S.subtitle}>{t("analysis.cueEditor.prelisten")}</span>
         <button style={S.btn} disabled={!previewReady || !draft}
@@ -508,6 +510,7 @@ export default function CueEditor({ trackId, title, onClose }: {
         </button>
         {!previewReady && <span style={S.hint}>{t("analysis.cueEditor.noPreview")}</span>}
       </div>
+      )}
 
       {error && <div style={S.error}>{error}</div>}
       {notice && <div style={S.notice}>{notice}</div>}

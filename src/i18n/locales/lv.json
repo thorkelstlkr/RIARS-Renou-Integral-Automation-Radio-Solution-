@@ -1054,5 +1054,23 @@
     "httpTitle": "Aģenti, kas izmanto adresi (Claude Code, Cursor…)",
     "stdioTitle": "Aģenti, kas palaiž programmu (Claude Desktop…)",
     "stdioHelp": "Pievienojiet šo aģenta MCP iestatījumiem. RIARS jābūt atvērtam, ar ieslēgtu serveri."
+  },
+  "web": {
+    "tokenHelp": "Ievadiet API marķieri (riars-server --api-token vai to, kas parādīts startējot).",
+    "enter": "Ieiet",
+    "badToken": "Nepareizs marķieris",
+    "lost": "Savienojums zaudēts, mēģina vēlreiz…",
+    "signOut": "Izrakstīties",
+    "noFolders": "Šim serverim vēl nav mūzikas mapes. Palaidiet to ar --media-root.",
+    "upload": {
+      "title": "Augšupielādēt mūziku",
+      "hint": "Nometiet šeit audio failus (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "Izvēlēties failus",
+      "sending": "Augšupielādē… {{percent}}%",
+      "done": "Augšupielādēts",
+      "rejected": "Nosaukums vai faila tips netiek pieņemts",
+      "too_large": "Fails ir pārāk liels",
+      "not_audio": "Tas nav audio, ko stacija var atskaņot"
+    }
   }
 }

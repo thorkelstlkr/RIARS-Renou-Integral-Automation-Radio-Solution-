@@ -1106,5 +1106,23 @@
     "httpTitle": "Agenti, ki sprejmejo naslov (Claude Code, Cursor …)",
     "stdioTitle": "Agenti, ki zaženejo program (Claude Desktop …)",
     "stdioHelp": "To dodajte v nastavitve MCP agenta. RIARS mora biti odprt, strežnik pa vklopljen."
+  },
+  "web": {
+    "tokenHelp": "Vnesite žeton API (riars-server --api-token ali tistega, ki se izpiše ob zagonu).",
+    "enter": "Vstopi",
+    "badToken": "Napačen žeton",
+    "lost": "Povezava je prekinjena, ponovni poskus …",
+    "signOut": "Odjava",
+    "noFolders": "Ta strežnik še nima mape z glasbo. Zaženite ga z možnostjo --media-root.",
+    "upload": {
+      "title": "Naloži glasbo",
+      "hint": "Spustite zvočne datoteke sem (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "Izberi datoteke",
+      "sending": "Nalaganje… {{percent}} %",
+      "done": "Naloženo",
+      "rejected": "Ime ali vrsta datoteke ni sprejeta",
+      "too_large": "Datoteka je prevelika",
+      "not_audio": "To ni zvok, ki ga postaja lahko predvaja"
+    }
   }
 }

@@ -1401,11 +1401,18 @@ pub fn play_index_unlocked(
     Ok(())
 }
 
-/// Play: after a hold (manual mode or "stop after"), the next item; otherwise resume
-/// what is loaded. Decodes with no lock held.
+/// Play: after a hold (manual mode or "stop after"), the next item; with nothing loaded,
+/// the current item of the list; otherwise resume what is loaded. Decodes with no lock held.
 pub fn play_unlocked(engine: &Mutex<AudioEngine>) -> Result<(), String> {
-    let held = engine.lock().map_err(|e| e.to_string())?.held_index();
-    match held {
+    let index = {
+        let engine = engine.lock().map_err(|e| e.to_string())?;
+        let first = || {
+            let list = engine.playlist();
+            (engine.current_track.is_none() && list.current_item().is_some()).then_some(list.current_index)
+        };
+        engine.held_index().or_else(first)
+    };
+    match index {
         Some(index) => play_index_unlocked(engine, index, false),
         None => {
             engine.lock().map_err(|e| e.to_string())?.play();
@@ -1564,6 +1571,20 @@ mod tests {
         // Without a hold, the next item is prepared as usual.
         engine.start_index(0, short());
         assert_eq!(run_out(&mut engine), Some(1));
+    }
+
+    #[test]
+    fn play_with_nothing_loaded_starts_the_current_item() {
+        let engine = Mutex::new(AudioEngine::new_headless().unwrap());
+        assert_eq!(play_unlocked(&engine), Ok(()), "an empty list: nothing to do");
+        playlist(&mut engine.lock().unwrap(), 2);
+        // The files do not exist: the error shows that it went for the item.
+        assert!(play_unlocked(&engine).is_err());
+        // Something loaded: it resumes, without reading any file.
+        engine.lock().unwrap().start_index(0, short());
+        engine.lock().unwrap().pause();
+        assert_eq!(play_unlocked(&engine), Ok(()));
+        assert_eq!(engine.lock().unwrap().playback_state(), PlaybackState::Playing);
     }
 
     #[test]

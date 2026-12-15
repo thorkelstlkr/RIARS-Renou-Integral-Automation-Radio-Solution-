@@ -16,6 +16,7 @@ use crate::AppState;
 
 pub fn router() -> Router<Arc<AppState>> {
     Router::new()
+        .route("/playlist/drop", post(drop_files))
         .route("/playlist/tabs", get(list).post(open))
         .route("/playlist/tabs/order", put(order))
         .route("/playlist/tabs/copy", post(copy))
@@ -88,9 +89,41 @@ struct CopyRequest {
     remove: bool,
 }
 
+#[derive(Deserialize)]
+struct DropRequest {
+    /// Files and folders on this server.
+    paths: Vec<String>,
+    /// Put them before this item; at the end when missing or gone.
+    #[serde(default)]
+    before_id: Option<String>,
+    /// Tab id; missing means the list on air.
+    #[serde(default)]
+    tab: Option<String>,
+}
+
 #[derive(Serialize)]
 struct Copied {
     count: usize,
+}
+
+/// Add files and folders to a list at a given place; new files join the library.
+async fn drop_files(
+    State(state): State<Arc<AppState>>,
+    Json(req): Json<DropRequest>,
+) -> Result<Json<tabs::DropResult>, ApiError> {
+    if req.paths.len() > tabs::DROP_LIMIT {
+        return Err(format!("At most {} paths at once", tabs::DROP_LIMIT).into());
+    }
+    tokio::task::spawn_blocking(move || {
+        let guard = state.library.lock().map_err(ApiError::internal)?.media_guard()?;
+        for path in &req.paths {
+            guard.check(path)?;
+        }
+        let (tab, before) = (req.tab.as_deref(), req.before_id.as_deref());
+        Ok(Json(tabs::drop_files(&state.engine, &state.library, tab, &req.paths, before, &mut |_, _| ())?))
+    })
+    .await
+    .map_err(ApiError::internal)?
 }
 
 async fn list(State(state): State<Arc<AppState>>) -> Result<Json<Tabs>, ApiError> {

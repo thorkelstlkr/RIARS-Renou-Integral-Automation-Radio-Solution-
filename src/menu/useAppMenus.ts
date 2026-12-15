@@ -9,6 +9,7 @@ import { runCommand, type CommandId } from "../commands";
 import type { Menu, MenuEntry } from "./MenuBar";
 import { setLanguage } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
+import { isWeb } from "../platform";
 
 export const TABS = ["playlist", "schedule", "clocks", "grid", "categories", "ads", "log", "live"] as const;
 export type Tab = (typeof TABS)[number];
@@ -103,7 +104,7 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
         "separator",
         { label: t("menu.exportLog"), action: exportLog },
         "separator",
-        { label: t("menu.quit"), shortcut: "Ctrl+Q", action: quit },
+        isWeb ? { label: t("web.signOut"), action: quit } : { label: t("menu.quit"), shortcut: "Ctrl+Q", action: quit },
       ] },
       { id: "edit", label: t("menu.edit"), items: [
         { label: t("menu.searchLibrary"), shortcut: "Ctrl+L", action: () => runCommand("library.search") },
@@ -118,7 +119,7 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
         })) },
       ] },
       { id: "playback", label: t("menu.playback"), items: [
-        { label: t("transport.play"), shortcut: "F5", action: call("engine_play") },
+        { label: t("transport.play"), shortcut: isWeb ? undefined : "F5", action: call("engine_play") },
         { label: t("transport.pause"), shortcut: "F6", action: call("engine_pause") },
         { label: t("transport.stop"), shortcut: "F7", action: call("engine_stop") },
         { label: t("transport.next"), shortcut: "F8", action: call("engine_next") },
@@ -127,7 +128,8 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
         { label: t("menu.deadAir"), action: () => openDialog("deadAir") },
         { label: t("menu.normalization"), action: () => openDialog("normalization") },
         "separator",
-        { label: t("menu.soundCards"), action: () => openDialog("audio") },
+        // The sound card of a server is chosen when it starts (--device).
+        ...(isWeb ? [] : [{ label: t("menu.soundCards"), action: () => openDialog("audio") }]),
         { label: t("menu.microphone"), action: () => openDialog("mic") },
       ] },
       { id: "automation", label: t("menu.automation"), items: [
@@ -145,8 +147,7 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
         { label: t("automation.tabs.log"), action: () => setTab("log") },
         "separator",
         { label: t("menu.stationSettings"), action: () => onTab("categories", "categories.settings") },
-        "separator",
-        { label: t("menu.mcp"), action: () => openDialog("mcp") },
+        ...(isWeb ? [] : ["separator" as const, { label: t("menu.mcp"), action: () => openDialog("mcp") }]),
       ] },
       { id: "broadcast", label: t("menu.broadcast"), items: [
         { label: t("menu.streamSettings"), action: () => runCommand("stream.settings") },
@@ -160,7 +161,7 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
         { label: t("menu.shortcuts"), action: () => openHelp("shortcuts") },
         { label: t("menu.webPanelHelp"), action: () => openHelp("web-panel") },
         "separator",
-        { label: t("menu.checkUpdates"), action: () => openDialog("update") },
+        ...(isWeb ? [] : [{ label: t("menu.checkUpdates"), action: () => openDialog("update") }]),
         { label: t("menu.about"), action: () => openDialog("about") },
       ] },
     ];
@@ -176,6 +177,8 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
       const ctrl = e.ctrlKey || e.metaKey;
       const action: (() => void) | undefined = (() => {
         if (!ctrl && !e.altKey) {
+          // In a browser F5 reloads the page: it must not put music on air.
+          if (isWeb && e.key === "F5") return undefined;
           switch (e.key) {
             case "F1": return () => openHelp();
             case "F5": return call("engine_play");
@@ -196,7 +199,7 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
           case "s": return () => onTab("playlist", "playlist.save");
           case "l": return () => runCommand("library.search");
           case "e": return toggleAutomation;
-          case "q": return quit;
+          case "q": return isWeb ? undefined : quit;
         }
         return undefined;
       })();

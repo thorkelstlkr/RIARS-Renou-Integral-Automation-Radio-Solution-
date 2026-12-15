@@ -125,7 +125,16 @@ jobs:
         if: matrix.name != 'linux-x86_64'
         with:
           tool: cross
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: riars/package-lock.json
+      - name: Web console (goes inside the server)
+        run: npm ci && npm run console:build
       - name: Build
+        env:
+          RIARS_REQUIRE_CONSOLE: "1" # fail instead of shipping a server without it
         run: |
           if [ "${{ matrix.name }}" = linux-x86_64 ]; then
             cargo build --release -p riars-server --target ${{ matrix.target }}

@@ -1082,5 +1082,23 @@
     "httpTitle": "Agenti koji koriste adresu (Claude Code, Cursor…)",
     "stdioTitle": "Agenti koji pokreću program (Claude Desktop…)",
     "stdioHelp": "Dodajte ovo u MCP podešavanja agenta. RIARS mora biti otvoren, a server uključen."
+  },
+  "web": {
+    "tokenHelp": "Unesite API token (riars-server --api-token ili onaj ispisan pri pokretanju).",
+    "enter": "Uđi",
+    "badToken": "Pogrešan token",
+    "lost": "Veza je prekinuta, ponovni pokušaj…",
+    "signOut": "Одјава",
+    "noFolders": "Овај сервер још нема фасциклу са музиком. Покрените га са опцијом --media-root.",
+    "upload": {
+      "title": "Otpremi muziku",
+      "hint": "Prevucite audio datoteke ovde (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "Izaberi datoteke",
+      "sending": "Otpremanje… {{percent}} %",
+      "done": "Otpremljeno",
+      "rejected": "Naziv ili tip datoteke nije prihvaćen",
+      "too_large": "Datoteka je prevelika",
+      "not_audio": "Nije zvuk koji stanica može da pusti"
+    }
   }
 }

@@ -34,7 +34,14 @@ export default function Dialog({ title, width = 460, onClose, children }: {
   close.current = onClose;
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); close.current(); } };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      // Only the dialog on top: one opened from this one closes first.
+      const open = document.querySelectorAll("[role=dialog]");
+      if (open[open.length - 1] !== box.current) return;
+      e.stopPropagation();
+      close.current();
+    };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, []);

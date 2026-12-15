@@ -1034,5 +1034,23 @@
     "httpTitle": "Ejen yang menggunakan alamat (Claude Code, Cursor…)",
     "stdioTitle": "Ejen yang melancarkan program (Claude Desktop…)",
     "stdioHelp": "Tambah ini ke tetapan MCP ejen. RIARS mesti dibuka dan pelayan dihidupkan."
+  },
+  "web": {
+    "tokenHelp": "Masukkan token API (riars-server --api-token, atau yang dipaparkan semasa permulaan).",
+    "enter": "Masuk",
+    "badToken": "Token salah",
+    "lost": "Sambungan terputus, mencuba semula…",
+    "signOut": "Log keluar",
+    "noFolders": "Pelayan ini belum ada folder muzik. Mulakannya dengan --media-root.",
+    "upload": {
+      "title": "Muat naik muzik",
+      "hint": "Lepaskan fail audio di sini (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "Pilih fail",
+      "sending": "Memuat naik… {{percent}}%",
+      "done": "Dimuat naik",
+      "rejected": "Nama atau jenis fail tidak diterima",
+      "too_large": "Fail terlalu besar",
+      "not_audio": "Bukan audio yang boleh dimainkan stesen"
+    }
   }
 }

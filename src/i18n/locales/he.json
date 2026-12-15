@@ -1054,5 +1054,23 @@
     "httpTitle": "סוכנים שמקבלים כתובת (Claude Code, ‏Cursor…)",
     "stdioTitle": "סוכנים שמפעילים תוכנה (Claude Desktop…)",
     "stdioHelp": "הוסיפו זאת להגדרות ה־MCP של הסוכן. RIARS חייב להיות פתוח, עם השרת פעיל."
+  },
+  "web": {
+    "tokenHelp": "הזינו את אסימון ה־API ‏(riars-server --api-token, או זה שהודפס בהפעלה).",
+    "enter": "כניסה",
+    "badToken": "אסימון שגוי",
+    "lost": "החיבור אבד, מנסה שוב…",
+    "signOut": "התנתקות",
+    "noFolders": "לשרת הזה עדיין אין תיקיית מוזיקה. הפעילו אותו עם ‎--media-root.",
+    "upload": {
+      "title": "העלאת מוזיקה",
+      "hint": "גררו לכאן קובצי שמע (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "בחירת קבצים",
+      "sending": "מעלה… {{percent}}%",
+      "done": "הועלה",
+      "rejected": "השם או סוג הקובץ אינם מתקבלים",
+      "too_large": "הקובץ גדול מדי",
+      "not_audio": "זה לא שמע שהתחנה יכולה לנגן"
+    }
   }
 }

@@ -27,7 +27,7 @@ Una pista cuenta como completa si sonó hasta el final o al menos el 95 %.
 - **Registro** (abajo a la izquierda): las últimas emisiones y los avisos de la automatización, en rojo.
 - Pestaña **Registro**: el registro completo, con filtros de fechas (**Desde** / **Hasta**), **Tipo** y **Título o artista**, y **Exportar CSV**. Se actualiza solo mientras suena.
 - **Archivo ▸ Exportar registro de emisiones (CSV)…**: las últimas 24 horas.
-- El [panel web](topic:web-panel) también permite descargarlo.
+- La [consola web](topic:web-panel) también permite descargarlo.
 
 ## Detalles
 

@@ -1082,5 +1082,23 @@
     "httpTitle": "Agenti che usano un indirizzo (Claude Code, Cursor…)",
     "stdioTitle": "Agenti che avviano un programma (Claude Desktop…)",
     "stdioHelp": "Aggiungi questo alle impostazioni MCP dell'agente. RIARS deve essere aperto, con il server attivo."
+  },
+  "web": {
+    "tokenHelp": "Inserisci il token dell'API (riars-server --api-token, o quello mostrato all'avvio).",
+    "enter": "Entra",
+    "badToken": "Token errato",
+    "lost": "Connessione persa, nuovo tentativo…",
+    "signOut": "Esci",
+    "noFolders": "Questo server non ha ancora una cartella musicale. Avvialo con --media-root.",
+    "upload": {
+      "title": "Carica musica",
+      "hint": "Trascina qui i file audio (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "Scegli file",
+      "sending": "Caricamento… {{percent}}%",
+      "done": "Caricato",
+      "rejected": "Nome o tipo di file non accettato",
+      "too_large": "Il file è troppo grande",
+      "not_audio": "Non è audio che la stazione può riprodurre"
+    }
   }
 }

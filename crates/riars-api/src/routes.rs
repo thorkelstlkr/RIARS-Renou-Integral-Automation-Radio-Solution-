@@ -91,6 +91,7 @@ pub fn api_routes() -> Router<Arc<AppState>> {
         .merge(crate::analysis_routes::analysis_routes())
         .merge(crate::automation_routes::automation_routes())
         .merge(crate::folder_routes::router())
+        .merge(crate::console_routes::router())
         .merge(crate::live_routes::router())
         .merge(crate::metadata_routes::router())
         .merge(crate::rds_routes::router())
@@ -216,8 +217,24 @@ async fn set_crossfade(
 
 #[derive(Serialize)]
 struct StreamResponse {
+    /// Always true here: without a sound card the routes answer an error.
+    available: bool,
     status: StreamStatus,
     config: Option<IcecastConfig>,
+    /// The settings of the last start, password blanked.
+    saved: Option<IcecastConfig>,
+    /// The last start's password is kept: the same account may leave it empty.
+    saved_password: bool,
+}
+
+fn stream_info(service: &StreamService) -> StreamResponse {
+    StreamResponse {
+        available: true,
+        status: service.status(),
+        config: service.config(),
+        saved: service.last_config(),
+        saved_password: service.has_saved_password(),
+    }
 }
 
 fn stream_service(state: &AppState) -> Result<&StreamService, ApiError> {
@@ -226,31 +243,19 @@ fn stream_service(state: &AppState) -> Result<&StreamService, ApiError> {
 
 async fn stream_get(State(state): State<Arc<AppState>>) -> Result<Json<StreamResponse>, ApiError> {
     let service = stream_service(&state)?;
-    let response = StreamResponse {
-        status: service.status(),
-        config: service.config(),
-    };
-    Ok(Json(response))
+    Ok(Json(stream_info(service)))
 }
 
 async fn stream_start(State(state): State<Arc<AppState>>, Json(config): Json<IcecastConfig>) -> Result<Json<StreamResponse>, ApiError> {
     let service = stream_service(&state)?;
-    service.start(config)?;
-    let response = StreamResponse {
-        status: service.status(),
-        config: service.config(),
-    };
-    Ok(Json(response))
+    service.start(service.with_saved_password(config)?)?;
+    Ok(Json(stream_info(service)))
 }
 
 async fn stream_stop(State(state): State<Arc<AppState>>) -> Result<Json<StreamResponse>, ApiError> {
     let service = stream_service(&state)?;
     service.stop();
-    let response = StreamResponse {
-        status: service.status(),
-        config: service.config(),
-    };
-    Ok(Json(response))
+    Ok(Json(stream_info(service)))
 }
 
 #[derive(Deserialize)]
@@ -322,7 +327,12 @@ async fn schedule_toggle(
 }
 
 #[derive(Deserialize)]
-struct SavePlaylistRequest { name: String }
+struct SavePlaylistRequest {
+    name: String,
+    /// Tab id; missing means the list on air.
+    #[serde(default)]
+    tab: Option<String>,
+}
 
 #[derive(Deserialize)]
 struct LoadPlaylistRequest { id: String, #[serde(default)] play: bool }
@@ -333,7 +343,8 @@ async fn playlists_list(State(state): State<Arc<AppState>>) -> Result<Json<Vec<S
 }
 
 async fn playlists_save(State(state): State<Arc<AppState>>, Json(req): Json<SavePlaylistRequest>) -> Result<Json<Vec<SavedPlaylist>>, ApiError> {
-    let playlist = state.engine.lock().map_err(ApiError::internal)?.playlist().clone();
+    let (_, playlist) =
+        riars_core::playlist::tabs::edit_list(&state.engine, &state.library, req.tab.as_deref(), |_| ())?;
     state.library.lock().map_err(ApiError::internal)?.save_playlist(&req.name, &playlist)?;
     playlists_list(State(state)).await
 }

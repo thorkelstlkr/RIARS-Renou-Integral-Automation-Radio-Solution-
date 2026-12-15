@@ -1,5 +1,7 @@
 mod analysis_routes;
 mod automation_routes;
+mod console;
+mod console_routes;
 mod folder_routes;
 mod live_routes;
 mod metadata_routes;
@@ -77,6 +79,8 @@ pub const LOCAL_ONLY_ROUTES: &[&str] = &[
     "/api/v1/live/mic/config",
     "/api/v1/live/mic/devices",
     "/api/v1/rds/mpx/devices",
+    // Not a device, but RIARSCast has uploads of its own, with a quota per station.
+    "/api/v1/library/upload",
 ];
 
 /// The router; with `remote_profile` (`riars-server --remote-profile`) without the
@@ -90,15 +94,21 @@ pub fn create_router_with(state: Arc<AppState>, remote_profile: bool) -> Router 
             .layer(axum::Extension(RemoteProfile))
             .layer(middleware::from_fn(hide_local_only));
     }
-    router
+    let router = router
         .layer(middleware::from_fn_with_state(Arc::clone(&state), require_token))
-        // Added after the auth layer: the page itself is public, everything it does
-        // goes through the API with the token.
-        .route("/", axum::routing::get(panel))
-        .with_state(state)
+        // Added after the auth layer: the pages themselves are public, everything they
+        // do goes through the API with the token.
+        .route("/simple", axum::routing::get(panel));
+    let router = if console::available() {
+        console::routes(router)
+    } else {
+        router.route("/", axum::routing::get(panel))
+    };
+    router.with_state(state)
 }
 
-/// The web control panel for headless servers: one static page, no dependencies.
+/// The simple panel: one static page for phones and slow links, at `/simple`, and at `/`
+/// in a build without the console (`console.rs`).
 const PANEL_HTML: &str = include_str!("panel.html");
 
 macro_rules! panel_locales {
@@ -139,7 +149,7 @@ async fn panel() -> Response {
     (
         [
             (header::CONTENT_TYPE, "text/html; charset=utf-8"),
-            (header::CONTENT_SECURITY_POLICY, "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' ws: wss:; frame-ancestors 'none'"),
+            (header::CONTENT_SECURITY_POLICY, "default-src 'self'; img-src 'self' data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' ws: wss:; frame-ancestors 'none'"),
             (header::X_FRAME_OPTIONS, "DENY"),
             (header::CACHE_CONTROL, "no-cache"),
         ],
