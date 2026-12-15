@@ -20,7 +20,7 @@ RIARS is free, open-source (MIT) radio automation that runs a whole station 24/7
 - **Ads**: advertisers, campaigns, dayparts, max per hour, sponsorships and proof-of-play reports
 - **Live**: microphone with automatic ducking, cart walls, automatic, assisted and manual modes
 - **Sound**: EBU R128 normalization, crossfades, silence detector, intro and outro detection
-- **Broadcast**: Icecast streaming, RDS (PS, RadioText, RT+) to external encoders, and a built-in FM stereo encoder that generates the full MPX signal with RDS on a 192 kHz sound card. Remote DJ mode to go on air in an AzuraCast or Icecast station elsewhere
+- **Broadcast**: Icecast streaming, RDS (PS, RadioText, RT+) to external encoders, and a built-in FM stereo encoder that generates the full MPX signal with RDS on a 192 kHz sound card. Remote DJ mode to go on air in an AzuraCast or Icecast station elsewhere, and receiving remote DJs from an Icecast mount. TLS for both
 - **Control**: REST + WebSocket API, a web console that is the desktop interface in the browser, and an MCP server for AI agents such as Claude
 - **Platforms**: desktop app for Windows, macOS and Linux; headless server for Raspberry Pi and Linux servers
 - **In development**: RIARSCast, many stations on one Linux streaming server with users, a web panel and remote DJs, as an alternative to AzuraCast (plan in Spanish: [docs/riarscast.md](docs/riarscast.md))
@@ -31,7 +31,7 @@ RIARS is made by [Kike Silva](https://www.kikesilva.es). If it is useful to you,
 
 ## Descargar
 
-Versión actual: **0.7.0 beta**. Tiene todas sus funciones, pero aún le falta rodaje en emisoras reales.
+Versión actual: **0.8.0 beta**. Tiene todas sus funciones, pero aún le falta rodaje en emisoras reales.
 
 Instaladores de la [última versión](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest):
 
