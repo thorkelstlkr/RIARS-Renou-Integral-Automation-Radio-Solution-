@@ -96,6 +96,8 @@ El modo se elige la primera vez que se abre la app y se cambia en Ajustes. En Wi
 - El certificado se comprueba antes de enviar la contraseña. Una contraseña guardada para una conexión cifrada no se reutiliza sin cifrar.
 - Viene desactivado (`tls: false`). Probado con un Icecast con certificado. Sin comprobar: si el puerto de DJ de AzuraCast admite TLS.
 
+**Hecho el 16-12-2026 (final de la 2c-3): el tipo «RIARSCast» en la conexión de la app.** Propone el puerto 8010, obliga a TLS y a poner el montaje que enseña el panel. Un RIARSCast sin TLS (solo en pruebas) se usa con el tipo Icecast.
+
 Lo que cada especificación tiene que resolver:
 
 - **Tiempo real.** Nada de red, bloqueos ni reservas de memoria en el hilo de audio. El lector y el decodificador van en su propio hilo y entregan al búfer muestras estéreo intercaladas en f32, ya convertidas. El motor solo lee del búfer.

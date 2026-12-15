@@ -1066,6 +1066,7 @@
     "connectionMenu": "Koneksi DJ…",
     "server": "Jenis server",
     "azuracastHint": "Datanya ada di AzuraCast, di halaman “Streamers/DJ Accounts” stasiun.",
+    "riarscastHint": "Datanya ada di panel RIARSCast, di bagian “DJ jarak jauh” pada halaman stasiun. Kata sandi juga dibuat di sana.",
     "icecastHint": "Minta server, port, titik mount, nama pengguna, dan kata sandi kepada stasiun.",
     "noConnection": "Data koneksi belum ada",
     "notEncrypted": "Koneksi tidak dienkripsi: kata sandi bisa dibaca orang di perjalanan. Jangan gunakan kata sandi ini di tempat lain.",

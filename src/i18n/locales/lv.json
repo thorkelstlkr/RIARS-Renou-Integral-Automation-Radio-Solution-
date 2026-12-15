@@ -1086,6 +1086,7 @@
     "connectionMenu": "DJ savienojums…",
     "server": "Servera veids",
     "azuracastHint": "Dati ir AzuraCast, stacijas lapā “Streamers/DJ Accounts”.",
+    "riarscastHint": "Dati ir RIARSCast panelī, stacijas lapas sadaļā “Attālais DJ”. Tur izveido arī paroli.",
     "icecastHint": "Palūdziet stacijai serveri, portu, montēšanas punktu, lietotājvārdu un paroli.",
     "noConnection": "Trūkst savienojuma datu",
     "notEncrypted": "Savienojums nav šifrēts: paroli pa ceļam kāds var izlasīt. Nelietojiet šo paroli nekur citur.",

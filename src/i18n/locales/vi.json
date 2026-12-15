@@ -1066,6 +1066,7 @@
     "connectionMenu": "Kết nối DJ…",
     "server": "Loại máy chủ",
     "azuracastHint": "Thông tin nằm trong AzuraCast, ở trang “Streamers/DJ Accounts” của đài.",
+    "riarscastHint": "Thông tin nằm trong bảng điều khiển RIARSCast, ở mục “DJ từ xa” trên trang của đài. Mật khẩu cũng được tạo ở đó.",
     "icecastHint": "Hỏi đài về máy chủ, cổng, điểm gắn kết, tên người dùng và mật khẩu.",
     "noConnection": "Chưa có thông tin kết nối",
     "notEncrypted": "Kết nối không được mã hóa: mật khẩu có thể bị đọc trên đường truyền. Đừng dùng mật khẩu này ở nơi khác.",

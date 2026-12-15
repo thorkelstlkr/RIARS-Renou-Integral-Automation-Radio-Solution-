@@ -1066,6 +1066,7 @@
     "connectionMenu": "Sambungan DJ…",
     "server": "Jenis pelayan",
     "azuracastHint": "Butirannya ada dalam AzuraCast, di halaman “Streamers/DJ Accounts” stesen.",
+    "riarscastHint": "Butirannya ada dalam panel RIARSCast, di bahagian “DJ jauh” pada halaman stesen. Kata laluan juga dicipta di sana.",
     "icecastHint": "Minta pelayan, port, titik lekap, nama pengguna dan kata laluan daripada stesen.",
     "noConnection": "Butiran sambungan belum ada",
     "notEncrypted": "Sambungan tidak disulitkan: kata laluan boleh dibaca dalam perjalanan. Jangan gunakan kata laluan ini di tempat lain.",

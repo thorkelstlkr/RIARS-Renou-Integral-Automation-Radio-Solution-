@@ -1090,6 +1090,7 @@
     "connectionMenu": "DJ-yhteys…",
     "server": "Palvelimen tyyppi",
     "azuracastHint": "Tiedot löytyvät AzuraCastista aseman sivulta ”Streamers/DJ Accounts”.",
+    "riarscastHint": "Tiedot löytyvät RIARSCastin paneelista aseman sivun osiosta ”Etä-DJ”. Myös salasana luodaan siellä.",
     "icecastHint": "Pyydä asemalta palvelin, portti, liitospiste, käyttäjätunnus ja salasana.",
     "noConnection": "Yhteystiedot puuttuvat",
     "notEncrypted": "Yhteyttä ei ole salattu: joku voi lukea salasanan matkalla. Älä käytä tätä salasanaa missään muualla.",

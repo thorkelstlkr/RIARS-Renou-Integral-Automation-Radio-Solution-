@@ -1076,6 +1076,7 @@
     "connectionMenu": "DJ-Verbindung…",
     "server": "Servertyp",
     "azuracastHint": "Die Daten stehen in AzuraCast auf der Seite „Streamers/DJ Accounts“ des Senders.",
+    "riarscastHint": "Die Daten stehen im RIARSCast-Panel auf der Seite des Senders im Abschnitt „Remote-DJ“. Dort wird auch das Passwort erstellt.",
     "icecastHint": "Fragen Sie den Sender nach Server, Port, Mountpoint, Benutzername und Passwort.",
     "noConnection": "Verbindungsdaten fehlen",
     "notEncrypted": "Die Verbindung ist nicht verschlüsselt: Das Passwort könnte unterwegs gelesen werden. Verwenden Sie dieses Passwort nirgendwo sonst.",

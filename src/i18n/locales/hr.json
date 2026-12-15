@@ -1114,6 +1114,7 @@
     "connectionMenu": "DJ veza…",
     "server": "Vrsta poslužitelja",
     "azuracastHint": "Podaci su u AzuraCastu, na stranici postaje „Streamers/DJ Accounts”.",
+    "riarscastHint": "Podaci su na ploči RIARSCasta, u odjeljku „Udaljeni DJ” na stranici postaje. Ondje se izrađuje i lozinka.",
     "icecastHint": "Zatražite od postaje poslužitelj, priključak, točku montiranja, korisničko ime i lozinku.",
     "noConnection": "Nedostaju podaci za vezu",
     "notEncrypted": "Veza nije šifrirana: netko bi putem mogao pročitati lozinku. Ne koristite ovu lozinku nigdje drugdje.",

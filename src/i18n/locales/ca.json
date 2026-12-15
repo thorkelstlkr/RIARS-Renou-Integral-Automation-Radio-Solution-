@@ -1076,6 +1076,7 @@
     "connectionMenu": "Connexió de DJ…",
     "server": "Tipus de servidor",
     "azuracastHint": "Les dades són a AzuraCast, a la pàgina «Streamers/DJ Accounts» de l'emissora.",
+    "riarscastHint": "Les dades són al panell de RIARSCast, a l'apartat «DJ remot» de la pàgina de l'emissora. Allà també es crea la contrasenya.",
     "icecastHint": "Demana a l'emissora el servidor, el port, el punt de muntatge, l'usuari i la contrasenya.",
     "noConnection": "Falten les dades de connexió",
     "notEncrypted": "La connexió no va xifrada: algú podria llegir la contrasenya pel camí. No facis servir aquesta contrasenya enlloc més.",

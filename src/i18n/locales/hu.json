@@ -1090,6 +1090,7 @@
     "connectionMenu": "DJ-kapcsolat…",
     "server": "Kiszolgáló típusa",
     "azuracastHint": "Az adatok az AzuraCastban, az állomás „Streamers/DJ Accounts” oldalán találhatók.",
+    "riarscastHint": "Az adatok a RIARSCast paneljén, az állomás oldalának „Távoli DJ” részében találhatók. A jelszót is ott lehet létrehozni.",
     "icecastHint": "Kérje el az állomástól a kiszolgálót, a portot, a csatolási pontot, a felhasználónevet és a jelszót.",
     "noConnection": "Hiányoznak a kapcsolat adatai",
     "notEncrypted": "A kapcsolat nincs titkosítva: a jelszót útközben elolvashatják. Ne használja ezt a jelszót máshol.",

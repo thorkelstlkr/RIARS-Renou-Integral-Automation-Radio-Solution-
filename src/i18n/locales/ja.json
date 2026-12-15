@@ -1066,6 +1066,7 @@
     "connectionMenu": "DJ 接続…",
     "server": "サーバーの種類",
     "azuracastHint": "接続情報は AzuraCast の放送局ページ「Streamers/DJ Accounts」にあります。",
+    "riarscastHint": "接続情報は RIARSCast のパネルで、放送局ページの「リモート DJ」にあります。パスワードもそこで作成します。",
     "icecastHint": "サーバー、ポート、マウントポイント、ユーザー名、パスワードを放送局に確認してください。",
     "noConnection": "接続情報がありません",
     "notEncrypted": "接続は暗号化されません。途中でパスワードを読み取られるおそれがあります。このパスワードをほかで使わないでください。",

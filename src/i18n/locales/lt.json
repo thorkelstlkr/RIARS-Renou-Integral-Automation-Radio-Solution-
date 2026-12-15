@@ -1138,6 +1138,7 @@
     "connectionMenu": "DJ ryšys…",
     "server": "Serverio tipas",
     "azuracastHint": "Duomenys yra AzuraCast, stoties puslapyje „Streamers/DJ Accounts“.",
+    "riarscastHint": "Duomenys yra RIARSCast skydelyje, stoties puslapio skiltyje „Nuotolinis DJ“. Ten sukuriamas ir slaptažodis.",
     "icecastHint": "Paprašykite stoties serverio, prievado, prijungimo taško, naudotojo vardo ir slaptažodžio.",
     "noConnection": "Trūksta ryšio duomenų",
     "notEncrypted": "Ryšys nešifruojamas: slaptažodį pakeliui gali kas nors perskaityti. Niekur kitur nenaudokite šio slaptažodžio.",

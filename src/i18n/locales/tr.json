@@ -1090,6 +1090,7 @@
     "connectionMenu": "DJ bağlantısı…",
     "server": "Sunucu türü",
     "azuracastHint": "Bilgiler AzuraCast’te, istasyonun “Streamers/DJ Accounts” sayfasındadır.",
+    "riarscastHint": "Bilgiler RIARSCast panelinde, istasyon sayfasının “Uzak DJ” bölümündedir. Parola da orada oluşturulur.",
     "icecastHint": "İstasyondan sunucuyu, bağlantı noktasını, mount noktasını, kullanıcı adını ve parolayı isteyin.",
     "noConnection": "Bağlantı bilgileri eksik",
     "notEncrypted": "Bağlantı şifreli değil: parola yolda okunabilir. Bu parolayı başka hiçbir yerde kullanmayın.",

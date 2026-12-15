@@ -1086,6 +1086,7 @@
     "connectionMenu": "Conexiune DJ…",
     "server": "Tip de server",
     "azuracastHint": "Datele se află în AzuraCast, pe pagina „Streamers/DJ Accounts” a postului.",
+    "riarscastHint": "Datele se află în panoul RIARSCast, în secțiunea „DJ la distanță” de pe pagina postului. Tot acolo se creează și parola.",
     "icecastHint": "Cere postului serverul, portul, punctul de montare, utilizatorul și parola.",
     "noConnection": "Lipsesc datele de conexiune",
     "notEncrypted": "Conexiunea nu este criptată: cineva ar putea citi parola pe drum. Nu folosi această parolă în altă parte.",
