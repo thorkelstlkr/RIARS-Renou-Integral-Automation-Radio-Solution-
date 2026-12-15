@@ -1052,5 +1052,24 @@
       "too_large": "파일이 너무 큽니다",
       "not_audio": "방송국에서 재생할 수 있는 오디오가 아닙니다"
     }
+  },
+  "dj": {
+    "modeTitle": "RIARS를 어떻게 사용하시겠습니까?",
+    "modeMenu": "전체 버전 또는 DJ 버전…",
+    "full": "전체 방송국",
+    "fullHint": "라이브러리, 자동화, 일정, 광고, RDS: 이 컴퓨터에서 방송국 전체를 운영합니다.",
+    "remote": "원격 DJ",
+    "remoteHint": "다른 곳에서 운영되는 방송국에 출연합니다: 내 음악, 내 마이크, 연결. 음악과 설정은 따로 저장됩니다.",
+    "restart": "버전을 바꾸기 위해 RIARS가 다시 시작됩니다. 재생 중인 소리는 멈춥니다.",
+    "connection": "DJ 연결",
+    "connectionMenu": "DJ 연결…",
+    "server": "서버 종류",
+    "azuracastHint": "정보는 AzuraCast의 방송국 “Streamers/DJ Accounts” 페이지에 있습니다.",
+    "icecastHint": "방송국에 서버, 포트, 마운트 지점, 사용자 이름, 비밀번호를 문의하세요.",
+    "noConnection": "연결 정보가 없습니다",
+    "notEncrypted": "연결이 암호화되지 않습니다. 전송 중에 비밀번호가 노출될 수 있습니다. 이 비밀번호를 다른 곳에 사용하지 마세요.",
+    "goLive": "방송 시작",
+    "leave": "방송 종료",
+    "playing": "재생 중"
   }
 }

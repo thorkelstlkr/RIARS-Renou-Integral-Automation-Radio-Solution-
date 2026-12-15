@@ -62,7 +62,7 @@ function Item({ label, item, tone, lit, raised, children }: {
 }
 
 /** Clock, previous track, track on air and next track, as in RadioBOSS. */
-export default function OnAirBar() {
+export default function OnAirBar({ isDj }: { isDj: boolean }) {
   const { t, i18n } = useTranslation();
   const { engine, playlist } = useOnAir();
   const [now, setNow] = useState(new Date());
@@ -93,8 +93,8 @@ export default function OnAirBar() {
         </span>
       </div>
       <Item label={t("automation.onAir.previous")} item={previous} tone={BOX.prev} />
-      <Item label={engine.state === "Paused" ? t("nowPlaying.paused") : t("automation.onAir.onAir")} item={onAir}
-        tone={engine.state === "Playing" ? BOX.air : BOX.idle} lit={engine.state === "Playing"} raised>
+      <Item label={engine.state === "Paused" ? t("nowPlaying.paused") : t(isDj ? "dj.playing" : "automation.onAir.onAir")} item={onAir}
+        tone={engine.state === "Playing" && !isDj ? BOX.air : BOX.idle} lit={engine.state === "Playing" && !isDj} raised>
         <div style={S.progress}>
           <div style={{ width: `${pct}%`, height: "100%", background: engine.state === "Playing" ? "var(--accent)" : "var(--text-secondary)" }} />
         </div>

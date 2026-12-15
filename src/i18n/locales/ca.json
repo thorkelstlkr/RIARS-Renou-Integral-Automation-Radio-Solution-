@@ -1062,5 +1062,24 @@
       "too_large": "El fitxer és massa gran",
       "not_audio": "No és àudio que l'emissora pugui reproduir"
     }
+  },
+  "dj": {
+    "modeTitle": "Com faràs servir RIARS?",
+    "modeMenu": "Versió completa o DJ…",
+    "full": "Emissora completa",
+    "fullHint": "Biblioteca, automatització, programació, publicitat i RDS: una emissora sencera en aquest ordinador.",
+    "remote": "DJ remot",
+    "remoteHint": "Surt en antena en una emissora que és en un altre lloc: la teva música, el teu micròfon i la connexió. Té la seva pròpia música i els seus propis ajustos.",
+    "restart": "RIARS es reinicia per canviar de versió. El que estigui sonant s'atura.",
+    "connection": "Connexió de DJ",
+    "connectionMenu": "Connexió de DJ…",
+    "server": "Tipus de servidor",
+    "azuracastHint": "Les dades són a AzuraCast, a la pàgina «Streamers/DJ Accounts» de l'emissora.",
+    "icecastHint": "Demana a l'emissora el servidor, el port, el punt de muntatge, l'usuari i la contrasenya.",
+    "noConnection": "Falten les dades de connexió",
+    "notEncrypted": "La connexió no va xifrada: algú podria llegir la contrasenya pel camí. No facis servir aquesta contrasenya enlloc més.",
+    "goLive": "Surt en antena",
+    "leave": "Deixa l'antena",
+    "playing": "Sonant"
   }
 }

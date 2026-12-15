@@ -1062,5 +1062,24 @@
       "too_large": "The file is too large",
       "not_audio": "Not audio the station can play"
     }
+  },
+  "dj": {
+    "modeTitle": "How will you use RIARS?",
+    "modeMenu": "Full or DJ version…",
+    "full": "Full station",
+    "fullHint": "Library, automation, schedule, ads and RDS: a whole radio station on this computer.",
+    "remote": "Remote DJ",
+    "remoteHint": "Go on air in a station that runs somewhere else: your music, your microphone and the connection. It keeps its own music list and settings.",
+    "restart": "RIARS restarts to change version. What is playing stops.",
+    "connection": "DJ connection",
+    "connectionMenu": "DJ connection…",
+    "server": "Server type",
+    "azuracastHint": "The details are in AzuraCast, on the “Streamers/DJ Accounts” page of the station.",
+    "icecastHint": "Ask the station for the server, port, mount point, user name and password.",
+    "noConnection": "No connection details yet",
+    "notEncrypted": "The connection is not encrypted: the password could be read on the way. Do not use this password anywhere else.",
+    "goLive": "Go on air",
+    "leave": "Leave the air",
+    "playing": "Playing"
   }
 }

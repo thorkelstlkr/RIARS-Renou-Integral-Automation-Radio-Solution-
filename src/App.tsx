@@ -21,7 +21,7 @@ import AdsPanel from "./automation/AdsPanel";
 import LogPanel from "./automation/LogPanel";
 import LivePanel from "./live/LivePanel";
 import MenuBar from "./menu/MenuBar";
-import { TABS, TAB_LABEL, useAppMenus, type DialogId, type Tab } from "./menu/useAppMenus";
+import { DJ_TABS, TABS, TAB_LABEL, useAppMenus, type DialogId, type Tab } from "./menu/useAppMenus";
 import PlaybackSettingsDialog from "./menu/PlaybackSettingsDialog";
 import AudioSettingsDialog from "./menu/AudioSettingsDialog";
 import PreviewDialog from "./menu/PreviewDialog";
@@ -32,6 +32,9 @@ import McpDialog from "./menu/McpDialog";
 import MicSettingsDialog from "./live/MicSettingsDialog";
 import HelpDialog from "./help/HelpDialog";
 import { isWeb } from "./platform";
+import { dj, type AppMode } from "./dj/api";
+import ModeDialog from "./dj/ModeDialog";
+import OnAirControl from "./dj/OnAirControl";
 
 const APP_STYLES: Record<string, React.CSSProperties> = {
   app: { display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden" },
@@ -65,7 +68,7 @@ const APP_STYLES: Record<string, React.CSSProperties> = {
   },
 };
 
-function TabContent({ tab }: { tab: Tab }) {
+function TabContent({ tab, isDj }: { tab: Tab; isDj: boolean }) {
   switch (tab) {
     case "playlist": return <PlaylistPanel />;
     case "schedule": return <SchedulePanel />;
@@ -74,16 +77,26 @@ function TabContent({ tab }: { tab: Tab }) {
     case "categories": return <CategoriesPanel />;
     case "ads": return <AdsPanel />;
     case "log": return <LogPanel />;
-    case "live": return <LivePanel />;
+    case "live": return <LivePanel isDj={isDj} />;
   }
 }
 
 export default function App() {
+  // The desktop app is a full station or a remote DJ; riars-server is always a station.
+  const [mode, setMode] = useState<{ mode: AppMode; ask: boolean } | null>(isWeb ? { mode: "full", ask: false } : null);
+  useEffect(() => {
+    if (!isWeb) dj.mode().then(setMode).catch(() => setMode({ mode: "full", ask: false }));
+  }, []);
+  return mode && <Station mode={mode.mode} askMode={mode.ask} />;
+}
+
+function Station({ mode, askMode }: { mode: AppMode; askMode: boolean }) {
+  const isDj = mode === "dj";
   const { t } = useTranslation();
   const [volume, setVolume] = useState(0.8);
   const [tab, setTab] = useState<Tab>("playlist");
   const [help, setHelp] = useState<{ open: boolean; topic?: string }>({ open: false });
-  const [dialog, setDialog] = useState<DialogId | null>(null);
+  const [dialog, setDialog] = useState<DialogId | null>(askMode ? "mode" : null);
   const [notice, setNotice] = useState<string | null>(null);
 
   // The volume control follows the engine: restored sessions, scheduled fades and
@@ -139,7 +152,12 @@ export default function App() {
 
   const openHelp = useCallback((topic?: string) => setHelp({ open: true, topic }), []);
   const closeDialog = useCallback(() => setDialog(null), []);
-  const { menus, onMenuOpen } = useAppMenus({ tab, setTab, openHelp, openDialog: setDialog, setNotice });
+  // The first question closed without an answer: a full station, and not asked again.
+  const closeMode = useCallback(() => {
+    setDialog(null);
+    if (askMode) dj.setMode(mode).catch(() => {});
+  }, [askMode, mode]);
+  const { menus, onMenuOpen } = useAppMenus({ isDj, tab, setTab, openHelp, openDialog: setDialog, setNotice });
 
   // Short messages from menu actions fade after a few seconds.
   useEffect(() => {
@@ -155,10 +173,10 @@ export default function App() {
         <img src="/logo-horizontal-120.png" alt="RIARS" title={t("app.subtitle")} height={32}
           style={{ display: "block", width: "auto", flexShrink: 0 }} />
         <TransportControls volume={volume} onVolumeChange={setVolume} />
-        <StreamStatus />
+        {isDj ? <OnAirControl /> : <StreamStatus />}
         <LanguageSelector />
       </header>
-      <OnAirBar />
+      <OnAirBar isDj={isDj} />
 
       <main style={APP_STYLES.main}>
         <aside style={APP_STYLES.sidebar}>
@@ -166,7 +184,7 @@ export default function App() {
         </aside>
         <section style={APP_STYLES.center}>
           <nav style={APP_STYLES.tabs} role="tablist">
-            {TABS.map((id) => (
+            {(isDj ? DJ_TABS : TABS).map((id) => (
               <span key={id} style={{ display: "flex" }}>
                 {id === "clocks" && <span style={APP_STYLES.separator} aria-hidden />}
                 <button role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
@@ -177,18 +195,18 @@ export default function App() {
             ))}
           </nav>
           <div style={{ flex: 1, overflow: "hidden" }}>
-            <TabContent key={refresh} tab={tab} />
+            <TabContent key={refresh} tab={tab} isDj={isDj} />
           </div>
         </section>
         <aside style={APP_STYLES.right}>
-          <NowPlaying />
+          <NowPlaying isDj={isDj} />
           <VuMeter />
-          <div style={APP_STYLES.log}><LogPane /></div>
-          <AutomationCard />
+          {!isDj && <div style={APP_STYLES.log}><LogPane /></div>}
+          {!isDj && <AutomationCard />}
         </aside>
       </main>
 
-      <StatusBar />
+      <StatusBar isDj={isDj} />
 
       {notice && <div style={APP_STYLES.notice} role="status">{notice}</div>}
       {(dialog === "crossfade" || dialog === "deadAir" || dialog === "normalization") && (
@@ -201,6 +219,7 @@ export default function App() {
       {dialog === "about" && <AboutDialog onClose={closeDialog} />}
       {dialog === "update" && <UpdateDialog onClose={closeDialog} />}
       {dialog === "mcp" && <McpDialog onClose={closeDialog} />}
+      {dialog === "mode" && <ModeDialog current={mode} onClose={closeMode} />}
       {update && dialog !== "update" && <UpdateDialog found={update} onClose={() => setUpdate(null)} />}
       <HelpDialog open={help.open} topic={help.topic} onClose={() => setHelp({ open: false })} />
     </div>

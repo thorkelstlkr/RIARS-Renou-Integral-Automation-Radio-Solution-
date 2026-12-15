@@ -1076,5 +1076,24 @@
       "too_large": "Dosya çok büyük",
       "not_audio": "İstasyonun çalabileceği bir ses değil"
     }
+  },
+  "dj": {
+    "modeTitle": "RIARS’ı nasıl kullanacaksınız?",
+    "modeMenu": "Tam sürüm veya DJ sürümü…",
+    "full": "Tam istasyon",
+    "fullHint": "Kitaplık, otomasyon, program, reklam ve RDS: bu bilgisayarda eksiksiz bir radyo istasyonu.",
+    "remote": "Uzak DJ",
+    "remoteHint": "Başka bir yerde çalışan bir istasyonda yayına girin: müziğiniz, mikrofonunuz ve bağlantı. Kendi müziği ve kendi ayarları vardır.",
+    "restart": "RIARS sürüm değiştirmek için yeniden başlar. Çalan parça durur.",
+    "connection": "DJ bağlantısı",
+    "connectionMenu": "DJ bağlantısı…",
+    "server": "Sunucu türü",
+    "azuracastHint": "Bilgiler AzuraCast’te, istasyonun “Streamers/DJ Accounts” sayfasındadır.",
+    "icecastHint": "İstasyondan sunucuyu, bağlantı noktasını, mount noktasını, kullanıcı adını ve parolayı isteyin.",
+    "noConnection": "Bağlantı bilgileri eksik",
+    "notEncrypted": "Bağlantı şifreli değil: parola yolda okunabilir. Bu parolayı başka hiçbir yerde kullanmayın.",
+    "goLive": "Yayına gir",
+    "leave": "Yayından çık",
+    "playing": "Çalıyor"
   }
 }

@@ -1072,5 +1072,24 @@
       "too_large": "Fails ir pārāk liels",
       "not_audio": "Tas nav audio, ko stacija var atskaņot"
     }
+  },
+  "dj": {
+    "modeTitle": "Kā izmantosiet RIARS?",
+    "modeMenu": "Pilnā vai DJ versija…",
+    "full": "Pilna stacija",
+    "fullHint": "Bibliotēka, automatizācija, grafiks, reklāmas un RDS: vesela radiostacija šajā datorā.",
+    "remote": "Attālais DJ",
+    "remoteHint": "Ejiet ēterā stacijā, kas darbojas citur: jūsu mūzika, mikrofons un savienojums. Šai versijai ir sava mūzika un savi iestatījumi.",
+    "restart": "RIARS restartējas, lai mainītu versiju. Atskaņošana apstājas.",
+    "connection": "DJ savienojums",
+    "connectionMenu": "DJ savienojums…",
+    "server": "Servera veids",
+    "azuracastHint": "Dati ir AzuraCast, stacijas lapā “Streamers/DJ Accounts”.",
+    "icecastHint": "Palūdziet stacijai serveri, portu, montēšanas punktu, lietotājvārdu un paroli.",
+    "noConnection": "Trūkst savienojuma datu",
+    "notEncrypted": "Savienojums nav šifrēts: paroli pa ceļam kāds var izlasīt. Nelietojiet šo paroli nekur citur.",
+    "goLive": "Iet ēterā",
+    "leave": "Iziet no ētera",
+    "playing": "Atskaņo"
   }
 }

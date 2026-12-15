@@ -1124,5 +1124,24 @@
       "too_large": "Datoteka je prevelika",
       "not_audio": "To ni zvok, ki ga postaja lahko predvaja"
     }
+  },
+  "dj": {
+    "modeTitle": "Kako boste uporabljali RIARS?",
+    "modeMenu": "Polna različica ali različica za DJ-je…",
+    "full": "Celotna postaja",
+    "fullHint": "Knjižnica, avtomatizacija, urnik, oglasi in RDS: cela radijska postaja v tem računalniku.",
+    "remote": "Oddaljeni DJ",
+    "remoteHint": "Oddajajte na postaji, ki deluje drugje: vaša glasba, vaš mikrofon in povezava. Ima svojo glasbo in svoje nastavitve.",
+    "restart": "RIARS se za zamenjavo različice znova zažene. Predvajanje se ustavi.",
+    "connection": "Povezava DJ-ja",
+    "connectionMenu": "Povezava DJ-ja…",
+    "server": "Vrsta strežnika",
+    "azuracastHint": "Podatki so v AzuraCastu, na strani postaje »Streamers/DJ Accounts«.",
+    "icecastHint": "Postajo prosite za strežnik, vrata, priklopno točko, uporabniško ime in geslo.",
+    "noConnection": "Manjkajo podatki za povezavo",
+    "notEncrypted": "Povezava ni šifrirana: geslo bi lahko kdo prebral med potjo. Tega gesla ne uporabljajte nikjer drugje.",
+    "goLive": "V eter",
+    "leave": "Iz etra",
+    "playing": "Se predvaja"
   }
 }

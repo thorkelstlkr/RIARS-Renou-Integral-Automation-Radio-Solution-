@@ -26,7 +26,7 @@ function Cell({ ok, label, alarm }: { ok: boolean; label: string; alarm?: boolea
 }
 
 /** Bottom bar: silence detector, automation, event scheduler, version. */
-export default function StatusBar() {
+export default function StatusBar({ isDj }: { isDj: boolean }) {
   const { t } = useTranslation();
   const [deadAirOn, setDeadAirOn] = useState(false);
   const [silent, setSilent] = useState(false);
@@ -59,8 +59,8 @@ export default function StatusBar() {
     <footer style={S.bar}>
       <Cell ok={deadAirOn} alarm={silent}
         label={silent ? t("automation.status.silence") : deadAirOn ? t("automation.status.deadAirOn") : t("automation.status.deadAirOff")} />
-      <Cell ok={auto} label={auto ? t("automation.status.autoOn") : t("automation.status.autoOff")} />
-      <Cell ok={events > 0} label={t("automation.status.events", { count: events })} />
+      {!isDj && <Cell ok={auto} label={auto ? t("automation.status.autoOn") : t("automation.status.autoOff")} />}
+      {!isDj && <Cell ok={events > 0} label={t("automation.status.events", { count: events })} />}
       <span style={S.grow} />
       <span style={{ ...S.cell, borderInlineEnd: "none", color: "var(--text-primary)" }}>{t("app.version")}</span>
     </footer>

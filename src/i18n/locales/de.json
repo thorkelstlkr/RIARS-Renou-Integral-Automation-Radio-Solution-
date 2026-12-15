@@ -1062,5 +1062,24 @@
       "too_large": "Die Datei ist zu groß",
       "not_audio": "Kein Audio, das der Sender abspielen kann"
     }
+  },
+  "dj": {
+    "modeTitle": "Wie möchten Sie RIARS nutzen?",
+    "modeMenu": "Vollversion oder DJ-Version…",
+    "full": "Kompletter Sender",
+    "fullHint": "Bibliothek, Automation, Zeitplan, Werbung und RDS: ein ganzer Radiosender auf diesem Computer.",
+    "remote": "Remote-DJ",
+    "remoteHint": "Gehen Sie bei einem Sender an einem anderen Ort auf Sendung: Ihre Musik, Ihr Mikrofon und die Verbindung. Musik und Einstellungen sind davon getrennt.",
+    "restart": "RIARS startet neu, um die Version zu wechseln. Die laufende Wiedergabe stoppt.",
+    "connection": "DJ-Verbindung",
+    "connectionMenu": "DJ-Verbindung…",
+    "server": "Servertyp",
+    "azuracastHint": "Die Daten stehen in AzuraCast auf der Seite „Streamers/DJ Accounts“ des Senders.",
+    "icecastHint": "Fragen Sie den Sender nach Server, Port, Mountpoint, Benutzername und Passwort.",
+    "noConnection": "Verbindungsdaten fehlen",
+    "notEncrypted": "Die Verbindung ist nicht verschlüsselt: Das Passwort könnte unterwegs gelesen werden. Verwenden Sie dieses Passwort nirgendwo sonst.",
+    "goLive": "Auf Sendung gehen",
+    "leave": "Sendung verlassen",
+    "playing": "Wiedergabe läuft"
   }
 }

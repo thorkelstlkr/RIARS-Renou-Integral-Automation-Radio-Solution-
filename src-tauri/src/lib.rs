@@ -12,6 +12,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 mod analysis_cmds;
 mod automation_cmds;
 mod bridge;
+mod dj_cmds;
 mod folder_cmds;
 mod live_cmds;
 mod mcp;
@@ -630,6 +631,11 @@ pub fn run() {
                 Some(dir) => PathBuf::from(dir),
                 None => app.path().app_data_dir()?,
             };
+            // Full station or remote DJ: each has its own files.
+            let mode = dj_cmds::ModeState::load(&data_dir);
+            let data_dir = mode.data_dir();
+            let is_dj = mode.mode == dj_cmds::AppMode::Dj;
+            app.manage(mode);
             std::fs::create_dir_all(&data_dir)?;
             let db_path = data_dir.join("riars_library.db");
             // One process per data folder: a server or a second app on the same
@@ -714,7 +720,8 @@ pub fn run() {
             std::thread::Builder::new().name("riars-resume".into()).spawn(move || {
                 let state = resume_app.state::<AppState>();
                 let config = riars_core::session::resume_from_file(&state.engine, &session_path);
-                if let (Some(config), Some(stream)) = (config, &state.stream) {
+                // A DJ goes on air by hand, never because the app was opened.
+                if let (Some(config), Some(stream), false) = (config, &state.stream, is_dj) {
                     if let Err(e) = stream.start(config) {
                         log::warn!("Cannot resume streaming: {e}");
                     }
@@ -778,6 +785,11 @@ pub fn run() {
             schedule_remove,
             schedule_toggle,
             stream_get,
+            dj_cmds::app_mode_get,
+            dj_cmds::app_mode_set,
+            dj_cmds::dj_connection_get,
+            dj_cmds::dj_connection_save,
+            dj_cmds::dj_connect,
             updates::update_check,
             updates::update_install,
             updates::update_open_page,

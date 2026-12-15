@@ -1052,5 +1052,24 @@
       "too_large": "File terlalu besar",
       "not_audio": "Bukan audio yang dapat diputar stasiun"
     }
+  },
+  "dj": {
+    "modeTitle": "Bagaimana Anda akan menggunakan RIARS?",
+    "modeMenu": "Versi lengkap atau DJ…",
+    "full": "Stasiun lengkap",
+    "fullHint": "Pustaka, otomatisasi, jadwal, iklan, dan RDS: satu stasiun radio utuh di komputer ini.",
+    "remote": "DJ jarak jauh",
+    "remoteHint": "Mengudara di stasiun yang berjalan di tempat lain: musik Anda, mikrofon Anda, dan koneksinya. Versi ini punya musik dan pengaturan sendiri.",
+    "restart": "RIARS dimulai ulang untuk mengganti versi. Yang sedang diputar akan berhenti.",
+    "connection": "Koneksi DJ",
+    "connectionMenu": "Koneksi DJ…",
+    "server": "Jenis server",
+    "azuracastHint": "Datanya ada di AzuraCast, di halaman “Streamers/DJ Accounts” stasiun.",
+    "icecastHint": "Minta server, port, titik mount, nama pengguna, dan kata sandi kepada stasiun.",
+    "noConnection": "Data koneksi belum ada",
+    "notEncrypted": "Koneksi tidak dienkripsi: kata sandi bisa dibaca orang di perjalanan. Jangan gunakan kata sandi ini di tempat lain.",
+    "goLive": "Mengudara",
+    "leave": "Berhenti mengudara",
+    "playing": "Sedang diputar"
   }
 }

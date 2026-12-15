@@ -13,6 +13,8 @@ import { isWeb } from "../platform";
 
 export const TABS = ["playlist", "schedule", "clocks", "grid", "categories", "ads", "log", "live"] as const;
 export type Tab = (typeof TABS)[number];
+/** The tabs of the remote DJ mode. */
+export const DJ_TABS: readonly Tab[] = ["playlist", "live"];
 export const TAB_LABEL: Record<Tab, string> = {
   playlist: "playlist.title",
   schedule: "schedule.title",
@@ -24,9 +26,11 @@ export const TAB_LABEL: Record<Tab, string> = {
   live: "live.title",
 };
 
-export type DialogId = "crossfade" | "deadAir" | "normalization" | "audio" | "preview" | "about" | "mic" | "rds" | "update" | "mcp";
+export type DialogId = "crossfade" | "deadAir" | "normalization" | "audio" | "preview" | "about" | "mic" | "rds" | "update" | "mcp" | "mode";
 
 interface Options {
+  /** Remote DJ mode: no schedule, automation, RDS or agents. */
+  isDj: boolean;
   tab: Tab;
   setTab: (tab: Tab) => void;
   openHelp: (topic?: string) => void;
@@ -35,7 +39,7 @@ interface Options {
 }
 
 /** The menus of the window and their keyboard shortcuts. */
-export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Options) {
+export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice }: Options) {
   const { t, i18n } = useTranslation();
   const [autoOn, setAutoOn] = useState(false);
   const [mode, setMode] = useState<PlayMode>("Automatic");
@@ -92,18 +96,19 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
   const call = (cmd: string) => () => { invoke(cmd).catch((e) => setNotice(String(e))); };
 
   const menus: Menu[] = useMemo(() => {
-    const tabItems: MenuEntry[] = TABS.map((id, i) => ({
+    const tabs = isDj ? DJ_TABS : TABS;
+    const tabItems: MenuEntry[] = tabs.map((id, i) => ({
       label: t(TAB_LABEL[id]), shortcut: `Ctrl+${i + 1}`, checked: tab === id, action: () => setTab(id),
     }));
-    return [
+    const all: Menu[] = [
       { id: "file", label: t("menu.file"), items: [
         { label: t("menu.addFolder"), shortcut: "Ctrl+Shift+A", action: () => runCommand("library.addFolder") },
         "separator",
         { label: t("menu.openPlaylist"), shortcut: "Ctrl+O", action: () => onTab("playlist", "playlist.open") },
         { label: t("menu.savePlaylist"), shortcut: "Ctrl+S", action: () => onTab("playlist", "playlist.save") },
         "separator",
-        { label: t("menu.exportLog"), action: exportLog },
-        "separator",
+        ...(isDj ? [] : [{ label: t("menu.exportLog"), action: exportLog }, "separator" as const]),
+        ...(isWeb ? [] : [{ label: t("dj.modeMenu"), action: () => openDialog("mode") }, "separator" as const]),
         isWeb ? { label: t("web.signOut"), action: quit } : { label: t("menu.quit"), shortcut: "Ctrl+Q", action: quit },
       ] },
       { id: "edit", label: t("menu.edit"), items: [
@@ -150,11 +155,10 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
         ...(isWeb ? [] : ["separator" as const, { label: t("menu.mcp"), action: () => openDialog("mcp") }]),
       ] },
       { id: "broadcast", label: t("menu.broadcast"), items: [
-        { label: t("menu.streamSettings"), action: () => runCommand("stream.settings") },
-        { label: t("menu.streamStart"), action: () => runCommand("stream.start") },
-        { label: t("menu.streamStop"), action: () => runCommand("stream.stop") },
-        "separator",
-        { label: t("menu.rds"), action: () => openDialog("rds") },
+        { label: isDj ? t("dj.connectionMenu") : t("menu.streamSettings"), action: () => runCommand("stream.settings") },
+        { label: t(isDj ? "dj.goLive" : "menu.streamStart"), action: () => runCommand("stream.start") },
+        { label: t(isDj ? "dj.leave" : "menu.streamStop"), action: () => runCommand("stream.stop") },
+        ...(isDj ? [] : ["separator" as const, { label: t("menu.rds"), action: () => openDialog("rds") }]),
       ] },
       { id: "help", label: t("menu.help"), items: [
         { label: t("menu.manual"), shortcut: "F1", action: () => openHelp() },
@@ -165,9 +169,10 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
         { label: t("menu.about"), action: () => openDialog("about") },
       ] },
     ];
+    return isDj ? all.filter((menu) => menu.id !== "automation") : all;
     // `call` is rebuilt every render but only closes over setNotice.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t, i18n.language, tab, autoOn, mode, setTab, onTab, exportLog, quit, openDialog, toggleAutomation, setPlayMode, openHelp]);
+  }, [t, i18n.language, isDj, tab, autoOn, mode, setTab, onTab, exportLog, quit, openDialog, toggleAutomation, setPlayMode, openHelp]);
 
   // Global shortcuts. F-keys and Ctrl combinations work even inside text fields.
   useEffect(() => {
@@ -193,12 +198,13 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
         const key = e.key.toLowerCase();
         if (e.shiftKey && key === "a") return () => runCommand("library.addFolder");
         if (e.shiftKey) return undefined;
-        if (key >= "1" && key <= "8") return () => setTab(TABS[Number(key) - 1]);
+        const target = (isDj ? DJ_TABS : TABS)[Number(key) - 1];
+        if (target) return () => setTab(target);
         switch (key) {
           case "o": return () => onTab("playlist", "playlist.open");
           case "s": return () => onTab("playlist", "playlist.save");
           case "l": return () => runCommand("library.search");
-          case "e": return toggleAutomation;
+          case "e": return isDj ? undefined : toggleAutomation;
           case "q": return isWeb ? undefined : quit;
         }
         return undefined;
@@ -211,7 +217,7 @@ export function useAppMenus({ tab, setTab, openHelp, openDialog, setNotice }: Op
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openHelp, setTab, onTab, toggleAutomation, toggleMic, quit]);
+  }, [isDj, openHelp, setTab, onTab, toggleAutomation, toggleMic, quit]);
 
   return {
     menus,
