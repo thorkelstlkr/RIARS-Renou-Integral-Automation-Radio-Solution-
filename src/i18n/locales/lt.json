@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.6.1 beta"
+    "version": "RIARS v0.7.0 beta"
   },
   "transport": {
     "mute": "Nutildyti šio kompiuterio garsiakalbius (eteris tęsiasi)",

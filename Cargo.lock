@@ -3390,7 +3390,7 @@ dependencies = [
 
 [[package]]
 name = "riars-api"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "axum",
  "chrono",
@@ -3409,7 +3409,7 @@ dependencies = [
 
 [[package]]
 name = "riars-core"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "chrono",
  "cpal",
@@ -3427,7 +3427,7 @@ dependencies = [
 
 [[package]]
 name = "riars-desktop"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "chrono",
  "env_logger",
@@ -3448,7 +3448,7 @@ dependencies = [
 
 [[package]]
 name = "riars-mcp"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "axum",
  "chrono",
@@ -3464,7 +3464,7 @@ dependencies = [
 
 [[package]]
 name = "riars-meta"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "log",
  "riars-core",
@@ -3476,7 +3476,7 @@ dependencies = [
 
 [[package]]
 name = "riars-rds"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "log",
  "riars-core",
@@ -3486,7 +3486,7 @@ dependencies = [
 
 [[package]]
 name = "riars-server"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "clap",
  "env_logger",
@@ -3502,7 +3502,7 @@ dependencies = [
 
 [[package]]
 name = "riars-stream"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "log",
  "mp3lame-encoder",
@@ -3513,7 +3513,7 @@ dependencies = [
 
 [[package]]
 name = "riarscast"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "argon2",
  "axum",
