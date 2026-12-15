@@ -128,7 +128,7 @@ async fn upload_file(
     if !folder.is_dir() {
         return Err("The destination is not a folder".to_string().into());
     }
-    let Ok(_one) = UPLOADING.try_lock() else {
+    let Ok(one) = UPLOADING.try_lock() else {
         return Err(ApiError(StatusCode::CONFLICT, "Another upload is in progress".into()));
     };
 
@@ -161,6 +161,11 @@ async fn upload_file(
 
     let worker = Arc::clone(&state);
     let track = tokio::task::spawn_blocking(move || {
+        // Held to the end here: this goes on when the client leaves and the handler is
+        // dropped, and the next upload would use the same temporary file. Taken before
+        // `temp` moves in, so the file is gone when the next one starts.
+        let _one = one;
+        let temp = temp;
         let path = upload::keep(&temp.0, &folder, &name)?;
         log::info!("Uploaded {} ({size} bytes)", path.display());
         track_for_file(&worker.library, &path.to_string_lossy())
