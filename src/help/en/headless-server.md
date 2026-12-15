@@ -62,7 +62,7 @@ sudo systemctl enable --now riars-server
 journalctl -u riars-server -f
 ```
 
-The panel's token is in `/var/lib/riars/riars_api_token`. With `ProtectSystem=strict` the server can write only to `/var/lib/riars`, and `ProtectHome=read-only` lets it read music under `/home`.
+The console's token is in `/var/lib/riars/riars_api_token`. With `ProtectSystem=strict` the server can write only to `/var/lib/riars`, and `ProtectHome=read-only` lets it read music under `/home`. To upload music from the console, add its folder too: `ReadWritePaths=/var/lib/riars /path/to/music`.
 
 ## Starting it
 
@@ -113,4 +113,4 @@ The library database holds the tracks, categories, clocks, grid, campaigns and p
 
 Use a good power supply and shut the machine down cleanly. SQLite runs in WAL mode to reduce writes, but a power cut can still corrupt a card. Keep backups of the data folder and export the CSV reports regularly. `--no-sound-card` is intended for a Pi that only streams; without it, RIARS tries to use a sound device.
 
-See [Web panel](topic:web-panel), [API and AI agents](topic:api-agents) and [Scheduled events](topic:events).
+See [Web console](topic:web-panel), [API and AI agents](topic:api-agents) and [Scheduled events](topic:events).

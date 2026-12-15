@@ -1034,5 +1034,23 @@
     "httpTitle": "Tác tử dùng địa chỉ (Claude Code, Cursor…)",
     "stdioTitle": "Tác tử khởi chạy chương trình (Claude Desktop…)",
     "stdioHelp": "Thêm đoạn này vào cài đặt MCP của tác tử. RIARS phải đang mở và máy chủ đang bật."
+  },
+  "web": {
+    "tokenHelp": "Nhập token API (riars-server --api-token, hoặc token được in ra khi khởi động).",
+    "enter": "Vào",
+    "badToken": "Token không đúng",
+    "lost": "Mất kết nối, đang thử lại…",
+    "signOut": "Đăng xuất",
+    "noFolders": "Máy chủ này chưa có thư mục nhạc. Hãy khởi động với --media-root.",
+    "upload": {
+      "title": "Tải nhạc lên",
+      "hint": "Thả tệp âm thanh vào đây (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "Chọn tệp",
+      "sending": "Đang tải lên… {{percent}}%",
+      "done": "Đã tải lên",
+      "rejected": "Tên hoặc loại tệp không được chấp nhận",
+      "too_large": "Tệp quá lớn",
+      "not_audio": "Không phải âm thanh mà đài có thể phát"
+    }
   }
 }

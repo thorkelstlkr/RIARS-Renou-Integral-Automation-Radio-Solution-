@@ -8,7 +8,7 @@ keywords: servidor, raspberry pi, headless, linux, opciones, línea de comandos,
 
 # Servidor sin pantalla (Raspberry Pi)
 
-`riars-server` es RIARS sin ventana: reproduce, automatiza y emite por Internet, y se maneja desde el [panel web](topic:web-panel), la [API](topic:api-agents) o agentes de IA. Funciona en Linux, en Windows y en una **Raspberry Pi** (64 y 32 bits).
+`riars-server` es RIARS sin ventana: reproduce, automatiza y emite por Internet, y se maneja desde la [consola web](topic:web-panel), la [API](topic:api-agents) o agentes de IA. Funciona en Linux, en Windows y en una **Raspberry Pi** (64 y 32 bits).
 
 ## Instalarlo en Linux
 
@@ -62,7 +62,7 @@ sudo systemctl enable --now riars-server
 journalctl -u riars-server -f
 ```
 
-El token del panel queda en `/var/lib/riars/riars_api_token`. Con `ProtectSystem=strict` el servidor solo puede escribir en `/var/lib/riars`, y `ProtectHome=read-only` le deja leer la música que esté en `/home`.
+El token de la consola queda en `/var/lib/riars/riars_api_token`. Con `ProtectSystem=strict` el servidor solo puede escribir en `/var/lib/riars`, y `ProtectHome=read-only` le deja leer la música que esté en `/home`. Para subir música desde la consola, añade también su carpeta: `ReadWritePaths=/var/lib/riars /ruta/a/la/musica`.
 
 ## Arrancarlo
 
@@ -70,7 +70,7 @@ El token del panel queda en `/var/lib/riars/riars_api_token`. Con `ProtectSystem
 riars-server --api-token MI_TOKEN --scan /home/pi/musica --bind 0.0.0.0
 ```
 
-Sin `--bind`, el servidor solo acepta conexiones del propio equipo. Para usar el [panel web](topic:web-panel) desde el móvil u otro ordenador, pon `--bind 0.0.0.0`.
+Sin `--bind`, el servidor solo acepta conexiones del propio equipo. Para usar la [consola web](topic:web-panel) desde el móvil u otro ordenador, pon `--bind 0.0.0.0`.
 
 Para pararlo, pulsa Ctrl+C o, en Linux y macOS, envíale SIGTERM (es lo que hacen `systemctl stop` y `docker stop`): da a las peticiones abiertas hasta 3 segundos para terminar, guarda la sesión y sale.
 

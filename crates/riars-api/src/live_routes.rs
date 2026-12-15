@@ -56,6 +56,9 @@ struct StopRequest {
 #[derive(Deserialize)]
 struct StopAfterRequest {
     value: bool,
+    /// Tab id; missing means the list on air.
+    #[serde(default)]
+    tab: Option<String>,
 }
 
 fn not_found(message: impl Into<String>) -> ApiError {
@@ -291,12 +294,11 @@ async fn set_stop_after(
     Path(id): Path<String>,
     Json(req): Json<StopAfterRequest>,
 ) -> Result<&'static str, ApiError> {
-    let mut engine = state.engine.lock().map_err(ApiError::internal)?;
-    let index = engine
-        .playlist()
-        .index_of(&id)
-        .ok_or_else(|| not_found(format!("No playlist item {id}")))?;
-    engine.playlist_mut().items[index].stop_after = req.value;
+    let (found, _) =
+        riars_core::playlist::tabs::edit_list(&state.engine, &state.library, req.tab.as_deref(), |playlist| {
+            playlist.items.iter_mut().find(|item| item.id == id).map(|item| item.stop_after = req.value)
+        })?;
+    found.ok_or_else(|| not_found(format!("No playlist item {id}")))?;
     Ok("ok")
 }
 
@@ -534,7 +536,7 @@ mod tests {
             set_stop_after(
                 State(Arc::clone(&state)),
                 Path("missing".to_string()),
-                Json(StopAfterRequest { value: true }),
+                Json(StopAfterRequest { value: true, tab: None }),
             )
             .await,
         );
@@ -555,7 +557,7 @@ mod tests {
             set_stop_after(
                 State(Arc::clone(&state)),
                 Path(item_id.clone()),
-                Json(StopAfterRequest { value: true }),
+                Json(StopAfterRequest { value: true, tab: None }),
             )
             .await,
         );

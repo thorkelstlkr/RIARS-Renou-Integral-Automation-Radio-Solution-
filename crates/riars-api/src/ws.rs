@@ -1,10 +1,11 @@
 use std::sync::Arc;
 
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
-use axum::extract::State;
+use axum::extract::{Query, State};
 use axum::response::Response;
 use axum::routing::get;
 use axum::Router;
+use serde::Deserialize;
 
 use crate::AppState;
 
@@ -12,11 +13,45 @@ pub fn ws_routes() -> Router<Arc<AppState>> {
     Router::new().route("/events", get(ws_handler))
 }
 
+#[derive(Deserialize)]
+struct EventsQuery {
+    /// `?console=1`: also the playlist revision and the meter levels, for the web console.
+    #[serde(default)]
+    console: u8,
+}
+
 async fn ws_handler(
     ws: WebSocketUpgrade,
+    Query(query): Query<EventsQuery>,
     State(state): State<Arc<AppState>>,
 ) -> Response {
-    ws.on_upgrade(|socket| handle_socket(socket, state))
+    ws.on_upgrade(move |socket| handle_socket(socket, state, query.console == 1))
+}
+
+/// What only the web console gets: the playlist revision when it changes, and the meter
+/// levels while there is sound, plus one last zero reading that lets the meter fall.
+struct ConsoleEvents {
+    revision: u64,
+    silent: bool,
+}
+
+impl ConsoleEvents {
+    fn next(&mut self, state: &AppState) -> Vec<String> {
+        let Ok(engine) = state.engine.lock() else { return Vec::new() };
+        let (revision, levels) = (engine.playlist_revision(), engine.take_levels());
+        drop(engine);
+        let mut out = Vec::new();
+        if revision != self.revision {
+            self.revision = revision;
+            out.push(serde_json::json!({ "type": "playlist", "revision": revision }).to_string());
+        }
+        let quiet = levels.peak_left == 0.0 && levels.peak_right == 0.0 && levels.clipped == 0;
+        if !(quiet && self.silent) {
+            out.push(serde_json::json!({ "type": "levels", "levels": levels }).to_string());
+        }
+        self.silent = quiet;
+        out
+    }
 }
 
 /// Serialize the engine state, releasing the lock before the caller awaits on the socket.
@@ -53,7 +88,7 @@ async fn send(socket: &mut WebSocket, text: String) -> bool {
     matches!(tokio::time::timeout(SEND_TIMEOUT, socket.send(Message::Text(text.into()))).await, Ok(Ok(())))
 }
 
-async fn handle_socket(mut socket: WebSocket, state: Arc<AppState>) {
+async fn handle_socket(mut socket: WebSocket, state: Arc<AppState>, console: bool) {
     log::info!("WebSocket client connected");
 
     // The state on connect, then only changes (while playing, that is the position).
@@ -68,6 +103,10 @@ async fn handle_socket(mut socket: WebSocket, state: Arc<AppState>) {
 
     let mut interval = tokio::time::interval(tokio::time::Duration::from_millis(500));
     let mut automation = state.automation_events.subscribe();
+    let mut fast = tokio::time::interval(tokio::time::Duration::from_millis(100));
+    fast.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+    // 0: the console is told the revision on connect.
+    let mut extra = ConsoleEvents { revision: 0, silent: true };
 
     loop {
         tokio::select! {
@@ -81,6 +120,13 @@ async fn handle_socket(mut socket: WebSocket, state: Arc<AppState>) {
                     // A slow client missed some events: carry on with the next ones.
                     Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {}
                     Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
+                }
+            }
+            _ = fast.tick(), if console => {
+                for json in extra.next(&state) {
+                    if !send(&mut socket, json).await {
+                        return;
+                    }
                 }
             }
             _ = interval.tick() => {

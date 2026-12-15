@@ -31,6 +31,7 @@ import UpdateDialog, { skippedVersion, type UpdateInfo } from "./menu/UpdateDial
 import McpDialog from "./menu/McpDialog";
 import MicSettingsDialog from "./live/MicSettingsDialog";
 import HelpDialog from "./help/HelpDialog";
+import { isWeb } from "./platform";
 
 const APP_STYLES: Record<string, React.CSSProperties> = {
   app: { display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden" },
@@ -96,6 +97,7 @@ export default function App() {
   // A newer release found at start; a quiet failure (offline, GitHub down) shows nothing.
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
   useEffect(() => {
+    if (isWeb) return;
     const id = setTimeout(() => {
       invoke<UpdateInfo | null>("update_check")
         .then((found) => { if (found && found.version !== skippedVersion()) setUpdate(found); })

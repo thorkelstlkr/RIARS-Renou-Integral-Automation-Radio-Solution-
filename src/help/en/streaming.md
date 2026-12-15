@@ -35,4 +35,4 @@ The badge can also show **Offline**, **Stream error** or **No audio**. When conn
 - A mount point can only have one source at a time. If Icecast refuses the mount, another encoder may be using it.
 - On the server, streaming settings can be resumed from the saved session unless it started with `--no-resume`.
 
-See [Web panel](topic:web-panel) for remote control and [Troubleshooting](topic:troubleshooting) if the stream will not connect.
+See [Web console](topic:web-panel) for remote control and [Troubleshooting](topic:troubleshooting) if the stream will not connect.

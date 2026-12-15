@@ -164,6 +164,7 @@ mod tests {
             ("GET", "/api/v1/live/mic/config"),
             ("GET", "/api/v1/live/mic/devices"),
             ("GET", "/api/v1/rds/mpx/devices"),
+            ("POST", "/api/v1/library/upload"),
         ];
         assert_eq!(routes.map(|(_, path)| path), crate::LOCAL_ONLY_ROUTES);
         for (method, path) in routes {

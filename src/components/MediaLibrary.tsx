@@ -12,6 +12,8 @@ import { startTrackDrag } from "./trackDrag";
 import { shownTab } from "./playlistTabs";
 import { useLibraryScan } from "./useLibraryScan";
 import { IconEdit } from "./icons";
+import { isWeb } from "../platform";
+import UploadButton from "../web/UploadButton";
 
 interface Track {
   id: number;
@@ -24,11 +26,11 @@ interface Track {
 const S: Record<string, React.CSSProperties> = {
   wrap: { display: "flex", flexDirection: "column", height: "100%" },
   toolbar: {
-    display: "flex", alignItems: "center", justifyContent: "space-between",
+    display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8,
     padding: "10px 12px", borderBottom: "1px solid var(--border)",
   },
   title: { fontSize: 14, fontWeight: 500 },
-  btn: { padding: "4px 10px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-panel)" },
+  btn: { padding: "4px 8px", borderRadius: "var(--radius)", fontSize: 12, whiteSpace: "nowrap", background: "var(--bg-panel)" },
   tabs: { display: "flex", gap: 2, padding: "0 12px", borderBottom: "1px solid var(--border)" },
   tab: {
     padding: "8px 14px", fontSize: 12, color: "var(--text-muted)", background: "transparent",
@@ -341,7 +343,7 @@ export default function MediaLibrary() {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p") {
       e.preventDefault();
       const chosen = selectedTracks();
-      if (chosen.length === 1) void prelisten(chosen[0]);
+      if (chosen.length === 1 && !isWeb) void prelisten(chosen[0]);
       return;
     }
     if (e.key === "Escape") {
@@ -386,10 +388,10 @@ export default function MediaLibrary() {
       label: t("contextMenu.playNext"), disabled: menuTracks.length === 0,
       action: () => { void insertTracks(menuTracks, "Next"); },
     },
-    {
+    ...(isWeb ? [] : [{
       label: t("contextMenu.prelisten"), disabled: menuTrack === null,
       action: () => { if (menuTrack) void prelisten(menuTrack); },
-    },
+    }]),
     {
       label: t("contextMenu.marks"), disabled: menuTrack === null,
       action: () => { if (menuTrack) setCueTrack(menuTrack); },
@@ -403,12 +405,12 @@ export default function MediaLibrary() {
       action: () => setMetadataIds(menuTracks.map((tr) => tr.id)),
     },
     "separator",
-    {
+    ...(isWeb ? [] : [{
       label: t("contextMenu.openFolder"), disabled: menuTrack === null,
       action: () => {
         if (menuTrack) invoke("reveal_in_folder", { path: menuTrack.file_path }).catch((e) => setNotice({ text: String(e), error: true }));
       },
-    },
+    }]),
     {
       label: t("contextMenu.copyPath"), disabled: menuTracks.length === 0,
       action: () => { void copyPaths(); },
@@ -425,7 +427,8 @@ export default function MediaLibrary() {
     <div style={S.wrap}>
       <div style={S.toolbar}>
         <h2 style={S.title}>{t("library.title")}</h2>
-        <div style={{ display: "flex", gap: 6 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+          {isWeb && <UploadButton style={S.btn} />}
           <button style={S.btn} onClick={addFolder}>{t("library.addFolder")}</button>
           {tab === "library" && <button style={S.btn} onClick={loadTracks}>{t("library.load")}</button>}
         </div>

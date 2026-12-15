@@ -1044,5 +1044,23 @@
     "httpTitle": "Agents que fan servir una adreça (Claude Code, Cursor…)",
     "stdioTitle": "Agents que obren un programa (Claude Desktop…)",
     "stdioHelp": "Afegeix això a la configuració MCP de l'agent. RIARS ha d'estar obert i amb el servidor engegat."
+  },
+  "web": {
+    "tokenHelp": "Introdueix el token de l'API (riars-server --api-token, o el que es mostra en arrencar).",
+    "enter": "Entra",
+    "badToken": "Token incorrecte",
+    "lost": "Connexió perduda, s'està tornant a provar…",
+    "signOut": "Tancar la sessió",
+    "noFolders": "Aquest servidor encara no té carpeta de música. Engega'l amb --media-root.",
+    "upload": {
+      "title": "Pujar música",
+      "hint": "Deixa anar aquí fitxers d'àudio (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "Tria fitxers",
+      "sending": "Pujant… {{percent}} %",
+      "done": "Pujat",
+      "rejected": "Nom o tipus de fitxer no acceptat",
+      "too_large": "El fitxer és massa gran",
+      "not_audio": "No és àudio que l'emissora pugui reproduir"
+    }
   }
 }

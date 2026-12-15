@@ -1054,5 +1054,23 @@
     "httpTitle": "Agenți care primesc o adresă (Claude Code, Cursor…)",
     "stdioTitle": "Agenți care lansează un program (Claude Desktop…)",
     "stdioHelp": "Adăugați acest text în setările MCP ale agentului. RIARS trebuie să fie deschis, cu serverul activ."
+  },
+  "web": {
+    "tokenHelp": "Introduceți tokenul API (riars-server --api-token sau cel afișat la pornire).",
+    "enter": "Intrare",
+    "badToken": "Token greșit",
+    "lost": "Conexiune pierdută, se reîncearcă…",
+    "signOut": "Deconectare",
+    "noFolders": "Acest server nu are încă un dosar cu muzică. Porniți-l cu --media-root.",
+    "upload": {
+      "title": "Încarcă muzică",
+      "hint": "Trage aici fișiere audio (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "Alege fișiere",
+      "sending": "Se încarcă… {{percent}}%",
+      "done": "Încărcat",
+      "rejected": "Nume sau tip de fișier neacceptat",
+      "too_large": "Fișierul este prea mare",
+      "not_audio": "Nu este audio pe care postul îl poate reda"
+    }
   }
 }

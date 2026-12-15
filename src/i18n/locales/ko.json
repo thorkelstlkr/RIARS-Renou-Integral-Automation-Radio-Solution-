@@ -1034,5 +1034,23 @@
     "httpTitle": "주소를 사용하는 에이전트(Claude Code, Cursor…)",
     "stdioTitle": "프로그램을 실행하는 에이전트(Claude Desktop…)",
     "stdioHelp": "에이전트의 MCP 설정에 이것을 추가하세요. RIARS가 열려 있고 서버가 켜져 있어야 합니다."
+  },
+  "web": {
+    "tokenHelp": "API 토큰을 입력하세요(riars-server --api-token 또는 시작할 때 표시된 토큰).",
+    "enter": "들어가기",
+    "badToken": "잘못된 토큰",
+    "lost": "연결이 끊어졌습니다. 다시 시도하는 중…",
+    "signOut": "로그아웃",
+    "noFolders": "이 서버에는 아직 음악 폴더가 없습니다. --media-root 옵션으로 시작하세요.",
+    "upload": {
+      "title": "음악 업로드",
+      "hint": "여기에 오디오 파일을 놓으세요 (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "파일 선택",
+      "sending": "업로드 중… {{percent}}%",
+      "done": "업로드됨",
+      "rejected": "이름 또는 파일 형식을 받을 수 없습니다",
+      "too_large": "파일이 너무 큽니다",
+      "not_audio": "방송국에서 재생할 수 있는 오디오가 아닙니다"
+    }
   }
 }

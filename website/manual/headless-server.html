@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Servidor sin pantalla (Raspberry Pi) — Manual de RIARS</title>
-  <meta name="description" content="riars-server es RIARS sin ventana: reproduce, automatiza y emite por Internet, y se maneja desde el panel web, la API o agentes de IA. Funciona en Linux…">
+  <meta name="description" content="riars-server es RIARS sin ventana: reproduce, automatiza y emite por Internet, y se maneja desde la consola web, la API o agentes de IA. Funciona en…">
   <meta name="theme-color" content="#0d1117">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Servidor sin pantalla (Raspberry Pi) — Manual de RIARS">
-  <meta property="og:description" content="riars-server es RIARS sin ventana: reproduce, automatiza y emite por Internet, y se maneja desde el panel web, la API o agentes de IA. Funciona en Linux…">
+  <meta property="og:description" content="riars-server es RIARS sin ventana: reproduce, automatiza y emite por Internet, y se maneja desde la consola web, la API o agentes de IA. Funciona en…">
   <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/headless-server.html">
   <meta property="og:site_name" content="RIARS">
   <meta property="og:locale" content="es_ES">
@@ -42,7 +42,7 @@
       <article class="manual-body">
         <p class="kicker"><a href="./">Manual</a> · Control remoto y servidores<a class="to-toc" href="#manual-toc">Índice</a></p>
         <h1 id="servidor-sin-pantalla-raspberry-pi">Servidor sin pantalla (Raspberry Pi)</h1>
-<p><code>riars-server</code> es RIARS sin ventana: reproduce, automatiza y emite por Internet, y se maneja desde el <a href="web-panel.html">panel web</a>, la <a href="api-agents.html">API</a> o agentes de IA. Funciona en Linux, en Windows y en una <strong>Raspberry Pi</strong> (64 y 32 bits).</p>
+<p><code>riars-server</code> es RIARS sin ventana: reproduce, automatiza y emite por Internet, y se maneja desde la <a href="web-panel.html">consola web</a>, la <a href="api-agents.html">API</a> o agentes de IA. Funciona en Linux, en Windows y en una <strong>Raspberry Pi</strong> (64 y 32 bits).</p>
 <h2 id="instalarlo-en-linux">Instalarlo en Linux</h2>
 <p>Descarga el archivo de tu equipo desde la <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest" target="_blank" rel="noopener">última versión</a>: <code>riars-server-linux-x86_64.tar.gz</code> para un PC o servidor, <code>-arm64</code> o <code>-armv7</code> para una Raspberry Pi. Funciona en Debian 12 y 13, Ubuntu 22.04 o posterior y Raspberry Pi OS. Necesita la biblioteca de sonido ALSA:</p>
 <pre><code>sudo apt install libasound2t64     # Debian 13, Ubuntu 24.04 o posterior
@@ -77,10 +77,10 @@ WantedBy=multi-user.target</code></pre>
 <pre><code>sudo systemctl daemon-reload
 sudo systemctl enable --now riars-server
 journalctl -u riars-server -f</code></pre>
-<p>El token del panel queda en <code>/var/lib/riars/riars_api_token</code>. Con <code>ProtectSystem=strict</code> el servidor solo puede escribir en <code>/var/lib/riars</code>, y <code>ProtectHome=read-only</code> le deja leer la música que esté en <code>/home</code>.</p>
+<p>El token de la consola queda en <code>/var/lib/riars/riars_api_token</code>. Con <code>ProtectSystem=strict</code> el servidor solo puede escribir en <code>/var/lib/riars</code>, y <code>ProtectHome=read-only</code> le deja leer la música que esté en <code>/home</code>. Para subir música desde la consola, añade también su carpeta: <code>ReadWritePaths=/var/lib/riars /ruta/a/la/musica</code>.</p>
 <h2 id="arrancarlo">Arrancarlo</h2>
 <pre><code>riars-server --api-token MI_TOKEN --scan /home/pi/musica --bind 0.0.0.0</code></pre>
-<p>Sin <code>--bind</code>, el servidor solo acepta conexiones del propio equipo. Para usar el <a href="web-panel.html">panel web</a> desde el móvil u otro ordenador, pon <code>--bind 0.0.0.0</code>.</p>
+<p>Sin <code>--bind</code>, el servidor solo acepta conexiones del propio equipo. Para usar la <a href="web-panel.html">consola web</a> desde el móvil u otro ordenador, pon <code>--bind 0.0.0.0</code>.</p>
 <p>Para pararlo, pulsa Ctrl+C o, en Linux y macOS, envíale SIGTERM (es lo que hacen <code>systemctl stop</code> y <code>docker stop</code>): da a las peticiones abiertas hasta 3 segundos para terminar, guarda la sesión y sale.</p>
 <h2 id="opciones">Opciones</h2>
 <div class="table-wrap"><table>
@@ -123,7 +123,7 @@ journalctl -u riars-server -f</code></pre>
 <p>Consejo: para que arranque solo con la Raspberry Pi, crea un servicio de systemd que ejecute <code>riars-server</code> con tus opciones.</p>
 </div>
         <nav class="manual-pager" aria-label="Índice del manual">
-          <a class="prev" href="web-panel.html" rel="prev"><span>Anterior</span>Panel web</a>
+          <a class="prev" href="web-panel.html" rel="prev"><span>Anterior</span>Consola web</a>
           <a class="next" href="api-agents.html" rel="next"><span>Siguiente</span>API y agentes de IA</a>
         </nav>
         <p class="manual-edit"><a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/src/help/es/headless-server.md" target="_blank" rel="noopener">Mejorar esta página en GitHub</a></p>
@@ -183,7 +183,7 @@ journalctl -u riars-server -f</code></pre>
           </ul>
           <h2>Control remoto y servidores</h2>
           <ul>
-            <li><a href="web-panel.html">Panel web</a></li>
+            <li><a href="web-panel.html">Consola web</a></li>
             <li><a href="headless-server.html" aria-current="page">Servidor sin pantalla (Raspberry Pi)</a></li>
             <li><a href="api-agents.html">API y agentes de IA</a></li>
           </ul>

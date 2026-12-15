@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Panel web — Manual de RIARS</title>
-  <meta name="description" content="El servidor sin pantalla (riars-server) incluye un panel de control en el navegador. Desde el móvil o desde cualquier ordenador de la red puedes ver qué…">
+  <title>Consola web — Manual de RIARS</title>
+  <meta name="description" content="El servidor sin pantalla (riars-server) se maneja desde el navegador con la misma interfaz que la app de escritorio: lista de reproducción con pestañas…">
   <meta name="theme-color" content="#0d1117">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Panel web — Manual de RIARS">
-  <meta property="og:description" content="El servidor sin pantalla (riars-server) incluye un panel de control en el navegador. Desde el móvil o desde cualquier ordenador de la red puedes ver qué…">
+  <meta property="og:title" content="Consola web — Manual de RIARS">
+  <meta property="og:description" content="El servidor sin pantalla (riars-server) se maneja desde el navegador con la misma interfaz que la app de escritorio: lista de reproducción con pestañas…">
   <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/web-panel.html">
   <meta property="og:site_name" content="RIARS">
   <meta property="og:locale" content="es_ES">
@@ -41,31 +41,33 @@
     <div class="wrap manual-layout">
       <article class="manual-body">
         <p class="kicker"><a href="./">Manual</a> · Control remoto y servidores<a class="to-toc" href="#manual-toc">Índice</a></p>
-        <h1 id="panel-web">Panel web</h1>
-<p>El servidor sin pantalla (<code>riars-server</code>) incluye un <strong>panel de control en el navegador</strong>. Desde el móvil o desde cualquier ordenador de la red puedes ver qué suena y manejar la emisora.</p>
+        <h1 id="consola-web">Consola web</h1>
+<p>El servidor sin pantalla (<code>riars-server</code>) se maneja desde el navegador con <strong>la misma interfaz que la app de escritorio</strong>: lista de reproducción con pestañas, biblioteca, programación, relojes, parrilla, publicidad, registro, directo, emisión por Internet y RDS. Lo que explica este manual vale también aquí.</p>
 <h2 id="entrar">Entrar</h2>
 <ol>
 <li>Arranca el servidor con <code>--bind 0.0.0.0</code>; si no, solo acepta conexiones del propio equipo.</li>
 <li>Abre en el navegador <code>http://&lt;servidor&gt;:3100/</code>. Por ejemplo, <code>http://192.168.1.50:3100/</code>.</li>
 <li>Escribe el <strong>token de la API</strong>: el que pasaste con <code>--api-token</code>, o el que el servidor generó y guardó en el archivo <code>riars_api_token</code>, junto a la base de datos.</li>
-<li>Pulsa <strong>Entrar</strong>.</li>
+<li>Pulsa <strong>Entrar</strong>. El navegador lo recuerda; <strong>Archivo ▸ Cerrar sesión</strong> lo olvida.</li>
 </ol>
-<h2 id="que-tiene">Qué tiene</h2>
+<h2 id="subir-musica">Subir música</h2>
+<ol>
+<li>En la biblioteca, pulsa <strong>Subir música</strong>, o arrastra los archivos desde tu ordenador a cualquier parte de la página.</li>
+<li>Comprueba la carpeta de destino. Púlsala para elegir otra.</li>
+<li>Pulsa <strong>Elegir archivos</strong>.</li>
+</ol>
+<p>Se aceptan MP3, FLAC, WAV, OGG, AAC y M4A de hasta 1 GB cada uno. El servidor comprueba que cada archivo es audio, nunca sobrescribe otro (añade un número al nombre) y lo mete en la biblioteca. Puedes cerrar la ventana: la subida sigue mientras no cierres la página.</p>
+<p>Solo se ven, y solo se puede subir a, las <strong>carpetas de la biblioteca</strong> y las de <code>--media-root</code>. El usuario del servidor necesita permiso para escribir en ellas; con systemd, añade la carpeta a <code>ReadWritePaths=</code> (<a href="headless-server.html">Servidor sin pantalla</a>).</p>
+<h2 id="diferencias-con-la-app-de-escritorio">Diferencias con la app de escritorio</h2>
 <ul>
-<li><strong>Lo que suena</strong>, con progreso, botones de reproducción, volumen y el botón del altavoz, que silencia los altavoces del ordenador de la emisora sin cortar la emisión (<a href="playback.html">Reproducción</a>), y el estado de la emisión por Internet.</li>
-<li><strong>Lista de reproducción</strong>: toca un elemento para ponerlo en antena.</li>
-<li><strong>Biblioteca</strong>: búsqueda y botón <strong>+</strong> para añadir a la lista.</li>
-<li><strong>Automatización</strong>:
-<ul>
-<li>el interruptor <strong>ACTIVA / PARADA</strong>;</li>
-<li>el reloj y la franja que se prepara;</li>
-<li>los avisos;</li>
-<li><strong>Lo próximo</strong>: la vista previa de la próxima hora;</li>
-<li><strong>Publicidad de hoy</strong>: contratadas, emitidas y perdidas por campaña;</li>
-<li><strong>Descargas</strong>: el registro de emisiones, el cumplimiento y las emisiones de cuñas, en CSV.</li>
-</ul></li>
+<li>El sonido sale por el servidor, no por tu navegador. Por eso no hay preescucha ni elección de tarjeta de sonido.</li>
+<li>El micrófono es el que está conectado al servidor.</li>
+<li>Al añadir una carpeta eliges entre las del servidor, no entre las de tu ordenador.</li>
+<li><strong>F5</strong> recarga la página en lugar de reproducir.</li>
+<li>Los CSV se descargan con el navegador.</li>
 </ul>
-<p>El panel se actualiza solo (por WebSocket) sin recargar la página. Está pensado para funcionar bien en el móvil.</p>
+<h2 id="panel-sencillo">Panel sencillo</h2>
+<p>En <code>http://&lt;servidor&gt;:3100/simple</code> hay una página ligera para el móvil: lo que suena, los botones de reproducción, el volumen, la lista, la búsqueda, el estado de la automatización y la publicidad de hoy. Usa el mismo token.</p>
 <div class="callout">
 <p>Advertencia: el token da control total de la emisora. No lo compartas. Si abres el puerto a Internet, hazlo a través de una VPN o de un proxy con HTTPS.</p>
 </div>
@@ -131,7 +133,7 @@
           </ul>
           <h2>Control remoto y servidores</h2>
           <ul>
-            <li><a href="web-panel.html" aria-current="page">Panel web</a></li>
+            <li><a href="web-panel.html" aria-current="page">Consola web</a></li>
             <li><a href="headless-server.html">Servidor sin pantalla (Raspberry Pi)</a></li>
             <li><a href="api-agents.html">API y agentes de IA</a></li>
           </ul>

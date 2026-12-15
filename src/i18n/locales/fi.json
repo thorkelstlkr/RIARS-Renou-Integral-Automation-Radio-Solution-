@@ -1058,5 +1058,23 @@
     "httpTitle": "Osoitetta käyttävät agentit (Claude Code, Cursor…)",
     "stdioTitle": "Ohjelman käynnistävät agentit (Claude Desktop…)",
     "stdioHelp": "Lisää tämä agentin MCP-asetuksiin. RIARSin on oltava auki ja palvelimen päällä."
+  },
+  "web": {
+    "tokenHelp": "Anna API-tunnus (riars-server --api-token tai käynnistyksessä näytetty).",
+    "enter": "Siirry",
+    "badToken": "Väärä tunnus",
+    "lost": "Yhteys katkesi, yritetään uudelleen…",
+    "signOut": "Kirjaudu ulos",
+    "noFolders": "Tällä palvelimella ei ole vielä musiikkikansiota. Käynnistä se valinnalla --media-root.",
+    "upload": {
+      "title": "Lataa musiikkia",
+      "hint": "Pudota äänitiedostot tähän (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "Valitse tiedostot",
+      "sending": "Ladataan… {{percent}} %",
+      "done": "Ladattu",
+      "rejected": "Nimeä tai tiedostotyyppiä ei hyväksytä",
+      "too_large": "Tiedosto on liian suuri",
+      "not_audio": "Ei ääntä, jota asema voi soittaa"
+    }
   }
 }

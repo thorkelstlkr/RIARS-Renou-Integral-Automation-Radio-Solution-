@@ -9,6 +9,7 @@ import {
   type CartBank, type CartBankSummary, type CartButton, type CartPlaying,
 } from "./api";
 import { IconLoop, IconToggle } from "../components/icons";
+import { isWeb } from "../platform";
 
 const S: Record<string, React.CSSProperties> = {
   wrap: { display: "flex", flexDirection: "column" as const, gap: 8 },
@@ -293,13 +294,13 @@ export default function CartGrid({ carts }: { carts: CartPlaying[] }) {
       label: t("live.editButton"),
       action: () => { if (ctx) setEditing({ slot: ctx.slot, button: ctxButton ?? null }); },
     },
-    {
+    ...(isWeb ? [] : [{
       label: t("live.prelisten"), disabled: !ctxButton,
       action: () => {
         if (!ctxButton) return;
         preview.playPath(ctxButton.file_path, 0).catch((e) => setNotice(String(e)));
       },
-    },
+    }]),
     "separator",
     {
       label: t("live.clearButton"), danger: true, disabled: !ctxButton,

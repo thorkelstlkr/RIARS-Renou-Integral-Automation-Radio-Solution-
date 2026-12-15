@@ -1058,5 +1058,23 @@
     "httpTitle": "Címet használó ügynökök (Claude Code, Cursor…)",
     "stdioTitle": "Programot indító ügynökök (Claude Desktop…)",
     "stdioHelp": "Adja hozzá ezt az ügynök MCP-beállításaihoz. A RIARS legyen megnyitva, a szerver bekapcsolva."
+  },
+  "web": {
+    "tokenHelp": "Adja meg az API-tokent (riars-server --api-token, vagy az indításkor kiírt token).",
+    "enter": "Belépés",
+    "badToken": "Hibás token",
+    "lost": "A kapcsolat megszakadt, újrapróbálás…",
+    "signOut": "Kijelentkezés",
+    "noFolders": "Ennek a kiszolgálónak még nincs zenemappája. Indítsa a --media-root kapcsolóval.",
+    "upload": {
+      "title": "Zene feltöltése",
+      "hint": "Húzzon ide hangfájlokat (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "Fájlok kiválasztása",
+      "sending": "Feltöltés… {{percent}}%",
+      "done": "Feltöltve",
+      "rejected": "A név vagy a fájltípus nem elfogadott",
+      "too_large": "A fájl túl nagy",
+      "not_audio": "Nem olyan hang, amelyet az állomás le tud játszani"
+    }
   }
 }

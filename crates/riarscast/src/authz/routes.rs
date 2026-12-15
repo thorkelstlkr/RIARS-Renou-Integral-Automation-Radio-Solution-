@@ -37,6 +37,13 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("GET", "/api/v1/library/folders", VIEW),
     ("GET", "/api/v1/library/metadata/lookup", VIEW),
     ("POST", "/api/v1/tracks/cues", VIEW),
+    ("POST", "/api/v1/tracks/cues/by-path", VIEW),
+    ("POST", "/api/v1/tracks/metadata/by-path", VIEW),
+    ("GET", "/api/v1/library/metadata/missing", VIEW),
+    ("GET", "/api/v1/playlist/changes", VIEW),
+    ("GET", "/api/v1/live/active-bank", VIEW),
+    ("GET", "/api/v1/automation/categories/{id}/tracks", VIEW),
+    ("POST", "/api/v1/automation/tracks/list", VIEW),
     ("GET", "/api/v1/tracks/{id}/cues", VIEW),
     ("GET", "/api/v1/tracks/{id}/metadata", VIEW),
     ("GET", "/api/v1/analysis/status", VIEW),
@@ -87,6 +94,8 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("POST", "/api/v1/playlist/tabs/{id}/items", PLAYLISTS),
     ("POST", "/api/v1/playlist/tabs/{id}/remove", PLAYLISTS),
     ("POST", "/api/v1/playlist/tabs/{id}/move", PLAYLISTS),
+    ("POST", "/api/v1/playlist/tabs/{id}/next", PLAYLISTS),
+    ("POST", "/api/v1/playlist/remove-played", PLAYLISTS),
     ("POST", "/api/v1/playlists/save", PLAYLISTS),
     ("POST", "/api/v1/playlists/load", PLAYLISTS),
     ("POST", "/api/v1/playlists/delete", PLAYLISTS),
@@ -96,6 +105,7 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("POST", "/api/v1/library/folders", LIBRARY),
     ("DELETE", "/api/v1/library/folders", LIBRARY),
     ("POST", "/api/v1/library/metadata/lookup", LIBRARY),
+    ("POST", "/api/v1/library/tracks/remove", LIBRARY),
     ("POST", "/api/v1/library/metadata/cancel", LIBRARY),
     ("POST", "/api/v1/library/metadata/apply", LIBRARY),
     ("GET", "/api/v1/library/metadata/settings", LIBRARY),
@@ -155,6 +165,14 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("PUT", "/api/v1/live/mic/config", HIDDEN),
     ("GET", "/api/v1/live/mic/devices", HIDDEN),
     ("GET", "/api/v1/rds/mpx/devices", HIDDEN),
+    // The web console of a standalone server: the server's folders, its files and its
+    // own uploads. RIARSCast has uploads of its own, with a quota per station.
+    ("POST", "/api/v1/library/upload", HIDDEN),
+    ("GET", "/api/v1/fs/roots", HIDDEN),
+    ("GET", "/api/v1/fs/list", HIDDEN),
+    ("POST", "/api/v1/playlist/drop", HIDDEN),
+    ("POST", "/api/v1/library/tracks/for-file", HIDDEN),
+    ("POST", "/api/v1/live/preload", HIDDEN),
     // Hidden: RIARSCast owns the stream.
     ("GET", "/api/v1/stream", HIDDEN),
     ("POST", "/api/v1/stream/start", HIDDEN),
@@ -402,11 +420,17 @@ mod tests {
                     [
                         ".nest(\"/api/v1\", routes::api_routes())",
                         ".nest(\"/ws\", ws::ws_routes());",
-                        ".route(\"/\", axum::routing::get(panel))",
+                        ".route(\"/simple\", axum::routing::get(panel));",
                     ],
                     "riars-api/src/lib.rs builds its router differently: update this test"
                 );
-                assert_eq!(text.matches(".route(").count(), 1, "lib.rs: a route this test does not know");
+                // The second one is the same panel at "/", in a build without the console.
+                assert_eq!(text.matches(".route(").count(), 2, "lib.rs: a route this test does not know");
+                continue;
+            }
+            if name == "console.rs" {
+                // One route per file of the web console, none under /api/v1 or /ws.
+                assert_eq!(text.matches(".route(").count(), 1, "console.rs: a route this test does not know");
                 continue;
             }
             for unsupported in [".nest(", ".route_service(", ".fallback("] {

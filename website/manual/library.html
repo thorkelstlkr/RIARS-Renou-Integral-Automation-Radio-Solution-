@@ -55,7 +55,7 @@
 <p>Lee archivos <strong>MP3, FLAC, WAV, OGG, AAC y M4A</strong>. De cada uno toma título, artista, álbum, género y duración de sus etiquetas. Si no tiene etiquetas, usa el nombre del archivo como título; lo que falte se puede <a href="metadata.html">completar desde MusicBrainz</a>.</p>
 <p>En el <a href="headless-server.html">servidor sin pantalla</a>, <code>--scan</code> añade una carpeta a la biblioteca al arrancar, y la API REST y el servidor MCP pueden listar, añadir, quitar y reescanear las carpetas de la biblioteca.</p>
 <h2 id="la-pestana-carpetas">La pestaña Carpetas</h2>
-<p>Arriba está la lista de <strong>Carpetas de la biblioteca</strong>, con cuántas pistas tiene cada una, y el botón <strong>Reescanear</strong> para buscar música nueva sin reiniciar.</p>
+<p>Arriba está la lista de <strong>Carpetas de la biblioteca</strong>, con cuántas pistas tiene cada una, y el botón <strong>Reescanear</strong> para buscar música nueva sin reiniciar. Al reescanear también salen de la biblioteca las pistas cuyo archivo has borrado. Si una carpeta se queda vacía o desaparece, por ejemplo porque su disco no está conectado, sus pistas se conservan.</p>
 <p>Debajo está el árbol del equipo:</p>
 <ul>
 <li>Una casilla <strong>marcada</strong> es una carpeta de la biblioteca. Si está marcada pero gris, la carpeta ya entra a través de otra carpeta de más arriba.</li>
@@ -153,7 +153,7 @@
           </ul>
           <h2>Control remoto y servidores</h2>
           <ul>
-            <li><a href="web-panel.html">Panel web</a></li>
+            <li><a href="web-panel.html">Consola web</a></li>
             <li><a href="headless-server.html">Servidor sin pantalla (Raspberry Pi)</a></li>
             <li><a href="api-agents.html">API y agentes de IA</a></li>
           </ul>

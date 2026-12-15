@@ -71,6 +71,8 @@ jobs:
       # The RIARSCast panel: riarscast serves exactly these three files.
       - run: npm run panel:build
       - run: test "$(ls riarscast-web/dist | sort | xargs)" = "app.css app.js index.html"
+      # The web console of riars-server: the desktop interface built for the browser.
+      - run: npm run console:build
 
   raspberry-pi:
     name: Server for Raspberry Pi (${{ matrix.target }})

@@ -23,4 +23,4 @@ keywords: vista previa, preview, simular, comprobar, qué sonará, previsualizar
 
 La vista previa planifica con el [crossfade](topic:crossfade) actual, así que las horas coinciden con lo que pasará en antena.
 
-> Nota: el panel web también muestra «Lo próximo», la vista previa de la próxima hora. Consulta [Panel web](topic:web-panel).
+> Nota: la consola web también muestra «Lo próximo», la vista previa de la próxima hora. Consulta [Consola web](topic:web-panel).

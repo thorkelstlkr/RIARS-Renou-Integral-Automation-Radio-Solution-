@@ -1034,5 +1034,23 @@
     "httpTitle": "Agen yang memakai alamat (Claude Code, Cursor…)",
     "stdioTitle": "Agen yang menjalankan program (Claude Desktop…)",
     "stdioHelp": "Tambahkan ini ke pengaturan MCP agen. RIARS harus terbuka, dengan server aktif."
+  },
+  "web": {
+    "tokenHelp": "Masukkan token API (riars-server --api-token, atau yang ditampilkan saat mulai).",
+    "enter": "Masuk",
+    "badToken": "Token salah",
+    "lost": "Koneksi terputus, mencoba lagi…",
+    "signOut": "Keluar",
+    "noFolders": "Server ini belum punya folder musik. Jalankan dengan --media-root.",
+    "upload": {
+      "title": "Unggah musik",
+      "hint": "Letakkan file audio di sini (MP3, FLAC, WAV, OGG, AAC, M4A)",
+      "choose": "Pilih file",
+      "sending": "Mengunggah… {{percent}}%",
+      "done": "Terunggah",
+      "rejected": "Nama atau jenis file tidak diterima",
+      "too_large": "File terlalu besar",
+      "not_audio": "Bukan audio yang dapat diputar stasiun"
+    }
   }
 }

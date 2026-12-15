@@ -8,6 +8,7 @@ import { useLibraryScan } from "./useLibraryScan";
 import { startTrackDrag } from "./trackDrag";
 import { shownTab } from "./playlistTabs";
 import { IconClose, IconCollapse, IconExpand } from "./icons";
+import { isWeb } from "../platform";
 
 interface DirEntry {
   name: string;
@@ -462,17 +463,17 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
       label: t("contextMenu.playNext"), disabled: menuFiles.length === 0,
       action: () => { void insertFiles(menuFiles, "Next"); },
     },
-    {
+    ...(isWeb ? [] : [{
       label: t("contextMenu.prelisten"), disabled: menuFiles.length !== 1 || !menuFile?.track,
       action: () => { if (menuFile) void prelisten(menuFile); },
-    },
+    }]),
     "separator",
-    {
+    ...(isWeb ? [] : [{
       label: t("contextMenu.openFolder"), disabled: menuFile === null,
       action: () => {
         if (menuFile) invoke("reveal_in_folder", { path: menuFile.path }).catch((e) => setNotice({ text: String(e), error: true }));
       },
-    },
+    }]),
     {
       label: t("contextMenu.copyPath"), disabled: menuFiles.length === 0,
       action: () => { void copyPaths(menuFiles); },
