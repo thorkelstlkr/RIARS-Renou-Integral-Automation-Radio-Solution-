@@ -9,7 +9,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 8;
+pub const SCHEMA_VERSION: i64 = 9;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -157,6 +157,14 @@ ALTER TABLE station_roles_new RENAME TO station_roles;
 CREATE INDEX station_roles_station ON station_roles(station_id);
 CREATE INDEX station_roles_role ON station_roles(role);";
 
+/// The DJ password of each user (docs/riarscast-2c2.md): only its SHA-256.
+const SCHEMA_9: &str = "\
+CREATE TABLE dj_credentials (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  secret_hash TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);";
+
 const SCHEMA: &str = "\
 CREATE TABLE stations (
   id INTEGER PRIMARY KEY,
@@ -238,6 +246,10 @@ impl Store {
             if version == 7 {
                 tx.execute_batch(SCHEMA_8).map_err(|e| format!("Cannot add the custom roles to {path}: {e}"))?;
                 version = 8;
+            }
+            if version == 8 {
+                tx.execute_batch(SCHEMA_9).map_err(|e| format!("Cannot add the DJ credentials to {path}: {e}"))?;
+                version = 9;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))

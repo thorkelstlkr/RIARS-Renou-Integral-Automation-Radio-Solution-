@@ -222,5 +222,20 @@
     "in_use": "Netko ima ovu ulogu: najprije mu je oduzmite",
     "builtin_locked": "Ugrađene uloge ne mogu se mijenjati",
     "forbidden": "Ulogama upravljaju samo administratori"
+  },
+  "dj": {
+    "title": "Udaljeni DJ",
+    "waiting": "Čeka se DJ",
+    "on_air": "Udaljeni DJ u eteru",
+    "held": "DJ spojen, nije u eteru",
+    "back": "Natrag na postaju",
+    "give": "Pusti DJ-a u eter",
+    "server": "Poslužitelj",
+    "port": "Port",
+    "mount": "Točka montiranja",
+    "username": "Korisnik",
+    "password": "Lozinka",
+    "hint": "Povežite se s RIARS-om (udaljeni DJ) ili bilo kojim programom za emitiranje na Icecast, s TLS-om, u MP3 ili Ogg Vorbis formatu.",
+    "once": "Kopirajte lozinku sada: neće se ponovno prikazati. Prethodna više ne vrijedi."
   }
 }

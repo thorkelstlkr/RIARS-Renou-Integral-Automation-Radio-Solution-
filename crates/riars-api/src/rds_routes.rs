@@ -166,7 +166,6 @@ mod tests {
             ("GET", "/api/v1/live/mic/devices"),
             ("GET", "/api/v1/rds/mpx/devices"),
             ("POST", "/api/v1/library/upload"),
-            ("GET", "/api/v1/dj"),
         ];
         assert_eq!(routes.map(|(_, path)| path), crate::LOCAL_ONLY_ROUTES);
         for (method, path) in routes {
@@ -185,6 +184,8 @@ mod tests {
         // The rest of the API still works.
         assert_eq!(status_of(&remote, "GET", "/api/v1/rds", Some("t")).await, StatusCode::OK);
         assert_eq!(status_of(&remote, "GET", "/api/v1/live/status", Some("t")).await, StatusCode::OK);
+        // RIARSCast says here where the station hears its DJ, and hides it from its users.
+        assert_ne!(status_of(&remote, "GET", "/api/v1/dj", Some("t")).await, StatusCode::NOT_FOUND);
     }
 
     async fn post_json(router: &axum::Router, path: &str, body: serde_json::Value) -> axum::http::StatusCode {

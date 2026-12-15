@@ -51,6 +51,10 @@ export interface EngineState {
   position_ms: number;
   duration_ms: number;
   dead_air: boolean;
+  /** What a remote DJ now on air plays. */
+  remote_dj: string | null;
+  /** A DJ is connected but the station keeps the air. */
+  dj_held_back: boolean;
 }
 
 export interface PlaylistItem {

@@ -222,5 +222,20 @@
     "in_use": "Có người đang giữ vai trò này: hãy thu hồi trước",
     "builtin_locked": "Không thể đổi các vai trò có sẵn",
     "forbidden": "Chỉ quản trị viên quản lý vai trò"
+  },
+  "dj": {
+    "title": "DJ từ xa",
+    "waiting": "Đang chờ DJ",
+    "on_air": "DJ từ xa đang lên sóng",
+    "held": "DJ đã kết nối, chưa lên sóng",
+    "back": "Trở về đài",
+    "give": "Đưa DJ lên sóng",
+    "server": "Máy chủ",
+    "port": "Cổng",
+    "mount": "Điểm gắn",
+    "username": "Người dùng",
+    "password": "Mật khẩu",
+    "hint": "Kết nối bằng RIARS (DJ từ xa) hoặc bất kỳ phần mềm nguồn Icecast nào, có TLS, định dạng MP3 hoặc Ogg Vorbis.",
+    "once": "Hãy sao chép mật khẩu ngay: nó sẽ không hiện lại. Mật khẩu trước không còn dùng được."
   }
 }

@@ -84,8 +84,6 @@ pub const LOCAL_ONLY_ROUTES: &[&str] = &[
     "/api/v1/rds/mpx/devices",
     // Not a device, but RIARSCast has uploads of its own, with a quota per station.
     "/api/v1/library/upload",
-    // Which servers this one connects to is for RIARSCast to say.
-    "/api/v1/dj",
 ];
 
 /// The router; with `remote_profile` (`riars-server --remote-profile`) without the

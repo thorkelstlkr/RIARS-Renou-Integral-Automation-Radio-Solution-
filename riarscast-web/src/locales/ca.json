@@ -222,5 +222,20 @@
     "in_use": "Algú té aquest rol: treu-l'hi abans",
     "builtin_locked": "Els rols de sèrie no es poden canviar",
     "forbidden": "Només els administradors gestionen els rols"
+  },
+  "dj": {
+    "title": "DJ remot",
+    "waiting": "Esperant el DJ",
+    "on_air": "DJ remot en antena",
+    "held": "DJ connectat, fora d'antena",
+    "back": "Tornar a l'emissora",
+    "give": "Donar l'aire al DJ",
+    "server": "Servidor",
+    "port": "Port",
+    "mount": "Punt de muntatge",
+    "username": "Usuari",
+    "password": "Contrasenya",
+    "hint": "Connecta amb RIARS (DJ remot) o amb qualsevol programa que emeti a Icecast, amb TLS, en MP3 o Ogg Vorbis.",
+    "once": "Copia la contrasenya ara: no es torna a mostrar. L'anterior ja no serveix."
   }
 }

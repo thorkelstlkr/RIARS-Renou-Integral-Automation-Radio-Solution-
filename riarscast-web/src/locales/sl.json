@@ -222,5 +222,20 @@
     "in_use": "Nekdo ima to vlogo: najprej mu jo odvzemite",
     "builtin_locked": "Vgrajenih vlog ni mogoče spreminjati",
     "forbidden": "Vloge upravljajo samo skrbniki"
+  },
+  "dj": {
+    "title": "Oddaljeni DJ",
+    "waiting": "Čakanje na DJ-ja",
+    "on_air": "Oddaljeni DJ v etru",
+    "held": "DJ povezan, ni v etru",
+    "back": "Nazaj na postajo",
+    "give": "Spusti DJ-ja v eter",
+    "server": "Strežnik",
+    "port": "Vrata",
+    "mount": "Priklopna točka",
+    "username": "Uporabnik",
+    "password": "Geslo",
+    "hint": "Povežite se z RIARS (oddaljeni DJ) ali katerim koli programom za oddajanje na Icecast, s TLS, v MP3 ali Ogg Vorbis.",
+    "once": "Geslo kopirajte zdaj: ne bo več prikazano. Prejšnje ne velja več."
   }
 }

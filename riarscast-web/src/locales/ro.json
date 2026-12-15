@@ -222,5 +222,20 @@
     "in_use": "Cineva are acest rol: retrage-i-l mai întâi",
     "builtin_locked": "Rolurile integrate nu pot fi schimbate",
     "forbidden": "Doar administratorii gestionează rolurile"
+  },
+  "dj": {
+    "title": "DJ la distanță",
+    "waiting": "Se așteaptă DJ-ul",
+    "on_air": "DJ la distanță în emisie",
+    "held": "DJ conectat, nu în emisie",
+    "back": "Înapoi la post",
+    "give": "Pune DJ-ul în emisie",
+    "server": "Server",
+    "port": "Port",
+    "mount": "Punct de montare",
+    "username": "Utilizator",
+    "password": "Parolă",
+    "hint": "Conectează-te cu RIARS (DJ la distanță) sau cu orice program care transmite către Icecast, cu TLS, în MP3 sau Ogg Vorbis.",
+    "once": "Copiază parola acum: nu va mai fi afișată. Cea anterioară nu mai este valabilă."
   }
 }

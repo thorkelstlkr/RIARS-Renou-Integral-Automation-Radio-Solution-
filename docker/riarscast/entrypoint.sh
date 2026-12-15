@@ -32,6 +32,8 @@ exec setpriv --reuid=riarscast --regid=riarscast --init-groups --inh-caps="$CAPS
   --origin "https://$RIARSCAST_DOMAIN" \
   --trusted-proxy "$CADDY_IP" \
   --auth-listen 0.0.0.0:31090 \
+  --dj-listen 0.0.0.0:31092 \
+  --dj-public-port 8010 \
   --stream-host icecast:8000 \
   --station-users 100000 \
   --riars-server /opt/riarscast/riars-server \

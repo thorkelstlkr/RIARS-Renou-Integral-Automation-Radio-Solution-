@@ -82,6 +82,17 @@ enum Command {
         /// Days the audit log is kept; 0 keeps it all (docs/riarscast-2a.md)
         #[arg(long, default_value_t = 365, value_parser = clap::value_parser!(u32).range(0..=3650))]
         audit_keep_days: u32,
+        /// Take remote DJs here, in plain text: put a TLS proxy in front. With
+        /// --trusted-proxy only that address may connect, and it must send the PROXY
+        /// protocol v1 line. Without this option there are no remote DJs
+        #[arg(long)]
+        dj_listen: Option<std::net::SocketAddr>,
+        /// Where the stations hear their DJ; a loopback address
+        #[arg(long, default_value = "127.0.0.1:31091")]
+        dj_feed_listen: std::net::SocketAddr,
+        /// The port DJs connect to from outside, as the panel shows it
+        #[arg(long, default_value_t = 8010, value_parser = clap::value_parser!(u16).range(1..))]
+        dj_public_port: u16,
     },
     /// Receive one upload on standard input and keep it if it is audio (run by `run`,
     /// as the station's user; docs/riarscast-1g.md)
@@ -270,6 +281,9 @@ fn run(cli: Cli) -> Result<(), String> {
             upload_max_mb,
             station_quota_gb,
             audit_keep_days,
+            dj_listen,
+            dj_feed_listen,
+            dj_public_port,
         } => {
             let station_users = match station_users {
                 Some(first) => Some(prepare_station_users(first, &data)?),
@@ -281,6 +295,10 @@ fn run(cli: Cli) -> Result<(), String> {
             panel.upload_max = upload_max_mb * 1024 * 1024;
             panel.quota = station_quota_gb * 1024 * 1024 * 1024;
             panel.audit_keep_days = audit_keep_days;
+            let dj = match dj_listen {
+                Some(listen) => Some(DjOptions::new(listen, dj_feed_listen, dj_public_port, trusted_proxy)?),
+                None => None,
+            };
             if !cfg!(target_os = "linux") {
                 log::warn!(
                     "RIARSCast is supported on Linux only (docs/riarscast.md). Here it is for development: \
@@ -313,9 +331,10 @@ fn run(cli: Cli) -> Result<(), String> {
                 stop_grace: Duration::from_secs(stop_grace),
                 running: supervisor::Running::default(),
                 station_users,
+                dj: dj.as_ref().map(|dj| dj.hub.clone()),
             };
             let secret = Secrets::load_or_create(&config.data)?.auth_secret;
-            let result = serve(config, &auth_listen, secret, panel);
+            let result = serve(config, &auth_listen, secret, panel, dj);
             drop(lock);
             result
         }
@@ -412,6 +431,32 @@ struct PanelOptions {
     audit_keep_days: u32,
 }
 
+/// Remote DJs (docs/riarscast-2c2.md).
+struct DjOptions {
+    listen: std::net::SocketAddr,
+    public_port: u16,
+    hub: riarscast::dj::Hub,
+}
+
+impl DjOptions {
+    fn new(
+        listen: std::net::SocketAddr,
+        feed: std::net::SocketAddr,
+        public_port: u16,
+        trusted_proxy: Option<std::net::IpAddr>,
+    ) -> Result<Self, String> {
+        if !listen.ip().is_loopback() && trusted_proxy.is_none() {
+            return Err("--dj-listen is not a loopback address: give --trusted-proxy, the address of the TLS proxy, \
+                 or the DJs' passwords would cross the network in the clear"
+                .to_string());
+        }
+        if !feed.ip().is_loopback() {
+            return Err("--dj-feed-listen must be a loopback address".to_string());
+        }
+        Ok(Self { listen, public_port, hub: riarscast::dj::Hub::new(feed)? })
+    }
+}
+
 /// The panel's files, or `None` with a warning: the API works without them.
 fn load_panel(dir: Option<PathBuf>) -> Option<riarscast::web::panel::Panel> {
     let dir = match dir {
@@ -461,7 +506,13 @@ fn panel_options(
 
 /// The supervisor on its own thread; this one serves the panel and Icecast's auth route
 /// and waits for Ctrl+C or SIGTERM.
-fn serve(config: supervisor::Config, auth_listen: &str, secret: String, panel: PanelOptions) -> Result<(), String> {
+fn serve(
+    config: supervisor::Config,
+    auth_listen: &str,
+    secret: String,
+    panel: PanelOptions,
+    dj: Option<DjOptions>,
+) -> Result<(), String> {
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
@@ -476,8 +527,8 @@ fn serve(config: supervisor::Config, auth_listen: &str, secret: String, panel: P
         config.running.clone(),
         riarscast::proxy::Limits::default(),
     );
-    let web_state = riarscast::web::WebState::new(
-        store,
+    let mut web_state = riarscast::web::WebState::new(
+        Arc::clone(&store),
         config.running.clone(),
         proxy,
         panel.origin.clone(),
@@ -497,6 +548,14 @@ fn serve(config: supervisor::Config, auth_listen: &str, secret: String, panel: P
         panel.upload_max,
         panel.quota,
     ));
+    if let Some(dj) = &dj {
+        web_state = web_state.with_dj(riarscast::web::djs::DjPanel {
+            hub: dj.hub.clone(),
+            host: riarscast::web::origin_host(&panel.origin).to_string(),
+            port: dj.public_port,
+            tls: panel.origin.starts_with("https://"),
+        });
+    }
     let web_listener = runtime
         .block_on(tokio::net::TcpListener::bind(panel.listen))
         .map_err(|e| format!("Cannot listen on {} for the panel: {e}", panel.listen))?;
@@ -507,6 +566,28 @@ fn serve(config: supervisor::Config, auth_listen: &str, secret: String, panel: P
             log::error!("{e}");
         }
     });
+    let (dj_stop, dj_signal) = tokio::sync::watch::channel(false);
+    let mut dj_tasks = Vec::new();
+    if let Some(dj) = dj {
+        let bind = |addr: std::net::SocketAddr| {
+            runtime
+                .block_on(tokio::net::TcpListener::bind(addr))
+                .map_err(|e| format!("Cannot listen on {addr} for the DJs: {e}"))
+        };
+        let (listener, feed) = (bind(dj.listen)?, bind(dj.hub.feed_addr())?);
+        log::info!("Remote DJs on {}, for the stations on {}", dj.listen, dj.hub.feed_addr());
+        let ingress = riarscast::dj::ingress::Ingress {
+            hub: dj.hub.clone(),
+            store,
+            data: config.data.clone(),
+            running: config.running.clone(),
+            trusted_proxy: panel.trusted_proxy,
+            now: || riarscast::store::now_secs().unwrap_or(0),
+            recheck: Duration::from_secs(5),
+        };
+        dj_tasks.push(runtime.spawn(riarscast::dj::ingress::serve(listener, ingress, dj_signal.clone())));
+        dj_tasks.push(runtime.spawn(riarscast::dj::feed::serve(feed, dj.hub, dj_signal)));
+    }
     // Bound before any station starts, so a busy port stops RIARSCast at once.
     let listener = runtime
         .block_on(tokio::net::TcpListener::bind(auth_listen))
@@ -534,6 +615,11 @@ fn serve(config: supervisor::Config, auth_listen: &str, secret: String, panel: P
                 // The panel first, with its open connections (WebSockets too) given 2 s.
                 let _ = web_stop.send(true);
                 let _ = tokio::time::timeout(Duration::from_secs(2), web).await;
+                // The DJs go first, so the log says when each one left.
+                let _ = dj_stop.send(true);
+                for task in dj_tasks {
+                    let _ = tokio::time::timeout(Duration::from_secs(3), task).await;
+                }
                 shutdown.store(true, Ordering::SeqCst);
                 done.await
             }

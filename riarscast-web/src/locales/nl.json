@@ -222,5 +222,20 @@
     "in_use": "Iemand heeft deze rol: neem hem eerst af",
     "builtin_locked": "Ingebouwde rollen kun je niet wijzigen",
     "forbidden": "Alleen beheerders beheren rollen"
+  },
+  "dj": {
+    "title": "Dj op afstand",
+    "waiting": "Wachten op de dj",
+    "on_air": "Externe dj on air",
+    "held": "Dj verbonden, niet on air",
+    "back": "Terug naar het station",
+    "give": "Dj on air zetten",
+    "server": "Server",
+    "port": "Poort",
+    "mount": "Mountpoint",
+    "username": "Gebruiker",
+    "password": "Wachtwoord",
+    "hint": "Maak verbinding met RIARS (DJ op afstand) of een ander Icecast-bronprogramma, met TLS, in MP3 of Ogg Vorbis.",
+    "once": "Kopieer het wachtwoord nu: het wordt niet opnieuw getoond. Het vorige werkt niet meer."
   }
 }

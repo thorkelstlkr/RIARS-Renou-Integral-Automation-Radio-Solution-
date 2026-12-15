@@ -872,3 +872,41 @@ async fn administrators_make_roles_and_managers_give_them() {
     let update = log["lines"].as_array().unwrap().iter().find(|l| l["action"] == "role.update" && l["outcome"] == "ok").unwrap().clone();
     assert_eq!(update["detail"], serde_json::json!({ "name": "presenter", "permissions": "view,playlists", "sessions_closed": 1 }));
 }
+
+#[tokio::test]
+async fn each_user_makes_their_own_dj_password() {
+    let mut w = world("dj", 2, None);
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let off = w.call("GET", "/api/stations/uno/dj", "", &ana).await;
+    assert_eq!(off.body, serde_json::json!({ "enabled": false }));
+    assert_eq!(w.call("POST", "/api/account/dj", "", &ana).await.status, StatusCode::CONFLICT);
+
+    let hub = crate::dj::Hub::new("127.0.0.1:1".parse().unwrap()).unwrap();
+    let panel = djs::DjPanel { hub: hub.clone(), host: "radio.example.com".into(), port: 8010, tls: true };
+    std::sync::Arc::get_mut(&mut w.state.0).unwrap().dj = Some(panel);
+
+    let none = w.call("GET", "/api/account/dj", "", &ana).await;
+    assert_eq!(none.body, serde_json::json!({ "login": "dj-ana", "created_at": null }));
+    let made = w.call("POST", "/api/account/dj", "", &ana).await;
+    assert_eq!((made.status, made.body["login"].clone()), (StatusCode::CREATED, "dj-ana".into()));
+    let password = made.body["password"].as_str().unwrap().to_string();
+    let user = w.store.lock().unwrap().dj_login("dj-ana", &password).unwrap().unwrap();
+    assert_eq!(user.username, "ana");
+    let again = w.call("GET", "/api/account/dj", "", &ana).await;
+    assert!(again.body["created_at"].is_i64() && !again.raw.contains(&password), "shown only once");
+    let audit: Vec<_> = w.store.lock().unwrap().audit_page(&Default::default(), None, 50).unwrap();
+    assert!(audit.iter().any(|l| l.action == "dj.credential"));
+    assert!(audit.iter().all(|l| !l.detail.to_string().contains(&password)));
+
+    let live = hub.enter("uno", user.id, "ana", crate::dj::relay::Kind::Mp3, 7);
+    let station = w.call("GET", "/api/stations/uno/dj", "", &ana).await;
+    let expected = serde_json::json!({
+        "enabled": true, "host": "radio.example.com", "port": 8010, "tls": true, "mount": "/uno-dj",
+        "live": { "username": "ana", "since": 7 },
+    });
+    assert_eq!(station.body, expected);
+    drop(live);
+    assert_eq!(w.call("GET", "/api/stations/dos/dj", "", &ana).await.status, StatusCode::NOT_FOUND);
+    assert_eq!(w.call("DELETE", "/api/account/dj", "", &ana).await.status, StatusCode::NO_CONTENT);
+    assert!(w.store.lock().unwrap().dj_login("dj-ana", &password).unwrap().is_none());
+}

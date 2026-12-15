@@ -222,5 +222,20 @@
     "in_use": "Alguém tem esta função: retire-lha primeiro",
     "builtin_locked": "As funções predefinidas não podem ser alteradas",
     "forbidden": "Só os administradores gerem as funções"
+  },
+  "dj": {
+    "title": "DJ remoto",
+    "waiting": "À espera do DJ",
+    "on_air": "DJ remoto no ar",
+    "held": "DJ ligado, fora do ar",
+    "back": "Voltar à emissora",
+    "give": "Pôr o DJ no ar",
+    "server": "Servidor",
+    "port": "Porta",
+    "mount": "Ponto de montagem",
+    "username": "Utilizador",
+    "password": "Palavra-passe",
+    "hint": "Liga-te com o RIARS (DJ remoto) ou com qualquer programa que emita para Icecast, com TLS, em MP3 ou Ogg Vorbis.",
+    "once": "Copia a palavra-passe agora: não volta a ser mostrada. A anterior já não funciona."
   }
 }

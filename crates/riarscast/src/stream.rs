@@ -53,6 +53,11 @@ pub fn post_start(port: u16, token: &str, body: &str) -> Result<(), String> {
     request(port, token, "POST", "/api/v1/stream/start", body, IO_TIMEOUT)
 }
 
+/// `PUT /api/v1/dj`: where the station hears its DJ (`dj::Hub::station_config`).
+pub fn put_dj(port: u16, token: &str, config: &serde_json::Value) -> Result<(), String> {
+    request(port, token, "PUT", "/api/v1/dj", &config.to_string(), IO_TIMEOUT)
+}
+
 /// `GET /api/v1/status` with the token: the station is up and is the one that holds
 /// this token.
 pub fn probe(port: u16, token: &str) -> Result<(), String> {

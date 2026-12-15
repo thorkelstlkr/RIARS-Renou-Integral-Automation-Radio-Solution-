@@ -222,5 +222,20 @@
     "in_use": "Kažkas turi šį vaidmenį: pirmiausia jį atimkite",
     "builtin_locked": "Įtaisytųjų vaidmenų keisti negalima",
     "forbidden": "Vaidmenis tvarko tik administratoriai"
+  },
+  "dj": {
+    "title": "Nuotolinis DJ",
+    "waiting": "Laukiama DJ",
+    "on_air": "Nuotolinis DJ eteryje",
+    "held": "DJ prisijungęs, ne eteryje",
+    "back": "Grįžti į stotį",
+    "give": "Paleisti DJ į eterį",
+    "server": "Serveris",
+    "port": "Prievadas",
+    "mount": "Prijungimo taškas",
+    "username": "Naudotojas",
+    "password": "Slaptažodis",
+    "hint": "Prisijunkite su RIARS (nuotolinis DJ) arba bet kuria „Icecast“ šaltinio programa, su TLS, MP3 arba Ogg Vorbis formatu.",
+    "once": "Nukopijuokite slaptažodį dabar: jis daugiau nebus rodomas. Ankstesnis nebegalioja."
   }
 }

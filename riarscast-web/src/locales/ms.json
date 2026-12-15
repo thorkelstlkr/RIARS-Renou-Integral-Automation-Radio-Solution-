@@ -222,5 +222,20 @@
     "in_use": "Seseorang mempunyai peranan ini: tarik balik dahulu",
     "builtin_locked": "Peranan terbina tidak boleh diubah",
     "forbidden": "Hanya pentadbir mengurus peranan"
+  },
+  "dj": {
+    "title": "DJ jauh",
+    "waiting": "Menunggu DJ",
+    "on_air": "DJ jarak jauh di udara",
+    "held": "DJ bersambung, tidak di udara",
+    "back": "Kembali ke stesen",
+    "give": "Letakkan DJ ke udara",
+    "server": "Pelayan",
+    "port": "Port",
+    "mount": "Titik lekap",
+    "username": "Pengguna",
+    "password": "Kata laluan",
+    "hint": "Sambung dengan RIARS (DJ jauh) atau mana-mana program sumber Icecast, dengan TLS, dalam MP3 atau Ogg Vorbis.",
+    "once": "Salin kata laluan sekarang: ia tidak akan dipaparkan lagi. Yang sebelumnya tidak lagi sah."
   }
 }

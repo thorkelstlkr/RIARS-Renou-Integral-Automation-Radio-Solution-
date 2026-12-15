@@ -222,5 +222,20 @@
     "in_use": "Någon har den här rollen: ta den från dem först",
     "builtin_locked": "De inbyggda rollerna kan inte ändras",
     "forbidden": "Bara administratörer hanterar roller"
+  },
+  "dj": {
+    "title": "Fjärr-DJ",
+    "waiting": "Väntar på DJ:n",
+    "on_air": "Fjärr-DJ i sändning",
+    "held": "DJ ansluten, inte i sändning",
+    "back": "Tillbaka till stationen",
+    "give": "Sätt DJ:n i sändning",
+    "server": "Server",
+    "port": "Port",
+    "mount": "Monteringspunkt",
+    "username": "Användare",
+    "password": "Lösenord",
+    "hint": "Anslut med RIARS (fjärr-DJ) eller valfritt källprogram för Icecast, med TLS, i MP3 eller Ogg Vorbis.",
+    "once": "Kopiera lösenordet nu: det visas inte igen. Det tidigare fungerar inte längre."
   }
 }

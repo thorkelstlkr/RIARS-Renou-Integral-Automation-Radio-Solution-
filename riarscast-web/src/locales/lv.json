@@ -222,5 +222,20 @@
     "in_use": "Kādam ir šī loma: vispirms to atņemiet",
     "builtin_locked": "Iebūvētās lomas nevar mainīt",
     "forbidden": "Lomas pārvalda tikai administratori"
+  },
+  "dj": {
+    "title": "Attālais DJ",
+    "waiting": "Gaida DJ",
+    "on_air": "Attālais DJ ēterā",
+    "held": "DJ pieslēdzies, nav ēterā",
+    "back": "Atpakaļ uz staciju",
+    "give": "Palaist DJ ēterā",
+    "server": "Serveris",
+    "port": "Ports",
+    "mount": "Montēšanas punkts",
+    "username": "Lietotājs",
+    "password": "Parole",
+    "hint": "Pieslēdzieties ar RIARS (attālais DJ) vai jebkuru Icecast avota programmu, ar TLS, MP3 vai Ogg Vorbis formātā.",
+    "once": "Nokopējiet paroli tagad: tā vairs netiks rādīta. Iepriekšējā vairs neder."
   }
 }

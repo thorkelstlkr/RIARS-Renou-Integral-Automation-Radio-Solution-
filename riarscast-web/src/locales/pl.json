@@ -222,5 +222,20 @@
     "in_use": "Ktoś ma tę rolę: najpierw mu ją odbierz",
     "builtin_locked": "Wbudowanych ról nie można zmieniać",
     "forbidden": "Tylko administratorzy zarządzają rolami"
+  },
+  "dj": {
+    "title": "Zdalny DJ",
+    "waiting": "Oczekiwanie na DJ-a",
+    "on_air": "Zdalny DJ na antenie",
+    "held": "DJ połączony, poza anteną",
+    "back": "Wróć do stacji",
+    "give": "Wpuść DJ-a na antenę",
+    "server": "Serwer",
+    "port": "Port",
+    "mount": "Punkt montowania",
+    "username": "Użytkownik",
+    "password": "Hasło",
+    "hint": "Połącz się przez RIARS (zdalny DJ) lub dowolny program nadający do Icecast, z TLS, w MP3 lub Ogg Vorbis.",
+    "once": "Skopiuj hasło teraz: nie zostanie ponownie pokazane. Poprzednie już nie działa."
   }
 }

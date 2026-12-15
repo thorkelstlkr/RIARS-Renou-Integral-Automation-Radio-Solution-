@@ -67,6 +67,7 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("GET", "/ws/events", VIEW),
     // Playback.
     ("GET", "/api/v1/player/levels", PLAYBACK),
+    ("POST", "/api/v1/dj/hold", PLAYBACK),
     ("POST", "/api/v1/player/play", PLAYBACK),
     ("POST", "/api/v1/player/pause", PLAYBACK),
     ("POST", "/api/v1/player/stop", PLAYBACK),
@@ -182,10 +183,9 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("PUT", "/api/v1/analysis/detector", HIDDEN),
     // Hidden: RDS settings stay on the station (no allow-list yet).
     ("PUT", "/api/v1/rds", HIDDEN),
-    // Hidden until RIARSCast says which mount each station reads its DJs from (2c-2).
+    // Hidden: RIARSCast says where each station hears its DJ (docs/riarscast-2c2.md).
     ("GET", "/api/v1/dj", HIDDEN),
     ("PUT", "/api/v1/dj", HIDDEN),
-    ("POST", "/api/v1/dj/hold", HIDDEN),
 ];
 
 /// Match a raw station path (no query, not decoded) against `ROUTES`.

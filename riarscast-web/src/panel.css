@@ -605,3 +605,27 @@ body {
   grid-column: 2;
   font-size: 12px;
 }
+
+/* What a DJ types in their program. */
+.dj-fields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0;
+}
+
+.dj-fields > div {
+  display: contents;
+}
+
+.dj-fields dt {
+  color: var(--text-secondary);
+}
+
+.dj-fields dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+  text-align: start;
+  user-select: all;
+}

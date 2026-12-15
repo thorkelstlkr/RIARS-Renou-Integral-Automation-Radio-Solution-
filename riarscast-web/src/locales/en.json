@@ -222,5 +222,20 @@
     "in_use": "Someone has this role: take it from them first",
     "builtin_locked": "Built-in roles cannot be changed",
     "forbidden": "Only administrators manage roles"
+  },
+  "dj": {
+    "title": "Remote DJ",
+    "waiting": "Waiting for the DJ",
+    "on_air": "Remote DJ on air",
+    "held": "DJ connected, off air",
+    "back": "Back to the station",
+    "give": "Put the DJ on air",
+    "server": "Server",
+    "port": "Port",
+    "mount": "Mount point",
+    "username": "User",
+    "password": "Password",
+    "hint": "Connect with RIARS (Remote DJ) or any Icecast source client, with TLS, in MP3 or Ogg Vorbis.",
+    "once": "Copy the password now: it is not shown again. The previous one no longer works."
   }
 }

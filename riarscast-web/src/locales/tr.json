@@ -222,5 +222,20 @@
     "in_use": "Birinde bu rol var: önce ondan alın",
     "builtin_locked": "Yerleşik roller değiştirilemez",
     "forbidden": "Rolleri yalnızca yöneticiler yönetir"
+  },
+  "dj": {
+    "title": "Uzak DJ",
+    "waiting": "DJ bekleniyor",
+    "on_air": "Uzaktaki DJ yayında",
+    "held": "DJ bağlı, yayında değil",
+    "back": "İstasyona dön",
+    "give": "DJ'yi yayına al",
+    "server": "Sunucu",
+    "port": "Bağlantı noktası",
+    "mount": "Bağlama noktası",
+    "username": "Kullanıcı",
+    "password": "Parola",
+    "hint": "RIARS (uzak DJ) veya herhangi bir Icecast kaynak programıyla, TLS kullanarak, MP3 ya da Ogg Vorbis ile bağlanın.",
+    "once": "Parolayı şimdi kopyalayın: bir daha gösterilmez. Önceki artık geçerli değil."
   }
 }
