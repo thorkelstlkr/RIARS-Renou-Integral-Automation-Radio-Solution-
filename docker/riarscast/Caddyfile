@@ -9,6 +9,8 @@
 			route {
 				tls {
 					connection_policy {
+						# Never HTTP/2, which Caddy offers by default: a source cannot use it.
+						alpn http/1.1
 						default_sni {$RIARSCAST_DOMAIN}
 					}
 				}
