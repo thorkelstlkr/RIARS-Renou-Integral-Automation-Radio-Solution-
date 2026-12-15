@@ -9,6 +9,7 @@ use super::crossfade::CrossfadeConfig;
 use super::mixer::Mixer;
 use super::output::{AudioOutput, Command, Levels, StreamTap};
 use super::normalize::{db_to_gain, NormalizationConfig};
+use super::dj::{DjFeed, DjLink, DjRules, DjStatus};
 use super::live::{CartVoice, MicConfig, MicInput, CART_DUCK, MAX_CART_VOICES};
 use super::player::{Overlay, TrackPlayer};
 use crate::live::{CartButton, CartMode};
@@ -73,6 +74,10 @@ pub struct EngineStateInfo {
     pub dead_air_count: u64,
     /// The sound card is silenced; the stream and the FM encoder are not.
     pub monitor_muted: bool,
+    /// Title (or name) of the remote DJ on air; the list waits meanwhile.
+    pub remote_dj: Option<String>,
+    /// A remote DJ is connected but the operator gave the air back to the station.
+    pub dj_held_back: bool,
 }
 
 /// Why an item stopped being on air.
@@ -162,6 +167,41 @@ fn wall_clock() -> chrono::NaiveDateTime {
     chrono::Local::now().naive_local()
 }
 
+/// The remote DJ, seen from the control side.
+struct DjAir {
+    link: DjLink,
+    feeds: crossbeam_channel::Receiver<Option<Box<DjFeed>>>,
+    /// Somebody may send audio: the audio thread has a feed.
+    connected: bool,
+    /// On air since then, under this name.
+    live: Option<(chrono::NaiveDateTime, String)>,
+    /// The operator gave the air back to the station.
+    held_back: bool,
+    /// A DJ came on while the current item was on air, so its times say nothing about
+    /// how much of it was heard.
+    interrupted: bool,
+}
+
+impl DjAir {
+    fn new() -> Self {
+        let (tx, feeds) = crossbeam_channel::bounded(4);
+        let link = DjLink {
+            feeds: tx,
+            title: Default::default(),
+            rules: Default::default(),
+        };
+        Self { link, feeds, connected: false, live: None, held_back: false, interrupted: false }
+    }
+
+    fn rules(&self) -> DjRules {
+        self.link.rules.lock().map(|r| r.clone()).unwrap_or_default()
+    }
+}
+
+/// A DJ sent back stays off air while connected; after this long without audio the next
+/// one to connect starts afresh.
+const DJ_HOLD_SECS: u64 = 600;
+
 /// What the control side knows about the track handed to the audio thread.
 struct LoadedTrack {
     name: String,
@@ -232,6 +272,7 @@ pub struct AudioEngine {
     mic: Option<MicInput>,
     mic_config: MicConfig,
     mic_error: Option<String>,
+    dj: DjAir,
     /// Bumped when the play mode or microphone settings change, for the session save.
     live_settings_rev: u64,
     cart_serial: u64,
@@ -316,6 +357,7 @@ impl AudioEngine {
             mic: None,
             mic_config: MicConfig::default(),
             mic_error: None,
+            dj: DjAir::new(),
             live_settings_rev: 0,
             cart_serial: 0,
             carts_air: Vec::new(),
@@ -434,7 +476,11 @@ impl AudioEngine {
     /// Close the record of the item on air.
     fn end_on_air(&mut self, reason: EndReason) {
         let reason = self.end_reason.take().unwrap_or(reason);
-        if let Some((item, started_at)) = self.on_air.take() {
+        let interrupted = std::mem::take(&mut self.dj.interrupted);
+        if let Some((mut item, started_at)) = self.on_air.take() {
+            if interrupted && reason != EndReason::Finished {
+                item.duration_ms = 0; // not proof that it was heard whole
+            }
             if self.play_records.len() >= MAX_PLAY_RECORDS {
                 self.play_records.remove(0);
             }
@@ -577,6 +623,7 @@ impl AudioEngine {
         self.follow_overlays(overlays_started, overlays_ended);
         self.follow_carts();
         self.check_mic();
+        self.follow_dj();
         if self.state != PlaybackState::Playing || self.advancing {
             return None;
         }
@@ -681,6 +728,10 @@ impl AudioEngine {
 
     /// "Artist - Title" for the track playing now, for stream metadata.
     pub fn now_playing_title(&self) -> Option<String> {
+        if let Some((_, name)) = &self.dj.live {
+            let title = self.dj.link.title();
+            return Some(if title.is_empty() { name.clone() } else { title });
+        }
         let track = self.current_track.as_ref()?;
         let item = self
             .playlist
@@ -696,6 +747,16 @@ impl AudioEngine {
     /// What RDS shows: the item on air, or the file name of a track played outside the
     /// playlist. `None` while stopped.
     pub fn rds_on_air(&self) -> Option<crate::rds::OnAirInfo> {
+        if let Some((_, name)) = &self.dj.live {
+            use crate::playlist::playlist::ItemKind;
+            let sent = self.dj.link.title();
+            let (artist, title, kind) = match sent.split_once(" - ") {
+                Some((artist, title)) => (artist.trim().to_string(), title.trim().to_string(), ItemKind::Music),
+                None if sent.is_empty() => (String::new(), name.clone(), ItemKind::Program),
+                None => (String::new(), sent, ItemKind::Program),
+            };
+            return Some(crate::rds::OnAirInfo { artist, title, kind });
+        }
         if self.playback_state() == PlaybackState::Stopped {
             return None;
         }
@@ -943,6 +1004,8 @@ impl AudioEngine {
             dead_air: self.dead_air_active,
             dead_air_count: self.dead_air_count,
             monitor_muted: self.monitor_muted(),
+            remote_dj: self.dj.live.as_ref().and_then(|_| self.now_playing_title()),
+            dj_held_back: self.dj.held_back,
             state: self.playback_state(),
             volume: self.volume,
             current_track,
@@ -1161,6 +1224,84 @@ impl AudioEngine {
             log::warn!("The microphone input stopped; closing it");
             self.mic_error = Some("The microphone input stopped (card unplugged or in use)".to_string());
             self.close_mic();
+        }
+    }
+
+    // --- Remote DJ ------------------------------------------------------------------
+
+    /// Where the audio of a remote DJ comes in, for whoever receives it.
+    pub fn dj_link(&self) -> DjLink {
+        self.dj.link.clone()
+    }
+
+    /// Give the air back to the station while the DJ stays connected, or let them on
+    /// again.
+    pub fn hold_dj(&mut self, held_back: bool) -> Result<(), String> {
+        if held_back && self.dj.live.is_none() {
+            return Err("No remote DJ is on air".to_string());
+        }
+        self.dj.held_back = held_back;
+        self.follow_dj();
+        Ok(())
+    }
+
+    pub fn dj_status(&self) -> DjStatus {
+        let Some(output) = &self.output else { return DjStatus::default() };
+        let controls = &output.shared.dj;
+        DjStatus {
+            live: self.dj.live.is_some(),
+            held_back: self.dj.held_back,
+            title: self.dj.link.title(),
+            since: self.dj.live.as_ref().map(|(since, _)| *since),
+            buffered_ms: if self.dj.connected { controls.buffered_ms() } else { 0 },
+            level: if self.dj.connected { controls.take_level() } else { 0.0 },
+            gaps: controls.gaps.load(Ordering::Relaxed),
+        }
+    }
+
+    /// Put the DJ on air when there is sound from them, and the music back when it stops.
+    fn follow_dj(&mut self) {
+        let Some(output) = &self.output else { return };
+        while let Ok(feed) = self.dj.feeds.try_recv() {
+            self.dj.connected = feed.is_some();
+            output.send(Command::Dj(feed));
+        }
+        let controls = &output.shared.dj;
+        let rate = output.shared.out_rate.load(Ordering::Relaxed);
+        let (dry, silent) = (controls.dry_secs(rate), controls.silent_secs(rate));
+        if !self.dj.connected || dry >= DJ_HOLD_SECS {
+            self.dj.held_back = false;
+        }
+        let rules = self.dj.rules();
+        // On with sound; off only after the waits of the rules, so a short gap stays a gap.
+        let wanted = self.dj.connected
+            && !self.dj.held_back
+            && match self.dj.live {
+                Some(_) => dry < u64::from(rules.return_secs) && silent < u64::from(rules.silence_secs),
+                None => dry == 0 && silent == 0,
+            };
+        if wanted == self.dj.live.is_some() {
+            return;
+        }
+        controls.on.store(wanted, Ordering::Relaxed);
+        let now = wall_clock();
+        if wanted {
+            log::info!("Remote DJ on air: {}", rules.name);
+            self.dj.interrupted = self.on_air.is_some();
+            self.dj.live = Some((now, rules.name));
+        } else if let Some((since, name)) = self.dj.live.take() {
+            log::info!("Remote DJ off air: {name}");
+            // An item loaded meanwhile is heard only from now on.
+            if let Some((_, started)) = self.on_air.as_mut().filter(|(_, started)| *started >= since) {
+                *started = now;
+                self.dj.interrupted = false;
+            }
+            let mut item = PlaylistItem::new(String::new(), name, String::new(), 0);
+            item.kind = crate::playlist::playlist::ItemKind::Program;
+            if self.play_records.len() >= MAX_PLAY_RECORDS {
+                self.play_records.remove(0);
+            }
+            self.play_records.push(PlayRecord { item, started_at: since, ended_at: now, reason: EndReason::Finished });
         }
     }
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { invoke } from "@tauri-apps/api/core";
 import { fmtDuration, type PlaylistItem } from "./api";
 import { useOnAir } from "./useOnAir";
 
@@ -26,6 +27,7 @@ const S: Record<string, React.CSSProperties> = {
   sub: { fontSize: 12, color: "var(--text-secondary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   progress: { direction: "ltr", height: 3, background: "var(--border-strong)", borderRadius: 2, marginTop: 8, overflow: "hidden" },
   times: { direction: "ltr", display: "flex", justifyContent: "space-between", fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-secondary)", marginTop: 4 },
+  dj: { alignSelf: "flex-start", marginTop: 4, padding: "4px 12px", borderRadius: "var(--radius)", fontSize: 12, background: "var(--bg-secondary)" },
   // The studio's ON AIR lamp: lit only while something plays.
   lamp: { width: 8, height: 8, borderRadius: "50%", background: "var(--accent)", flexShrink: 0 },
 };
@@ -77,7 +79,10 @@ export default function OnAirBar({ isDj }: { isDj: boolean }) {
   const stopped = engine.state === "Stopped";
   const onAir = stopped ? undefined : items[i];
   const previous = items[i - 1];
-  const next = stopped ? items[i] : items[i + 1];
+  // While a remote DJ is on air the current item waits for them to leave.
+  const remote = engine.remote_dj;
+  const next = stopped || remote ? items[i] : items[i + 1];
+  const hold = (heldBack: boolean) => { invoke("dj_hold", { heldBack }).catch((e) => console.error(e)); };
   const remaining = Math.max(0, engine.duration_ms - engine.position_ms);
   const pct = engine.duration_ms > 0 ? (engine.position_ms / engine.duration_ms) * 100 : 0;
 
@@ -89,11 +94,17 @@ export default function OnAirBar({ isDj }: { isDj: boolean }) {
         </span>
         <span style={S.time}>{now.toLocaleTimeString(i18n.language, { hour12: false })}</span>
         <span style={S.left} title={t("automation.onAir.remaining")}>
-          {engine.state !== "Stopped" ? `-${fmtDuration(remaining)}` : " "}
+          {engine.state !== "Stopped" && !remote ? `-${fmtDuration(remaining)}` : " "}
         </span>
       </div>
       <Item label={t("automation.onAir.previous")} item={previous} tone={BOX.prev} />
-      <Item label={engine.state === "Paused" ? t("nowPlaying.paused") : t(isDj ? "dj.playing" : "automation.onAir.onAir")} item={onAir}
+      {remote ? (
+        <div style={{ ...S.box, borderInlineStartColor: BOX.air.borderInlineStartColor, background: "var(--bg-panel)" }} aria-label={t("djInput.onAir")}>
+          <span style={{ ...S.label, color: BOX.air.label }}><span style={S.lamp} aria-hidden />{t("djInput.onAir")}</span>
+          <span style={S.title} title={remote}>{remote}</span>
+          <button style={S.dj} onClick={() => hold(true)}>{t("djInput.back")}</button>
+        </div>
+      ) : <Item label={engine.state === "Paused" ? t("nowPlaying.paused") : t(isDj ? "dj.playing" : "automation.onAir.onAir")} item={onAir}
         tone={engine.state === "Playing" && !isDj ? BOX.air : BOX.idle} lit={engine.state === "Playing" && !isDj} raised>
         <div style={S.progress}>
           <div style={{ width: `${pct}%`, height: "100%", background: engine.state === "Playing" ? "var(--accent)" : "var(--text-secondary)" }} />
@@ -102,7 +113,8 @@ export default function OnAirBar({ isDj }: { isDj: boolean }) {
           <span>{fmtDuration(engine.position_ms)}</span>
           <span>{fmtDuration(engine.duration_ms)}</span>
         </div>
-      </Item>
+        {engine.dj_held_back && <button style={S.dj} onClick={() => hold(false)}>{t("djInput.give")}</button>}
+      </Item>}
       <Item label={t("automation.onAir.next")} item={next} tone={BOX.next} />
     </div>
   );

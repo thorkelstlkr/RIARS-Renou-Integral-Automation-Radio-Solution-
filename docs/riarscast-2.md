@@ -80,6 +80,14 @@ El modo se elige la primera vez que se abre la app y se cambia en Ajustes. En Wi
 - Abrir la app en modo DJ nunca sale al aire: hay que pulsar el botón.
 - Sin TLS, la ventana de conexión avisa de que la contraseña viaja sin cifrar.
 
+**Hecho el 15-12-2026 (2c-1, la recepción).** Vale para las tres formas de usar RIARS (servidor, MCP y escritorio), porque la decisión la toma `AudioEngine::poll`:
+
+- `riars-stream/src/receive.rs` lee el montaje y lo decodifica (MP3 y Ogg Vorbis); `riars-core/src/audio/dj.rs` tiene el búfer, el remuestreo que sigue la deriva (hasta un 0,3 %) y las reglas.
+- Búfer: 3 s de objetivo, empieza a sonar con 2 s y tira lo más antiguo por encima de 7 s. Son constantes; configurables solo los segundos sin señal (5) y de silencio (30) antes de volver a la música.
+- Mientras suena el DJ, la lista se queda parada donde estaba y sigue después. Los eventos que ponen una pista esperan; el micrófono, los botones y las identificaciones suenan por encima.
+- El operador puede recuperar el aire con el DJ conectado («Volver a la emisora»), también por la API y MCP.
+- No se puede poner el montaje de la propia emisora, y `--stream-host` limita también de dónde se recibe. Con `--remote-profile` la ruta `/api/v1/dj` no existe: en la 2c-2 será RIARSCast quien diga qué montaje leer.
+
 Lo que cada especificación tiene que resolver:
 
 - **Tiempo real.** Nada de red, bloqueos ni reservas de memoria en el hilo de audio. El lector y el decodificador van en su propio hilo y entregan al búfer muestras estéreo intercaladas en f32, ya convertidas. El motor solo lee del búfer.

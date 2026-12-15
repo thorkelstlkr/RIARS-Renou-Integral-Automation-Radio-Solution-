@@ -7,7 +7,7 @@ Open-source radio station automation with native AI agent support.
 Rust workspace with nine members:
 
 - **riars-core** (`crates/riars-core/`) — Platform-independent audio engine, playlist management, scheduling, automation, analysis, live broadcasting, and media library. No GUI and no network. It does local I/O only: sound cards (cpal), the SQLite library database and the settings files next to it.
-- **riars-stream** (`crates/riars-stream/`) — Icecast source client and MP3 encoder. riars-core holds only the streaming settings (`riars-core/src/streaming/icecast.rs`).
+- **riars-stream** (`crates/riars-stream/`) — Icecast source client and MP3 encoder, and the reader of a remote DJ's mount (`receive.rs`). riars-core holds only the streaming settings (`riars-core/src/streaming/icecast.rs`).
 - **riars-meta** (`crates/riars-meta/`) — Metadata lookups over HTTP (MusicBrainz, AcoustID, Cover Art Archive), and the check for a newer GitHub release (`updates.rs`), which the desktop app runs at start; on Windows it downloads the installer and verifies its sha256 digest.
 - **riars-rds** (`crates/riars-rds/`) — Sends RDS to external encoders (TCP, UDP, serial, file) and opens the MPX output.
 - **riars-api** (`crates/riars-api/`) — REST + WebSocket API server (axum), plus the web console at `/` and a simple panel for phones at `/simple` (`panel.html`). AI agents and remote clients control the radio through this.
@@ -62,6 +62,8 @@ Completing missing track metadata (MusicBrainz, optional AcoustID fingerprints, 
 Long-term automation (categories, format clocks, dayparts grid, playlist generator, proof-of-play log) lives in `riars-core/src/automation/` and is described in `docs/automation.md`; its data is in the library database. Proof-of-play lines older than `AutomationConfig.log_keep_months` (13 by default, 0 keeps them all) are deleted at start and once a day.
 
 Playlist tabs (`/api/v1/playlist/tabs`, MCP `list_playlist_tabs` etc.) are lists open for editing next to the one on air; only the on-air tab plays (`riars-core/src/playlist/tabs.rs`, stored in the library database by `riars-core/src/library/tabs.rs`). Putting a tab on air never cuts: the track playing ends first.
+
+Receiving a remote DJ (`/api/v1/dj`, MCP `set_remote_dj` and `remote_dj` in `get_live_status`): `riars-stream/src/receive.rs` reads a mount of an Icecast server on its own thread, decodes MP3 or Ogg Vorbis and hands a lock-free ring (`riars-core/src/audio/dj.rs`) to the engine through `AudioEngine::dj_link`. `AudioEngine::poll` decides when the DJ is on air, so all three hosts behave alike; the music stands still meanwhile and the show goes to the proof-of-play log. Settings are in `riars_dj_input.json` next to the library database; `--stream-host` limits the servers, and `--remote-profile` hides `/api/v1/dj`.
 
 RDS for external encoders (`/api/v1/rds`, MCP `get_rds` etc.): `riars-core/src/rds/` makes the PS, RadioText and RT+ from what is on air and holds the settings; `crates/riars-rds` sends them (UECP or ASCII templates over TCP, UDP, serial or a `.txt` file) on its own thread. Settings are in `riars_rds.json` next to the library database. The built-in FM stereo encoder (`riars-core/src/audio/mpx.rs`, settings `RdsConfig::mpx`) turns a second tap of the on-air output into an MPX signal (pilot, 38 kHz, RDS groups from `rds/groups.rs` on 57 kHz) on a sound card at 4× the engine rate; the RDS worker opens it. `rds/decode.rs` is a test-only decoder, written independently of the encoder, that checks it.
 

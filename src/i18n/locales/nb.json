@@ -1095,5 +1095,21 @@
     "goLive": "Gå på lufta",
     "leave": "Gå av lufta",
     "playing": "Spiller"
+  },
+  "djInput": {
+    "menu": "Ta imot en ekstern DJ…",
+    "title": "Ta imot en ekstern DJ",
+    "hint": "RIARS lytter til monteringspunktet DJ-en kobler seg til, og setter DJ-en på lufta så snart det er lyd. Når DJ-en går, kommer musikken tilbake.",
+    "enabled": "Sett DJ-en på lufta ved tilkobling",
+    "name": "Navn på DJ-en eller programmet",
+    "login": "Bruker og passord, bare hvis monteringspunktet krever det av lyttere.",
+    "returnSecs": "Sekunder uten signal før musikken kommer tilbake",
+    "silenceSecs": "Sekunder med stillhet før musikken kommer tilbake",
+    "waiting": "Venter på DJ-en",
+    "receiving": "Mottar DJ-en",
+    "onAir": "Ekstern DJ på lufta",
+    "held": "DJ tilkoblet, ikke på lufta",
+    "back": "Tilbake til stasjonen",
+    "give": "Sett DJ-en på lufta"
   }
 }

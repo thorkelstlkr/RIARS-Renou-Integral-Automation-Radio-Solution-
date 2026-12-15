@@ -7,6 +7,7 @@
 use std::path::{Path, PathBuf};
 
 use riars_stream::dj::{DjConnection, DjServer, DJ_FILE};
+use riars_stream::receive::{DjInputConfig, DjInputInfo};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State};
 
@@ -142,6 +143,30 @@ pub fn dj_connect(mode: State<ModeState>, state: State<AppState>) -> Result<Stre
         title.clear();
     }
     Ok(stream_info(&state))
+}
+
+/// Full station: the remote DJ it receives from an Icecast mount.
+fn input_info(state: &AppState) -> Result<DjInputInfo, String> {
+    let dj = state.engine.lock().map_err(|e| e.to_string())?.dj_status();
+    Ok(state.dj_input.info(dj))
+}
+
+#[tauri::command]
+pub fn dj_input_get(state: State<AppState>) -> Result<DjInputInfo, String> {
+    input_info(&state)
+}
+
+/// Async, so a slow name lookup does not freeze the window.
+#[tauri::command]
+pub async fn dj_input_set(config: DjInputConfig, state: State<'_, AppState>) -> Result<DjInputInfo, String> {
+    state.dj_input.set_config(config)?;
+    input_info(&state)
+}
+
+/// Give the air back to the station, or let the DJ on again.
+#[tauri::command]
+pub fn dj_hold(held_back: bool, state: State<AppState>) -> Result<(), String> {
+    state.engine.lock().map_err(|e| e.to_string())?.hold_dj(held_back)
 }
 
 #[cfg(test)]

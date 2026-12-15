@@ -1119,5 +1119,21 @@
     "goLive": "Vai in onda",
     "leave": "Lascia la diretta",
     "playing": "In riproduzione"
+  },
+  "djInput": {
+    "menu": "Ricevi un DJ remoto…",
+    "title": "Ricevi un DJ remoto",
+    "hint": "RIARS ascolta il punto di mount a cui si collega il DJ e lo manda in onda appena c'è audio. Quando se ne va, torna la musica.",
+    "enabled": "Manda in onda il DJ quando si collega",
+    "name": "Nome del DJ o del programma",
+    "login": "Utente e password, solo se il punto di mount li chiede per l'ascolto.",
+    "returnSecs": "Secondi senza segnale prima che torni la musica",
+    "silenceSecs": "Secondi di silenzio prima che torni la musica",
+    "waiting": "In attesa del DJ",
+    "receiving": "Ricezione del DJ",
+    "onAir": "DJ remoto in onda",
+    "held": "DJ collegato, non in onda",
+    "back": "Torna all'emittente",
+    "give": "Manda in onda il DJ"
   }
 }

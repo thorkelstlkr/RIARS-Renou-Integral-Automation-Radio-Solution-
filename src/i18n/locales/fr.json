@@ -1081,5 +1081,21 @@
     "goLive": "Passer à l'antenne",
     "leave": "Quitter l'antenne",
     "playing": "En lecture"
+  },
+  "djInput": {
+    "menu": "Recevoir un DJ à distance…",
+    "title": "Recevoir un DJ à distance",
+    "hint": "RIARS écoute le point de montage auquel le DJ se connecte et le passe à l'antenne dès qu'il y a du son. Quand il part, la musique revient.",
+    "enabled": "Passer le DJ à l'antenne quand il se connecte",
+    "name": "Nom du DJ ou de l'émission",
+    "login": "Utilisateur et mot de passe, seulement si le point de montage les demande pour l'écoute.",
+    "returnSecs": "Secondes sans signal avant le retour de la musique",
+    "silenceSecs": "Secondes de silence avant le retour de la musique",
+    "waiting": "En attente du DJ",
+    "receiving": "Réception du DJ",
+    "onAir": "DJ à distance à l'antenne",
+    "held": "DJ connecté, hors antenne",
+    "back": "Revenir à la station",
+    "give": "Passer le DJ à l'antenne"
   }
 }

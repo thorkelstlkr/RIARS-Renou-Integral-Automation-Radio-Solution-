@@ -84,7 +84,7 @@ To stop it, press Ctrl+C or, on Linux and macOS, send it SIGTERM (as `systemctl 
 | `--bind` | `127.0.0.1` (this machine only) | Address the API listens on; `0.0.0.0` opens it to the network |
 | `--api-token` | from `RIARS_API_TOKEN`, else generated and saved in `riars_api_token` | Token required by the API |
 | `--media-root` | library folders only | Folder API and agent clients may play, add, scan and tag files from; repeatable. Library folders always count |
-| `--stream-host` | any | Icecast server streaming may connect to, as `host` or `host:port`; repeatable |
+| `--stream-host` | any | Icecast server that streaming and [receiving a DJ](topic:receive-dj) may connect to, as `host` or `host:port`; repeatable |
 | `--cors-origin` | none | Browser origin on another site allowed to call the API, e.g. `https://panel.example.com`; repeatable. The built-in panel needs none |
 | `--db-path` | `riars_library.db` | Path to the library database |
 | `--scan` | none | Folder to add to the library; every library folder is rescanned in the background at startup |

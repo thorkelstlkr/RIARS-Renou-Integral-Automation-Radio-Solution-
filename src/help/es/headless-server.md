@@ -82,7 +82,7 @@ Para pararlo, pulsa Ctrl+C o, en Linux y macOS, envíale SIGTERM (es lo que hace
 | `--bind <dirección>` | Dirección en la que escucha la API. `0.0.0.0` abre el servidor a toda la red. | `127.0.0.1` (solo este equipo) |
 | `--api-token <t>` | Token de acceso. También vale la variable `RIARS_API_TOKEN`. Sin él, se genera uno la primera vez y se guarda en `riars_api_token`, junto a la base de datos. | — |
 | `--media-root <carpeta>` | Carpeta de la que la API y los agentes pueden reproducir, añadir, escanear y etiquetar archivos. Se puede repetir. Las carpetas de la biblioteca siempre cuentan. | solo las carpetas de la biblioteca |
-| `--stream-host <servidor>` | Servidor Icecast al que se puede emitir, como `servidor` o `servidor:puerto`. Se puede repetir. | cualquiera |
+| `--stream-host <servidor>` | Servidor Icecast al que se puede emitir o del que se puede [recibir a un DJ](topic:receive-dj), como `servidor` o `servidor:puerto`. Se puede repetir. | cualquiera |
 | `--cors-origin <origen>` | Web de otro dominio que puede usar la API desde el navegador, por ejemplo `https://panel.ejemplo.com`. Se puede repetir. El panel incluido no lo necesita. | ninguna |
 | `--db-path <ruta>` | Base de datos de la biblioteca. | `riars_library.db` |
 | `--scan <carpeta>` | Añadir una carpeta a la biblioteca. Todas las carpetas de la biblioteca se reescanean en segundo plano al arrancar. | — |

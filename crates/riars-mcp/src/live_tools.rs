@@ -16,13 +16,14 @@ const TOOL_NAMES: &[&str] = &[
     "fire_cart",
     "stop_carts",
     "set_stop_after",
+    "set_remote_dj",
 ];
 
 pub fn tool_defs() -> Vec<ToolDef> {
     vec![
         def(
             "get_live_status",
-            "Get the live broadcast state: play mode, whether the microphone is on air and speaking (with its level and device) and which sound-bank buttons are playing",
+            "Get the live broadcast state: play mode, whether the microphone is on air and speaking (with its level and device) which sound-bank buttons are playing, and whether a remote DJ is on air (the music waits meanwhile)",
             json!({ "type": "object", "properties": {} }),
         ),
         def(
@@ -92,6 +93,15 @@ pub fn tool_defs() -> Vec<ToolDef> {
                 "required": ["item_id", "value"]
             }),
         ),
+        def(
+            "set_remote_dj",
+            "Take the remote DJ off air and give it back to the station (on false), or let a connected DJ on air again (on true). A DJ goes on air by themselves when they connect; where they are received is set in the app or the REST API.",
+            json!({
+                "type": "object",
+                "properties": { "on": { "type": "boolean" } },
+                "required": ["on"]
+            }),
+        ),
     ]
 }
 
@@ -128,6 +138,7 @@ fn dispatch(name: &str, args: &Value, state: &McpState) -> Result<Value, String>
                 "mode": engine.play_mode(),
                 "microphone": mic_json(&engine.mic_status()),
                 "carts": engine.carts_playing(),
+                "remote_dj": engine.dj_status(),
             }))
         }
         "set_play_mode" => {
@@ -254,6 +265,12 @@ fn dispatch(name: &str, args: &Value, state: &McpState) -> Result<Value, String>
             } else {
                 "The playlist will go on after this item"
             }))
+        }
+        "set_remote_dj" => {
+            let on = args["on"].as_bool().ok_or("Missing on")?;
+            let mut engine = state.engine.lock().map_err(|e| e.to_string())?;
+            engine.hold_dj(!on)?;
+            json_compact(&engine.dj_status())
         }
         _ => Err(format!("Unknown live tool: {name}")),
     }

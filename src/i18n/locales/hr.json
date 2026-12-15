@@ -1119,5 +1119,21 @@
     "goLive": "Izađi u eter",
     "leave": "Napusti eter",
     "playing": "Reproducira se"
+  },
+  "djInput": {
+    "menu": "Primi udaljenog DJ-a…",
+    "title": "Primi udaljenog DJ-a",
+    "hint": "RIARS sluša točku montiranja na koju se DJ spaja i pušta ga u eter čim se čuje zvuk. Kad ode, vraća se glazba.",
+    "enabled": "Pusti DJ-a u eter kad se spoji",
+    "name": "Ime DJ-a ili emisije",
+    "login": "Korisnik i lozinka, samo ako ih točka montiranja traži od slušatelja.",
+    "returnSecs": "Sekunde bez signala do povratka glazbe",
+    "silenceSecs": "Sekunde tišine do povratka glazbe",
+    "waiting": "Čeka se DJ",
+    "receiving": "Prima se DJ",
+    "onAir": "Udaljeni DJ u eteru",
+    "held": "DJ spojen, nije u eteru",
+    "back": "Natrag na postaju",
+    "give": "Pusti DJ-a u eter"
   }
 }

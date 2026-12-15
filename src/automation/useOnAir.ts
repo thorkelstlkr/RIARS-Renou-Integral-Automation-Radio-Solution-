@@ -11,6 +11,10 @@ export interface EngineState {
   duration_ms: number;
   dead_air?: boolean;
   dead_air_count?: number;
+  /** Title or name of the remote DJ on air; the list waits meanwhile. */
+  remote_dj?: string | null;
+  /** A DJ is connected, but the operator gave the air back to the station. */
+  dj_held_back?: boolean;
 }
 
 export interface OnAirPlaylist {

@@ -1081,5 +1081,21 @@
     "goLive": "Entrar no ar",
     "leave": "Sair do ar",
     "playing": "Tocando"
+  },
+  "djInput": {
+    "menu": "Receber um DJ remoto…",
+    "title": "Receber um DJ remoto",
+    "hint": "O RIARS escuta o ponto de montagem em que o DJ se conecta e o coloca no ar assim que há som. Quando ele sai, a música volta.",
+    "enabled": "Colocar o DJ no ar quando ele se conectar",
+    "name": "Nome do DJ ou do programa",
+    "login": "Usuário e senha, só se o ponto de montagem os pedir para ouvir.",
+    "returnSecs": "Segundos sem sinal até a música voltar",
+    "silenceSecs": "Segundos de silêncio até a música voltar",
+    "waiting": "Aguardando o DJ",
+    "receiving": "Recebendo o DJ",
+    "onAir": "DJ remoto no ar",
+    "held": "DJ conectado, fora do ar",
+    "back": "Voltar à emissora",
+    "give": "Colocar o DJ no ar"
   }
 }

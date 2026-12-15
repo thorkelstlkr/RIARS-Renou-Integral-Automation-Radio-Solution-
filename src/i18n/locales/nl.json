@@ -1095,5 +1095,21 @@
     "goLive": "On air gaan",
     "leave": "Stoppen met uitzenden",
     "playing": "Speelt nu"
+  },
+  "djInput": {
+    "menu": "Een externe dj ontvangen…",
+    "title": "Een externe dj ontvangen",
+    "hint": "RIARS luistert naar het mountpoint waarmee de dj verbindt en zet de dj on air zodra er geluid is. Als de dj weggaat, komt de muziek terug.",
+    "enabled": "Dj on air zetten bij verbinding",
+    "name": "Naam van de dj of het programma",
+    "login": "Gebruiker en wachtwoord, alleen als het mountpoint die van luisteraars vraagt.",
+    "returnSecs": "Seconden zonder signaal tot de muziek terugkomt",
+    "silenceSecs": "Seconden stilte tot de muziek terugkomt",
+    "waiting": "Wachten op de dj",
+    "receiving": "Dj wordt ontvangen",
+    "onAir": "Externe dj on air",
+    "held": "Dj verbonden, niet on air",
+    "back": "Terug naar het station",
+    "give": "Dj on air zetten"
   }
 }

@@ -1081,5 +1081,21 @@
     "goLive": "Surt en antena",
     "leave": "Deixa l'antena",
     "playing": "Sonant"
+  },
+  "djInput": {
+    "menu": "Rebre un DJ remot…",
+    "title": "Rebre un DJ remot",
+    "hint": "RIARS escolta el punt de muntatge on es connecta el DJ i li dona l'aire tan bon punt sona. Quan se'n va, torna la música.",
+    "enabled": "Donar l'aire al DJ quan es connecti",
+    "name": "Nom del DJ o del programa",
+    "login": "Usuari i contrasenya, només si el punt de muntatge els demana per escoltar.",
+    "returnSecs": "Segons sense senyal perquè torni la música",
+    "silenceSecs": "Segons de silenci perquè torni la música",
+    "waiting": "Esperant el DJ",
+    "receiving": "Rebent el DJ",
+    "onAir": "DJ remot en antena",
+    "held": "DJ connectat, fora d'antena",
+    "back": "Tornar a l'emissora",
+    "give": "Donar l'aire al DJ"
   }
 }

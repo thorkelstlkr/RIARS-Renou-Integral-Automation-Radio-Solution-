@@ -1095,5 +1095,21 @@
     "goLive": "Aloita lähetys",
     "leave": "Lopeta lähetys",
     "playing": "Toistetaan"
+  },
+  "djInput": {
+    "menu": "Vastaanota etä-DJ…",
+    "title": "Vastaanota etä-DJ",
+    "hint": "RIARS kuuntelee liitospistettä, johon DJ yhdistää, ja päästää DJ:n lähetykseen heti kun ääntä tulee. Kun DJ lähtee, musiikki palaa.",
+    "enabled": "Päästä DJ lähetykseen, kun hän yhdistää",
+    "name": "DJ:n tai ohjelman nimi",
+    "login": "Käyttäjä ja salasana vain, jos liitospiste vaatii ne kuuntelijoilta.",
+    "returnSecs": "Sekunteja ilman signaalia ennen musiikin paluuta",
+    "silenceSecs": "Sekunteja hiljaisuutta ennen musiikin paluuta",
+    "waiting": "Odotetaan DJ:tä",
+    "receiving": "Vastaanotetaan DJ:tä",
+    "onAir": "Etä-DJ lähetyksessä",
+    "held": "DJ yhdistetty, ei lähetyksessä",
+    "back": "Takaisin asemalle",
+    "give": "Päästä DJ lähetykseen"
   }
 }

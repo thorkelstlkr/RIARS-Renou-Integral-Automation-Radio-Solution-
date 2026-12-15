@@ -1091,5 +1091,21 @@
     "goLive": "Iet ēterā",
     "leave": "Iziet no ētera",
     "playing": "Atskaņo"
+  },
+  "djInput": {
+    "menu": "Uztvert attālo DJ…",
+    "title": "Uztvert attālo DJ",
+    "hint": "RIARS klausās montēšanas punktu, kuram pieslēdzas DJ, un palaiž viņu ēterā, tiklīdz ir skaņa. Kad DJ aiziet, atgriežas mūzika.",
+    "enabled": "Palaist DJ ēterā, kad viņš pieslēdzas",
+    "name": "DJ vai raidījuma nosaukums",
+    "login": "Lietotājs un parole tikai tad, ja montēšanas punkts tos prasa klausītājiem.",
+    "returnSecs": "Sekundes bez signāla, līdz atgriežas mūzika",
+    "silenceSecs": "Klusuma sekundes, līdz atgriežas mūzika",
+    "waiting": "Gaida DJ",
+    "receiving": "Uztver DJ",
+    "onAir": "Attālais DJ ēterā",
+    "held": "DJ pieslēdzies, nav ēterā",
+    "back": "Atpakaļ uz staciju",
+    "give": "Palaist DJ ēterā"
   }
 }

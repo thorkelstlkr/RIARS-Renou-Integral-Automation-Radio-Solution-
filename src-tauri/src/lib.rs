@@ -38,6 +38,8 @@ pub struct AppState {
     pub library: Arc<Mutex<MediaLibrary>>,
     /// Icecast streaming; `None` without a sound card.
     pub stream: Option<Arc<StreamService>>,
+    /// Receives a remote DJ.
+    pub dj_input: riars_stream::receive::DjInputService,
     /// Last title sent to the stream, to send it only when the track changes.
     pub stream_title: Mutex<String>,
     /// RDS texts for external encoders, following what is on air.
@@ -664,7 +666,15 @@ pub fn run() {
                 rds.set_mpx_tap(tap);
             }
 
+            let dj_input = riars_stream::receive::DjInputService::new(
+                engine.dj_link(),
+                Some(data_dir.join(riars_stream::receive::DJ_INPUT_FILE)),
+                stream.as_ref(),
+                &[],
+            );
+
             app.manage(AppState {
+                dj_input,
                 stream: stream.map(Arc::new),
                 stream_title: Mutex::new(String::new()),
                 rds: Arc::new(rds),
@@ -790,6 +800,9 @@ pub fn run() {
             dj_cmds::dj_connection_get,
             dj_cmds::dj_connection_save,
             dj_cmds::dj_connect,
+            dj_cmds::dj_input_get,
+            dj_cmds::dj_input_set,
+            dj_cmds::dj_hold,
             updates::update_check,
             updates::update_install,
             updates::update_open_page,

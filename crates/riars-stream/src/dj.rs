@@ -76,7 +76,7 @@ impl DjConnection {
 
 /// The host and, if it is there, the port of what was pasted: `radio.example.com`,
 /// `radio.example.com:8005` or `http://radio.example.com:8005/`.
-fn split_address(text: &str) -> Result<(String, Option<u16>), String> {
+pub(crate) fn split_address(text: &str) -> Result<(String, Option<u16>), String> {
     let text = text.trim();
     let rest = text.split_once("://").map_or(text, |(_, rest)| rest);
     let address = rest.split('/').next().unwrap_or("");

@@ -22,7 +22,7 @@ struct Cli {
     #[arg(long = "media-root", value_name = "FOLDER")]
     media_roots: Vec<String>,
 
-    /// Icecast server streaming may connect to, as host or host:port (repeatable).
+    /// Icecast server streaming (and receiving a remote DJ) may connect to, as host or host:port (repeatable).
     /// Without it, any server is allowed.
     #[arg(long = "stream-host", value_name = "HOST[:PORT]")]
     stream_hosts: Vec<String>,
@@ -178,6 +178,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(stream) = &stream {
         stream.set_allowed_hosts(cli.stream_hosts.clone());
     }
+    let dj = riars_stream::receive::DjInputService::new(
+        engine.dj_link(),
+        Some(std::path::Path::new(&cli.db_path).with_file_name(riars_stream::receive::DJ_INPUT_FILE)),
+        stream.as_ref(),
+        &cli.stream_hosts,
+    );
 
     if cli.mcp_stdio {
         log::info!("{}", t("mcp_started"));
@@ -219,6 +225,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
         }
+        // It receives until the end: the engine puts the DJ on air by itself.
+        let _dj = dj;
         riars_mcp::run_stdio(mcp_state).await?;
     } else {
         let addr = std::net::SocketAddr::new(cli.bind, cli.port);
@@ -233,6 +241,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let state = Arc::new(AppState {
             api_token,
             stream,
+            dj: Some(dj),
             rds,
             schedule_path,
             session,
