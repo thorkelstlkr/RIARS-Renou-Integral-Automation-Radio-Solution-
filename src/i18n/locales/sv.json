@@ -139,6 +139,7 @@
     "noDevice": "Strömning kräver en ljudutgång.",
     "host": "Server",
     "port": "Port",
+    "tls": "Krypterad anslutning (TLS)",
     "mount": "Monteringspunkt",
     "bitrate": "Bithastighet",
     "username": "Användare",

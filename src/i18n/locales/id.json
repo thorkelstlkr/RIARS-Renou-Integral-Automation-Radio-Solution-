@@ -132,6 +132,7 @@
     "noDevice": "Streaming memerlukan perangkat output audio.",
     "host": "Server",
     "port": "Port",
+    "tls": "Koneksi terenkripsi (TLS)",
     "mount": "Mount point",
     "bitrate": "Bitrate",
     "username": "Pengguna",

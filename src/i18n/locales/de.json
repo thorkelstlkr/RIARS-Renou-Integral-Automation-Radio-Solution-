@@ -132,6 +132,7 @@
     "noDevice": "Für das Streaming wird ein Audio-Ausgabegerät benötigt.",
     "host": "Server",
     "port": "Port",
+    "tls": "Verschlüsselte Verbindung (TLS)",
     "mount": "Mountpoint",
     "bitrate": "Bitrate",
     "username": "Benutzer",

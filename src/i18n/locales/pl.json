@@ -132,6 +132,7 @@
     "noDevice": "Streaming wymaga urządzenia wyjściowego audio.",
     "host": "Serwer",
     "port": "Port",
+    "tls": "Połączenie szyfrowane (TLS)",
     "mount": "Punkt montowania",
     "bitrate": "Bitrate",
     "username": "Użytkownik",

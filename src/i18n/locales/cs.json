@@ -153,6 +153,7 @@
     "noDevice": "Streamování potřebuje výstupní zvukové zařízení.",
     "host": "Server",
     "port": "Port",
+    "tls": "Šifrované připojení (TLS)",
     "mount": "Přípojný bod",
     "bitrate": "Datový tok",
     "username": "Uživatel",

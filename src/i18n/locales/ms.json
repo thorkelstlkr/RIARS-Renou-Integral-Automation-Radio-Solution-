@@ -132,6 +132,7 @@
     "noDevice": "Penstriman memerlukan peranti output audio.",
     "host": "Pelayan",
     "port": "Port",
+    "tls": "Sambungan disulitkan (TLS)",
     "mount": "Titik lekap",
     "bitrate": "Kadar bit",
     "username": "Pengguna",

@@ -146,6 +146,7 @@
     "noDevice": "Za strimovanje je potreban audio izlazni uređaj.",
     "host": "Server",
     "port": "Port",
+    "tls": "Šifrovana veza (TLS)",
     "mount": "Tačka montiranja",
     "bitrate": "Brzina prenosa",
     "username": "Korisnik",

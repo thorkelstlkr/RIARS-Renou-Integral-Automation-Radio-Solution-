@@ -49,4 +49,4 @@ RIARS keeps about 3 seconds of audio, so a short network hiccup is not heard. If
 
 RIARS reconnects by itself and gives the air back to the DJ when there is sound again.
 
-> Warning: the connection to Icecast is not encrypted. Give the DJ a password that is not used anywhere else.
+> Warning: without **Encrypted connection (TLS)**, the connection to Icecast is not encrypted. Give the DJ a password that is not used anywhere else.

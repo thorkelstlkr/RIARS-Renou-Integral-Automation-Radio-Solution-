@@ -18,6 +18,7 @@ In the desktop app, click the streaming badge or use **Broadcast › Streaming s
 |---|---|
 | **Server** | Icecast host name or IP address |
 | **Port** | Icecast port, usually 8000 |
+| **Encrypted connection (TLS)** | Only if the server supports it on that port, with a valid certificate |
 | **Mount point** | Stream path, for example `/stream` |
 | **Bitrate** | 64, 96, 128, 160, 192, 256 or 320 kbps |
 | **User** and **Password** | Icecast source credentials |

@@ -153,6 +153,7 @@
     "noDevice": "Za pretakanje je potrebna zvočna izhodna naprava.",
     "host": "Strežnik",
     "port": "Vrata",
+    "tls": "Šifrirana povezava (TLS)",
     "mount": "Priklopna točka",
     "bitrate": "Bitna hitrost",
     "username": "Uporabnik",

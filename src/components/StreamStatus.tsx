@@ -9,6 +9,7 @@ type StreamState = "Disconnected" | "Connecting" | "Connected" | "Error";
 interface IcecastConfig {
   host: string;
   port: number;
+  tls: boolean;
   mount: string;
   username: string;
   password: string;
@@ -36,7 +37,7 @@ interface StreamInfo {
 }
 
 const DEFAULTS: IcecastConfig = {
-  host: "localhost", port: 8000, mount: "/stream", username: "source", password: "",
+  host: "localhost", port: 8000, tls: false, mount: "/stream", username: "source", password: "",
   bitrate: 128, format: "Mp3", station_name: "RIARS", station_description: "",
   station_genre: "", station_url: "",
 };
@@ -59,6 +60,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   row: { display: "flex", gap: 8 },
   field: { display: "flex", flexDirection: "column", gap: 2, flex: 1, fontSize: 11, color: "var(--text-secondary)" },
+  check: { display: "flex", alignItems: "center", gap: 6, fontSize: 12 },
   input: { width: "100%", fontSize: 13 },
   info: { fontSize: 12, color: "var(--text-secondary)", wordBreak: "break-all" },
   btn: { padding: "6px 10px", borderRadius: "var(--radius)", fontSize: 13, background: "var(--bg-panel)" },
@@ -67,7 +69,7 @@ const S: Record<string, React.CSSProperties> = {
 /** Same server and account: the saved password applies (the backend checks it again). */
 const sameAccount = (a: IcecastConfig, b: IcecastConfig) =>
   a.host.trim().toLowerCase() === b.host.trim().toLowerCase() && a.port === b.port
-  && a.mount === b.mount && a.username === b.username;
+  && a.mount === b.mount && a.username === b.username && (b.tls || !a.tls);
 
 function hasStored(): boolean {
   try { return localStorage.getItem(STORAGE_KEY) !== null; } catch { return false; }
@@ -159,6 +161,10 @@ export default function StreamStatus() {
         <div style={S.panel}>
           {!info?.available && <div style={S.info}>{t("stream.noDevice")}</div>}
           <div style={S.row}>{text("host", "stream.host")}<div style={{ width: 80 }}>{text("port", "stream.port", "number")}</div></div>
+          <label style={S.check}>
+            <input type="checkbox" checked={config.tls} disabled={active} onChange={(e) => set("tls", e.target.checked)} />
+            {t("stream.tls")}
+          </label>
           <div style={S.row}>{text("mount", "stream.mount")}
             <label style={{ ...S.field, flex: "0 0 80px" }}>
               {t("stream.bitrate")}

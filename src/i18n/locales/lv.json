@@ -132,6 +132,7 @@
     "noDevice": "Straumēšanai nepieciešama audio izvades ierīce.",
     "host": "Serveris",
     "port": "Ports",
+    "tls": "Šifrēts savienojums (TLS)",
     "mount": "Montēšanas punkts",
     "bitrate": "Bitu pārraides ātrums",
     "username": "Lietotājs",

@@ -139,6 +139,7 @@
     "noDevice": "A streameléshez hangkimeneti eszköz szükséges.",
     "host": "Szerver",
     "port": "Port",
+    "tls": "Titkosított kapcsolat (TLS)",
     "mount": "Csatolási pont",
     "bitrate": "Bitráta",
     "username": "Felhasználó",

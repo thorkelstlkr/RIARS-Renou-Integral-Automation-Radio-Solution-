@@ -33,7 +33,9 @@ Click the gear in the header, or **Broadcast ▸ DJ connection…**, and fill in
 
 In AzuraCast these details are on the **Streamers/DJ Accounts** page of the station.
 
-> Warning: the connection is not encrypted, so the password could be read on the way. Do not use that password anywhere else.
+Tick **Encrypted connection (TLS)** if the server supports it: ask the station which port to use. RIARS checks the certificate of the server and sends nothing if it is not valid.
+
+> Warning: without that box the connection is not encrypted, so the password could be read on the way. Do not use that password anywhere else.
 
 ## Go on air
 

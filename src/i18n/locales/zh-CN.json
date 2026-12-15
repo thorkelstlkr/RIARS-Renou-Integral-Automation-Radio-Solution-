@@ -132,6 +132,7 @@
     "noDevice": "推流需要音频输出设备。",
     "host": "服务器",
     "port": "端口",
+    "tls": "加密连接 (TLS)",
     "mount": "挂载点",
     "bitrate": "码率",
     "username": "用户",

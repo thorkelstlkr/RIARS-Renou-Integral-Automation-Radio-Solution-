@@ -153,6 +153,7 @@
     "noDevice": "Transliacijai reikia garso išvesties įrenginio.",
     "host": "Serveris",
     "port": "Prievadas",
+    "tls": "Šifruotas ryšys (TLS)",
     "mount": "Prijungimo taškas",
     "bitrate": "Bitų sparta",
     "username": "Naudotojas",

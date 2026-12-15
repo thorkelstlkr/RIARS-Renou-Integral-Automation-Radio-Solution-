@@ -21,6 +21,9 @@ pub enum EncoderQuality {
 pub struct IcecastConfig {
     pub host: String,
     pub port: u16,
+    /// Encrypt the connection (TLS) and check the certificate of the server.
+    #[serde(default)]
+    pub tls: bool,
     pub mount: String,
     pub username: String,
     pub password: String,
@@ -39,6 +42,7 @@ impl Default for IcecastConfig {
         Self {
             host: "localhost".to_string(),
             port: 8000,
+            tls: false,
             mount: "/stream".to_string(),
             username: "source".to_string(),
             password: String::new(),
