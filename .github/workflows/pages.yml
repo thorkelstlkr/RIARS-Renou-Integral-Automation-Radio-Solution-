@@ -31,5 +31,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: website
+      # GitHub can take a moment to list the artifact; without it the deployment fails.
+      - run: sleep 20
       - id: deployment
         uses: actions/deploy-pages@v4
