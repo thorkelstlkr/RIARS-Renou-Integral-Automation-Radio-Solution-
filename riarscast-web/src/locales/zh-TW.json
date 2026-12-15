@@ -222,5 +222,20 @@
     "in_use": "有人擁有此角色：請先收回",
     "builtin_locked": "內建角色無法修改",
     "forbidden": "只有管理員可以管理角色"
+  },
+  "dj": {
+    "title": "遠端 DJ",
+    "waiting": "正在等待 DJ",
+    "on_air": "遠端 DJ 播出中",
+    "held": "DJ 已連線，未播出",
+    "back": "切回電台",
+    "give": "讓 DJ 播出",
+    "server": "伺服器",
+    "port": "連接埠",
+    "mount": "掛載點",
+    "username": "使用者",
+    "password": "密碼",
+    "hint": "使用 RIARS（遠端 DJ）或任何 Icecast 來源程式連線，啟用 TLS，格式為 MP3 或 Ogg Vorbis。",
+    "once": "請立即複製密碼：不會再次顯示。先前的密碼已失效。"
   }
 }

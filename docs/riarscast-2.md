@@ -86,7 +86,9 @@ El modo se elige la primera vez que se abre la app y se cambia en Ajustes. En Wi
 - Búfer: 3 s de objetivo, empieza a sonar con 2 s y tira lo más antiguo por encima de 7 s. Son constantes; configurables solo los segundos sin señal (5) y de silencio (30) antes de volver a la música.
 - Mientras suena el DJ, la lista se queda parada donde estaba y sigue después. Los eventos que ponen una pista esperan; el micrófono, los botones y las identificaciones suenan por encima.
 - El operador puede recuperar el aire con el DJ conectado («Volver a la emisora»), también por la API y MCP.
-- No se puede poner el montaje de la propia emisora, y `--stream-host` limita también de dónde se recibe. Con `--remote-profile` la ruta `/api/v1/dj` no existe: en la 2c-2 será RIARSCast quien diga qué montaje leer.
+- No se puede poner el montaje de la propia emisora, y `--stream-host` limita también de dónde se recibe. En RIARSCast es él quien dice de dónde recibir (2c-2).
+
+**Hecho el 15-12-2026 (2c-2, el lado del servidor).** Cambia el diseño: la señal del DJ no pasa por Icecast; RIARSCast la recibe por un puerto con TLS y se la entrega a la emisora. El diseño y sus motivos están en `docs/riarscast-2c2.md`, que manda sobre lo que esta sección dice de los montajes `-dj` en Icecast, de Argon2id y de las credenciales.
 
 **Hecho el 15-12-2026 (segunda parte de la 2c-3): TLS.** `riars-stream/src/socket.rs` abre todas las conexiones con Icecast: la de emitir, la de los títulos y la de recibir a un DJ.
 

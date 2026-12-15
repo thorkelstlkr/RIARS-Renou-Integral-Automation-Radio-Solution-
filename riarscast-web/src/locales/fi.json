@@ -222,5 +222,20 @@
     "in_use": "Jollakulla on tämä rooli: poista se ensin",
     "builtin_locked": "Valmiita rooleja ei voi muuttaa",
     "forbidden": "Vain ylläpitäjät hallitsevat rooleja"
+  },
+  "dj": {
+    "title": "Etä-DJ",
+    "waiting": "Odotetaan DJ:tä",
+    "on_air": "Etä-DJ lähetyksessä",
+    "held": "DJ yhdistetty, ei lähetyksessä",
+    "back": "Takaisin asemalle",
+    "give": "Päästä DJ lähetykseen",
+    "server": "Palvelin",
+    "port": "Portti",
+    "mount": "Liitospiste",
+    "username": "Käyttäjä",
+    "password": "Salasana",
+    "hint": "Yhdistä RIARSilla (etä-DJ) tai millä tahansa Icecast-lähdeohjelmalla, TLS:llä, MP3- tai Ogg Vorbis -muodossa.",
+    "once": "Kopioi salasana nyt: sitä ei näytetä uudelleen. Edellinen ei enää toimi."
   }
 }

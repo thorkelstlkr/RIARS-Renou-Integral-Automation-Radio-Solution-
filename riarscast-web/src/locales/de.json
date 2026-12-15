@@ -222,5 +222,20 @@
     "in_use": "Jemand hat diese Rolle: entziehen Sie sie zuerst",
     "builtin_locked": "Eingebaute Rollen lassen sich nicht ändern",
     "forbidden": "Nur Administratoren verwalten Rollen"
+  },
+  "dj": {
+    "title": "Remote-DJ",
+    "waiting": "Warten auf den DJ",
+    "on_air": "Remote-DJ auf Sendung",
+    "held": "DJ verbunden, nicht auf Sendung",
+    "back": "Zurück zum Sender",
+    "give": "DJ auf Sendung schalten",
+    "server": "Server",
+    "port": "Port",
+    "mount": "Mountpoint",
+    "username": "Benutzer",
+    "password": "Passwort",
+    "hint": "Verbinde dich mit RIARS (Remote-DJ) oder einem beliebigen Icecast-Quellprogramm, mit TLS, in MP3 oder Ogg Vorbis.",
+    "once": "Kopiere das Passwort jetzt: Es wird nicht noch einmal angezeigt. Das vorherige gilt nicht mehr."
   }
 }

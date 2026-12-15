@@ -27,9 +27,40 @@ expect "listeners hear the station through Caddy" "yes" \
 expect "Icecast's admin is not reachable through Caddy" "no" \
   "$(curl -sk -m 5 https://localhost/admin/stats | grep -qi icestats && echo yes || echo no)"
 expect "nor its status page" "no" "$(curl -sk -m 5 https://localhost/status-json.xsl | grep -qi icestats && echo yes || echo no)"
-for port in 8000 8080 31090; do
+for port in 8000 8080 31090 31091 31092; do
   expect "port $port is not published" "000" "$(curl -s -o /dev/null -w '%{http_code}' -m 3 "http://127.0.0.1:$port/")"
 done
+
+# A remote DJ from outside (docs/riarscast-2c2.md): TLS at Caddy, RIARSCast, the station
+# and the public mount. The station has no music: without the DJ it is silent.
+command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+DJ_PW=$(python3 "$GITHUB_WORKSPACE/.github/scripts/riarscast-dj-password.py")
+expect "the panel makes a DJ password" "32" "${#DJ_PW}"
+loud() { # yes when the public mount sounds
+  local db
+  db=$(timeout 20 ffmpeg -hide_banner -nostdin -tls_verify 0 -i https://localhost/radio-a.mp3 -t 3 -af volumedetect -f null - 2>&1 \
+    | sed -n 's/.*mean_volume: \(-\?[0-9]*\).*/\1/p')
+  [ -n "$db" ] && [ "$db" -gt -40 ] && echo yes || echo no
+}
+wait_loud() { for i in $(seq 1 12); do [ "$(loud)" = "$1" ] && break; sleep 1; done; loud; }
+dj_put() { # $1 password; the status RIARSCast answers
+  curl -sk -o /dev/null -w '%{http_code}' -m 5 -u "dj-dora:$1" -H 'Content-Type: audio/aac' -H 'Content-Length:' \
+    -X PUT https://localhost:8010/radio-a-dj
+}
+expect "a wrong DJ password is refused" "401" "$(dj_put wrong)"
+expect "a DJ's format must be MP3 or Ogg" "415" "$(dj_put "$DJ_PW")"
+expect "the DJ port reaches nothing else" "405" "$(code https://localhost:8010/api/session)"
+expect "the DJ port needs TLS" "000" "$(code http://localhost:8010/radio-a-dj)"
+expect "the station is silent before the DJ" "no" "$(loud)"
+ffmpeg -hide_banner -loglevel error -nostdin -re -f lavfi -i sine=frequency=440:duration=300 -c:a libmp3lame -b:a 128k \
+  -content_type audio/mpeg -f mp3 -tls 1 "icecast://dj-dora:$DJ_PW@localhost:8010/radio-a-dj" &
+DJ_PID=$!
+expect "listeners hear the DJ" "yes" "$(wait_loud yes)"
+expect "the audit has the DJ's address, not Caddy's" "0" \
+  "$($DC logs riarscast 2>&1 | grep 'is live in radio-a' | grep -c '172.30.53.10 ')"
+kill "$DJ_PID"; wait "$DJ_PID" 2>/dev/null
+expect "the station is back when the DJ leaves" "no" "$(wait_loud no)"
+expect "no password in the log" "0" "$($DC logs 2>&1 | grep -c "$DJ_PW")"
 
 # uid and effective capabilities of each process, by name, read inside the container.
 procs() { in_cast sh -c 'for d in /proc/[0-9]*; do n=$(cat $d/comm 2>/dev/null) || continue; [ "$n" = "$1" ] || continue; awk "/^Uid:/ {u=\$2} /^CapEff:/ {c=\$2} END {print u, c}" $d/status; done' sh "$1"; }

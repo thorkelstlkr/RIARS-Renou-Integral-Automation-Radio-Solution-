@@ -222,5 +222,20 @@
     "in_use": "Valakinek megvan ez a szerepköre: előbb vond vissza",
     "builtin_locked": "A beépített szerepkörök nem módosíthatók",
     "forbidden": "Csak a rendszergazdák kezelik a szerepköröket"
+  },
+  "dj": {
+    "title": "Távoli DJ",
+    "waiting": "Várakozás a DJ-re",
+    "on_air": "Távoli DJ adásban",
+    "held": "DJ csatlakozva, nincs adásban",
+    "back": "Vissza az állomáshoz",
+    "give": "DJ adásba tétele",
+    "server": "Szerver",
+    "port": "Port",
+    "mount": "Csatolási pont",
+    "username": "Felhasználó",
+    "password": "Jelszó",
+    "hint": "Csatlakozz a RIARS-szal (távoli DJ) vagy bármely Icecast-forrásprogrammal, TLS-sel, MP3 vagy Ogg Vorbis formátumban.",
+    "once": "Másold ki most a jelszót: többé nem jelenik meg. A korábbi már nem érvényes."
   }
 }

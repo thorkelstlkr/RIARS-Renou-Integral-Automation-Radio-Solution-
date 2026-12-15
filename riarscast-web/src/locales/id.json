@@ -222,5 +222,20 @@
     "in_use": "Seseorang memiliki peran ini: cabut dulu",
     "builtin_locked": "Peran bawaan tidak dapat diubah",
     "forbidden": "Hanya administrator yang mengelola peran"
+  },
+  "dj": {
+    "title": "DJ jarak jauh",
+    "waiting": "Menunggu DJ",
+    "on_air": "DJ jarak jauh mengudara",
+    "held": "DJ terhubung, tidak mengudara",
+    "back": "Kembali ke stasiun",
+    "give": "Udarakan DJ",
+    "server": "Server",
+    "port": "Port",
+    "mount": "Mount point",
+    "username": "Pengguna",
+    "password": "Kata sandi",
+    "hint": "Sambungkan dengan RIARS (DJ jarak jauh) atau program sumber Icecast apa pun, dengan TLS, dalam MP3 atau Ogg Vorbis.",
+    "once": "Salin kata sandi sekarang: tidak akan ditampilkan lagi. Yang sebelumnya tidak berlaku lagi."
   }
 }

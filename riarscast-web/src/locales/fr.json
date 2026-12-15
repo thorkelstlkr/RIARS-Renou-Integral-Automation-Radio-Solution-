@@ -222,5 +222,20 @@
     "in_use": "Quelqu'un a ce rôle : retirez-le-lui d'abord",
     "builtin_locked": "Les rôles intégrés ne peuvent pas être modifiés",
     "forbidden": "Seuls les administrateurs gèrent les rôles"
+  },
+  "dj": {
+    "title": "DJ à distance",
+    "waiting": "En attente du DJ",
+    "on_air": "DJ à distance à l'antenne",
+    "held": "DJ connecté, hors antenne",
+    "back": "Revenir à la station",
+    "give": "Passer le DJ à l'antenne",
+    "server": "Serveur",
+    "port": "Port",
+    "mount": "Point de montage",
+    "username": "Utilisateur",
+    "password": "Mot de passe",
+    "hint": "Connectez-vous avec RIARS (DJ à distance) ou tout logiciel source Icecast, avec TLS, en MP3 ou Ogg Vorbis.",
+    "once": "Copiez le mot de passe maintenant : il ne sera plus affiché. L'ancien ne fonctionne plus."
   }
 }

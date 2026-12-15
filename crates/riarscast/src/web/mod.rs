@@ -11,6 +11,7 @@
 
 pub mod accounts;
 pub mod api;
+pub mod djs;
 pub mod limits;
 pub mod login;
 pub mod panel;
@@ -79,6 +80,8 @@ pub(crate) struct WebInner {
     pub panel: Option<panel::Panel>,
     /// Music uploads (docs/riarscast-1g.md), when turned on.
     pub uploads: Option<uploads::Uploads>,
+    /// Remote DJs (docs/riarscast-2c2.md), when turned on.
+    pub dj: Option<djs::DjPanel>,
 }
 
 impl WebState {
@@ -108,6 +111,7 @@ impl WebState {
             role_changes: Mutex::new(limits::Window::new(30, 60, 65_536)),
             panel,
             uploads: None,
+            dj: None,
         }))
     }
 
@@ -115,6 +119,12 @@ impl WebState {
     /// state is shared.
     pub fn with_uploads(mut self, uploads: uploads::Uploads) -> Self {
         Arc::get_mut(&mut self.0).expect("with_uploads is called right after new").uploads = Some(uploads);
+        self
+    }
+
+    /// Take remote DJs. Only right after `new`, as `with_uploads`.
+    pub fn with_dj(mut self, dj: djs::DjPanel) -> Self {
+        Arc::get_mut(&mut self.0).expect("with_dj is called right after new").dj = Some(dj);
         self
     }
 
@@ -365,17 +375,23 @@ pub fn parse_origin(origin: &str) -> Result<(String, bool), String> {
     if rest.contains(['/', '?', '#', '@', '\\']) || rest.chars().any(|c| !c.is_ascii() || c.is_control() || c.is_whitespace()) {
         return Err(bad());
     }
-    let host = match rest.rsplit_once(':') {
-        Some((host, port)) if !rest.ends_with(']') => {
-            port.parse::<u16>().map_err(|_| bad())?;
-            host
-        }
-        _ => rest,
-    };
+    if let Some((_, port)) = rest.rsplit_once(':').filter(|_| !rest.ends_with(']')) {
+        port.parse::<u16>().map_err(|_| bad())?;
+    }
+    let host = origin_host(origin);
     if host.is_empty() || host.chars().any(|c| c.is_ascii_uppercase()) {
         return Err(bad());
     }
     Ok((origin.to_string(), host == "localhost"))
+}
+
+/// The host of an origin `parse_origin` accepts.
+pub fn origin_host(origin: &str) -> &str {
+    let rest = origin.split_once("://").map_or(origin, |(_, rest)| rest);
+    match rest.rsplit_once(':') {
+        Some((host, _)) if !rest.ends_with(']') => host,
+        _ => rest,
+    }
 }
 
 #[cfg(test)]

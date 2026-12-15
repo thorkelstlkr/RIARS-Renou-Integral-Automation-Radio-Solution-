@@ -1,6 +1,26 @@
 # HTTPS for RIARSCast (docs/riarscast-1f.md, "1f-b"). Only the listeners' paths reach
 # Icecast; everything else, /admin included, goes to RIARSCast. X-Forwarded-For is always
 # replaced with the client's address: RIARSCast believes it only from this container.
+{
+	# Remote DJs (docs/riarscast-2c2.md): TLS ends here, with the panel's certificate, and
+	# RIARSCast checks who they are. The PROXY line tells it the DJ's address.
+	layer4 {
+		:8010 {
+			route {
+				tls {
+					connection_policy {
+						default_sni {$RIARSCAST_DOMAIN}
+					}
+				}
+				proxy {
+					proxy_protocol v1
+					upstream riarscast:31092
+				}
+			}
+		}
+	}
+}
+
 {$RIARSCAST_DOMAIN} {
 	@listeners path_regexp ^/[a-z][a-z0-9-]*\.mp3$
 	handle @listeners {

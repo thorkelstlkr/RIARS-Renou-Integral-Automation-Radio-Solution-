@@ -38,7 +38,10 @@ services:
         ipv4_address: 172.30.53.30
 
   caddy:
-    image: caddy:2
+    build:
+      context: .
+      dockerfile: caddy.Dockerfile
+    image: riarscast-caddy:local
     restart: unless-stopped
     environment:
       RIARSCAST_DOMAIN: ${RIARSCAST_DOMAIN:?Set RIARSCAST_DOMAIN in .env}
@@ -46,6 +49,8 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
+      # Remote DJs, with TLS. riarscast run --dj-public-port (entrypoint.sh) is the same.
+      - "8010:8010"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data

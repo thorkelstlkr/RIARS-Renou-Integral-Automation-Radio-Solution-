@@ -36,6 +36,12 @@ impl Window {
         Self { max, window, capacity, entries: HashMap::new(), clock: 0 }
     }
 
+    /// Whether `key` is over its limit, without counting anything: for limits that count
+    /// only failures.
+    pub fn full(&self, key: &str, now: i64) -> bool {
+        self.entries.get(key).is_some_and(|e| e.hits.iter().filter(|&&t| t > now - self.window).count() >= self.max)
+    }
+
     /// Count a hit. `Err(seconds)` when the key is over its limit: the time until its
     /// oldest hit leaves the window. A refused hit is not counted.
     pub fn hit(&mut self, key: &str, now: i64) -> Result<(), i64> {
@@ -82,6 +88,7 @@ mod tests {
         for i in 0..10 {
             assert_eq!(w.hit("a", 100 + i), Ok(()));
         }
+        assert!(w.full("a", 115) && !w.full("b", 115) && !w.full("a", 160));
         assert_eq!(w.hit("a", 115), Err(45));
         assert_eq!(w.hit("b", 115), Ok(()));
         assert_eq!(w.hit("a", 160), Ok(()), "the first hit has left the window");

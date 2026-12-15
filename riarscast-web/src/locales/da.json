@@ -222,5 +222,20 @@
     "in_use": "Nogen har denne rolle: fjern den fra dem først",
     "builtin_locked": "De indbyggede roller kan ikke ændres",
     "forbidden": "Kun administratorer styrer roller"
+  },
+  "dj": {
+    "title": "Fjern-DJ",
+    "waiting": "Venter på DJ'en",
+    "on_air": "Fjern-DJ i luften",
+    "held": "DJ forbundet, ikke i luften",
+    "back": "Tilbage til stationen",
+    "give": "Sæt DJ'en i luften",
+    "server": "Server",
+    "port": "Port",
+    "mount": "Mountpoint",
+    "username": "Bruger",
+    "password": "Adgangskode",
+    "hint": "Opret forbindelse med RIARS (ekstern DJ) eller et andet kildeprogram til Icecast, med TLS, i MP3 eller Ogg Vorbis.",
+    "once": "Kopiér adgangskoden nu: den vises ikke igen. Den tidligere virker ikke længere."
   }
 }

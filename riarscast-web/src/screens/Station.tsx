@@ -9,6 +9,7 @@ import {
   Playlist,
   Station as StationInfo,
 } from "../api";
+import Dj from "./Dj";
 import Upload from "./Upload";
 
 interface StationProps {
@@ -180,6 +181,7 @@ export default function Station({ slug, onBack, onOpenUsers, onOpenAudit }: Stat
   }
 
   const state = engine?.state ?? "Stopped";
+  const onAir = state === "Playing" || engine?.remote_dj != null;
   const stateLabel =
     state === "Playing"
       ? t("station.playing")
@@ -222,13 +224,13 @@ export default function Station({ slug, onBack, onOpenUsers, onOpenAudit }: Stat
       <h2 className="section-title">{t("station.now_playing")}</h2>
       <div className="card now-card">
         <div className="now-head">
-          <span className={`badge${state === "Playing" ? " badge-onair" : " badge-stopped"}`}>
-            {stateLabel}
+          <span className={`badge${onAir ? " badge-onair" : " badge-stopped"}`}>
+            {engine?.remote_dj != null ? t("dj.on_air") : stateLabel}
           </span>
           {engine?.dead_air && <span className="warn">{t("station.dead_air")}</span>}
         </div>
-        <div className={`now-track${state === "Playing" ? " on-air" : ""}`}>
-          {engine?.current_track ?? t("station.nothing")}
+        <div className={`now-track${onAir ? " on-air" : ""}`}>
+          {engine?.remote_dj ?? engine?.current_track ?? t("station.nothing")}
         </div>
         <progress
           className="progress"
@@ -276,6 +278,8 @@ export default function Station({ slug, onBack, onOpenUsers, onOpenAudit }: Stat
           </div>
         )}
       </div>
+
+      <Dj slug={station.slug} engine={engine} can={can} onChange={() => void loadStatus()} />
 
       <h2 className="section-title">{t("station.playlist")}</h2>
       {playlist === null ? (

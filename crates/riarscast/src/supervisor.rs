@@ -46,6 +46,8 @@ pub struct Config {
     pub running: Running,
     /// `run --station-users`: each station runs as its own system user (docs/riarscast-1f.md).
     pub station_users: Option<crate::users::StationUsers>,
+    /// Where stations hear their DJ (docs/riarscast-2c2.md); `None`: no remote DJs.
+    pub dj: Option<crate::dj::Hub>,
 }
 
 /// slug → address of the stations whose process runs (docs/riarscast-1d.md). The
@@ -113,6 +115,9 @@ struct Slot {
     started_at: Instant,
     stream_started: bool,
     next_stream_try: Instant,
+    /// The station knows where to hear its DJ, and when to try that again.
+    dj_set: bool,
+    next_dj_try: Instant,
     /// The station answered with its new token: it is in `Running`.
     answering: bool,
 }
@@ -207,6 +212,8 @@ fn reconcile(config: &Config, store: &mut Store, stations: &[Station], slots: &m
             started_at: now,
             stream_started: false,
             next_stream_try: now,
+            dj_set: false,
+            next_dj_try: now,
             answering: false,
         });
         if let Some(child) = slot.child.as_mut() {
@@ -217,6 +224,7 @@ fn reconcile(config: &Config, store: &mut Store, stations: &[Station], slots: &m
                     }
                     if slot.answering {
                         start_stream(config, station, slot, now);
+                        set_dj(config, station, slot, now);
                     }
                     continue;
                 }
@@ -247,6 +255,7 @@ fn reconcile(config: &Config, store: &mut Store, stations: &[Station], slots: &m
                 slot.answering = false;
                 slot.stream_started = false;
                 slot.next_stream_try = now + STREAM_FIRST_TRY;
+                slot.dj_set = false;
             }
             Err(e) => {
                 log::error!("Station {}: {e}", station.slug);
@@ -316,6 +325,31 @@ fn start_stream(config: &Config, station: &Station, slot: &mut Slot, now: Instan
     }
 }
 
+/// Once a new riars-server answers, tell it where to hear its DJ, or to hear none: it
+/// remembers what an earlier run told it.
+fn set_dj(config: &Config, station: &Station, slot: &mut Slot, now: Instant) {
+    if slot.dj_set || now < slot.next_dj_try {
+        return;
+    }
+    let settings = match &config.dj {
+        Some(hub) => hub.station_config(&station.slug),
+        None => serde_json::json!({ "enabled": false }),
+    };
+    let result = config
+        .data
+        .station(&station.slug)
+        .and_then(|dir| dir.read_token().ok_or_else(|| "the station has no token".to_string()))
+        .and_then(|token| crate::stream::put_dj(station.port, &token, &settings));
+    match result {
+        Ok(()) => slot.dj_set = true,
+        Err(e) => {
+            // Rare once it answers, and never a reason to stop the station.
+            log::warn!("Station {}: cannot set its remote DJ ({e}); trying again", station.slug);
+            slot.next_dj_try = now + STREAM_WARN_AFTER;
+        }
+    }
+}
+
 /// Start the station's riars-server. Arguments are passed one by one, never through a
 /// shell; the token goes in the environment, where other users cannot read it.
 fn start(config: &Config, store: &mut Store, station: &Station) -> Result<Child, String> {
@@ -362,7 +396,11 @@ fn start(config: &Config, store: &mut Store, station: &Station) -> Result<Child,
         .arg("--media-root")
         .arg(dir.media())
         .arg("--stream-host")
-        .arg(&config.stream_host)
+        .arg(&config.stream_host);
+    if let Some(hub) = &config.dj {
+        command.arg("--stream-host").arg(hub.feed_addr().to_string());
+    }
+    command
         .arg("--lang")
         .arg(&station.lang)
         .env("RIARS_API_TOKEN", token)
@@ -436,6 +474,7 @@ mod tests {
             stop_grace: Duration::from_secs(1),
             running: Running::default(),
             station_users: None,
+            dj: None,
         };
         let err = start(&config, &mut store, &station).err().unwrap();
         assert!(err.contains("in use by another program"), "{err}");

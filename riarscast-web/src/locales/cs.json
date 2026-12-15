@@ -222,5 +222,20 @@
     "in_use": "Někdo tuto roli má: nejdřív mu ji odeberte",
     "builtin_locked": "Vestavěné role nelze měnit",
     "forbidden": "Role spravují jen správci"
+  },
+  "dj": {
+    "title": "Vzdálený DJ",
+    "waiting": "Čeká se na DJ",
+    "on_air": "Vzdálený DJ ve vysílání",
+    "held": "DJ připojen, mimo vysílání",
+    "back": "Zpět ke stanici",
+    "give": "Pustit DJ do vysílání",
+    "server": "Server",
+    "port": "Port",
+    "mount": "Přípojný bod",
+    "username": "Uživatel",
+    "password": "Heslo",
+    "hint": "Připojte se přes RIARS (vzdálený DJ) nebo jakýkoli zdrojový program pro Icecast, s TLS, v MP3 nebo Ogg Vorbis.",
+    "once": "Zkopírujte heslo teď: znovu se nezobrazí. Předchozí už neplatí."
   }
 }
