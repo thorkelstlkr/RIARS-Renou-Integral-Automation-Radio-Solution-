@@ -3,7 +3,7 @@
 //! the decoder run on their own thread; the engine is never waited for.
 
 use std::io::{BufReader, Read, Write};
-use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
+use std::net::ToSocketAddrs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -21,6 +21,7 @@ use symphonia::core::meta::StandardTagKey;
 use symphonia::default::formats::{MpaReader, OggReader};
 
 use crate::icy::IcyReader;
+use crate::socket::Socket;
 use crate::util::base64_encode;
 use crate::{header_value, host_allowed, Inner as StreamInner, StreamService};
 
@@ -43,6 +44,8 @@ pub struct DjInputConfig {
     pub enabled: bool,
     pub host: String,
     pub port: u16,
+    /// Encrypt the connection (TLS) and check the certificate of the server.
+    pub tls: bool,
     pub mount: String,
     /// Only for a mount that asks its listeners for a user.
     pub username: String,
@@ -57,6 +60,7 @@ impl Default for DjInputConfig {
             enabled: false,
             host: String::new(),
             port: 8000,
+            tls: false,
             mount: "/live".to_string(),
             username: String::new(),
             password: String::new(),
@@ -89,6 +93,7 @@ impl DjInputConfig {
         self.rules.validate()?;
         self.host = self.host.trim().to_string();
         if self.enabled || !self.host.is_empty() {
+            self.tls |= crate::dj::asks_for_tls(&self.host);
             let (host, port) = crate::dj::split_address(&self.host)?;
             self.host = host;
             self.port = port.unwrap_or(self.port);
@@ -108,7 +113,8 @@ impl DjInputConfig {
             self.password.clear();
         } else if self.password.is_empty() {
             let same = self.host.eq_ignore_ascii_case(&saved.host)
-                && (self.port, &self.mount, &self.username) == (saved.port, &saved.mount, &saved.username);
+                && (self.port, &self.mount, &self.username) == (saved.port, &saved.mount, &saved.username)
+                && (self.tls || !saved.tls);
             if !same || saved.password.is_empty() {
                 return Err("Type the password of the mount".to_string());
             }
@@ -244,7 +250,7 @@ impl Shared {
             let control = s.control.lock().ok()?;
             control.config.clone().or_else(|| control.last_config.clone())
         });
-        if let Some(own) = own.filter(|own| own.port == config.port && own.mount == config.mount) {
+        if let Some(own) = own.filter(|own| own.mount == config.mount && (own.port == config.port || own.tls != config.tls)) {
             let resolve = |host: &str| (host, config.port).to_socket_addrs().map(Vec::from_iter).unwrap_or_default();
             let same = own.host.trim().eq_ignore_ascii_case(&config.host)
                 || resolve(own.host.trim()).iter().any(|a| resolve(&config.host).contains(a));
@@ -315,7 +321,7 @@ fn run(shared: &Arc<Shared>) {
 
 /// The socket, giving up when the settings change or the data stops.
 struct Guarded {
-    socket: TcpStream,
+    socket: Socket,
     shared: Arc<Shared>,
     generation: u64,
 }
@@ -338,21 +344,6 @@ impl Read for Guarded {
             }
         }
     }
-}
-
-fn connect(config: &DjInputConfig) -> Result<TcpStream, String> {
-    let addresses: Vec<SocketAddr> = (config.host.as_str(), config.port)
-        .to_socket_addrs()
-        .map_err(|e| format!("Cannot resolve {}: {e}", config.host))?
-        .collect();
-    let mut error = format!("Cannot resolve {}", config.host);
-    for addr in addresses {
-        match TcpStream::connect_timeout(&addr, Duration::from_secs(5)) {
-            Ok(socket) => return Ok(socket),
-            Err(e) => error = format!("Cannot connect to {addr}: {e}"),
-        }
-    }
-    Err(error)
 }
 
 fn request(config: &DjInputConfig) -> String {
@@ -416,9 +407,8 @@ fn read_answer(reader: &mut impl Read) -> Result<Answer, String> {
 /// One connection, from the request until the DJ leaves.
 fn receive(shared: &Arc<Shared>, config: &DjInputConfig, generation: u64) -> Result<Ended, String> {
     shared.check_address(config)?;
-    let mut socket = connect(config)?;
-    socket.set_read_timeout(Some(Duration::from_millis(500))).map_err(|e| e.to_string())?;
-    socket.set_write_timeout(Some(Duration::from_secs(5))).map_err(|e| e.to_string())?;
+    let mut socket = Socket::open(&config.host, config.port, config.tls)?;
+    socket.set_timeouts(Duration::from_millis(500), Duration::from_secs(5))?;
     socket.write_all(request(config).as_bytes()).map_err(|e| format!("Cannot ask for the mount: {e}"))?;
     let mut reader = BufReader::new(Guarded { socket, shared: Arc::clone(shared), generation });
     let changed = || shared.generation() != generation;

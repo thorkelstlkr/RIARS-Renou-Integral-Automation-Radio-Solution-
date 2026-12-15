@@ -177,7 +177,8 @@ pub fn list_tools() -> ToolList {
                         "username": { "type": "string", "description": "Icecast username", "default": "source" },
                         "bitrate": { "type": "integer", "description": "Bitrate", "default": 128 },
                         "station_name": { "type": "string", "description": "Station name" },
-                        "station_genre": { "type": "string", "description": "Station genre" }
+                        "station_genre": { "type": "string", "description": "Station genre" },
+                        "tls": { "type": "boolean", "description": "Encrypt the connection; the server needs a valid certificate. Default false" }
                     },
                     "required": ["host", "port", "mount", "password"]
                 }),
@@ -555,6 +556,7 @@ pub fn handle_tool_call(name: &str, args: &Value, state: &McpState) -> Result<Va
             let config = IcecastConfig {
                 host: host.to_string(),
                 port,
+                tls: args["tls"].as_bool().unwrap_or(false),
                 mount: mount.to_string(),
                 password: password.to_string(),
                 username: username.to_string(),

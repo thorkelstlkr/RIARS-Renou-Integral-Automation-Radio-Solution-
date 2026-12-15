@@ -8,6 +8,7 @@ interface InputConfig {
   enabled: boolean;
   host: string;
   port: number;
+  tls: boolean;
   mount: string;
   username: string;
   /** Always empty when read; empty keeps the saved one, for the same mount and user. */
@@ -117,6 +118,10 @@ export default function InputDialog({ onClose }: { onClose: () => void }) {
                 onChange={(e) => set("port", Number(e.target.value))} />
             </label>
           </div>
+          <label style={S.check}>
+            <input type="checkbox" checked={form.tls} onChange={(e) => set("tls", e.target.checked)} />
+            {t("stream.tls")}
+          </label>
           <label style={S.field}>
             {t("stream.mount")}
             <input style={S.input} value={form.mount} required onChange={(e) => set("mount", e.target.value)} />

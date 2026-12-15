@@ -132,6 +132,7 @@
     "noDevice": "O streaming precisa de um dispositivo de saída de áudio.",
     "host": "Servidor",
     "port": "Porta",
+    "tls": "Conexão criptografada (TLS)",
     "mount": "Ponto de montagem",
     "bitrate": "Taxa de bits",
     "username": "Usuário",

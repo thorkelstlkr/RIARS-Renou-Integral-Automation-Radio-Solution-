@@ -139,6 +139,7 @@
     "noDevice": "Streaming kræver en lydudgang.",
     "host": "Server",
     "port": "Port",
+    "tls": "Krypteret forbindelse (TLS)",
     "mount": "Mountpoint",
     "bitrate": "Bitrate",
     "username": "Bruger",

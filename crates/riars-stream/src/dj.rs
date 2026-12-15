@@ -46,6 +46,7 @@ impl DjConnection {
     /// Clean what the DJ typed and check it. An empty password keeps the one in `saved`,
     /// only for the same server and account.
     pub fn checked(mut self, saved: Option<&DjConnection>) -> Result<Self, String> {
+        self.config.tls |= asks_for_tls(&self.config.host);
         let (host, port) = split_address(&self.config.host)?;
         self.config.host = host;
         self.config.port = port.unwrap_or(self.config.port);
@@ -72,6 +73,11 @@ impl DjConnection {
         self.config.password.clear();
         self
     }
+}
+
+/// Whether an `https://` address was pasted.
+pub(crate) fn asks_for_tls(text: &str) -> bool {
+    text.trim().get(..8).is_some_and(|start| start.eq_ignore_ascii_case("https://"))
 }
 
 /// The host and, if it is there, the port of what was pasted: `radio.example.com`,

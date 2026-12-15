@@ -88,6 +88,12 @@ El modo se elige la primera vez que se abre la app y se cambia en Ajustes. En Wi
 - El operador puede recuperar el aire con el DJ conectado («Volver a la emisora»), también por la API y MCP.
 - No se puede poner el montaje de la propia emisora, y `--stream-host` limita también de dónde se recibe. Con `--remote-profile` la ruta `/api/v1/dj` no existe: en la 2c-2 será RIARSCast quien diga qué montaje leer.
 
+**Hecho el 15-12-2026 (segunda parte de la 2c-3): TLS.** `riars-stream/src/socket.rs` abre todas las conexiones con Icecast: la de emitir, la de los títulos y la de recibir a un DJ.
+
+- `rustls` con `ring` y las autoridades de Mozilla (`webpki-roots`), que ya usaba `riars-meta`. No se admiten certificados propios ni hay forma de saltarse la comprobación.
+- El certificado se comprueba antes de enviar la contraseña. Una contraseña guardada para una conexión cifrada no se reutiliza sin cifrar.
+- Viene desactivado (`tls: false`). Probado con un Icecast con certificado. Sin comprobar: si el puerto de DJ de AzuraCast admite TLS.
+
 Lo que cada especificación tiene que resolver:
 
 - **Tiempo real.** Nada de red, bloqueos ni reservas de memoria en el hilo de audio. El lector y el decodificador van en su propio hilo y entregan al búfer muestras estéreo intercaladas en f32, ya convertidas. El motor solo lee del búfer.

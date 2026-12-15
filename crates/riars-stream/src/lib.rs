@@ -5,10 +5,10 @@
 pub mod dj;
 mod icy;
 pub mod receive;
+mod socket;
 mod util;
 
 use std::io::{Read, Write};
-use std::net::{TcpStream, ToSocketAddrs};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -18,6 +18,7 @@ use riars_core::audio::StreamTap;
 use riars_core::streaming::icecast::{EncoderQuality, IcecastConfig, StreamFormat};
 use serde::Serialize;
 
+use socket::Socket;
 use util::{base64_encode, url_encode};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -207,9 +208,10 @@ fn fill_password(last: Option<&IcecastConfig>, mut config: IcecastConfig) -> Res
     Ok(config)
 }
 
-/// Same server, port, mount and user (the host case-insensitive).
+/// Same server, port, mount and user (the host case-insensitive). A password that was
+/// only sent encrypted is not sent in the clear because a box was unticked.
 fn same_account(a: &IcecastConfig, b: &IcecastConfig) -> bool {
-    a.host.trim().eq_ignore_ascii_case(b.host.trim()) && a.port == b.port && a.mount == b.mount && a.username == b.username
+    a.host.trim().eq_ignore_ascii_case(b.host.trim()) && a.port == b.port && a.mount == b.mount && a.username == b.username && (b.tls || !a.tls)
 }
 
 fn bitrate(kbps: u32) -> Result<Bitrate, String> {
@@ -253,7 +255,7 @@ fn run(inner: Arc<Inner>, mut tap: StreamTap) {
 
         set_status(&inner, |s| {
             s.state = StreamState::Connecting;
-            s.url = Some(format!("http://{}:{}{}", config.host, config.port, config.mount));
+            s.url = Some(public_url(&config));
         });
         let result = connect(&config).and_then(|socket| {
             backoff = Duration::from_secs(1);
@@ -296,16 +298,15 @@ fn header_value(value: &str) -> String {
     value.chars().filter(|c| *c != '\r' && *c != '\n').collect()
 }
 
-fn connect(config: &IcecastConfig) -> Result<TcpStream, String> {
-    let addr = (config.host.as_str(), config.port)
-        .to_socket_addrs()
-        .map_err(|e| format!("Cannot resolve {}: {e}", config.host))?
-        .next()
-        .ok_or_else(|| format!("Cannot resolve {}", config.host))?;
-    let mut socket = TcpStream::connect_timeout(&addr, Duration::from_secs(5))
-        .map_err(|e| format!("Cannot connect to {addr}: {e}"))?;
-    socket.set_write_timeout(Some(Duration::from_secs(10))).ok();
-    socket.set_read_timeout(Some(Duration::from_secs(5))).ok();
+/// What listeners open.
+fn public_url(config: &IcecastConfig) -> String {
+    let scheme = if config.tls { "https" } else { "http" };
+    format!("{scheme}://{}:{}{}", config.host, config.port, config.mount)
+}
+
+fn connect(config: &IcecastConfig) -> Result<Socket, String> {
+    let mut socket = Socket::open(&config.host, config.port, config.tls)?;
+    socket.set_timeouts(Duration::from_secs(5), Duration::from_secs(10))?;
 
     let auth = base64_encode(format!("{}:{}", config.username, config.password).as_bytes());
     let request = format!(
@@ -346,7 +347,7 @@ fn connect(config: &IcecastConfig) -> Result<TcpStream, String> {
 }
 
 /// Read the response head and return its first line.
-fn read_status_line(socket: &mut TcpStream) -> Result<String, String> {
+fn read_status_line(socket: &mut Socket) -> Result<String, String> {
     let mut head = Vec::new();
     let mut byte = [0u8; 1];
     while !head.ends_with(b"\r\n\r\n") {
@@ -385,7 +386,7 @@ fn new_encoder(sample_rate: u32, kbps: u32, quality: EncoderQuality) -> Result<E
 fn stream(
     inner: &Inner,
     tap: &mut StreamTap,
-    mut socket: TcpStream,
+    mut socket: Socket,
     config: &IcecastConfig,
     generation: u64,
 ) -> Result<(), String> {
@@ -399,7 +400,7 @@ fn stream(
         s.connected_since = since;
         s.last_error = None;
     });
-    log::info!("Streaming to http://{}:{}{}", config.host, config.port, config.mount);
+    log::info!("Streaming to {}", public_url(config));
 
     let mut pcm: Vec<i16> = Vec::new();
     let mut mp3: Vec<u8> = Vec::new();
@@ -420,6 +421,7 @@ fn stream(
                     let _ = socket.write_all(&mp3);
                 }
             }
+            socket.close();
             log::info!("Stopped streaming");
             return Ok(());
         }
@@ -511,14 +513,8 @@ fn send_metadata(config: &IcecastConfig, title: String) {
 
 fn post_title(config: &IcecastConfig, title: &str) {
     let result = (|| -> Result<String, String> {
-        let addr = (config.host.as_str(), config.port)
-            .to_socket_addrs()
-            .map_err(|e| e.to_string())?
-            .next()
-            .ok_or("cannot resolve host")?;
-        let mut socket = TcpStream::connect_timeout(&addr, Duration::from_secs(5))
-            .map_err(|e| e.to_string())?;
-        socket.set_read_timeout(Some(Duration::from_secs(5))).ok();
+        let mut socket = Socket::open(&config.host, config.port, config.tls)?;
+        socket.set_timeouts(Duration::from_secs(5), Duration::from_secs(5))?;
         let auth = base64_encode(format!("{}:{}", config.username, config.password).as_bytes());
         let request = format!(
             "GET /admin/metadata?mount={}&mode=updinfo&song={} HTTP/1.0\r\n\
@@ -584,6 +580,12 @@ mod tests {
         ] {
             assert!(fill_password(Some(&saved), other).is_err());
         }
+        // Encrypting later is fine; going back to plain text asks for it again.
+        let secure = IcecastConfig { tls: true, ..form.clone() };
+        assert!(fill_password(Some(&saved), secure.clone()).is_ok());
+        let saved_secure = IcecastConfig { tls: true, ..saved.clone() };
+        assert!(fill_password(Some(&saved_secure), secure).is_ok());
+        assert!(fill_password(Some(&saved_secure), form.clone()).is_err());
         assert!(fill_password(None, form).is_err());
     }
 

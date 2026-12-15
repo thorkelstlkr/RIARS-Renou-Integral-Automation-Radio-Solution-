@@ -146,6 +146,7 @@
     "noDevice": "Za strujanje je potreban audioizlazni uređaj.",
     "host": "Poslužitelj",
     "port": "Port",
+    "tls": "Šifrirana veza (TLS)",
     "mount": "Točka montiranja",
     "bitrate": "Brzina prijenosa",
     "username": "Korisnik",

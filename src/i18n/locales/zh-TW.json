@@ -132,6 +132,7 @@
     "noDevice": "串流需要音訊輸出裝置。",
     "host": "伺服器",
     "port": "連接埠",
+    "tls": "加密連線 (TLS)",
     "mount": "掛載點",
     "bitrate": "位元率",
     "username": "使用者",

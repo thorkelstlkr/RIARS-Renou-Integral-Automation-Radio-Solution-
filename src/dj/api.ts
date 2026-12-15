@@ -6,13 +6,14 @@ export type DjServer = "azuracast" | "icecast";
 
 export interface DjConnection {
   server: DjServer;
-  config: { host: string; port: number; mount: string; username: string; bitrate: number };
+  config: { host: string; port: number; tls: boolean; mount: string; username: string; bitrate: number };
 }
 
 export interface DjForm {
   server: DjServer;
   host: string;
   port: number;
+  tls: boolean;
   mount: string;
   username: string;
   /** Empty keeps the saved one, for the same server and account. */

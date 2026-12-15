@@ -49,4 +49,4 @@ RIARS guarda unos 3 segundos de audio, así que un corte corto de la red no se n
 
 RIARS vuelve a conectarse solo y devuelve el aire al DJ cuando suena otra vez.
 
-> Advertencia: la conexión con Icecast no va cifrada. Usa para el DJ una contraseña que no uses en ningún otro sitio.
+> Advertencia: sin **Conexión cifrada (TLS)**, la conexión con Icecast no va cifrada. Usa para el DJ una contraseña que no uses en ningún otro sitio.

@@ -132,6 +132,7 @@
     "noDevice": "Streamingul are nevoie de un dispozitiv de ieșire audio.",
     "host": "Server",
     "port": "Port",
+    "tls": "Conexiune criptată (TLS)",
     "mount": "Punct de montare",
     "bitrate": "Bitrate",
     "username": "Utilizator",

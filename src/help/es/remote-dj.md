@@ -33,7 +33,9 @@ Pulsa la rueda dentada de la cabecera, o **Emisión ▸ Conexión de DJ…**, y 
 
 En AzuraCast, estos datos están en la página **Streamers/DJ Accounts** de la emisora.
 
-> Advertencia: la conexión no va cifrada, así que alguien podría leer la contraseña por el camino. No uses esa contraseña en ningún otro sitio.
+Marca **Conexión cifrada (TLS)** si el servidor la admite: pregunta a la emisora qué puerto usar. RIARS comprueba el certificado del servidor y, si no es válido, no envía nada.
+
+> Advertencia: sin esa casilla, la conexión no va cifrada y alguien podría leer la contraseña por el camino. No uses esa contraseña en ningún otro sitio.
 
 ## Salir al aire
 

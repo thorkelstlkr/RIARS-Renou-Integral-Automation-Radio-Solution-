@@ -139,6 +139,7 @@
     "noDevice": "Akış için bir ses çıkış aygıtı gerekir.",
     "host": "Sunucu",
     "port": "Bağlantı noktası",
+    "tls": "Şifreli bağlantı (TLS)",
     "mount": "Bağlama noktası",
     "bitrate": "Bit hızı",
     "username": "Kullanıcı",

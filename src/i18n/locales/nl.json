@@ -139,6 +139,7 @@
     "noDevice": "Streamen vereist een audio-uitvoerapparaat.",
     "host": "Server",
     "port": "Poort",
+    "tls": "Versleutelde verbinding (TLS)",
     "mount": "Mountpoint",
     "bitrate": "Bitrate",
     "username": "Gebruiker",

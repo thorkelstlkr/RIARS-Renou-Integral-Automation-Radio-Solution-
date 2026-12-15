@@ -98,6 +98,7 @@ pub struct DjForm {
     server: DjServer,
     host: String,
     port: u16,
+    tls: bool,
     mount: String,
     username: String,
     /// Empty keeps the saved one (same server and account only).
@@ -118,6 +119,7 @@ pub fn dj_connection_save(form: DjForm, state: State<ModeState>) -> Result<DjCon
         config: riars_core::IcecastConfig {
             host: form.host,
             port: form.port,
+            tls: form.tls,
             mount: form.mount,
             // Servers that show a name get the DJ's.
             station_name: form.username.trim().to_string(),

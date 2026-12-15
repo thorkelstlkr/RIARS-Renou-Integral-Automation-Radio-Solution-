@@ -139,6 +139,7 @@
     "noDevice": "Striimaus tarvitsee äänen lähtölaitteen.",
     "host": "Palvelin",
     "port": "Portti",
+    "tls": "Salattu yhteys (TLS)",
     "mount": "Liitospiste",
     "bitrate": "Bittinopeus",
     "username": "Käyttäjä",

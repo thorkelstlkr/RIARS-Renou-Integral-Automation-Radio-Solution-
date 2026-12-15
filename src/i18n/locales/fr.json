@@ -132,6 +132,7 @@
     "noDevice": "Le streaming nécessite un périphérique de sortie audio.",
     "host": "Serveur",
     "port": "Port",
+    "tls": "Connexion chiffrée (TLS)",
     "mount": "Point de montage",
     "bitrate": "Débit",
     "username": "Utilisateur",

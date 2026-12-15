@@ -132,6 +132,7 @@
     "noDevice": "Cần thiết bị đầu ra âm thanh để truyền.",
     "host": "Máy chủ",
     "port": "Cổng",
+    "tls": "Kết nối mã hóa (TLS)",
     "mount": "Điểm gắn",
     "bitrate": "Bitrate",
     "username": "Người dùng",

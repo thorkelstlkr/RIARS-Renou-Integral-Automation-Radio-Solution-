@@ -15,6 +15,7 @@ RIARS envía lo que suena a un servidor **Icecast** o **SHOUTcast**, desde donde
 1. Pulsa el indicador de estado de la cabecera (pone **Desconectado**), o usa **Emisión ▸ Ajustes de emisión por Internet…**
 2. Rellena los datos que te dé tu proveedor:
    - **Servidor** y **Puerto**: por ejemplo, `radio.ejemplo.com` y `8000`.
+   - **Conexión cifrada (TLS)**: solo si el servidor la admite en ese puerto, con un certificado válido.
    - **Punto de montaje**: por ejemplo, `/live` o `/stream.mp3`.
    - **Usuario** y **Contraseña**: normalmente el usuario es `source`.
    - **Bitrate**: 128 kbps es lo habitual.

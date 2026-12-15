@@ -8,6 +8,7 @@ const S: Record<string, React.CSSProperties> = {
   row: { display: "flex", gap: 8 },
   field: { display: "flex", flexDirection: "column", gap: 4, flex: 1, minWidth: 0, fontSize: 12, color: "var(--text-secondary)" },
   input: { width: "100%", fontSize: 13 },
+  check: { display: "flex", alignItems: "center", gap: 8, fontSize: 13 },
   hint: { fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.5 },
   note: { fontSize: 12, color: "var(--yellow)", lineHeight: 1.5 },
   error: { color: "var(--red)", fontSize: 12, wordBreak: "break-word" },
@@ -26,9 +27,9 @@ export default function ConnectionDialog({ saved, onSaved, onClose }: {
 }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<DjForm>(saved
-    ? { server: saved.server, host: saved.config.host, port: saved.config.port, mount: saved.config.mount,
+    ? { server: saved.server, host: saved.config.host, port: saved.config.port, tls: saved.config.tls, mount: saved.config.mount,
         username: saved.config.username, password: "", bitrate: saved.config.bitrate }
-    : { server: "azuracast", host: "", username: "", password: "", bitrate: 128, ...START.azuracast });
+    : { server: "azuracast", host: "", tls: false, username: "", password: "", bitrate: 128, ...START.azuracast });
   const [error, setError] = useState<string | null>(null);
 
   const set = <K extends keyof DjForm>(key: K, value: DjForm[K]) => setForm((f) => ({ ...f, [key]: value }));
@@ -41,7 +42,8 @@ export default function ConnectionDialog({ saved, onSaved, onClose }: {
 
   // The program keeps the password for this same server and account (it checks it again).
   const keepsPassword = !!saved && saved.config.host.toLowerCase() === form.host.trim().toLowerCase()
-    && saved.config.port === form.port && saved.config.mount === form.mount && saved.config.username === form.username;
+    && saved.config.port === form.port && saved.config.mount === form.mount && saved.config.username === form.username
+    && (form.tls || !saved.config.tls);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,6 +75,10 @@ export default function ConnectionDialog({ saved, onSaved, onClose }: {
               onChange={(e) => set("port", Number(e.target.value))} />
           </label>
         </div>
+        <label style={S.check}>
+          <input type="checkbox" checked={form.tls} onChange={(e) => set("tls", e.target.checked)} />
+          {t("stream.tls")}
+        </label>
         <div style={S.row}>
           <label style={S.field}>
             {t("stream.username")}
@@ -98,7 +104,7 @@ export default function ConnectionDialog({ saved, onSaved, onClose }: {
             </select>
           </label>
         </div>
-        <div style={S.note}>{t("dj.notEncrypted")}</div>
+        {!form.tls && <div style={S.note}>{t("dj.notEncrypted")}</div>}
         {error && <div style={S.error} role="alert">{error}</div>}
         <div style={S.actions}>
           <button type="button" style={S.btn} onClick={onClose}>{t("menu.cancel")}</button>
