@@ -1081,5 +1081,21 @@
     "goLive": "Go on air",
     "leave": "Leave the air",
     "playing": "Playing"
+  },
+  "djInput": {
+    "menu": "Receive a remote DJ…",
+    "title": "Receive a remote DJ",
+    "hint": "RIARS listens to the mount the DJ connects to and puts them on air as soon as there is sound. When they leave, the music comes back.",
+    "enabled": "Put the DJ on air when they connect",
+    "name": "Name of the DJ or show",
+    "login": "User and password, only if the mount asks its listeners for them.",
+    "returnSecs": "Seconds without signal until the music comes back",
+    "silenceSecs": "Seconds of silence until the music comes back",
+    "waiting": "Waiting for the DJ",
+    "receiving": "Receiving the DJ",
+    "onAir": "Remote DJ on air",
+    "held": "DJ connected, off air",
+    "back": "Back to the station",
+    "give": "Put the DJ on air"
   }
 }

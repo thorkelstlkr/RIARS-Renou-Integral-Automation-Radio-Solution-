@@ -1095,5 +1095,21 @@
     "goLive": "Yayına gir",
     "leave": "Yayından çık",
     "playing": "Çalıyor"
+  },
+  "djInput": {
+    "menu": "Uzaktaki DJ'yi al…",
+    "title": "Uzaktaki DJ'yi al",
+    "hint": "RIARS, DJ'nin bağlandığı bağlama noktasını dinler ve ses gelir gelmez DJ'yi yayına alır. DJ ayrılınca müzik geri döner.",
+    "enabled": "DJ bağlanınca yayına al",
+    "name": "DJ'nin veya programın adı",
+    "login": "Kullanıcı ve parola, yalnızca bağlama noktası dinleyicilerden istiyorsa.",
+    "returnSecs": "Müziğin dönmesi için sinyalsiz geçecek saniye",
+    "silenceSecs": "Müziğin dönmesi için sessiz geçecek saniye",
+    "waiting": "DJ bekleniyor",
+    "receiving": "DJ alınıyor",
+    "onAir": "Uzaktaki DJ yayında",
+    "held": "DJ bağlı, yayında değil",
+    "back": "İstasyona dön",
+    "give": "DJ'yi yayına al"
   }
 }

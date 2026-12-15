@@ -1071,5 +1071,21 @@
     "goLive": "Lên sóng",
     "leave": "Rời sóng",
     "playing": "Đang phát"
+  },
+  "djInput": {
+    "menu": "Nhận DJ từ xa…",
+    "title": "Nhận DJ từ xa",
+    "hint": "RIARS nghe điểm gắn mà DJ kết nối và đưa DJ lên sóng ngay khi có âm thanh. Khi DJ rời đi, nhạc trở lại.",
+    "enabled": "Đưa DJ lên sóng khi kết nối",
+    "name": "Tên DJ hoặc chương trình",
+    "login": "Người dùng và mật khẩu, chỉ khi điểm gắn yêu cầu người nghe.",
+    "returnSecs": "Số giây mất tín hiệu trước khi nhạc trở lại",
+    "silenceSecs": "Số giây im lặng trước khi nhạc trở lại",
+    "waiting": "Đang chờ DJ",
+    "receiving": "Đang nhận DJ",
+    "onAir": "DJ từ xa đang lên sóng",
+    "held": "DJ đã kết nối, chưa lên sóng",
+    "back": "Trở về đài",
+    "give": "Đưa DJ lên sóng"
   }
 }

@@ -27,6 +27,7 @@ import AudioSettingsDialog from "./menu/AudioSettingsDialog";
 import PreviewDialog from "./menu/PreviewDialog";
 import AboutDialog from "./menu/AboutDialog";
 import RdsDialog from "./menu/RdsDialog";
+import InputDialog from "./dj/InputDialog";
 import UpdateDialog, { skippedVersion, type UpdateInfo } from "./menu/UpdateDialog";
 import McpDialog from "./menu/McpDialog";
 import MicSettingsDialog from "./live/MicSettingsDialog";
@@ -216,6 +217,7 @@ function Station({ mode, askMode }: { mode: AppMode; askMode: boolean }) {
       {dialog === "mic" && <MicSettingsDialog onClose={closeDialog} />}
       {dialog === "preview" && <PreviewDialog onClose={closeDialog} />}
       {dialog === "rds" && <RdsDialog onClose={closeDialog} />}
+      {dialog === "djInput" && <InputDialog onClose={closeDialog} />}
       {dialog === "about" && <AboutDialog onClose={closeDialog} />}
       {dialog === "update" && <UpdateDialog onClose={closeDialog} />}
       {dialog === "mcp" && <McpDialog onClose={closeDialog} />}

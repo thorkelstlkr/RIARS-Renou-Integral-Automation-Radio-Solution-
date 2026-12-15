@@ -1071,5 +1071,21 @@
     "goLive": "开始直播",
     "leave": "结束直播",
     "playing": "正在播放"
+  },
+  "djInput": {
+    "menu": "接收远程 DJ…",
+    "title": "接收远程 DJ",
+    "hint": "RIARS 会收听 DJ 连接的挂载点，一有声音就让 DJ 播出。DJ 离开后，音乐会恢复。",
+    "enabled": "DJ 连接后让其播出",
+    "name": "DJ 或节目名称",
+    "login": "仅当挂载点要求听众登录时才填写用户名和密码。",
+    "returnSecs": "无信号多少秒后恢复音乐",
+    "silenceSecs": "静音多少秒后恢复音乐",
+    "waiting": "正在等待 DJ",
+    "receiving": "正在接收 DJ",
+    "onAir": "远程 DJ 播出中",
+    "held": "DJ 已连接，未播出",
+    "back": "切回电台",
+    "give": "让 DJ 播出"
   }
 }

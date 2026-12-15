@@ -91,7 +91,7 @@ journalctl -u riars-server -f</code></pre>
 <tr><td><code>--bind</code></td><td><code>127.0.0.1</code> (this machine only)</td><td>Address the API listens on; <code>0.0.0.0</code> opens it to the network</td></tr>
 <tr><td><code>--api-token</code></td><td>from <code>RIARS_API_TOKEN</code>, else generated and saved in <code>riars_api_token</code></td><td>Token required by the API</td></tr>
 <tr><td><code>--media-root</code></td><td>library folders only</td><td>Folder API and agent clients may play, add, scan and tag files from; repeatable. Library folders always count</td></tr>
-<tr><td><code>--stream-host</code></td><td>any</td><td>Icecast server streaming may connect to, as <code>host</code> or <code>host:port</code>; repeatable</td></tr>
+<tr><td><code>--stream-host</code></td><td>any</td><td>Icecast server that streaming and <a href="receive-dj.html">receiving a DJ</a> may connect to, as <code>host</code> or <code>host:port</code>; repeatable</td></tr>
 <tr><td><code>--cors-origin</code></td><td>none</td><td>Browser origin on another site allowed to call the API, e.g. <code>https://panel.example.com</code>; repeatable. The built-in panel needs none</td></tr>
 <tr><td><code>--db-path</code></td><td><code>riars_library.db</code></td><td>Path to the library database</td></tr>
 <tr><td><code>--scan</code></td><td>none</td><td>Folder to add to the library; every library folder is rescanned in the background at startup</td></tr>
@@ -151,6 +151,7 @@ journalctl -u riars-server -f</code></pre>
             <li><a href="metadata.html">Complete metadata</a></li>
             <li><a href="rds.html">RDS</a></li>
             <li><a href="remote-dj.html">Remote DJ</a></li>
+            <li><a href="receive-dj.html">Receiving a remote DJ</a></li>
           </ul>
           <h2>Scheduling</h2>
           <ul>

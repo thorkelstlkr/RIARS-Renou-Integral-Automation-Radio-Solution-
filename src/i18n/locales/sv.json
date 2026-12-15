@@ -1095,5 +1095,21 @@
     "goLive": "Börja sända",
     "leave": "Sluta sända",
     "playing": "Spelar"
+  },
+  "djInput": {
+    "menu": "Ta emot en fjärr-DJ…",
+    "title": "Ta emot en fjärr-DJ",
+    "hint": "RIARS lyssnar på den monteringspunkt som DJ:n ansluter till och släpper ut DJ:n i sändning så snart det finns ljud. När DJ:n går kommer musiken tillbaka.",
+    "enabled": "Sätt DJ:n i sändning vid anslutning",
+    "name": "Namn på DJ:n eller programmet",
+    "login": "Användare och lösenord, bara om monteringspunkten kräver dem av lyssnare.",
+    "returnSecs": "Sekunder utan signal innan musiken återkommer",
+    "silenceSecs": "Sekunder av tystnad innan musiken återkommer",
+    "waiting": "Väntar på DJ:n",
+    "receiving": "Tar emot DJ:n",
+    "onAir": "Fjärr-DJ i sändning",
+    "held": "DJ ansluten, inte i sändning",
+    "back": "Tillbaka till stationen",
+    "give": "Sätt DJ:n i sändning"
   }
 }

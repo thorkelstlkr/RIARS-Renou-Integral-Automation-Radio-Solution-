@@ -1071,5 +1071,21 @@
     "goLive": "Mengudara",
     "leave": "Berhenti mengudara",
     "playing": "Sedang diputar"
+  },
+  "djInput": {
+    "menu": "Terima DJ jarak jauh…",
+    "title": "Terima DJ jarak jauh",
+    "hint": "RIARS mendengarkan mount tempat DJ terhubung dan mengudarakannya begitu ada suara. Saat DJ pergi, musik kembali.",
+    "enabled": "Udarakan DJ saat terhubung",
+    "name": "Nama DJ atau acara",
+    "login": "Pengguna dan kata sandi, hanya jika mount memintanya dari pendengar.",
+    "returnSecs": "Detik tanpa sinyal sebelum musik kembali",
+    "silenceSecs": "Detik hening sebelum musik kembali",
+    "waiting": "Menunggu DJ",
+    "receiving": "Menerima DJ",
+    "onAir": "DJ jarak jauh mengudara",
+    "held": "DJ terhubung, tidak mengudara",
+    "back": "Kembali ke stasiun",
+    "give": "Udarakan DJ"
   }
 }

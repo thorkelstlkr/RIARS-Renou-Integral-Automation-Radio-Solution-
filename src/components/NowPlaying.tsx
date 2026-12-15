@@ -11,6 +11,8 @@ interface EngineState {
   duration_ms: number;
   dead_air?: boolean;
   dead_air_count?: number;
+  /** A remote DJ is on air: the track waits. */
+  remote_dj?: string | null;
 }
 
 const S: Record<string, React.CSSProperties> = {
@@ -43,8 +45,9 @@ export default function NowPlaying({ isDj }: { isDj: boolean }) {
   };
 
   const pct = es.duration_ms > 0 ? (es.position_ms / es.duration_ms) * 100 : 0;
-  const label = es.state === "Playing" ? t(isDj ? "dj.playing" : "nowPlaying.onAir") : es.state === "Paused" ? t("nowPlaying.paused") : t("nowPlaying.stopped");
-  const color = es.state === "Playing" ? (isDj ? "var(--green)" : "var(--accent)") : es.state === "Paused" ? "var(--yellow)" : "var(--text-secondary)";
+  const waits = es.state === "Playing" && !!es.remote_dj;
+  const label = waits ? t("nowPlaying.paused") : es.state === "Playing" ? t(isDj ? "dj.playing" : "nowPlaying.onAir") : es.state === "Paused" ? t("nowPlaying.paused") : t("nowPlaying.stopped");
+  const color = waits ? "var(--yellow)" : es.state === "Playing" ? (isDj ? "var(--green)" : "var(--accent)") : es.state === "Paused" ? "var(--yellow)" : "var(--text-secondary)";
 
   return (
     <div style={S.wrap}>

@@ -389,6 +389,11 @@ export const commands: Record<string, Command> = {
   stream_start: (args, http) => http.send("POST", "/stream/start", args.config),
   stream_stop: (_args, http) => http.send("POST", "/stream/stop"),
 
+  // A remote DJ received from an Icecast mount.
+  dj_input_get: (_args, http) => http.get("/dj"),
+  dj_input_set: (args, http) => http.send("PUT", "/dj", args.config),
+  dj_hold: (args, http) => discard(http.send("POST", "/dj/hold", { held_back: args.heldBack })),
+
   // RDS.
   rds_get: (_args, http) => http.get("/rds"),
   rds_mpx_devices: (_args, http) => http.get("/rds/mpx/devices"),

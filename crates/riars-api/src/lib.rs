@@ -3,6 +3,7 @@ mod automation_routes;
 mod console;
 mod console_routes;
 mod folder_routes;
+mod dj_routes;
 mod live_routes;
 mod metadata_routes;
 mod rds_routes;
@@ -31,6 +32,8 @@ pub struct AppState {
     pub api_token: String,
     /// Icecast streaming; `None` without a sound card (nothing to stream).
     pub stream: Option<riars_stream::StreamService>,
+    /// Receives a remote DJ; `None` in tests.
+    pub dj: Option<riars_stream::receive::DjInputService>,
     /// RDS texts for external encoders, following what is on air.
     pub rds: riars_rds::RdsService,
     /// Saves playlist, position, volume, crossfade and streaming for restarts.
@@ -81,6 +84,8 @@ pub const LOCAL_ONLY_ROUTES: &[&str] = &[
     "/api/v1/rds/mpx/devices",
     // Not a device, but RIARSCast has uploads of its own, with a quota per station.
     "/api/v1/library/upload",
+    // Which servers this one connects to is for RIARSCast to say.
+    "/api/v1/dj",
 ];
 
 /// The router; with `remote_profile` (`riars-server --remote-profile`) without the

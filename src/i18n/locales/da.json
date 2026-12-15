@@ -1095,5 +1095,21 @@
     "goLive": "Gå i luften",
     "leave": "Forlad æteren",
     "playing": "Afspiller"
+  },
+  "djInput": {
+    "menu": "Modtag en fjern-DJ…",
+    "title": "Modtag en fjern-DJ",
+    "hint": "RIARS lytter til det mountpunkt, DJ'en forbinder til, og sætter DJ'en i luften, så snart der er lyd. Når DJ'en går, vender musikken tilbage.",
+    "enabled": "Sæt DJ'en i luften ved forbindelse",
+    "name": "Navn på DJ'en eller programmet",
+    "login": "Bruger og adgangskode, kun hvis mountpunktet kræver dem af lyttere.",
+    "returnSecs": "Sekunder uden signal, før musikken vender tilbage",
+    "silenceSecs": "Sekunders stilhed, før musikken vender tilbage",
+    "waiting": "Venter på DJ'en",
+    "receiving": "Modtager DJ'en",
+    "onAir": "Fjern-DJ i luften",
+    "held": "DJ forbundet, ikke i luften",
+    "back": "Tilbage til stationen",
+    "give": "Sæt DJ'en i luften"
   }
 }

@@ -26,7 +26,7 @@ export const TAB_LABEL: Record<Tab, string> = {
   live: "live.title",
 };
 
-export type DialogId = "crossfade" | "deadAir" | "normalization" | "audio" | "preview" | "about" | "mic" | "rds" | "update" | "mcp" | "mode";
+export type DialogId = "crossfade" | "deadAir" | "normalization" | "audio" | "preview" | "about" | "mic" | "rds" | "update" | "mcp" | "mode" | "djInput";
 
 interface Options {
   /** Remote DJ mode: no schedule, automation, RDS or agents. */
@@ -158,7 +158,9 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
         { label: isDj ? t("dj.connectionMenu") : t("menu.streamSettings"), action: () => runCommand("stream.settings") },
         { label: t(isDj ? "dj.goLive" : "menu.streamStart"), action: () => runCommand("stream.start") },
         { label: t(isDj ? "dj.leave" : "menu.streamStop"), action: () => runCommand("stream.stop") },
-        ...(isDj ? [] : ["separator" as const, { label: t("menu.rds"), action: () => openDialog("rds") }]),
+        ...(isDj ? [] : ["separator" as const,
+          { label: t("djInput.menu"), action: () => openDialog("djInput") },
+          { label: t("menu.rds"), action: () => openDialog("rds") }]),
       ] },
       { id: "help", label: t("menu.help"), items: [
         { label: t("menu.manual"), shortcut: "F1", action: () => openHelp() },

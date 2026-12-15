@@ -1143,5 +1143,21 @@
     "goLive": "Eiti į eterį",
     "leave": "Išeiti iš eterio",
     "playing": "Grojama"
+  },
+  "djInput": {
+    "menu": "Priimti nuotolinį DJ…",
+    "title": "Priimti nuotolinį DJ",
+    "hint": "RIARS klausosi prijungimo taško, prie kurio jungiasi DJ, ir paleidžia jį į eterį, kai tik pasigirsta garsas. DJ išėjus, grįžta muzika.",
+    "enabled": "Paleisti DJ į eterį, kai prisijungia",
+    "name": "DJ arba laidos pavadinimas",
+    "login": "Naudotojas ir slaptažodis tik tada, jei prijungimo taškas jų reikalauja iš klausytojų.",
+    "returnSecs": "Sekundės be signalo, kol grįš muzika",
+    "silenceSecs": "Tylos sekundės, kol grįš muzika",
+    "waiting": "Laukiama DJ",
+    "receiving": "Priimamas DJ",
+    "onAir": "Nuotolinis DJ eteryje",
+    "held": "DJ prisijungęs, ne eteryje",
+    "back": "Grįžti į stotį",
+    "give": "Paleisti DJ į eterį"
   }
 }

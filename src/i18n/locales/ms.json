@@ -1071,5 +1071,21 @@
     "goLive": "Ke udara",
     "leave": "Berhenti ke udara",
     "playing": "Sedang dimainkan"
+  },
+  "djInput": {
+    "menu": "Terima DJ jarak jauh…",
+    "title": "Terima DJ jarak jauh",
+    "hint": "RIARS mendengar mount tempat DJ bersambung dan meletakkannya ke udara sebaik sahaja ada bunyi. Apabila DJ pergi, muzik kembali.",
+    "enabled": "Letakkan DJ ke udara apabila bersambung",
+    "name": "Nama DJ atau rancangan",
+    "login": "Pengguna dan kata laluan, hanya jika mount memintanya daripada pendengar.",
+    "returnSecs": "Saat tanpa isyarat sebelum muzik kembali",
+    "silenceSecs": "Saat senyap sebelum muzik kembali",
+    "waiting": "Menunggu DJ",
+    "receiving": "Menerima DJ",
+    "onAir": "DJ jarak jauh di udara",
+    "held": "DJ bersambung, tidak di udara",
+    "back": "Kembali ke stesen",
+    "give": "Letakkan DJ ke udara"
   }
 }

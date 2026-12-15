@@ -1091,5 +1091,21 @@
     "goLive": "Intră în direct",
     "leave": "Ieși din direct",
     "playing": "Se redă"
+  },
+  "djInput": {
+    "menu": "Primește un DJ la distanță…",
+    "title": "Primește un DJ la distanță",
+    "hint": "RIARS ascultă punctul de montare la care se conectează DJ-ul și îl pune în emisie imediat ce se aude sunet. Când pleacă, revine muzica.",
+    "enabled": "Pune DJ-ul în emisie când se conectează",
+    "name": "Numele DJ-ului sau al emisiunii",
+    "login": "Utilizator și parolă, numai dacă punctul de montare le cere ascultătorilor.",
+    "returnSecs": "Secunde fără semnal până revine muzica",
+    "silenceSecs": "Secunde de liniște până revine muzica",
+    "waiting": "Se așteaptă DJ-ul",
+    "receiving": "Se recepționează DJ-ul",
+    "onAir": "DJ la distanță în emisie",
+    "held": "DJ conectat, nu în emisie",
+    "back": "Înapoi la post",
+    "give": "Pune DJ-ul în emisie"
   }
 }

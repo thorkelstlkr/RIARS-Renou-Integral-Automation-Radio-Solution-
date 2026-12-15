@@ -14,6 +14,7 @@ use cpal::{FromSample, SizedSample};
 use crossbeam_channel::{bounded, Receiver, Sender};
 
 use super::crossfade::{CrossfadeConfig, FadeCurve};
+use super::dj::{DjControls, DjFeed, DJ_FADE_MS};
 use super::live::{CartStatus, CartVoice, Carts, MicControls, MicFeed, LIVE_BLOCK};
 use super::player::TrackPlayer;
 
@@ -24,6 +25,8 @@ pub(crate) enum Command {
     Seek(Duration),
     /// Start reading this microphone (or stop reading it with `None`).
     Mic(Option<Box<MicFeed>>),
+    /// Read the remote DJ from here (or stop reading them with `None`).
+    Dj(Option<Box<DjFeed>>),
     /// Play a sound-bank sound over everything.
     CartPlay(CartVoice),
     /// Fade out the bank sounds of a button (all of them with `None`).
@@ -62,6 +65,7 @@ pub(crate) struct Shared {
     /// Output sample rate, to turn `silent_frames` into seconds.
     pub out_rate: AtomicU32,
     pub mic: MicControls,
+    pub dj: DjControls,
     pub carts: CartStatus,
     /// Silence the sound card only: the stream and the FM encoder still get everything.
     pub monitor_muted: AtomicBool,
@@ -102,6 +106,7 @@ impl Shared {
             silence_level_bits: AtomicU32::new(0.0f32.to_bits()),
             out_rate: AtomicU32::new(44_100),
             mic: MicControls::new(),
+            dj: DjControls::new(),
             carts: CartStatus::new(),
             monitor_muted: AtomicBool::new(false),
         }
@@ -185,6 +190,7 @@ pub(crate) struct AudioOutput {
     /// Players replaced in the callback come back here to be freed off the audio thread.
     garbage: Receiver<Box<TrackPlayer>>,
     mic_garbage: Receiver<Box<MicFeed>>,
+    dj_garbage: Receiver<Box<DjFeed>>,
     pub shared: Arc<Shared>,
     device_name: String,
     tap: Option<StreamTap>,
@@ -211,12 +217,13 @@ impl AudioOutput {
         // Room for a whole bank of voices retired in one buffer.
         let (garbage_tx, garbage_rx) = bounded::<Box<TrackPlayer>>(32);
         let (mic_garbage_tx, mic_garbage_rx) = bounded::<Box<MicFeed>>(4);
+        let (dj_garbage_tx, dj_garbage_rx) = bounded::<Box<DjFeed>>(16);
         let (shutdown_tx, shutdown_rx) = bounded::<()>(0);
         let (ready_tx, ready_rx) = bounded::<Result<(String, Taps), String>>(1);
         let shared = Arc::new(Shared::new(volume));
         let callback_shared = Arc::clone(&shared);
 
-        let parts = Parts { commands: cmd_rx, garbage: garbage_tx, mic_garbage: mic_garbage_tx, shared: callback_shared };
+        let parts = Parts { commands: cmd_rx, garbage: garbage_tx, mic_garbage: mic_garbage_tx, dj_garbage: dj_garbage_tx, shared: callback_shared };
         let thread = std::thread::Builder::new()
             .name("riars-audio-output".into())
             .spawn(move || {
@@ -249,6 +256,7 @@ impl AudioOutput {
             commands: cmd_tx,
             garbage: garbage_rx,
             mic_garbage: mic_garbage_rx,
+            dj_garbage: dj_garbage_rx,
             shared,
             device_name,
             tap: Some(taps.stream),
@@ -274,6 +282,7 @@ impl AudioOutput {
     pub fn collect_garbage(&self) {
         while self.garbage.try_recv().is_ok() {}
         while self.mic_garbage.try_recv().is_ok() {}
+        while self.dj_garbage.try_recv().is_ok() {}
     }
 
     pub fn send(&self, command: Command) {
@@ -386,6 +395,13 @@ struct Renderer {
     volume_now: f32,
     mic: Option<Box<MicFeed>>,
     carts: Carts,
+    dj: Option<Box<DjFeed>>,
+    /// How far the fade from the music (0) to the DJ (1) is, and the gain of the DJ under
+    /// a voice.
+    dj_open: f32,
+    dj_duck: f32,
+    /// Scratch for the DJ, stereo, one pass of `LIVE_BLOCK` frames.
+    dj_buf: Vec<f32>,
     /// Scratch for the live layer, allocated once: the microphone (mono) and the bank
     /// (interleaved), one pass of `LIVE_BLOCK` frames at a time.
     mic_buf: Vec<f32>,
@@ -400,6 +416,7 @@ struct Parts {
     commands: Receiver<Command>,
     garbage: Sender<Box<TrackPlayer>>,
     mic_garbage: Sender<Box<MicFeed>>,
+    dj_garbage: Sender<Box<DjFeed>>,
     shared: Arc<Shared>,
 }
 
@@ -423,6 +440,10 @@ impl Renderer {
             volume_now,
             mic: None,
             carts: Carts::default(),
+            dj: None,
+            dj_open: 0.0,
+            dj_duck: 1.0,
+            dj_buf: vec![0.0; LIVE_BLOCK * 2],
             mic_buf: vec![0.0; LIVE_BLOCK],
             live_buf: vec![0.0; LIVE_BLOCK * channels as usize],
             monitor_now: 1.0,
@@ -440,7 +461,7 @@ impl Renderer {
         T: SizedSample + FromSample<f32>,
         f32: FromSample<T>,
     {
-        let Parts { commands, garbage, mic_garbage, shared } = &self.parts;
+        let Parts { commands, garbage, mic_garbage, dj_garbage, shared } = &self.parts;
         let decks = &mut self.decks;
         while let Ok(command) = commands.try_recv() {
             match command {
@@ -471,6 +492,11 @@ impl Renderer {
                         let _ = mic_garbage.try_send(old);
                     }
                 }
+                Command::Dj(feed) => {
+                    if let Some(old) = std::mem::replace(&mut self.dj, feed) {
+                        let _ = dj_garbage.try_send(old);
+                    }
+                }
                 Command::CartPlay(voice) => {
                     self.carts.start(voice, &mut |old| {
                         let _ = garbage.try_send(old);
@@ -497,7 +523,9 @@ impl Renderer {
         };
 
         let playing = shared.playing.load(Ordering::Relaxed);
-        if !playing || decks.current.is_none() {
+        // While only the DJ is heard the music stands still, ready for when they leave.
+        let dj_alone = self.dj_open >= 1.0 && shared.dj.on.load(Ordering::Relaxed);
+        if !playing || decks.current.is_none() || dj_alone {
             data.fill(T::EQUILIBRIUM);
         } else {
             let fade = shared.crossfade();
@@ -527,6 +555,41 @@ impl Renderer {
                 shared.finished.store(true, Ordering::Relaxed);
             }
         }
+
+        // The DJ takes the place of the music, with an equal-power fade.
+        let dj_on = shared.dj.on.load(Ordering::Relaxed);
+        if self.dj.is_some() || dj_on || self.dj_open > 0.0 {
+            let open_target = if dj_on { 1.0 } else { 0.0 };
+            let open_step = (1000.0 / (DJ_FADE_MS * self.out_rate)) as f32;
+            let duck_step = (1000.0 / (DUCK_ATTACK_MS * self.out_rate)) as f32;
+            let channels = self.out_channels;
+            for chunk in data.chunks_mut(LIVE_BLOCK * channels) {
+                let voice = &mut self.dj_buf[..chunk.len() / channels * 2];
+                match self.dj.as_mut() {
+                    Some(dj) => dj.render(voice, self.out_rate, &shared.dj),
+                    None => voice.fill(0.0),
+                }
+                if !dj_on && self.dj_open <= 0.0 {
+                    continue; // only listened to, to know whether there is sound
+                }
+                for (frame, dj) in chunk.chunks_mut(channels).zip(voice.chunks(2)) {
+                    self.dj_open += (open_target - self.dj_open).clamp(-open_step, open_step);
+                    self.dj_duck += (live_duck - self.dj_duck).clamp(-duck_step, duck_step);
+                    let (dj_gain, music_gain) = match self.dj_open {
+                        open if open >= 1.0 => (1.0, 0.0),
+                        open if open <= 0.0 => (0.0, 1.0),
+                        open => (open * std::f32::consts::FRAC_PI_2).sin_cos(),
+                    };
+                    let dj_gain = dj_gain * self.dj_duck * self.volume_now;
+                    for (i, out) in frame.iter_mut().enumerate() {
+                        let value = if channels == 1 { (dj[0] + dj[1]) * 0.5 } else { dj[i.min(1)] };
+                        *out = T::from_sample(limit(f32::from_sample_(*out) * music_gain + value * dj_gain));
+                    }
+                }
+            }
+        }
+        shared.dj.alone.store(dj_on && self.dj_open >= 1.0, Ordering::Relaxed);
+        let dj_heard = dj_on || self.dj_open > 0.0;
 
         // The live layer goes over the music, playing or not: the microphone and the bank.
         // With direct monitoring the card plays the microphone itself, so it goes only
@@ -590,7 +653,8 @@ impl Renderer {
         }
         // Dead air: count silent frames while playing, judged before the volume.
         let silence_level = f32::from_bits(shared.silence_level_bits.load(Ordering::Relaxed));
-        if playing && silence_level > 0.0 {
+        // (A silent DJ is the engine's business: it gives the air back to the music.)
+        if playing && silence_level > 0.0 && !dj_heard {
             let loudest = peaks[0].max(peaks[1]);
             let source = if self.volume_now > 0.0 { loudest / self.volume_now } else { f32::MAX };
             if source < silence_level {
@@ -984,7 +1048,7 @@ mod tests {
         let (_cmd_tx, commands) = crossbeam_channel::bounded(4);
         let (garbage, _garbage_rx) = crossbeam_channel::bounded(4);
         let shared = Arc::new(Shared::new(0.0));
-        let parts = Parts { commands, garbage, mic_garbage: crossbeam_channel::bounded(4).0, shared: Arc::clone(&shared) };
+        let parts = Parts { commands, garbage, mic_garbage: crossbeam_channel::bounded(4).0, dj_garbage: crossbeam_channel::bounded(4).0, shared: Arc::clone(&shared) };
         let (mut renderer, _tap) = Renderer::new(parts, 1000, 1);
         renderer.decks.current = Some(track(1.0, 1000));
         shared.playing.store(true, Ordering::Relaxed);
@@ -1013,7 +1077,7 @@ mod tests {
         let (_cmd_tx, commands) = crossbeam_channel::bounded(4);
         let (garbage, _garbage_rx) = crossbeam_channel::bounded(4);
         let shared = Arc::new(Shared::new(1.0));
-        let parts = Parts { commands, garbage, mic_garbage: crossbeam_channel::bounded(4).0, shared: Arc::clone(&shared) };
+        let parts = Parts { commands, garbage, mic_garbage: crossbeam_channel::bounded(4).0, dj_garbage: crossbeam_channel::bounded(4).0, shared: Arc::clone(&shared) };
         let (mut renderer, _tap) = Renderer::new(parts, 1000, 2);
         // Stereo source: left 0.5, right 0.25.
         let samples = [0.5f32, 0.25].repeat(100);
@@ -1046,11 +1110,51 @@ mod tests {
     }
 
     #[test]
+    fn a_remote_dj_takes_the_place_of_the_music_and_gives_it_back() {
+        let (cmd_tx, commands) = crossbeam_channel::bounded(4);
+        let (garbage, _garbage_rx) = crossbeam_channel::bounded(4);
+        let (dj_garbage, dj_garbage_rx) = crossbeam_channel::bounded(4);
+        let shared = Arc::new(Shared::new(1.0));
+        let parts = Parts { commands, garbage, mic_garbage: crossbeam_channel::bounded(4).0, dj_garbage, shared: Arc::clone(&shared) };
+        let (mut renderer, _tap) = Renderer::new(parts, 8000, 2);
+        renderer.decks.current = Some(track(0.5, 100_000));
+        shared.playing.store(true, Ordering::Relaxed);
+        let (mut writer, feed) = crate::audio::dj::dj_feed(8000);
+        (0..5 * 8000).for_each(|_| writer.write(0.2, -0.2));
+        cmd_tx.send(Command::Dj(Some(feed))).unwrap();
+        let mut block = [0.0f32; 160];
+
+        // Heard by nobody until the engine says so, but the engine knows there is sound.
+        renderer.process(&mut block);
+        assert_eq!(block[158..], [0.5, 0.5]);
+        assert_eq!((shared.dj.dry_secs(8000), shared.dj.silent_secs(8000)), (0, 0));
+
+        shared.dj.on.store(true, Ordering::Relaxed);
+        (0..160).for_each(|_| renderer.process(&mut block));
+        assert!((block[158] - 0.2).abs() < 1e-3 && (block[159] + 0.2).abs() < 1e-3, "{block:?}");
+        assert!(shared.dj.alone.load(Ordering::Relaxed));
+        // The music stands still meanwhile.
+        let position = renderer.decks.current.as_ref().unwrap().position();
+        (0..50).for_each(|_| renderer.process(&mut block));
+        assert_eq!(renderer.decks.current.as_ref().unwrap().position(), position);
+
+        shared.dj.on.store(false, Ordering::Relaxed);
+        (0..160).for_each(|_| renderer.process(&mut block));
+        assert_eq!(block[158..], [0.5, 0.5]);
+        assert!(renderer.decks.current.as_ref().unwrap().position() > position);
+
+        // The feed is freed outside the audio thread.
+        cmd_tx.send(Command::Dj(None)).unwrap();
+        renderer.process(&mut block);
+        assert!(dj_garbage_rx.try_recv().is_ok());
+    }
+
+    #[test]
     fn counts_silence_before_volume() {
         let (_cmd_tx, commands) = crossbeam_channel::bounded(4);
         let (garbage, _garbage_rx) = crossbeam_channel::bounded(4);
         let shared = Arc::new(Shared::new(1.0));
-        let parts = Parts { commands, garbage, mic_garbage: crossbeam_channel::bounded(4).0, shared: Arc::clone(&shared) };
+        let parts = Parts { commands, garbage, mic_garbage: crossbeam_channel::bounded(4).0, dj_garbage: crossbeam_channel::bounded(4).0, shared: Arc::clone(&shared) };
         let (mut renderer, _tap) = Renderer::new(parts, 1000, 1);
         shared.set_silence_level(0.01);
         shared.playing.store(true, Ordering::Relaxed);
@@ -1096,7 +1200,7 @@ mod tests {
         let (cmd_tx, commands) = crossbeam_channel::bounded(8);
         let (garbage, _garbage_rx) = crossbeam_channel::bounded(8);
         let shared = Arc::new(Shared::new(1.0));
-        let parts = Parts { commands, garbage, mic_garbage: crossbeam_channel::bounded(4).0, shared: Arc::clone(&shared) };
+        let parts = Parts { commands, garbage, mic_garbage: crossbeam_channel::bounded(4).0, dj_garbage: crossbeam_channel::bounded(4).0, shared: Arc::clone(&shared) };
         let (mut renderer, _tap) = Renderer::new(parts, 1000, 1);
         shared.mic.apply(&crate::audio::live::MicConfig { high_pass: false, compressor: false, ..Default::default() });
         let (mut mic_in, mic_out) = rtrb::RingBuffer::new(4096);
@@ -1145,7 +1249,7 @@ mod tests {
         let (_cmd_tx, commands) = crossbeam_channel::bounded(8);
         let (garbage, _garbage_rx) = crossbeam_channel::bounded(8);
         let shared = Arc::new(Shared::new(1.0));
-        let parts = Parts { commands, garbage, mic_garbage: crossbeam_channel::bounded(4).0, shared: Arc::clone(&shared) };
+        let parts = Parts { commands, garbage, mic_garbage: crossbeam_channel::bounded(4).0, dj_garbage: crossbeam_channel::bounded(4).0, shared: Arc::clone(&shared) };
         let (mut renderer, mut tap) = Renderer::new(parts, 1000, 1);
         renderer.decks.current = Some(track(0.5, 100_000));
         shared.playing.store(true, Ordering::Relaxed);
@@ -1174,7 +1278,7 @@ mod tests {
         let (cmd_tx, commands) = crossbeam_channel::bounded(8);
         let (garbage, _garbage_rx) = crossbeam_channel::bounded(8);
         let shared = Arc::new(Shared::new(1.0));
-        let parts = Parts { commands, garbage, mic_garbage: crossbeam_channel::bounded(4).0, shared: Arc::clone(&shared) };
+        let parts = Parts { commands, garbage, mic_garbage: crossbeam_channel::bounded(4).0, dj_garbage: crossbeam_channel::bounded(4).0, shared: Arc::clone(&shared) };
         let (mut renderer, mut tap) = Renderer::new(parts, 1000, 1);
         shared.mic.apply(&crate::audio::live::MicConfig {
             high_pass: false,

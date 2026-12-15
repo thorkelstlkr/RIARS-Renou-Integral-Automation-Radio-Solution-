@@ -1095,5 +1095,21 @@
     "goLive": "Adásba lépés",
     "leave": "Kilépés az adásból",
     "playing": "Lejátszás"
+  },
+  "djInput": {
+    "menu": "Távoli DJ fogadása…",
+    "title": "Távoli DJ fogadása",
+    "hint": "A RIARS azt a csatolási pontot hallgatja, amelyhez a DJ csatlakozik, és amint hang érkezik, adásba teszi. Amikor a DJ elmegy, visszatér a zene.",
+    "enabled": "DJ adásba tétele csatlakozáskor",
+    "name": "A DJ vagy a műsor neve",
+    "login": "Felhasználó és jelszó, csak ha a csatolási pont kéri a hallgatóktól.",
+    "returnSecs": "Másodpercek jel nélkül a zene visszatéréséig",
+    "silenceSecs": "Másodpercnyi csend a zene visszatéréséig",
+    "waiting": "Várakozás a DJ-re",
+    "receiving": "DJ fogadása",
+    "onAir": "Távoli DJ adásban",
+    "held": "DJ csatlakozva, nincs adásban",
+    "back": "Vissza az állomáshoz",
+    "give": "DJ adásba tétele"
   }
 }

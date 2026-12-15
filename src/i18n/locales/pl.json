@@ -1101,5 +1101,21 @@
     "goLive": "Wejdź na antenę",
     "leave": "Zejdź z anteny",
     "playing": "Odtwarzanie"
+  },
+  "djInput": {
+    "menu": "Odbieraj zdalnego DJ-a…",
+    "title": "Odbieraj zdalnego DJ-a",
+    "hint": "RIARS słucha punktu montowania, z którym łączy się DJ, i wpuszcza go na antenę, gdy tylko pojawi się dźwięk. Gdy DJ odejdzie, wraca muzyka.",
+    "enabled": "Wpuść DJ-a na antenę, gdy się połączy",
+    "name": "Nazwa DJ-a lub audycji",
+    "login": "Użytkownik i hasło tylko wtedy, gdy punkt montowania wymaga ich od słuchaczy.",
+    "returnSecs": "Sekundy bez sygnału do powrotu muzyki",
+    "silenceSecs": "Sekundy ciszy do powrotu muzyki",
+    "waiting": "Oczekiwanie na DJ-a",
+    "receiving": "Odbieranie DJ-a",
+    "onAir": "Zdalny DJ na antenie",
+    "held": "DJ połączony, poza anteną",
+    "back": "Wróć do stacji",
+    "give": "Wpuść DJ-a na antenę"
   }
 }

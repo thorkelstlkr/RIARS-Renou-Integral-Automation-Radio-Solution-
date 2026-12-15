@@ -1143,5 +1143,21 @@
     "goLive": "Vstoupit do vysílání",
     "leave": "Opustit vysílání",
     "playing": "Přehrává se"
+  },
+  "djInput": {
+    "menu": "Přijímat vzdáleného DJ…",
+    "title": "Přijímat vzdáleného DJ",
+    "hint": "RIARS poslouchá přípojný bod, ke kterému se DJ připojuje, a pustí ho do vysílání, jakmile je slyšet zvuk. Když odejde, vrátí se hudba.",
+    "enabled": "Pustit DJ do vysílání, když se připojí",
+    "name": "Jméno DJ nebo pořadu",
+    "login": "Uživatel a heslo, jen když je přípojný bod vyžaduje od posluchačů.",
+    "returnSecs": "Sekundy bez signálu do návratu hudby",
+    "silenceSecs": "Sekundy ticha do návratu hudby",
+    "waiting": "Čeká se na DJ",
+    "receiving": "Příjem DJ",
+    "onAir": "Vzdálený DJ ve vysílání",
+    "held": "DJ připojen, mimo vysílání",
+    "back": "Zpět ke stanici",
+    "give": "Pustit DJ do vysílání"
   }
 }

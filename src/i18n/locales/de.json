@@ -1081,5 +1081,21 @@
     "goLive": "Auf Sendung gehen",
     "leave": "Sendung verlassen",
     "playing": "Wiedergabe läuft"
+  },
+  "djInput": {
+    "menu": "Remote-DJ empfangen…",
+    "title": "Remote-DJ empfangen",
+    "hint": "RIARS hört den Mountpoint ab, mit dem sich der DJ verbindet, und schaltet ihn auf Sendung, sobald Ton kommt. Geht der DJ, kehrt die Musik zurück.",
+    "enabled": "DJ auf Sendung schalten, sobald er sich verbindet",
+    "name": "Name des DJs oder der Sendung",
+    "login": "Benutzer und Passwort, nur wenn der Mountpoint sie zum Hören verlangt.",
+    "returnSecs": "Sekunden ohne Signal, bis die Musik zurückkehrt",
+    "silenceSecs": "Sekunden Stille, bis die Musik zurückkehrt",
+    "waiting": "Warten auf den DJ",
+    "receiving": "DJ wird empfangen",
+    "onAir": "Remote-DJ auf Sendung",
+    "held": "DJ verbunden, nicht auf Sendung",
+    "back": "Zurück zum Sender",
+    "give": "DJ auf Sendung schalten"
   }
 }
