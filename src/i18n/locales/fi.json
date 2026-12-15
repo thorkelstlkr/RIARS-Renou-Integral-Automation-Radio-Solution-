@@ -1076,5 +1076,24 @@
       "too_large": "Tiedosto on liian suuri",
       "not_audio": "Ei ääntä, jota asema voi soittaa"
     }
+  },
+  "dj": {
+    "modeTitle": "Miten käytät RIARSia?",
+    "modeMenu": "Täysi versio tai DJ-versio…",
+    "full": "Koko asema",
+    "fullHint": "Kirjasto, automaatio, aikataulu, mainokset ja RDS: kokonainen radioasema tällä tietokoneella.",
+    "remote": "Etä-DJ",
+    "remoteHint": "Lähetä asemalle, joka toimii muualla: oma musiikkisi, mikrofonisi ja yhteys. Versiolla on oma musiikki ja omat asetukset.",
+    "restart": "RIARS käynnistyy uudelleen version vaihtamiseksi. Toisto pysähtyy.",
+    "connection": "DJ-yhteys",
+    "connectionMenu": "DJ-yhteys…",
+    "server": "Palvelimen tyyppi",
+    "azuracastHint": "Tiedot löytyvät AzuraCastista aseman sivulta ”Streamers/DJ Accounts”.",
+    "icecastHint": "Pyydä asemalta palvelin, portti, liitospiste, käyttäjätunnus ja salasana.",
+    "noConnection": "Yhteystiedot puuttuvat",
+    "notEncrypted": "Yhteyttä ei ole salattu: joku voi lukea salasanan matkalla. Älä käytä tätä salasanaa missään muualla.",
+    "goLive": "Aloita lähetys",
+    "leave": "Lopeta lähetys",
+    "playing": "Toistetaan"
   }
 }

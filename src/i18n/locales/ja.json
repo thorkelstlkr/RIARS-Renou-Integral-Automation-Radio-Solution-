@@ -1052,5 +1052,24 @@
       "too_large": "ファイルが大きすぎます",
       "not_audio": "局で再生できる音声ではありません"
     }
+  },
+  "dj": {
+    "modeTitle": "RIARS をどのように使いますか？",
+    "modeMenu": "完全版または DJ 版…",
+    "full": "放送局（完全版）",
+    "fullHint": "ライブラリ、自動化、スケジュール、広告、RDS：このコンピューターで放送局全体を運用します。",
+    "remote": "リモート DJ",
+    "remoteHint": "別の場所で動いている放送局に出演します：自分の音楽、マイク、接続だけ。音楽と設定は別に保存されます。",
+    "restart": "版を切り替えるため RIARS を再起動します。再生中の音は止まります。",
+    "connection": "DJ 接続",
+    "connectionMenu": "DJ 接続…",
+    "server": "サーバーの種類",
+    "azuracastHint": "接続情報は AzuraCast の放送局ページ「Streamers/DJ Accounts」にあります。",
+    "icecastHint": "サーバー、ポート、マウントポイント、ユーザー名、パスワードを放送局に確認してください。",
+    "noConnection": "接続情報がありません",
+    "notEncrypted": "接続は暗号化されません。途中でパスワードを読み取られるおそれがあります。このパスワードをほかで使わないでください。",
+    "goLive": "放送を始める",
+    "leave": "放送を終える",
+    "playing": "再生中"
   }
 }

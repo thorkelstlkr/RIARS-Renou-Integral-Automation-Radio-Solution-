@@ -1076,5 +1076,24 @@
       "too_large": "Filen er for stor",
       "not_audio": "Ikke lyd, som stationen kan afspille"
     }
+  },
+  "dj": {
+    "modeTitle": "Hvordan vil du bruge RIARS?",
+    "modeMenu": "Fuld version eller DJ-version…",
+    "full": "Komplet station",
+    "fullHint": "Bibliotek, automatisering, tidsplan, reklamer og RDS: en hel radiostation på denne computer.",
+    "remote": "Fjern-DJ",
+    "remoteHint": "Gå i luften på en station, der kører et andet sted: din musik, din mikrofon og forbindelsen. Den har sin egen musik og sine egne indstillinger.",
+    "restart": "RIARS genstarter for at skifte version. Det, der afspilles, stopper.",
+    "connection": "DJ-forbindelse",
+    "connectionMenu": "DJ-forbindelse…",
+    "server": "Servertype",
+    "azuracastHint": "Oplysningerne står i AzuraCast på stationens side “Streamers/DJ Accounts”.",
+    "icecastHint": "Spørg stationen om server, port, mountpoint, brugernavn og adgangskode.",
+    "noConnection": "Forbindelsesoplysninger mangler",
+    "notEncrypted": "Forbindelsen er ikke krypteret: adgangskoden kan læses undervejs. Brug ikke denne adgangskode andre steder.",
+    "goLive": "Gå i luften",
+    "leave": "Forlad æteren",
+    "playing": "Afspiller"
   }
 }

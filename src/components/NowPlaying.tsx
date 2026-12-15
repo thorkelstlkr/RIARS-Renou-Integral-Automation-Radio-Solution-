@@ -23,7 +23,8 @@ const S: Record<string, React.CSSProperties> = {
   times: { direction: "ltr", display: "flex", justifyContent: "space-between", fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-secondary)" },
 };
 
-export default function NowPlaying() {
+/** For a remote DJ a track that plays is not on air: only the connection says that. */
+export default function NowPlaying({ isDj }: { isDj: boolean }) {
   const { t } = useTranslation();
   const [es, setEs] = useState<EngineState>({
     state: "Stopped", volume: 0.8, current_track: null, position_ms: 0, duration_ms: 0,
@@ -42,8 +43,8 @@ export default function NowPlaying() {
   };
 
   const pct = es.duration_ms > 0 ? (es.position_ms / es.duration_ms) * 100 : 0;
-  const label = es.state === "Playing" ? t("nowPlaying.onAir") : es.state === "Paused" ? t("nowPlaying.paused") : t("nowPlaying.stopped");
-  const color = es.state === "Playing" ? "var(--accent)" : es.state === "Paused" ? "var(--yellow)" : "var(--text-secondary)";
+  const label = es.state === "Playing" ? t(isDj ? "dj.playing" : "nowPlaying.onAir") : es.state === "Paused" ? t("nowPlaying.paused") : t("nowPlaying.stopped");
+  const color = es.state === "Playing" ? (isDj ? "var(--green)" : "var(--accent)") : es.state === "Paused" ? "var(--yellow)" : "var(--text-secondary)";
 
   return (
     <div style={S.wrap}>

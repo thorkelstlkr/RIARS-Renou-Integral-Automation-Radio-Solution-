@@ -64,7 +64,7 @@ const levelColor = (db: number) => (db < -12 ? "var(--green)" : db < -3 ? "var(-
 const MODES: PlayMode[] = ["Automatic", "Assisted", "Manual"];
 
 /** The On air tab: microphone, play mode, what is on air and the sound bank. */
-export default function LivePanel() {
+export default function LivePanel({ isDj }: { isDj: boolean }) {
   const { t } = useTranslation();
   const [status, setStatus] = useState<LiveStatus | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -180,7 +180,7 @@ export default function LivePanel() {
               <div style={{ ...S.meterFill, width: `${percent}%`, background: levelColor(db) }} />
               <div style={{ ...S.peak, insetInlineStart: `calc(${peakPercent}% - 1px)` }} />
             </div>
-            {micOn && (
+            {micOn && !isDj && (
               <span style={S.onAir}>
                 <span style={{ ...S.dot, animation: "riars-pulse 1s infinite" }}>●</span>
                 {t("live.onAir")}

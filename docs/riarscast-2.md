@@ -73,6 +73,13 @@ La documentación de AzuraCast no dice si su puerto de DJ admite TLS, cómo reci
 
 El modo se elige la primera vez que se abre la app y se cambia en Ajustes. En Windows, el instalador puede preguntar también y dejar el modo elegido. En macOS y Linux (`.dmg`, AppImage, `.deb`) no hay instalador con preguntas, así que allí se elige al abrirla. Una sola app tiene ventajas: un solo instalador por sistema, el mismo aviso de actualización, las mismas traducciones y el mismo motor de audio probado. Una app aparte solo pesaría un poco menos: el motor, que es lo que más ocupa, lo necesitan las dos.
 
+**Hecho el 15-12-2026 (primera parte de la 2c-3).** La 2c-3 se adelanta y se divide: primero el modo «DJ remoto», la conexión guardada (AzuraCast o Icecast) y la pregunta del instalador de Windows; después TLS y el título por la conexión cifrada. Cambios sobre la propuesta:
+
+- El modo DJ guarda su biblioteca y sus ajustes en su propia carpeta (`dj`), en lugar de ocultar los de la emisora completa. Así la programación, la automatización y el RDS no pueden ponerse en marcha en él. Cambiar de modo reinicia la app.
+- El tipo «RIARSCast» no se ofrece hasta que exista la recepción (2c-2).
+- Abrir la app en modo DJ nunca sale al aire: hay que pulsar el botón.
+- Sin TLS, la ventana de conexión avisa de que la contraseña viaja sin cifrar.
+
 Lo que cada especificación tiene que resolver:
 
 - **Tiempo real.** Nada de red, bloqueos ni reservas de memoria en el hilo de audio. El lector y el decodificador van en su propio hilo y entregan al búfer muestras estéreo intercaladas en f32, ya convertidas. El motor solo lee del búfer.

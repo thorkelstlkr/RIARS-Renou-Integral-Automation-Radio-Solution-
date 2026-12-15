@@ -1072,5 +1072,24 @@
       "too_large": "Fișierul este prea mare",
       "not_audio": "Nu este audio pe care postul îl poate reda"
     }
+  },
+  "dj": {
+    "modeTitle": "Cum vei folosi RIARS?",
+    "modeMenu": "Versiunea completă sau DJ…",
+    "full": "Post complet",
+    "fullHint": "Bibliotecă, automatizare, programare, publicitate și RDS: un post de radio întreg pe acest computer.",
+    "remote": "DJ la distanță",
+    "remoteHint": "Intră în direct la un post care funcționează în altă parte: muzica ta, microfonul tău și conexiunea. Are muzică proprie și setări proprii.",
+    "restart": "RIARS repornește pentru a schimba versiunea. Redarea curentă se oprește.",
+    "connection": "Conexiune DJ",
+    "connectionMenu": "Conexiune DJ…",
+    "server": "Tip de server",
+    "azuracastHint": "Datele se află în AzuraCast, pe pagina „Streamers/DJ Accounts” a postului.",
+    "icecastHint": "Cere postului serverul, portul, punctul de montare, utilizatorul și parola.",
+    "noConnection": "Lipsesc datele de conexiune",
+    "notEncrypted": "Conexiunea nu este criptată: cineva ar putea citi parola pe drum. Nu folosi această parolă în altă parte.",
+    "goLive": "Intră în direct",
+    "leave": "Ieși din direct",
+    "playing": "Se redă"
   }
 }

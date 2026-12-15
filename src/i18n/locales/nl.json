@@ -1076,5 +1076,24 @@
       "too_large": "Het bestand is te groot",
       "not_audio": "Geen audio die de zender kan afspelen"
     }
+  },
+  "dj": {
+    "modeTitle": "Hoe ga je RIARS gebruiken?",
+    "modeMenu": "Volledige of dj-versie…",
+    "full": "Volledig station",
+    "fullHint": "Bibliotheek, automatisering, planning, reclame en RDS: een heel radiostation op deze computer.",
+    "remote": "Dj op afstand",
+    "remoteHint": "Ga on air bij een station dat ergens anders draait: je muziek, je microfoon en de verbinding. Deze versie heeft eigen muziek en eigen instellingen.",
+    "restart": "RIARS start opnieuw om van versie te wisselen. Wat nu speelt, stopt.",
+    "connection": "Dj-verbinding",
+    "connectionMenu": "Dj-verbinding…",
+    "server": "Servertype",
+    "azuracastHint": "De gegevens staan in AzuraCast, op de pagina ‘Streamers/DJ Accounts’ van het station.",
+    "icecastHint": "Vraag het station om de server, poort, het mountpoint, de gebruikersnaam en het wachtwoord.",
+    "noConnection": "Nog geen verbindingsgegevens",
+    "notEncrypted": "De verbinding is niet versleuteld: het wachtwoord kan onderweg worden gelezen. Gebruik dit wachtwoord nergens anders.",
+    "goLive": "On air gaan",
+    "leave": "Stoppen met uitzenden",
+    "playing": "Speelt nu"
   }
 }

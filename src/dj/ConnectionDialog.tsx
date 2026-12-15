@@ -1,0 +1,110 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import Dialog from "../menu/Dialog";
+import { dj, type DjConnection, type DjForm, type DjServer } from "./api";
+
+const S: Record<string, React.CSSProperties> = {
+  form: { display: "flex", flexDirection: "column", gap: 12 },
+  row: { display: "flex", gap: 8 },
+  field: { display: "flex", flexDirection: "column", gap: 4, flex: 1, minWidth: 0, fontSize: 12, color: "var(--text-secondary)" },
+  input: { width: "100%", fontSize: 13 },
+  hint: { fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.5 },
+  note: { fontSize: 12, color: "var(--yellow)", lineHeight: 1.5 },
+  error: { color: "var(--red)", fontSize: 12, wordBreak: "break-word" },
+  actions: { display: "flex", justifyContent: "flex-end", gap: 8 },
+  btn: { padding: "6px 14px", borderRadius: "var(--radius)", background: "var(--bg-panel)", fontSize: 13 },
+};
+
+const START: Record<DjServer, Pick<DjForm, "port" | "mount">> = {
+  azuracast: { port: 8005, mount: "/" },
+  icecast: { port: 8000, mount: "/live" },
+};
+
+/** Where the DJ goes on air: the details the station gave them. */
+export default function ConnectionDialog({ saved, onSaved, onClose }: {
+  saved: DjConnection | null; onSaved: (connection: DjConnection) => void; onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const [form, setForm] = useState<DjForm>(saved
+    ? { server: saved.server, host: saved.config.host, port: saved.config.port, mount: saved.config.mount,
+        username: saved.config.username, password: "", bitrate: saved.config.bitrate }
+    : { server: "azuracast", host: "", username: "", password: "", bitrate: 128, ...START.azuracast });
+  const [error, setError] = useState<string | null>(null);
+
+  const set = <K extends keyof DjForm>(key: K, value: DjForm[K]) => setForm((f) => ({ ...f, [key]: value }));
+
+  // The usual port and mount of each server, unless the DJ already typed others.
+  const setServer = (server: DjServer) => setForm((f) => {
+    const before = START[f.server];
+    return f.port === before.port && f.mount === before.mount ? { ...f, server, ...START[server] } : { ...f, server };
+  });
+
+  // The program keeps the password for this same server and account (it checks it again).
+  const keepsPassword = !!saved && saved.config.host.toLowerCase() === form.host.trim().toLowerCase()
+    && saved.config.port === form.port && saved.config.mount === form.mount && saved.config.username === form.username;
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      onSaved(await dj.save(form));
+    } catch (err) { setError(String(err)); }
+  };
+
+  return (
+    <Dialog title={t("dj.connection")} width={460} onClose={onClose}>
+      <form style={S.form} onSubmit={(e) => void save(e)}>
+        <label style={S.field}>
+          {t("dj.server")}
+          <select style={S.input} value={form.server} onChange={(e) => setServer(e.target.value as DjServer)}>
+            <option value="azuracast">AzuraCast</option>
+            <option value="icecast">Icecast</option>
+          </select>
+        </label>
+        <div style={S.hint}>{t(form.server === "azuracast" ? "dj.azuracastHint" : "dj.icecastHint")}</div>
+        <div style={S.row}>
+          <label style={S.field}>
+            {t("stream.host")}
+            <input style={S.input} value={form.host} placeholder="radio.example.com" required
+              onChange={(e) => set("host", e.target.value)} />
+          </label>
+          <label style={{ ...S.field, flex: "0 0 96px" }}>
+            {t("stream.port")}
+            <input style={S.input} type="number" min={1} max={65535} required value={form.port || ""}
+              onChange={(e) => set("port", Number(e.target.value))} />
+          </label>
+        </div>
+        <div style={S.row}>
+          <label style={S.field}>
+            {t("stream.username")}
+            <input style={S.input} value={form.username} autoComplete="off" required
+              onChange={(e) => set("username", e.target.value)} />
+          </label>
+          <label style={S.field}>
+            {t("stream.password")}
+            <input style={S.input} type="password" autoComplete="off" value={form.password} required={!keepsPassword}
+              placeholder={keepsPassword ? t("stream.passwordSaved") : undefined}
+              onChange={(e) => set("password", e.target.value)} />
+          </label>
+        </div>
+        <div style={S.row}>
+          <label style={S.field}>
+            {t("stream.mount")}
+            <input style={S.input} value={form.mount} onChange={(e) => set("mount", e.target.value)} />
+          </label>
+          <label style={{ ...S.field, flex: "0 0 112px" }}>
+            {t("stream.bitrate")}
+            <select style={S.input} value={form.bitrate} onChange={(e) => set("bitrate", Number(e.target.value))}>
+              {[64, 96, 128, 160, 192, 256, 320].map((b) => <option key={b} value={b}>{b} kbps</option>)}
+            </select>
+          </label>
+        </div>
+        <div style={S.note}>{t("dj.notEncrypted")}</div>
+        {error && <div style={S.error} role="alert">{error}</div>}
+        <div style={S.actions}>
+          <button type="button" style={S.btn} onClick={onClose}>{t("menu.cancel")}</button>
+          <button type="submit" style={S.btn}>{t("menu.save")}</button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}

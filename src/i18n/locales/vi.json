@@ -1052,5 +1052,24 @@
       "too_large": "Tệp quá lớn",
       "not_audio": "Không phải âm thanh mà đài có thể phát"
     }
+  },
+  "dj": {
+    "modeTitle": "Bạn sẽ dùng RIARS thế nào?",
+    "modeMenu": "Bản đầy đủ hoặc bản DJ…",
+    "full": "Đài phát thanh đầy đủ",
+    "fullHint": "Thư viện, tự động hóa, lịch phát, quảng cáo và RDS: cả một đài phát thanh trên máy tính này.",
+    "remote": "DJ từ xa",
+    "remoteHint": "Lên sóng ở một đài chạy ở nơi khác: nhạc, micrô của bạn và kết nối. Bản này có nhạc và cài đặt riêng.",
+    "restart": "RIARS khởi động lại để đổi phiên bản. Nội dung đang phát sẽ dừng.",
+    "connection": "Kết nối DJ",
+    "connectionMenu": "Kết nối DJ…",
+    "server": "Loại máy chủ",
+    "azuracastHint": "Thông tin nằm trong AzuraCast, ở trang “Streamers/DJ Accounts” của đài.",
+    "icecastHint": "Hỏi đài về máy chủ, cổng, điểm gắn kết, tên người dùng và mật khẩu.",
+    "noConnection": "Chưa có thông tin kết nối",
+    "notEncrypted": "Kết nối không được mã hóa: mật khẩu có thể bị đọc trên đường truyền. Đừng dùng mật khẩu này ở nơi khác.",
+    "goLive": "Lên sóng",
+    "leave": "Rời sóng",
+    "playing": "Đang phát"
   }
 }

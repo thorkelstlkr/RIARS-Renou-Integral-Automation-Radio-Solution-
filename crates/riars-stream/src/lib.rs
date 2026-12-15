@@ -1,6 +1,7 @@
 //! Icecast streaming: reads the mixed audio from the engine's `StreamTap`, encodes it to
 //! MP3 and sends it to an Icecast server as a source client, reconnecting on failure.
 
+pub mod dj;
 mod util;
 
 use std::io::{Read, Write};

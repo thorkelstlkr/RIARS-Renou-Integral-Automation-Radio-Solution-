@@ -19,6 +19,7 @@ RIARS plays and manages your station:
 - **playback** with transport controls, volume, seek and **crossfade**;
 - a **silence detector** that can skip a silent item or raise an alarm;
 - **streaming** to an Icecast server in MP3;
+- **going on air in a station elsewhere**, with the [Remote DJ](topic:remote-dj) version;
 - **scheduled events** for one-off or repeating actions;
 - long-term **automation**: categories, format clocks, a dayparts grid and a generator that prepares what airs next;
 - **advertising** with advertisers, campaigns, sponsorships and a delivery report;

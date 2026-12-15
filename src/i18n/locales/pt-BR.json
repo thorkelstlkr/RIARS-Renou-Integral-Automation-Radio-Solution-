@@ -1062,5 +1062,24 @@
       "too_large": "O arquivo é grande demais",
       "not_audio": "Não é um áudio que a emissora possa tocar"
     }
+  },
+  "dj": {
+    "modeTitle": "Como você vai usar o RIARS?",
+    "modeMenu": "Versão completa ou DJ…",
+    "full": "Emissora completa",
+    "fullHint": "Biblioteca, automação, programação, publicidade e RDS: uma emissora inteira neste computador.",
+    "remote": "DJ remoto",
+    "remoteHint": "Entre no ar em uma emissora que está em outro lugar: sua música, seu microfone e a conexão. Tem sua própria música e suas próprias configurações.",
+    "restart": "O RIARS reinicia para mudar de versão. O que estiver tocando para.",
+    "connection": "Conexão de DJ",
+    "connectionMenu": "Conexão de DJ…",
+    "server": "Tipo de servidor",
+    "azuracastHint": "Os dados estão no AzuraCast, na página “Streamers/DJ Accounts” da emissora.",
+    "icecastHint": "Peça à emissora o servidor, a porta, o ponto de montagem, o usuário e a senha.",
+    "noConnection": "Faltam os dados da conexão",
+    "notEncrypted": "A conexão não é criptografada: alguém poderia ler a senha no caminho. Não use esta senha em nenhum outro lugar.",
+    "goLive": "Entrar no ar",
+    "leave": "Sair do ar",
+    "playing": "Tocando"
   }
 }

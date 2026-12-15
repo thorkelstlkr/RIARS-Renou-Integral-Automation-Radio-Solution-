@@ -1082,5 +1082,24 @@
       "too_large": "Plik jest za duży",
       "not_audio": "To nie jest dźwięk, który stacja może odtworzyć"
     }
+  },
+  "dj": {
+    "modeTitle": "Jak będziesz używać RIARS?",
+    "modeMenu": "Wersja pełna lub DJ…",
+    "full": "Pełna stacja",
+    "fullHint": "Biblioteka, automatyzacja, harmonogram, reklamy i RDS: cała stacja radiowa na tym komputerze.",
+    "remote": "Zdalny DJ",
+    "remoteHint": "Wejdź na antenę stacji, która działa gdzie indziej: Twoja muzyka, mikrofon i połączenie. Ta wersja ma własną muzykę i własne ustawienia.",
+    "restart": "RIARS uruchomi się ponownie, aby zmienić wersję. Odtwarzanie zostanie zatrzymane.",
+    "connection": "Połączenie DJ-a",
+    "connectionMenu": "Połączenie DJ-a…",
+    "server": "Typ serwera",
+    "azuracastHint": "Dane znajdziesz w AzuraCast, na stronie stacji „Streamers/DJ Accounts”.",
+    "icecastHint": "Poproś stację o serwer, port, punkt montowania, nazwę użytkownika i hasło.",
+    "noConnection": "Brak danych połączenia",
+    "notEncrypted": "Połączenie nie jest szyfrowane: ktoś może odczytać hasło po drodze. Nie używaj tego hasła nigdzie indziej.",
+    "goLive": "Wejdź na antenę",
+    "leave": "Zejdź z anteny",
+    "playing": "Odtwarzanie"
   }
 }

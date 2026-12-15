@@ -49,7 +49,8 @@ pub async fn update_install(app: AppHandle, version: String) -> Result<(), Strin
     .await
     .map_err(|e| e.to_string())??;
     log::info!("Starting the installer {}", path.display());
-    std::process::Command::new(&path).spawn().map_err(|e| format!("Cannot start the installer: {e}"))?;
+    // The installer keeps the version (full or DJ) chosen before instead of asking again.
+    std::process::Command::new(&path).arg("/KEEPMODE").spawn().map_err(|e| format!("Cannot start the installer: {e}"))?;
     // The session is saved by the control loop every tick; the lock goes with the process.
     app.exit(0);
     Ok(())

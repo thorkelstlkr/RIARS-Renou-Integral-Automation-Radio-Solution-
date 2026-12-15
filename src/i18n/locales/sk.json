@@ -1124,5 +1124,24 @@
       "too_large": "Súbor je príliš veľký",
       "not_audio": "Nie je to zvuk, ktorý stanica vie prehrať"
     }
+  },
+  "dj": {
+    "modeTitle": "Ako budete RIARS používať?",
+    "modeMenu": "Plná verzia alebo verzia pre DJ…",
+    "full": "Celá stanica",
+    "fullHint": "Knižnica, automatizácia, plán, reklama a RDS: celá rozhlasová stanica v tomto počítači.",
+    "remote": "Vzdialený DJ",
+    "remoteHint": "Vysielajte na stanici, ktorá beží inde: vaša hudba, váš mikrofón a pripojenie. Má vlastnú hudbu a vlastné nastavenia.",
+    "restart": "RIARS sa pre zmenu verzie reštartuje. Prehrávanie sa zastaví.",
+    "connection": "Pripojenie DJ",
+    "connectionMenu": "Pripojenie DJ…",
+    "server": "Typ servera",
+    "azuracastHint": "Údaje nájdete v AzuraCaste na stránke stanice „Streamers/DJ Accounts“.",
+    "icecastHint": "Vyžiadajte si od stanice server, port, bod pripojenia, používateľské meno a heslo.",
+    "noConnection": "Chýbajú údaje pripojenia",
+    "notEncrypted": "Pripojenie nie je šifrované: heslo môže niekto cestou prečítať. Nepoužívajte toto heslo nikde inde.",
+    "goLive": "Vstúpiť do vysielania",
+    "leave": "Opustiť vysielanie",
+    "playing": "Prehráva sa"
   }
 }

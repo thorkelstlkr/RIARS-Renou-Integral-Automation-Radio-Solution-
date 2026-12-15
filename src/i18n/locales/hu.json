@@ -1076,5 +1076,24 @@
       "too_large": "A fájl túl nagy",
       "not_audio": "Nem olyan hang, amelyet az állomás le tud játszani"
     }
+  },
+  "dj": {
+    "modeTitle": "Hogyan fogja használni a RIARS-t?",
+    "modeMenu": "Teljes vagy DJ-változat…",
+    "full": "Teljes állomás",
+    "fullHint": "Könyvtár, automatizálás, ütemezés, reklámok és RDS: egy egész rádióállomás ezen a számítógépen.",
+    "remote": "Távoli DJ",
+    "remoteHint": "Lépjen adásba egy máshol működő állomáson: a saját zenéje, mikrofonja és a kapcsolat. Saját zenéje és saját beállításai vannak.",
+    "restart": "A RIARS újraindul a változat váltásához. A lejátszás leáll.",
+    "connection": "DJ-kapcsolat",
+    "connectionMenu": "DJ-kapcsolat…",
+    "server": "Kiszolgáló típusa",
+    "azuracastHint": "Az adatok az AzuraCastban, az állomás „Streamers/DJ Accounts” oldalán találhatók.",
+    "icecastHint": "Kérje el az állomástól a kiszolgálót, a portot, a csatolási pontot, a felhasználónevet és a jelszót.",
+    "noConnection": "Hiányoznak a kapcsolat adatai",
+    "notEncrypted": "A kapcsolat nincs titkosítva: a jelszót útközben elolvashatják. Ne használja ezt a jelszót máshol.",
+    "goLive": "Adásba lépés",
+    "leave": "Kilépés az adásból",
+    "playing": "Lejátszás"
   }
 }

@@ -1052,5 +1052,24 @@
       "too_large": "Fail terlalu besar",
       "not_audio": "Bukan audio yang boleh dimainkan stesen"
     }
+  },
+  "dj": {
+    "modeTitle": "Bagaimana anda akan menggunakan RIARS?",
+    "modeMenu": "Versi penuh atau DJ…",
+    "full": "Stesen penuh",
+    "fullHint": "Pustaka, automasi, jadual, iklan dan RDS: sebuah stesen radio lengkap pada komputer ini.",
+    "remote": "DJ jauh",
+    "remoteHint": "Ke udara di stesen yang berjalan di tempat lain: muzik anda, mikrofon anda dan sambungannya. Versi ini ada muzik dan tetapan sendiri.",
+    "restart": "RIARS dimulakan semula untuk menukar versi. Main balik akan berhenti.",
+    "connection": "Sambungan DJ",
+    "connectionMenu": "Sambungan DJ…",
+    "server": "Jenis pelayan",
+    "azuracastHint": "Butirannya ada dalam AzuraCast, di halaman “Streamers/DJ Accounts” stesen.",
+    "icecastHint": "Minta pelayan, port, titik lekap, nama pengguna dan kata laluan daripada stesen.",
+    "noConnection": "Butiran sambungan belum ada",
+    "notEncrypted": "Sambungan tidak disulitkan: kata laluan boleh dibaca dalam perjalanan. Jangan gunakan kata laluan ini di tempat lain.",
+    "goLive": "Ke udara",
+    "leave": "Berhenti ke udara",
+    "playing": "Sedang dimainkan"
   }
 }

@@ -1124,5 +1124,24 @@
       "too_large": "Failas per didelis",
       "not_audio": "Tai ne garsas, kurį stotis gali groti"
     }
+  },
+  "dj": {
+    "modeTitle": "Kaip naudosite RIARS?",
+    "modeMenu": "Pilna arba DJ versija…",
+    "full": "Visa stotis",
+    "fullHint": "Biblioteka, automatizavimas, tvarkaraštis, reklama ir RDS: visa radijo stotis šiame kompiuteryje.",
+    "remote": "Nuotolinis DJ",
+    "remoteHint": "Eikite į eterį stotyje, kuri veikia kitur: jūsų muzika, mikrofonas ir ryšys. Ši versija turi savo muziką ir savo nustatymus.",
+    "restart": "RIARS paleidžiama iš naujo versijai pakeisti. Grojimas sustoja.",
+    "connection": "DJ ryšys",
+    "connectionMenu": "DJ ryšys…",
+    "server": "Serverio tipas",
+    "azuracastHint": "Duomenys yra AzuraCast, stoties puslapyje „Streamers/DJ Accounts“.",
+    "icecastHint": "Paprašykite stoties serverio, prievado, prijungimo taško, naudotojo vardo ir slaptažodžio.",
+    "noConnection": "Trūksta ryšio duomenų",
+    "notEncrypted": "Ryšys nešifruojamas: slaptažodį pakeliui gali kas nors perskaityti. Niekur kitur nenaudokite šio slaptažodžio.",
+    "goLive": "Eiti į eterį",
+    "leave": "Išeiti iš eterio",
+    "playing": "Grojama"
   }
 }
