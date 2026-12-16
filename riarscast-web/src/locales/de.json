@@ -237,5 +237,15 @@
     "password": "Passwort",
     "hint": "Verbinde dich mit RIARS (Remote-DJ) oder einem beliebigen Icecast-Quellprogramm, mit TLS, in MP3 oder Ogg Vorbis.",
     "once": "Kopiere das Passwort jetzt: Es wird nicht noch einmal angezeigt. Das vorherige gilt nicht mehr."
+  },
+  "backup": {
+    "title": "Sicherungen",
+    "hint": "Eine verschlüsselte Datei mit den Konten sowie den Einstellungen, dem Programmplan und der Bibliothek jedes Senders, erstellt im laufenden Betrieb. Die Musik ist nicht enthalten. Ohne die Passphrase lässt sie sich nicht öffnen: Bewahre sie woanders auf",
+    "passphrase": "Passphrase für die Sicherung",
+    "repeat": "Passphrase wiederholen",
+    "mismatch": "Die Passphrasen stimmen nicht überein",
+    "make": "Sicherung herunterladen",
+    "making": "Sicherung wird erstellt…",
+    "done": "Sicherung heruntergeladen. Zum Wiederherstellen den Befehl riarscast restore auf dem Server verwenden"
   }
 }

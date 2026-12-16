@@ -125,6 +125,8 @@ Lo que cada especificación tiene que resolver:
 
 ## 2e. Copias de seguridad
 
+**Hecha el 16-12-2026**; especificación en `docs/riarscast-2e.md`. Cambios sobre lo de abajo: las bases se copian con `VACUUM INTO`, la contraseña de montaje se cambia al restaurar y el resto de secretos de la infraestructura se quedan los del servidor, y las claves de API (2d) habrá que borrarlas también al restaurar cuando existan.
+
 - `riarscast backup <archivo>` y `riarscast restore <archivo>` por consola, y descarga de la copia desde el panel (solo el administrador).
 - Contenido: `riarscast.db` y, por emisora, su base de datos, la sesión, la programación y los ajustes. La música no va: es grande y ya está en la carpeta `media`.
 - Las bases SQLite se copian con la API de copia en caliente, sin parar las emisoras.

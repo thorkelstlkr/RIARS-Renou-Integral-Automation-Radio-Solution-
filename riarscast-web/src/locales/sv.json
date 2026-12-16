@@ -237,5 +237,15 @@
     "password": "Lösenord",
     "hint": "Anslut med RIARS (fjärr-DJ) eller valfritt källprogram för Icecast, med TLS, i MP3 eller Ogg Vorbis.",
     "once": "Kopiera lösenordet nu: det visas inte igen. Det tidigare fungerar inte längre."
+  },
+  "backup": {
+    "title": "Säkerhetskopior",
+    "hint": "En krypterad fil med kontona samt varje stations inställningar, schema och bibliotek, gjord medan de körs. Musiken ingår inte. Utan lösenfrasen går filen inte att öppna: spara den på ett annat ställe",
+    "passphrase": "Lösenfras för kopian",
+    "repeat": "Upprepa lösenfrasen",
+    "mismatch": "Lösenfraserna stämmer inte överens",
+    "make": "Ladda ner säkerhetskopia",
+    "making": "Gör säkerhetskopian…",
+    "done": "Säkerhetskopian är nedladdad. Använd kommandot riarscast restore på servern för att återställa den"
   }
 }

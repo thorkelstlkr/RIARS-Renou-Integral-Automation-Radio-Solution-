@@ -11,6 +11,7 @@ import Invite from "./screens/Invite";
 import Users from "./screens/Users";
 import Audit from "./screens/Audit";
 import Roles from "./screens/Roles";
+import Backup from "./screens/Backup";
 
 type Route =
   | { kind: "stations" }
@@ -19,6 +20,7 @@ type Route =
   | { kind: "station-audit"; slug: string }
   | { kind: "audit" }
   | { kind: "roles" }
+  | { kind: "backup" }
   | { kind: "account" }
   | { kind: "admin" }
   | { kind: "invite" };
@@ -48,6 +50,7 @@ function parseRoute(): { route: Route; known: boolean } {
   if (parts[0] === "users" && parts.length === 1) return { route: { kind: "admin" }, known: true };
   if (parts[0] === "audit" && parts.length === 1) return { route: { kind: "audit" }, known: true };
   if (parts[0] === "roles" && parts.length === 1) return { route: { kind: "roles" }, known: true };
+  if (parts[0] === "backup" && parts.length === 1) return { route: { kind: "backup" }, known: true };
   if (parts[0] === "invite" && parts.length <= 2) return { route: { kind: "invite" }, known: true };
 
   return { route: { kind: "stations" }, known: false };
@@ -183,6 +186,7 @@ export default function App() {
     route.kind === "stations" || route.kind === "station" || route.kind === "users" || route.kind === "station-audit";
   const auditActive = route.kind === "audit";
   const rolesActive = route.kind === "roles";
+  const backupActive = route.kind === "backup";
   const accountActive = route.kind === "account";
   const adminActive = route.kind === "admin";
 
@@ -207,6 +211,11 @@ export default function App() {
           {session.is_admin && (
             <a className={`nav-link${auditActive ? " is-active" : ""}`} href="#/audit">
               {t("nav.audit")}
+            </a>
+          )}
+          {session.is_admin && (
+            <a className={`nav-link${backupActive ? " is-active" : ""}`} href="#/backup">
+              {t("backup.title")}
             </a>
           )}
           <a className={`nav-link${accountActive ? " is-active" : ""}`} href="#/account">
@@ -268,6 +277,7 @@ export default function App() {
         {route.kind === "admin" && session.is_admin && <Users session={session} />}
         {route.kind === "audit" && session.is_admin && <Audit />}
         {route.kind === "roles" && session.is_admin && <Roles />}
+        {route.kind === "backup" && session.is_admin && <Backup />}
         {route.kind === "account" && (
           <Account onSignedOut={handleSignedOut} onSignOut={() => void signOut()} />
         )}

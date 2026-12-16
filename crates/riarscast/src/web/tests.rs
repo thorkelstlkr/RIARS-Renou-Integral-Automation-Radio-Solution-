@@ -910,3 +910,57 @@ async fn each_user_makes_their_own_dj_password() {
     assert_eq!(w.call("DELETE", "/api/account/dj", "", &ana).await.status, StatusCode::NO_CONTENT);
     assert!(w.store.lock().unwrap().dj_login("dj-ana", &password).unwrap().is_none());
 }
+
+#[tokio::test]
+async fn a_backup_needs_an_administrator_their_password_and_a_fresh_code() {
+    const PHRASE: &str = "violet trumpet harbour";
+    let request = |current: &str, code: String, passphrase: &str| {
+        serde_json::json!({ "current": current, "code": code, "passphrase": passphrase }).to_string()
+    };
+    let off = world("backup-off", 2, None);
+    let (root, _) = off.sign_in("root", &Call::default()).await;
+    let answer = off.call("POST", "/api/backup", &request(PASSWORD, code_now(), PHRASE), &root).await;
+    assert_eq!(answer.status, StatusCode::SERVICE_UNAVAILABLE);
+
+    let mut w = world("backup", 2, None);
+    let data = crate::paths::DataDir::open(&w.root).unwrap();
+    // What is backed up is the file, not the store in memory of these tests.
+    drop(Store::open(&data.database().to_string_lossy()).unwrap());
+    let helper = w.root.join("no-such-program");
+    Arc::get_mut(&mut w.state.0).unwrap().backups = Some(backups::Backups { helper, data });
+    let (root, _) = w.sign_in("root", &Call::default()).await;
+    let (boss, _) = w.sign_in("boss", &Call::default()).await;
+    let ask = |body: String, call: Call| {
+        let w = &w;
+        async move { w.call("POST", "/api/backup", &body, &call).await }
+    };
+    assert_eq!(ask(request(PASSWORD, code_now(), PHRASE), Call::default()).await.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(ask(request(PASSWORD, code_now(), PHRASE), boss).await.status, StatusCode::FORBIDDEN);
+    let no_csrf = Call { csrf: None, ..root.clone() };
+    assert_eq!(ask(request(PASSWORD, code_now(), PHRASE), no_csrf).await.status, StatusCode::FORBIDDEN);
+    let weak = ask(request(PASSWORD, code_now(), "password1234"), root.clone()).await;
+    assert_eq!(weak.status, StatusCode::BAD_REQUEST);
+    assert!(weak.body["error"].as_str().unwrap().contains("passphrase"), "{}", weak.raw);
+    let wrong = ask(request("wrong password here 123", code_now(), PHRASE), root.clone()).await;
+    assert_eq!((wrong.status, wrong.body["error"].clone()), (StatusCode::UNAUTHORIZED, "Incorrect password".into()));
+    advance(60);
+    let wrong = ask(request(PASSWORD, "000000".into(), PHRASE), root.clone()).await;
+    assert_eq!((wrong.status, wrong.body["error"].clone()), (StatusCode::BAD_REQUEST, "Wrong code".into()));
+    advance(60);
+
+    let body = request(PASSWORD, code_now(), PHRASE);
+    let made = ask(body.clone(), root.clone()).await;
+    assert_eq!(made.status, StatusCode::OK, "{}", made.raw);
+    assert!(made.raw.starts_with("age-encryption.org/v1\n-> scrypt "));
+    assert_eq!(made.headers["cache-control"], "no-store");
+    assert!(made.headers["content-disposition"].to_str().unwrap().starts_with("attachment"));
+    let left: Vec<_> = std::fs::read_dir(&w.root).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+    assert!(!left.iter().any(|name| name.starts_with(".backup")), "{left:?}");
+
+    // The same code never works twice.
+    assert_eq!(ask(body, root.clone()).await.status, StatusCode::BAD_REQUEST);
+    let log = w.call("GET", "/api/audit?action=backup.", "", &root).await;
+    let outcomes: Vec<_> = log.body["lines"].as_array().unwrap().iter().map(|l| l["outcome"].as_str().unwrap()).collect();
+    assert_eq!(outcomes, ["denied", "ok", "denied", "denied"]);
+    assert!(!log.raw.contains(PHRASE));
+}

@@ -237,5 +237,15 @@
     "password": "Geslo",
     "hint": "Povežite se z RIARS (oddaljeni DJ) ali katerim koli programom za oddajanje na Icecast, s TLS, v MP3 ali Ogg Vorbis.",
     "once": "Geslo kopirajte zdaj: ne bo več prikazano. Prejšnje ne velja več."
+  },
+  "backup": {
+    "title": "Varnostne kopije",
+    "hint": "Šifrirana datoteka z računi ter nastavitvami, sporedom in knjižnico vsake postaje, narejena med njihovim delovanjem. Glasba ni vključena. Brez geselske fraze je ni mogoče odpreti: shranite jo drugje",
+    "passphrase": "Geselska fraza za kopijo",
+    "repeat": "Ponovite geselsko frazo",
+    "mismatch": "Geselski frazi se ne ujemata",
+    "make": "Prenesi kopijo",
+    "making": "Izdelava kopije…",
+    "done": "Kopija je prenesena. Obnovite jo v strežniku z ukazom riarscast restore"
   }
 }

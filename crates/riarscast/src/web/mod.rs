@@ -11,6 +11,7 @@
 
 pub mod accounts;
 pub mod api;
+pub mod backups;
 pub mod djs;
 pub mod limits;
 pub mod login;
@@ -80,6 +81,8 @@ pub(crate) struct WebInner {
     pub panel: Option<panel::Panel>,
     /// Music uploads (docs/riarscast-1g.md), when turned on.
     pub uploads: Option<uploads::Uploads>,
+    /// Backups (docs/riarscast-2e.md), when turned on.
+    pub backups: Option<backups::Backups>,
     /// Remote DJs (docs/riarscast-2c2.md), when turned on.
     pub dj: Option<djs::DjPanel>,
 }
@@ -111,6 +114,7 @@ impl WebState {
             role_changes: Mutex::new(limits::Window::new(30, 60, 65_536)),
             panel,
             uploads: None,
+            backups: None,
             dj: None,
         }))
     }
@@ -119,6 +123,12 @@ impl WebState {
     /// state is shared.
     pub fn with_uploads(mut self, uploads: uploads::Uploads) -> Self {
         Arc::get_mut(&mut self.0).expect("with_uploads is called right after new").uploads = Some(uploads);
+        self
+    }
+
+    /// Let administrators download backups. Only right after `new`, as `with_uploads`.
+    pub fn with_backups(mut self, backups: backups::Backups) -> Self {
+        Arc::get_mut(&mut self.0).expect("with_backups is called right after new").backups = Some(backups);
         self
     }
 

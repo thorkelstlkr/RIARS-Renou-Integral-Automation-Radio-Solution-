@@ -237,5 +237,15 @@
     "password": "Wachtwoord",
     "hint": "Maak verbinding met RIARS (DJ op afstand) of een ander Icecast-bronprogramma, met TLS, in MP3 of Ogg Vorbis.",
     "once": "Kopieer het wachtwoord nu: het wordt niet opnieuw getoond. Het vorige werkt niet meer."
+  },
+  "backup": {
+    "title": "Back-ups",
+    "hint": "Een versleuteld bestand met de accounts en de instellingen, de planning en de bibliotheek van elk station, gemaakt terwijl ze draaien. De muziek zit er niet in. Zonder de wachtwoordzin kan het niet worden geopend: bewaar die ergens anders",
+    "passphrase": "Wachtwoordzin voor de back-up",
+    "repeat": "Herhaal de wachtwoordzin",
+    "mismatch": "De wachtwoordzinnen komen niet overeen",
+    "make": "Back-up downloaden",
+    "making": "Back-up maken…",
+    "done": "Back-up gedownload. Gebruik de opdracht riarscast restore op de server om hem terug te zetten"
   }
 }

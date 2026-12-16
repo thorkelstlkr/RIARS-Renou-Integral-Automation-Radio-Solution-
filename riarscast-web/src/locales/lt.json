@@ -237,5 +237,15 @@
     "password": "Slaptažodis",
     "hint": "Prisijunkite su RIARS (nuotolinis DJ) arba bet kuria „Icecast“ šaltinio programa, su TLS, MP3 arba Ogg Vorbis formatu.",
     "once": "Nukopijuokite slaptažodį dabar: jis daugiau nebus rodomas. Ankstesnis nebegalioja."
+  },
+  "backup": {
+    "title": "Atsarginės kopijos",
+    "hint": "Šifruotas failas su paskyromis ir kiekvienos stoties nustatymais, tvarkaraščiu bei biblioteka, sukuriamas joms veikiant. Muzika neįtraukta. Be slaptafrazės jo atidaryti neįmanoma: laikykite ją kitur",
+    "passphrase": "Kopijos slaptafrazė",
+    "repeat": "Pakartokite slaptafrazę",
+    "mismatch": "Slaptafrazės nesutampa",
+    "make": "Atsisiųsti kopiją",
+    "making": "Kuriama kopija…",
+    "done": "Kopija atsisiųsta. Jai atkurti serveryje naudokite komandą riarscast restore"
   }
 }

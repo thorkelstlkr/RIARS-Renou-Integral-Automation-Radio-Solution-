@@ -97,11 +97,7 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
   onUnauthorized = handler;
 }
 
-export async function api<T>(
-  method: "GET" | "POST" | "PUT" | "DELETE",
-  path: string,
-  body?: unknown,
-): Promise<T | undefined> {
+async function request(method: "GET" | "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<Response> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (method !== "GET" && csrf) headers["X-CSRF-Token"] = csrf;
@@ -113,12 +109,7 @@ export async function api<T>(
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
-  if (response.status === 204) return undefined;
-
-  if (response.ok) {
-    const text = await response.text();
-    return text ? (JSON.parse(text) as T) : undefined;
-  }
+  if (response.ok) return response;
 
   let message = response.statusText;
   try {
@@ -132,10 +123,24 @@ export async function api<T>(
   const retry = retryHeader === null ? undefined : Number(retryHeader);
 
   // A wrong current password is a 401 too, but the session is still good.
-  const checksPassword = path === "/api/account/password" || path === "/api/account/totp";
+  const checksPassword = ["/api/account/password", "/api/account/totp", "/api/backup"].includes(path);
   if (response.status === 401 && onUnauthorized && !checksPassword) onUnauthorized();
 
   throw new ApiError(response.status, message, Number.isFinite(retry) ? retry : undefined);
+}
+
+export async function api<T>(
+  method: "GET" | "POST" | "PUT" | "DELETE",
+  path: string,
+  body?: unknown,
+): Promise<T | undefined> {
+  const text = await (await request(method, path, body)).text();
+  return text ? (JSON.parse(text) as T) : undefined;
+}
+
+/** A `POST` that answers with a file. */
+export async function download(path: string, body: unknown): Promise<Blob> {
+  return (await request("POST", path, body)).blob();
 }
 
 export function eventsUrl(slug: string): string {

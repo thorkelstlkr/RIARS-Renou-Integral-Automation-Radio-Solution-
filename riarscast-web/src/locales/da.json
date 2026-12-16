@@ -237,5 +237,15 @@
     "password": "Adgangskode",
     "hint": "Opret forbindelse med RIARS (ekstern DJ) eller et andet kildeprogram til Icecast, med TLS, i MP3 eller Ogg Vorbis.",
     "once": "Kopiér adgangskoden nu: den vises ikke igen. Den tidligere virker ikke længere."
+  },
+  "backup": {
+    "title": "Sikkerhedskopier",
+    "hint": "En krypteret fil med konti samt indstillinger, programplan og bibliotek for hver station, lavet mens de kører. Musikken er ikke med. Uden adgangssætningen kan filen ikke åbnes: gem den et andet sted",
+    "passphrase": "Adgangssætning til kopien",
+    "repeat": "Gentag adgangssætningen",
+    "mismatch": "Adgangssætningerne er ikke ens",
+    "make": "Download sikkerhedskopi",
+    "making": "Laver sikkerhedskopien…",
+    "done": "Sikkerhedskopi downloadet. Brug kommandoen riarscast restore på serveren for at gendanne den"
   }
 }

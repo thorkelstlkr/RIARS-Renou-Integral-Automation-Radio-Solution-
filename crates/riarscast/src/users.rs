@@ -81,6 +81,23 @@ pub fn own_ids() -> (u32, u32) {
     unsafe { (libc::geteuid(), libc::getegid()) }
 }
 
+/// Close this process to the others of its user: they can neither trace it nor open its
+/// pipes through `/proc`. For the backup's helpers, which run as a station's user.
+#[cfg(target_os = "linux")]
+pub fn seal() -> Result<(), String> {
+    let zero: libc::c_ulong = 0;
+    // SAFETY: takes integers only and changes a flag of this process.
+    if unsafe { libc::prctl(libc::PR_SET_DUMPABLE, zero, zero, zero, zero) } == -1 {
+        return Err(format!("Cannot close the process to others: {}", std::io::Error::last_os_error()));
+    }
+    Ok(())
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn seal() -> Result<(), String> {
+    Ok(())
+}
+
 /// Set up the station's process between fork and exec (Linux): its own user and group if
 /// `user` is given, no ambient capabilities, no new privileges, death with RIARSCast,
 /// then its folder as working directory. Fails the spawn on any error.

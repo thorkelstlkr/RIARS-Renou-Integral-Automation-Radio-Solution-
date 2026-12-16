@@ -133,11 +133,53 @@ expect "station A streams again past the planted link" "2" "$(grep -c 'radio-a: 
 expect "the secrets file is untouched" "yes" "$(grep -q '^admin=' data/icecast_secrets && echo yes || echo no)"
 expect "no Icecast secret reaches the log" "0" "$(grep -c "$ADMIN" run.log)"
 
+# Backups (docs/riarscast-2e.md): each station is packed by its own user.
+PHRASE="violet trumpet harbour"; printf '%s\n' "$PHRASE" > phrase.txt
+capped() { sudo setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups --inh-caps="$CAPS" --ambient-caps="$CAPS" "$@"; }
+$R backup nocaps.age --passphrase-file phrase.txt 2>nocaps-backup.log
+expect "without capabilities a backup fails" "1" "$?"
+expect "and says what it needs" "yes" "$(grep -q CAP_SETUID nocaps-backup.log && echo yes || echo no)"
+expect "leaving no file" "no" "$([ -e nocaps.age ] && echo yes || echo no)"
+capped $R backup copy.age --passphrase-file phrase.txt; expect "a backup works while the stations run" "0" "$?"
+expect "it is owner-only" "600" "$(stat -c %a copy.age)"
+capped $R backup copy.age --passphrase-file phrase.txt 2>/dev/null; expect "it never writes over a file" "1" "$?"
+expect "nothing is left in the station's folder" "0" "$(sudo ls -A data/stations/radio-a | grep -c '^\.riarscast')"
+panel_backup() { # $1 password, $2 code
+  req -X POST -H "$O" -H "$C" -H "$X" -H "$J" -d "{\"current\":\"$1\",\"code\":\"$2\",\"passphrase\":\"$PHRASE\"}" "$P/api/backup"
+}
+expect "the panel refuses a wrong code" "400" "$(panel_backup "$PW" 000000)"
+S=$(( $(date +%s) / 30 )); while [ $(( $(date +%s) / 30 )) -eq $S ]; do sleep 1; done
+expect "the panel gives a backup" "200" "$(panel_backup "$PW" "$(oathtool --totp -b "$SECRET")")"
+expect "in the age format" "age-encryption.org/v1" "$(head -1 body.txt)"
+capped $R restore copy.age --replace --passphrase-file phrase.txt 2>running.log
+expect "nothing is restored while riarscast runs" "yes" "$(grep -q 'stop it first' running.log && echo yes || echo no)"
+
 # If riarscast dies, its stations go with it.
 sudo kill -KILL "$RPID"
 for i in $(seq 1 10); do [ -z "$(stations)" ] && break; sleep 1; done
 expect "the stations end when riarscast is killed" "" "$(stations)"
 
+# Station C is added after the backup and A loses its library: the restore undoes both.
+$R station add radio-c --name "Radio C" >/dev/null
+sudo rm data/stations/radio-a/riars_library.db
+capped $R restore copy.age --passphrase-file phrase.txt 2>/dev/null; expect "a restore over users needs --replace" "1" "$?"
+capped $R restore copy.age --replace --passphrase-file phrase.txt; expect "the restore works" "0" "$?"
+expect "the station added later is gone" "radio-a radio-b " "$($R station list | awk '{print $1}' | sort | tr '\n' ' ')"
+expect "the library is back, the station's and owner-only" "$UA 600" "$(sudo stat -c '%u %a' data/stations/radio-a/riars_library.db)"
+expect "the music is still there" "yes" "$(sudo test -f "$M/Tono de prueba.mp3" && echo yes || echo no)"
+expect "the state before it was kept" "1" "$(ls data | grep -c '^before-restore-.*\.age$')"
+capped $R run --riars-server "$W/riars-server" --station-users $FIRST > run2.log 2>&1 &
+for i in $(seq 1 40); do [ "$(mounts)" = "/radio-a.mp3 /radio-b.mp3 " ] && break; sleep 1; done
+expect "the restored stations stream" "/radio-a.mp3 /radio-b.mp3 " "$(mounts)"
+expect "nobody is still signed in" "401" "$(req -H "$C" "$P/api/session")"
+TOKEN=$(cat data/secrets/radio-a/riarscast_token); PORT=$($R station list | awk '$1 == "radio-a" {print $3}')
+expect "station A has its song in the library" "yes" \
+  "$(curl -s -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:$PORT/api/v1/library/tracks" | grep -q 'Tono de prueba.mp3' && echo yes || echo no)"
+expect "no passphrase in the logs" "0" "$(cat run.log run2.log | grep -c "$PHRASE")"
+sudo kill -TERM "$(pgrep -f "^$W/riarscast")"
+for i in $(seq 1 15); do [ -z "$(stations)" ] && break; sleep 1; done
+
 pkill icecast2
+echo "--- run2.log"; grep -i "error\|warn" run2.log | head -20
 echo "--- run.log"; grep -i "station\|error\|warn" run.log | head -30
 exit $FAIL

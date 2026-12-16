@@ -237,5 +237,15 @@
     "password": "Jelszó",
     "hint": "Csatlakozz a RIARS-szal (távoli DJ) vagy bármely Icecast-forrásprogrammal, TLS-sel, MP3 vagy Ogg Vorbis formátumban.",
     "once": "Másold ki most a jelszót: többé nem jelenik meg. A korábbi már nem érvényes."
+  },
+  "backup": {
+    "title": "Biztonsági mentések",
+    "hint": "Titkosított fájl a fiókokkal, valamint minden állomás beállításaival, műsorrendjével és könyvtárával; működés közben készül. A zene nincs benne. A jelmondat nélkül nem nyitható meg: tárolja máshol",
+    "passphrase": "A mentés jelmondata",
+    "repeat": "Jelmondat ismét",
+    "mismatch": "A jelmondatok nem egyeznek",
+    "make": "Mentés letöltése",
+    "making": "Készül a mentés…",
+    "done": "A mentés letöltve. Visszaállításához használja a kiszolgálón a riarscast restore parancsot"
   }
 }
