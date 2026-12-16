@@ -247,5 +247,15 @@
     "make": "Sicherung herunterladen",
     "making": "Sicherung wird erstellt…",
     "done": "Sicherung heruntergeladen. Zum Wiederherstellen den Befehl riarscast restore auf dem Server verwenden"
+  },
+  "keys": {
+    "title": "API-Schlüssel",
+    "hint": "Mit einem Schlüssel kann ein Programm die ausgewählten Sender mit deinen Rechten und ohne dein Passwort nutzen. Wenn du das Passwort oder die Authenticator-App änderst, werden alle widerrufen",
+    "valid_for": "Gültig für",
+    "last_used": "Zuletzt benutzt: {{date}}",
+    "once": "Kopiere den Schlüssel jetzt: Er wird nicht noch einmal angezeigt",
+    "revoke": "Widerrufen",
+    "revoke_all": "Alle widerrufen",
+    "exists": "Du hast schon einen Schlüssel mit diesem Namen"
   }
 }

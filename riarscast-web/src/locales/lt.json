@@ -247,5 +247,15 @@
     "make": "Atsisiųsti kopiją",
     "making": "Kuriama kopija…",
     "done": "Kopija atsisiųsta. Jai atkurti serveryje naudokite komandą riarscast restore"
+  },
+  "keys": {
+    "title": "API raktai",
+    "hint": "Raktas leidžia programai naudotis jūsų pasirinktomis stotimis su jūsų teisėmis ir be jūsų slaptažodžio. Pakeitus slaptažodį arba autentifikavimo programėlę, visi raktai atšaukiami",
+    "valid_for": "Galioja",
+    "last_used": "Paskutinį kartą naudotas: {{date}}",
+    "once": "Nukopijuokite raktą dabar: daugiau jis nebus rodomas",
+    "revoke": "Atšaukti raktą",
+    "revoke_all": "Atšaukti visus",
+    "exists": "Jau turite raktą tokiu pavadinimu"
   }
 }

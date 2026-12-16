@@ -247,5 +247,15 @@
     "make": "Muat turun sandaran",
     "making": "Membuat sandaran…",
     "done": "Sandaran dimuat turun. Untuk memulihkannya, gunakan arahan riarscast restore pada pelayan"
+  },
+  "keys": {
+    "title": "Kunci API",
+    "hint": "Kunci membolehkan program menggunakan stesen yang anda pilih, dengan kebenaran anda dan tanpa kata laluan anda. Menukar kata laluan atau aplikasi pengesah akan membatalkan semuanya",
+    "valid_for": "Sah selama",
+    "last_used": "Kali terakhir digunakan: {{date}}",
+    "once": "Salin kunci sekarang: ia tidak akan dipaparkan lagi",
+    "revoke": "Batalkan kunci",
+    "revoke_all": "Batalkan semua kunci",
+    "exists": "Anda sudah mempunyai kunci dengan nama itu"
   }
 }

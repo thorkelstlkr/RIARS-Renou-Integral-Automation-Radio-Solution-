@@ -247,5 +247,15 @@
     "make": "Baixa la còpia",
     "making": "S'està fent la còpia…",
     "done": "Còpia baixada. Per restaurar-la, fes servir l'ordre riarscast restore al servidor"
+  },
+  "keys": {
+    "title": "Claus d'API",
+    "hint": "Una clau deixa que un programa faci servir les emissores que triïs, amb els teus permisos i sense la teva contrasenya. Si canvies la contrasenya o l'app d'autenticació, es revoquen totes",
+    "valid_for": "Vàlida durant",
+    "last_used": "Últim ús: {{date}}",
+    "once": "Copia la clau ara: no es tornarà a mostrar",
+    "revoke": "Revoca",
+    "revoke_all": "Revoca-les totes",
+    "exists": "Ja tens una clau amb aquest nom"
   }
 }

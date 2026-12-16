@@ -247,5 +247,15 @@
     "make": "Lataa varmuuskopio",
     "making": "Tehdään varmuuskopiota…",
     "done": "Varmuuskopio ladattu. Palauta se palvelimella komennolla riarscast restore"
+  },
+  "keys": {
+    "title": "API-avaimet",
+    "hint": "Avaimella ohjelma voi käyttää valitsemiasi asemia sinun oikeuksillasi ilman salasanaasi. Salasanan tai todennussovelluksen vaihtaminen kumoaa ne kaikki",
+    "valid_for": "Voimassa",
+    "last_used": "Viimeksi käytetty: {{date}}",
+    "once": "Kopioi avain nyt: sitä ei näytetä uudelleen",
+    "revoke": "Kumoa",
+    "revoke_all": "Kumoa kaikki",
+    "exists": "Sinulla on jo samanniminen avain"
   }
 }

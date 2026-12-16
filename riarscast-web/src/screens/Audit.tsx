@@ -31,6 +31,7 @@ const ACTION_PREFIXES = [
   "login.",
   "logout",
   "account.",
+  "key.",
   "invitation.",
   "user.",
   "role.",

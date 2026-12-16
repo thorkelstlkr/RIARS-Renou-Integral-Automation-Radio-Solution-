@@ -247,5 +247,15 @@
     "make": "Descarcă o copie",
     "making": "Se face copia…",
     "done": "Copie descărcată. Pentru a o restaura, folosiți comanda riarscast restore pe server"
+  },
+  "keys": {
+    "title": "Chei API",
+    "hint": "O cheie permite unui program să folosească posturile alese, cu permisiunile dvs. și fără parola dvs. Dacă schimbați parola sau aplicația de autentificare, toate sunt revocate",
+    "valid_for": "Valabilă",
+    "last_used": "Ultima utilizare: {{date}}",
+    "once": "Copiați cheia acum: nu va mai fi afișată",
+    "revoke": "Revocă",
+    "revoke_all": "Revocă toate",
+    "exists": "Aveți deja o cheie cu acest nume"
   }
 }

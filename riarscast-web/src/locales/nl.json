@@ -247,5 +247,15 @@
     "make": "Back-up downloaden",
     "making": "Back-up maken…",
     "done": "Back-up gedownload. Gebruik de opdracht riarscast restore op de server om hem terug te zetten"
+  },
+  "keys": {
+    "title": "API-sleutels",
+    "hint": "Met een sleutel kan een programma de stations die je kiest gebruiken, met jouw rechten en zonder je wachtwoord. Als je je wachtwoord of authenticator-app wijzigt, worden ze allemaal ingetrokken",
+    "valid_for": "Geldig voor",
+    "last_used": "Laatst gebruikt: {{date}}",
+    "once": "Kopieer de sleutel nu: hij wordt niet opnieuw getoond",
+    "revoke": "Intrekken",
+    "revoke_all": "Alle intrekken",
+    "exists": "Je hebt al een sleutel met die naam"
   }
 }

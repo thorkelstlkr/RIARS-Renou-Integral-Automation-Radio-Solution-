@@ -35,6 +35,17 @@ A user whose role in a station has the permission "Go live" (the built-in role `
 
 The password is shown once and is not the panel's. Making a new one, deleting it or taking the role away cuts whoever is live with it, within seconds.
 
+## API keys
+
+A program can use a station without anyone's password. Under **My account**, **API keys**, choose the stations and for how long, and copy the key: it is shown once.
+
+```sh
+curl -H "Authorization: Bearer rcst_..." https://<your domain>/api/stations/<short-name>/v1/status
+curl -X POST -H "Authorization: Bearer rcst_..." https://<your domain>/api/stations/<short-name>/v1/player/next
+```
+
+After `/v1/` come the routes of the RIARS API that RIARSCast lets through. The events are at `/api/stations/<short-name>/ws/events` and uploads at `/api/stations/<short-name>/upload`. A key works only in the stations it names, only in that header (never in the address), and can do there what its owner can do at that moment. Accounts, roles and the server are out of its reach, also for an administrator's key. Changing the password or the authenticator app revokes every key of that user.
+
 ## How it is protected
 
 - Remote DJs connect to port 8010 with TLS. They can only send audio to the stations where they have the permission: that port reaches neither the panel, nor Icecast, nor the stations.

@@ -247,5 +247,15 @@
     "make": "Scarica la copia",
     "making": "Creazione della copia…",
     "done": "Copia scaricata. Per ripristinarla, usa il comando riarscast restore sul server"
+  },
+  "keys": {
+    "title": "Chiavi API",
+    "hint": "Una chiave permette a un programma di usare le stazioni che scegli, con i tuoi permessi e senza la tua password. Se cambi la password o l'app di autenticazione, vengono revocate tutte",
+    "valid_for": "Valida per",
+    "last_used": "Ultimo uso: {{date}}",
+    "once": "Copia la chiave ora: non verrà più mostrata",
+    "revoke": "Revoca",
+    "revoke_all": "Revoca tutte",
+    "exists": "Hai già una chiave con questo nome"
   }
 }

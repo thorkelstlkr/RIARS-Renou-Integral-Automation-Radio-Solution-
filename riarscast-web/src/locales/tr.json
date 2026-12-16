@@ -247,5 +247,15 @@
     "make": "Yedeği indir",
     "making": "Yedek hazırlanıyor…",
     "done": "Yedek indirildi. Geri yüklemek için sunucuda riarscast restore komutunu kullanın"
+  },
+  "keys": {
+    "title": "API anahtarları",
+    "hint": "Anahtar, bir programın seçtiğiniz istasyonları sizin izinlerinizle ve parolanız olmadan kullanmasını sağlar. Parolanızı veya kimlik doğrulama uygulamanızı değiştirirseniz hepsi iptal edilir",
+    "valid_for": "Geçerlilik süresi",
+    "last_used": "Son kullanım: {{date}}",
+    "once": "Anahtarı şimdi kopyalayın: bir daha gösterilmez",
+    "revoke": "İptal et",
+    "revoke_all": "Tümünü iptal et",
+    "exists": "Bu adda bir anahtarınız zaten var"
   }
 }

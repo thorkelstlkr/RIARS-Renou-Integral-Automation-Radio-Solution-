@@ -123,7 +123,8 @@ async function request(method: "GET" | "POST" | "PUT" | "DELETE", path: string, 
   const retry = retryHeader === null ? undefined : Number(retryHeader);
 
   // A wrong current password is a 401 too, but the session is still good.
-  const checksPassword = ["/api/account/password", "/api/account/totp", "/api/backup"].includes(path);
+  const checksPassword =
+    method === "POST" && ["/api/account/password", "/api/account/totp", "/api/account/keys", "/api/backup"].includes(path);
   if (response.status === 401 && onUnauthorized && !checksPassword) onUnauthorized();
 
   throw new ApiError(response.status, message, Number.isFinite(retry) ? retry : undefined);

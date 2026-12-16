@@ -247,5 +247,15 @@
     "make": "Descargar copia",
     "making": "Haciendo la copia…",
     "done": "Copia descargada. Para restaurarla, usa la orden riarscast restore en el servidor"
+  },
+  "keys": {
+    "title": "Claves de API",
+    "hint": "Una clave deja que un programa use las emisoras que elijas, con tus permisos y sin tu contraseña. Si cambias la contraseña o la app de autenticación, se revocan todas",
+    "valid_for": "Válida durante",
+    "last_used": "Último uso: {{date}}",
+    "once": "Copia la clave ahora: no se volverá a mostrar",
+    "revoke": "Revocar",
+    "revoke_all": "Revocar todas",
+    "exists": "Ya tienes una clave con ese nombre"
   }
 }

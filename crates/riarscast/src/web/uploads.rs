@@ -13,7 +13,7 @@ use axum::http::{header, StatusCode};
 use futures_util::StreamExt;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-use super::api::{audit_entry, me, BoxResponse, Ctx};
+use super::api::{audit_entry, BoxResponse, Ctx};
 use crate::audit::{Action, Outcome};
 use super::{internal, json, json_error};
 use crate::paths::DataDir;
@@ -115,7 +115,10 @@ pub(crate) fn upload(mut ctx: Ctx) -> BoxResponse {
             Ok(dir) => dir,
             Err(e) => return internal(e),
         };
-        let username = me(&ctx).username.clone();
+        let Some(caller) = ctx.user.clone() else {
+            return json_error(StatusCode::UNAUTHORIZED, "Not signed in");
+        };
+        let username = &caller.username;
 
         let mut command = std::process::Command::new(&uploads.helper);
         command
@@ -199,7 +202,7 @@ pub(crate) fn upload(mut ctx: Ctx) -> BoxResponse {
             log::info!("Upload: {username} -> {slug}: {name:?} ({size} bytes) refused: {error:?} ({status})");
             let outcome = if error == "io" { Outcome::Failed } else { Outcome::Denied };
             let shown = if error.is_empty() { "not_audio" } else { error };
-            let detail = serde_json::json!({ "name": name, "size": size, "error": shown });
+            let detail = serde_json::json!({ "name": name, "size": size, "error": shown, "key": caller.key() });
             ctx.state.audit(audit_entry(&ctx, Action::Upload, outcome).station(&slug).detail(detail)).await;
             return match error {
                 "quota" => json_error(StatusCode::INSUFFICIENT_STORAGE, "The station's music space is full"),
@@ -211,7 +214,7 @@ pub(crate) fn upload(mut ctx: Ctx) -> BoxResponse {
             };
         };
         log::info!("Upload: {username} -> {slug}: {kept:?} ({size} bytes)");
-        let detail = serde_json::json!({ "name": kept, "size": size });
+        let detail = serde_json::json!({ "name": kept, "size": size, "key": caller.key() });
         ctx.state.audit(audit_entry(&ctx, Action::Upload, Outcome::Ok).station(&slug).detail(detail)).await;
 
         let added = match dir.read_token() {

@@ -247,5 +247,15 @@
     "make": "Unduh cadangan",
     "making": "Membuat cadangan…",
     "done": "Cadangan diunduh. Untuk memulihkannya, gunakan perintah riarscast restore di server"
+  },
+  "keys": {
+    "title": "Kunci API",
+    "hint": "Kunci memungkinkan program memakai stasiun yang Anda pilih, dengan izin Anda dan tanpa kata sandi Anda. Mengganti kata sandi atau aplikasi autentikator akan mencabut semuanya",
+    "valid_for": "Berlaku selama",
+    "last_used": "Terakhir dipakai: {{date}}",
+    "once": "Salin kunci sekarang: tidak akan ditampilkan lagi",
+    "revoke": "Cabut",
+    "revoke_all": "Cabut semua",
+    "exists": "Anda sudah punya kunci dengan nama itu"
   }
 }

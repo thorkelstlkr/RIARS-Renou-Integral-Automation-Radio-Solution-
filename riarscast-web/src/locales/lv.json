@@ -247,5 +247,15 @@
     "make": "Lejupielādēt kopiju",
     "making": "Tiek veidota kopija…",
     "done": "Kopija lejupielādēta. Lai to atjaunotu, serverī izmantojiet komandu riarscast restore"
+  },
+  "keys": {
+    "title": "API atslēgas",
+    "hint": "Atslēga ļauj programmai izmantot jūsu izvēlētās stacijas ar jūsu atļaujām un bez jūsu paroles. Nomainot paroli vai autentifikācijas lietotni, visas atslēgas tiek atsauktas",
+    "valid_for": "Derīguma termiņš",
+    "last_used": "Pēdējo reizi lietota: {{date}}",
+    "once": "Nokopējiet atslēgu tagad: tā vairs netiks rādīta",
+    "revoke": "Atsaukt",
+    "revoke_all": "Atsaukt visas",
+    "exists": "Jums jau ir atslēga ar šādu nosaukumu"
   }
 }

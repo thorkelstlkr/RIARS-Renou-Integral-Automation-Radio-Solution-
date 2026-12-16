@@ -50,7 +50,7 @@ fn user(store: &mut Store, name: &str, admin: bool) -> CurrentUser {
     let id = store.create_user(&new, 0).unwrap().id;
     let now = crate::store::now_secs().unwrap();
     let (_, session) = store.create_session(id, false, "c:test", false, now).unwrap();
-    CurrentUser { id, username: name.into(), session: session.id_hash }
+    CurrentUser { id, username: name.into(), via: Via::Session(session.id_hash) }
 }
 
 async fn fake_http(axum::extract::State(fake): axum::extract::State<Arc<Mutex<Fake>>>, req: Request<Body>) -> Response {
@@ -406,4 +406,23 @@ async fn changes_and_refusals_reach_the_audit_log_and_reads_do_not() {
     assert_eq!(denied[0].detail, serde_json::json!({ "method": "POST", "path": "/api/v1/player/play" }));
     // The query string is never kept.
     assert!(lines.iter().all(|l| !l.detail.to_string().contains("secret")));
+}
+
+#[tokio::test]
+async fn revoking_a_key_closes_its_events() {
+    let w = world("key-events", Limits { recheck: Duration::from_millis(100), ..Limits::default() }).await;
+    let caller = {
+        let store = w.store.lock().unwrap();
+        let Via::Session(session) = &w.admin.via else { panic!() };
+        let now = crate::store::now_secs().unwrap();
+        let made = store.new_api_key(w.admin.id, session, "k", 1, &["uno".into()], now).unwrap();
+        let crate::accounts::keys::NewKey::Done { secret, .. } = made else { panic!("{made:?}") };
+        store.api_key_user(&secret, now).unwrap().unwrap().0
+    };
+    let addr = serve_proxy(&w, &caller).await;
+    let (mut socket, _) = tokio_tungstenite::connect_async(format!("ws://{addr}/api/stations/uno/ws/events")).await.unwrap();
+    assert!(matches!(socket.next().await, Some(Ok(tungstenite::Message::Text(_)))));
+    w.store.lock().unwrap().revoke_api_keys(w.admin.id).unwrap();
+    let closed = tokio::time::timeout(Duration::from_secs(5), async { while let Some(Ok(tungstenite::Message::Text(_))) = socket.next().await {} }).await;
+    assert!(closed.is_ok());
 }

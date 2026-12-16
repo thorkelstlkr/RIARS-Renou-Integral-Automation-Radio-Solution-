@@ -245,7 +245,7 @@ impl Store {
         self.conn.execute("DELETE FROM sessions WHERE id_hash = ?1", [id_hash]).map(|_| ()).map_err(db)
     }
 
-    /// Ran-out sessions, devices unused for a year, delay rows that delay nothing, and the
+    /// Ran-out sessions, devices unused for a year, API keys long expired, delay rows that delay nothing, and the
     /// oldest delay rows above the limit. The rules never look at whether a name exists.
     pub fn delete_expired(&self, now: i64) -> Result<usize, String> {
         let mut deleted = 0;
@@ -264,6 +264,10 @@ impl Store {
         deleted += self
             .conn
             .execute("DELETE FROM invitations WHERE expires_at <= ?1", [now])
+            .map_err(db)?;
+        deleted += self
+            .conn
+            .execute("DELETE FROM api_keys WHERE expires_at <= ?1", [now - crate::accounts::keys::KEEP_EXPIRED])
             .map_err(db)?;
         deleted += self
             .conn

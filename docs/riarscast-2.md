@@ -116,6 +116,8 @@ Lo que cada especificación tiene que resolver:
 
 ## 2d. Claves de API por usuario
 
+**Hecha el 16-12-2026**; especificación en `docs/riarscast-2d.md`. Crear una clave pide además la contraseña actual.
+
 - Formato `rcst_` y 256 bits aleatorios. Se guarda solo el SHA-256, como las sesiones. Se muestra una vez.
 - Cada clave nombra las emisoras en las que vale, elegidas al crearla entre las del dueño. Dentro de ellas tiene los permisos que el dueño tenga en cada petición, no los que tenía al crearla: si el dueño pierde un rol, la clave lo pierde a la vez.
 - Solo para las rutas de emisora (el reenvío y la subida). Nunca para lo del administrador global (usuarios, emisoras, Icecast), aunque el dueño sea administrador: eso exige sesión con TOTP. La clave de un administrador tampoco vale en todas las emisoras: solo en las que nombre.

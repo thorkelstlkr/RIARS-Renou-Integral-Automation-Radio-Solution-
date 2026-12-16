@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api";
+import Keys from "./Keys";
 import { RecoveryCodes, TotpSecret } from "./Secrets";
 
 interface AccountProps {
@@ -219,6 +220,8 @@ export default function Account({ onSignedOut, onSignOut }: AccountProps) {
           </form>
         )}
       </div>
+
+      <Keys />
     </section>
   );
 }

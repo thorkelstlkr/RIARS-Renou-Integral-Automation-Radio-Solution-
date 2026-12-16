@@ -247,5 +247,15 @@
     "make": "Pobierz kopię",
     "making": "Tworzenie kopii…",
     "done": "Kopia pobrana. Aby ją przywrócić, użyj na serwerze polecenia riarscast restore"
+  },
+  "keys": {
+    "title": "Klucze API",
+    "hint": "Klucz pozwala programowi korzystać z wybranych stacji z Twoimi uprawnieniami i bez Twojego hasła. Zmiana hasła lub aplikacji uwierzytelniającej unieważnia wszystkie klucze",
+    "valid_for": "Ważny przez",
+    "last_used": "Ostatnie użycie: {{date}}",
+    "once": "Skopiuj klucz teraz: nie będzie pokazany ponownie",
+    "revoke": "Unieważnij",
+    "revoke_all": "Unieważnij wszystkie",
+    "exists": "Masz już klucz o tej nazwie"
   }
 }

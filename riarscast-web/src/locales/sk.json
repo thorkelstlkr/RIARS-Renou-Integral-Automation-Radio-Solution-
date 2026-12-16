@@ -247,5 +247,15 @@
     "make": "Stiahnuť zálohu",
     "making": "Vytvára sa záloha…",
     "done": "Záloha stiahnutá. Obnovíte ju na serveri príkazom riarscast restore"
+  },
+  "keys": {
+    "title": "Kľúče API",
+    "hint": "Kľúč umožní programu používať stanice, ktoré vyberiete, s vašimi oprávneniami a bez vášho hesla. Zmenou hesla alebo overovacej aplikácie sa všetky zneplatnia",
+    "valid_for": "Platnosť",
+    "last_used": "Naposledy použitý: {{date}}",
+    "once": "Skopírujte kľúč hneď: znova sa nezobrazí",
+    "revoke": "Zneplatniť",
+    "revoke_all": "Zneplatniť všetky",
+    "exists": "Kľúč s týmto názvom už máte"
   }
 }

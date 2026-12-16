@@ -263,10 +263,11 @@ fn prepare_database(data: &DataDir, path: &Path) -> Result<Vec<String>, String> 
     Ok(slugs)
 }
 
-/// Sessions, known devices, sign-in delays and open invitations: neither kept in a
+/// Sessions, known devices, sign-in delays, open invitations and API keys: neither kept in a
 /// backup nor brought back by one.
 fn forget_visitors(conn: &Connection) -> Result<(), String> {
-    conn.execute_batch("DELETE FROM sessions; DELETE FROM devices; DELETE FROM login_delays; DELETE FROM invitations; VACUUM;")
+    conn.execute_batch("DELETE FROM sessions; DELETE FROM devices; DELETE FROM login_delays; DELETE FROM invitations; \
+         DELETE FROM api_key_stations; DELETE FROM api_keys; VACUUM;")
         .map_err(|e| format!("Cannot empty the sessions of the copy: {e}"))
 }
 

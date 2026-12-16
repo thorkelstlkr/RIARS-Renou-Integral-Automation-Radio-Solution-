@@ -247,5 +247,15 @@
     "make": "Download sikkerhedskopi",
     "making": "Laver sikkerhedskopien…",
     "done": "Sikkerhedskopi downloadet. Brug kommandoen riarscast restore på serveren for at gendanne den"
+  },
+  "keys": {
+    "title": "API-nøgler",
+    "hint": "En nøgle lader et program bruge de stationer, du vælger, med dine rettigheder og uden din adgangskode. Hvis du skifter adgangskode eller godkendelsesapp, tilbagekaldes de alle",
+    "valid_for": "Gyldig i",
+    "last_used": "Sidst brugt: {{date}}",
+    "once": "Kopiér nøglen nu: den vises ikke igen",
+    "revoke": "Tilbagekald",
+    "revoke_all": "Tilbagekald alle",
+    "exists": "Du har allerede en nøgle med det navn"
   }
 }

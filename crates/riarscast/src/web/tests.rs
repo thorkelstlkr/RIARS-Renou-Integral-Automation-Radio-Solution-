@@ -454,10 +454,16 @@ async fn every_route_in_the_table_answers_and_nothing_else_does() {
     // A waiting invitation, so `DELETE /api/invitations/{username}` finds one.
     let invited = w.call("POST", "/api/invitations", r#"{"username":"zoe"}"#, &root).await;
     assert_eq!(invited.status, StatusCode::CREATED);
+    // An API key, so `DELETE /api/account/keys/{id}` finds one; removing all comes before it.
+    let made = body(serde_json::json!({ "current": PASSWORD, "name": "k", "days": 1, "stations": ["uno"] }));
     for route in routes.iter().filter(|r| r.path != "/api/logout") {
+        let mut key = String::new();
+        if route.path == "/api/account/keys/{id}" {
+            key = w.call("POST", "/api/account/keys", &made, &root).await.body["id"].to_string();
+        }
         let user = if route.path.starts_with("/api/invitations/") { "zoe" } else { "ana" };
         // A built-in role: changing or removing it answers 409, not 404.
-        let path = route.path.replace("{slug}", "uno").replace("{username}", user).replace("{name}", "manager");
+        let path = route.path.replace("{slug}", "uno").replace("{username}", user).replace("{name}", "manager").replace("{id}", &key);
         let answer = w.call(route.method.as_str(), &path, "{}", &root).await;
         assert!(
             answer.status != StatusCode::NOT_FOUND && answer.status != StatusCode::METHOD_NOT_ALLOWED,
@@ -963,4 +969,149 @@ async fn a_backup_needs_an_administrator_their_password_and_a_fresh_code() {
     let outcomes: Vec<_> = log.body["lines"].as_array().unwrap().iter().map(|l| l["outcome"].as_str().unwrap()).collect();
     assert_eq!(outcomes, ["denied", "ok", "denied", "denied"]);
     assert!(!log.raw.contains(PHRASE));
+}
+
+// Phase 2d: API keys.
+
+/// A call with only an API key: no cookie, no origin, no CSRF token.
+fn with_key(key: &str) -> Call {
+    Call { origin: Some(""), headers: vec![("authorization", format!("Bearer {key}"))], ..Call::default() }
+}
+
+impl World {
+    async fn new_key(&self, who: &Call, name: &str, stations: &[&str]) -> Answer {
+        let sent = serde_json::json!({ "current": PASSWORD, "name": name, "days": 30, "stations": stations });
+        self.call("POST", "/api/account/keys", &body(sent), who).await
+    }
+
+    /// Station `uno` runs: a server that notes the headers of each request.
+    async fn run_uno(&self) -> Arc<Mutex<Vec<HeaderMap>>> {
+        let dir = crate::paths::DataDir::open(&self.root).unwrap().station("uno").unwrap();
+        dir.create().unwrap();
+        dir.new_token().unwrap();
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let noted = Arc::clone(&seen);
+        let app = axum::Router::new().fallback(move |headers: HeaderMap| {
+            noted.lock().unwrap().push(headers);
+            async { ([("content-type", "application/json")], "{}") }
+        });
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        self.state.0.running.set("uno", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        seen
+    }
+}
+
+#[tokio::test]
+async fn an_api_key_works_in_its_stations_and_never_reaches_them() {
+    let w = world("keys", 2, None);
+    let seen = w.run_uno().await;
+    let (boss, _) = w.sign_in("boss", &Call::default()).await;
+    let made = w.new_key(&boss, "web", &["uno"]).await;
+    assert_eq!(made.status, StatusCode::CREATED, "{}", made.raw);
+    let key = made.body["key"].as_str().unwrap().to_string();
+    let with = with_key(&key);
+    assert_eq!(w.call("GET", "/api/stations/uno/v1/status", "", &with).await.status, StatusCode::OK);
+    assert_eq!(w.call("POST", "/api/stations/uno/v1/player/next", "{}", &with).await.status, StatusCode::OK);
+    {
+        let seen = seen.lock().unwrap();
+        assert_eq!(seen.len(), 2);
+        for headers in seen.iter() {
+            assert!(!format!("{headers:?}").contains("rcst_"), "{headers:?}");
+            assert!(headers["authorization"].to_str().unwrap().starts_with("Bearer "));
+        }
+    }
+    let list = w.call("GET", "/api/account/keys", "", &boss).await;
+    assert!(!list.raw.contains(&key) && list.body[0]["stations"][0] == "uno" && list.body[0]["last_used"].is_i64(), "{}", list.raw);
+
+    // Its changes and its first use are in the log with the key's name, once.
+    let store = w.store.lock().unwrap();
+    let lines = store.audit_page(&crate::audit::AuditFilter::default(), None, 50).unwrap();
+    let of = |action: &str| lines.iter().filter(|l| l.action == action).collect::<Vec<_>>();
+    assert_eq!((of("key.create").len(), of("key.first_use").len()), (1, 1));
+    let change = of("proxy.change");
+    assert_eq!((change[0].actor.as_str(), change[0].detail["key"].as_str()), ("boss", Some("web")));
+    assert!(lines.iter().all(|l| !l.detail.to_string().contains("rcst_")));
+}
+
+#[tokio::test]
+async fn an_api_key_is_good_for_nothing_else() {
+    let w = world_with("keys-limits", 2, None, Some(1 << 20));
+    let seen = w.run_uno().await;
+    let (root, _) = w.sign_in("root", &Call::default()).await;
+    let made = w.new_key(&root, "admin", &["uno"]).await;
+    let key = made.body["key"].as_str().unwrap().to_string();
+    let with = with_key(&key);
+    // Every own route but the upload, also for an administrator's key and with their cookie.
+    let mut both = root.clone();
+    both.headers = with.headers.clone();
+    for route in api::api_routes().iter().filter(|r| !r.streamed) {
+        let path = route.path.replace("{slug}", "uno").replace("{username}", "ana").replace("{name}", "x").replace("{id}", "1");
+        for call in [&with, &both] {
+            let answer = w.call(route.method.as_str(), &path, "{}", call).await;
+            assert_eq!(answer.status, StatusCode::FORBIDDEN, "{} {path}", route.method);
+        }
+    }
+    // Another station looks like none, though the owner is an administrator.
+    for path in ["/api/stations/dos/v1/status", "/api/stations/nope/v1/status"] {
+        assert_eq!(w.call("GET", path, "", &with).await.status, StatusCode::NOT_FOUND, "{path}");
+    }
+    let mut file = with.clone();
+    file.headers.push(("content-length", "3".into()));
+    file.headers.push(("x-file-name", "a.txt".into()));
+    assert_eq!(w.call("POST", "/api/stations/dos/upload", "abc", &file).await.status, StatusCode::NOT_FOUND);
+    // In its own station the upload gets as far as the file's name.
+    assert_eq!(w.call("POST", "/api/stations/uno/upload", "abc", &file).await.status, StatusCode::BAD_REQUEST);
+    // Hidden routes stay hidden, and a key in the address or twice is no key.
+    assert_eq!(w.call("GET", "/api/stations/uno/v1/stream", "", &with).await.status, StatusCode::NOT_FOUND);
+    for query in ["token", "key", "api_key"] {
+        let path = format!("/api/stations/uno/v1/status?{query}={key}");
+        assert_eq!(w.call("GET", &path, "", &Call::default()).await.status, StatusCode::UNAUTHORIZED);
+    }
+    let mut twice = with.clone();
+    twice.headers.extend(with.headers.clone());
+    assert_eq!(w.call("GET", "/api/stations/uno/v1/status", "", &twice).await.status, StatusCode::UNAUTHORIZED);
+    assert!(seen.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn making_a_key_needs_the_password_and_ones_own_stations() {
+    let w = world("keys-make", 2, None);
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let wrong = body(serde_json::json!({ "current": "not it", "name": "k", "days": 30, "stations": ["uno"] }));
+    assert_eq!(w.call("POST", "/api/account/keys", &wrong, &ana).await.status, StatusCode::UNAUTHORIZED);
+    for (stations, status) in [(&["dos"][..], 400), (&["nope"], 400), (&[], 400), (&["uno"], 201), (&["uno"], 409)] {
+        assert_eq!(w.new_key(&ana, "k", stations).await.status.as_u16(), status, "{stations:?}");
+    }
+    // Nobody revokes another's key.
+    let (bob, _) = w.sign_in("bob", &Call::default()).await;
+    let id = w.call("GET", "/api/account/keys", "", &ana).await.body[0]["id"].to_string();
+    let path = format!("/api/account/keys/{id}");
+    assert_eq!(w.call("DELETE", &path, "", &bob).await.status, StatusCode::NOT_FOUND);
+    assert_eq!(w.call("DELETE", &path, "", &ana).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(w.call("DELETE", &path, "", &ana).await.status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn keys_end_with_the_password_and_wrong_ones_are_limited() {
+    let w = world("keys-end", 2, None);
+    w.run_uno().await;
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let old = w.new_key(&ana, "old", &["uno"]).await.body["key"].as_str().unwrap().to_string();
+    let path = "/api/stations/uno/v1/status";
+    assert_eq!(w.call("GET", path, "", &with_key(&old)).await.status, StatusCode::OK);
+    let change = body(serde_json::json!({ "current": PASSWORD, "new": NEW_PASSWORD }));
+    assert_eq!(w.call("POST", "/api/account/password", &change, &ana).await.status, StatusCode::NO_CONTENT);
+    for _ in 0..10 {
+        assert_eq!(w.call("GET", path, "", &with_key(&old)).await.status, StatusCode::UNAUTHORIZED);
+    }
+    let limited = w.call("GET", path, "", &with_key(&old)).await;
+    assert_eq!(limited.status, StatusCode::TOO_MANY_REQUESTS);
+    assert!(limited.headers.contains_key("retry-after"));
+    // Good keys of the same address keep working.
+    let (boss, _) = w.sign_in("boss", &Call::default()).await;
+    let good = w.new_key(&boss, "good", &["uno"]).await.body["key"].as_str().unwrap().to_string();
+    assert_eq!(w.call("GET", path, "", &with_key(&good)).await.status, StatusCode::OK);
+    advance(30 * 86_400);
+    assert_eq!(w.call("GET", path, "", &with_key(&good)).await.status, StatusCode::UNAUTHORIZED);
 }
