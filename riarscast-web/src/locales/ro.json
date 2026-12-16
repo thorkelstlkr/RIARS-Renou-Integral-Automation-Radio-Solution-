@@ -237,5 +237,15 @@
     "password": "Parolă",
     "hint": "Conectează-te cu RIARS (DJ la distanță) sau cu orice program care transmite către Icecast, cu TLS, în MP3 sau Ogg Vorbis.",
     "once": "Copiază parola acum: nu va mai fi afișată. Cea anterioară nu mai este valabilă."
+  },
+  "backup": {
+    "title": "Copii de siguranță",
+    "hint": "Un fișier criptat cu conturile și cu setările, programarea și biblioteca fiecărui post, făcut fără a le opri. Muzica nu este inclusă. Fără fraza de acces nu poate fi deschis: păstrați-o în altă parte",
+    "passphrase": "Fraza de acces a copiei",
+    "repeat": "Repetați fraza de acces",
+    "mismatch": "Frazele de acces nu coincid",
+    "make": "Descarcă o copie",
+    "making": "Se face copia…",
+    "done": "Copie descărcată. Pentru a o restaura, folosiți comanda riarscast restore pe server"
   }
 }

@@ -237,5 +237,15 @@
     "password": "Contrasenya",
     "hint": "Connecta amb RIARS (DJ remot) o amb qualsevol programa que emeti a Icecast, amb TLS, en MP3 o Ogg Vorbis.",
     "once": "Copia la contrasenya ara: no es torna a mostrar. L'anterior ja no serveix."
+  },
+  "backup": {
+    "title": "Còpies de seguretat",
+    "hint": "Un fitxer xifrat amb els comptes i la configuració, la programació i la biblioteca de cada emissora, fet sense aturar-les. La música no hi va inclosa. Sense la frase no es pot obrir: desa-la en un altre lloc",
+    "passphrase": "Frase per a la còpia",
+    "repeat": "Repeteix la frase",
+    "mismatch": "Les frases no coincideixen",
+    "make": "Baixa la còpia",
+    "making": "S'està fent la còpia…",
+    "done": "Còpia baixada. Per restaurar-la, fes servir l'ordre riarscast restore al servidor"
   }
 }

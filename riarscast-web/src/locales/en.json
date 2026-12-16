@@ -237,5 +237,15 @@
     "password": "Password",
     "hint": "Connect with RIARS (Remote DJ) or any Icecast source client, with TLS, in MP3 or Ogg Vorbis.",
     "once": "Copy the password now: it is not shown again. The previous one no longer works."
+  },
+  "backup": {
+    "title": "Backups",
+    "hint": "An encrypted file with the accounts and the settings, schedule and library of every station, made while they run. The music is not in it. Without the passphrase the file cannot be opened: keep it somewhere else",
+    "passphrase": "Passphrase for the backup",
+    "repeat": "Repeat the passphrase",
+    "mismatch": "The passphrases do not match",
+    "make": "Download backup",
+    "making": "Making the backup…",
+    "done": "Backup downloaded. To restore it, use the command riarscast restore on the server"
   }
 }

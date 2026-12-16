@@ -237,5 +237,15 @@
     "password": "Mật khẩu",
     "hint": "Kết nối bằng RIARS (DJ từ xa) hoặc bất kỳ phần mềm nguồn Icecast nào, có TLS, định dạng MP3 hoặc Ogg Vorbis.",
     "once": "Hãy sao chép mật khẩu ngay: nó sẽ không hiện lại. Mật khẩu trước không còn dùng được."
+  },
+  "backup": {
+    "title": "Bản sao lưu",
+    "hint": "Tệp được mã hóa chứa các tài khoản cùng cài đặt, lịch phát và thư viện của từng đài, tạo trong khi đài vẫn chạy. Không bao gồm nhạc. Không có cụm mật khẩu thì không thể mở tệp: hãy cất nó ở nơi khác",
+    "passphrase": "Cụm mật khẩu cho bản sao lưu",
+    "repeat": "Nhập lại cụm mật khẩu",
+    "mismatch": "Các cụm mật khẩu không khớp",
+    "make": "Tải bản sao lưu",
+    "making": "Đang tạo bản sao lưu…",
+    "done": "Đã tải bản sao lưu. Để khôi phục, hãy dùng lệnh riarscast restore trên máy chủ"
   }
 }

@@ -237,5 +237,15 @@
     "password": "Kata sandi",
     "hint": "Sambungkan dengan RIARS (DJ jarak jauh) atau program sumber Icecast apa pun, dengan TLS, dalam MP3 atau Ogg Vorbis.",
     "once": "Salin kata sandi sekarang: tidak akan ditampilkan lagi. Yang sebelumnya tidak berlaku lagi."
+  },
+  "backup": {
+    "title": "Cadangan",
+    "hint": "Berkas terenkripsi berisi akun serta pengaturan, jadwal, dan pustaka setiap stasiun, dibuat saat stasiun berjalan. Musik tidak disertakan. Tanpa frasa sandi, berkas tidak dapat dibuka: simpan frasa itu di tempat lain",
+    "passphrase": "Frasa sandi untuk cadangan",
+    "repeat": "Ulangi frasa sandi",
+    "mismatch": "Frasa sandi tidak cocok",
+    "make": "Unduh cadangan",
+    "making": "Membuat cadangan…",
+    "done": "Cadangan diunduh. Untuk memulihkannya, gunakan perintah riarscast restore di server"
   }
 }

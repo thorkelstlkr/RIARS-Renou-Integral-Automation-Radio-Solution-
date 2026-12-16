@@ -107,6 +107,32 @@ enum Command {
         #[arg(long)]
         quota: u64,
     },
+    /// Write an encrypted backup of the accounts and the stations, without their music,
+    /// while they run (docs/riarscast-2e.md)
+    Backup {
+        /// The new file, or - for standard output
+        file: PathBuf,
+        /// Take the passphrase from the first line of this file instead of asking for it
+        #[arg(long)]
+        passphrase_file: Option<PathBuf>,
+    },
+    /// Put a backup back; riarscast must be stopped
+    Restore {
+        /// The backup, or - for standard input
+        file: PathBuf,
+        /// Replace the users and stations already here; their state is kept in a backup
+        /// with the same passphrase
+        #[arg(long)]
+        replace: bool,
+        #[arg(long)]
+        passphrase_file: Option<PathBuf>,
+    },
+    /// One station's part of a backup (run by `backup`, as the station's user)
+    #[command(hide = true)]
+    PackStation { dir: PathBuf },
+    /// One station's part of a restore (run by `restore`, as the station's user)
+    #[command(hide = true)]
+    UnpackStation { dir: PathBuf },
     /// Clear a user's sign-in delays, from every address and device
     Unlock { username: String },
     /// Create an administrator: password, TOTP and recovery codes, asked on the console
@@ -194,6 +220,11 @@ fn main() {
         let job = riarscast::upload::Job { media: media.clone(), name: name.clone(), size: *size, quota: *quota };
         std::process::exit(riarscast::upload::run_check(&job));
     }
+    match &cli.command {
+        Command::PackStation { dir } => std::process::exit(riarscast::backup::station::run_helper(dir, false)),
+        Command::UnpackStation { dir } => std::process::exit(riarscast::backup::station::run_helper(dir, true)),
+        _ => {}
+    }
     if let Err(e) = run(cli) {
         eprintln!("Error: {e}");
         std::process::exit(1);
@@ -240,7 +271,13 @@ fn run(cli: Cli) -> Result<(), String> {
             console::audit(&data, Action::ConsoleUnlock, None, json!({ "username": username }));
             Ok(())
         }
-        Command::CheckUpload { .. } => Err("check-upload runs before the data folder is opened".to_string()),
+        Command::Backup { file, passphrase_file } => console::backup(&data, &file, passphrase_file.as_deref()),
+        Command::Restore { file, replace, passphrase_file } => {
+            console::restore(&data, &file, passphrase_file.as_deref(), replace)
+        }
+        Command::CheckUpload { .. } | Command::PackStation { .. } | Command::UnpackStation { .. } => {
+            Err("This command runs before the data folder is opened".to_string())
+        }
         Command::IcecastConfig {
             out,
             hostname,
@@ -412,6 +449,11 @@ fn station(data: &DataDir, command: StationCommand) -> Result<(), String> {
     Ok(())
 }
 
+/// For the commands riarscast runs as a station's user.
+fn own_binary() -> Result<PathBuf, String> {
+    std::env::current_exe().map_err(|e| format!("Cannot find riarscast's own binary: {e}"))
+}
+
 fn default_riars_server() -> Result<PathBuf, String> {
     let exe = std::env::current_exe().map_err(|e| format!("Cannot find riarscast's folder: {e}"))?;
     let name = if cfg!(windows) { "riars-server.exe" } else { "riars-server" };
@@ -542,12 +584,16 @@ fn serve(
         panel.files,
     )
     .with_uploads(riarscast::web::uploads::Uploads::new(
-        std::env::current_exe().map_err(|e| format!("Cannot find riarscast's own binary: {e}"))?,
+        own_binary()?,
         config.data.clone(),
         config.station_users,
         panel.upload_max,
         panel.quota,
-    ));
+    ))
+    .with_backups(riarscast::web::backups::Backups {
+        helper: own_binary()?,
+        data: config.data.clone(),
+    });
     if let Some(dj) = &dj {
         web_state = web_state.with_dj(riarscast::web::djs::DjPanel {
             hub: dj.hub.clone(),

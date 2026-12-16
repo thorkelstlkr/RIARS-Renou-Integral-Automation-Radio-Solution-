@@ -67,9 +67,24 @@ procs() { in_cast sh -c 'for d in /proc/[0-9]*; do n=$(cat $d/comm 2>/dev/null) 
 expect "riarscast runs as uid 990 with its four capabilities" "990 00000000000000e1" "$(procs riarscast)"
 expect "the station runs as its own user with no capabilities" "100000 0000000000000000" "$(procs riars-server)"
 
+PHRASE="violet trumpet harbour"
+echo "$PHRASE" | in_cast riarscast backup /tmp/copy.age; expect "a backup works in the container" "0" "$?"
+$DC cp riarscast:/tmp/copy.age copy.age >/dev/null 2>&1
+in_cast riarscast station add radio-later --name "Later" >/dev/null
+
 $DC stop -t 30 riarscast >/dev/null 2>&1
 expect "riarscast stops cleanly" "0" "$(docker inspect -f '{{.State.ExitCode}}' "$($DC ps -aq riarscast)")"
 expect "the station stopped on SIGTERM" "0" "$($DC logs riarscast 2>&1 | grep -c -e 'did not stop' -e 'cannot send SIGTERM')"
+
+# As docker/riarscast/README.md says.
+sudo chown 990 copy.age
+echo "$PHRASE" | $DC run --rm -T --no-deps -v "$PWD/copy.age:/restore.age:ro" --entrypoint riarscast riarscast \
+  restore /restore.age --replace
+expect "the backup is restored" "0" "$?"
+$DC up -d >/dev/null 2>&1
+for i in $(seq 1 60); do [ "$(curl -sk -m 3 https://localhost/radio-a.mp3 | wc -c)" -gt 10000 ] && break; sleep 2; done
+expect "the restored station is heard" "yes" "$( [ "$(curl -sk -m 3 https://localhost/radio-a.mp3 | wc -c)" -gt 10000 ] && echo yes || echo no)"
+expect "the station added after the backup is gone" "radio-a" "$(in_cast riarscast station list | awk '{print $1}' | xargs)"
 
 echo "--- riarscast log"; $DC logs riarscast 2>&1 | tail -25
 [ "$FAIL" = 0 ] || { echo "--- icecast log"; $DC logs icecast 2>&1 | tail -20; echo "--- caddy log"; $DC logs caddy 2>&1 | tail -20; }

@@ -5,10 +5,12 @@
 //! per question and no second try.
 
 use std::io::{BufRead, IsTerminal, Write};
+use std::path::Path;
 
 use riarscast::accounts::users::{validate_username, NewUser};
 use riarscast::audit::{Action, Actor, Entry, Outcome};
 use riarscast::accounts::{password, recovery, totp};
+use riarscast::backup;
 use riarscast::paths::DataDir;
 use riarscast::store::Store;
 
@@ -224,5 +226,78 @@ pub fn reset_totp(data: &DataDir, username: &str) -> Result<(), String> {
         .map_err(|e| format!("{e}; the codes shown above are not valid"))?;
     store.unlock(&data.login_key()?, username)?;
     eprintln!("TOTP of {username} replaced; their sessions were closed");
+    Ok(())
+}
+
+/// The passphrase of a backup: the first line of `file`, or asked on the terminal, or
+/// one line of the standard input when that is neither a terminal nor the backup.
+fn passphrase(file: Option<&Path>, stdin_is_backup: bool, new: bool) -> Result<String, String> {
+    let console = Console::new();
+    if let Some(path) = file {
+        let text = std::fs::read_to_string(path).map_err(|e| format!("Cannot read {}: {e}", path.display()))?;
+        return Ok(text.lines().next().unwrap_or("").to_string());
+    }
+    if !console.tty && !stdin_is_backup {
+        return console.line("Passphrase of the backup: ");
+    }
+    // Asked on the terminal itself, even when the standard input is the backup.
+    let ask = |prompt: &str| {
+        rpassword::prompt_password(prompt).map_err(|e| format!("Cannot ask for the passphrase ({e}): give --passphrase-file"))
+    };
+    let first = ask("Passphrase of the backup: ")?;
+    if new {
+        backup::check_passphrase(&first)?;
+        if ask("Repeat the passphrase: ")? != first {
+            return Err("The passphrases do not match".to_string());
+        }
+    }
+    Ok(first)
+}
+
+fn is_standard(file: &Path) -> bool {
+    file.as_os_str() == "-"
+}
+
+pub fn backup(data: &DataDir, file: &Path, passphrase_file: Option<&Path>) -> Result<(), String> {
+    if !data.database().exists() {
+        return Err(format!("There is nothing to back up in {}", data.root().display()));
+    }
+    let to_stdout = is_standard(file);
+    if to_stdout && std::io::stdout().is_terminal() {
+        return Err("The backup is not text: send it to a file".to_string());
+    }
+    let passphrase = backup::check_passphrase(&passphrase(passphrase_file, false, true)?)?;
+    let helper = crate::own_binary()?;
+    let summary = if to_stdout {
+        backup::create(data, &helper, &passphrase, std::io::stdout().lock())?.1
+    } else {
+        let out = backup::create_private(file)?;
+        let made = backup::create(data, &helper, &passphrase, out)
+            .and_then(|(out, summary)| out.sync_all().map(|()| summary).map_err(|e| format!("Cannot write {}: {e}", file.display())));
+        if made.is_err() {
+            let _ = std::fs::remove_file(file);
+        }
+        made?
+    };
+    audit(data, Action::ConsoleBackup, None, serde_json::json!({ "stations": summary.stations }));
+    eprintln!("Backup of {} stations done. The music is not in it; without the passphrase it cannot be opened", summary.stations);
+    Ok(())
+}
+
+pub fn restore(data: &DataDir, file: &Path, passphrase_file: Option<&Path>, replace: bool) -> Result<(), String> {
+    let from_stdin = is_standard(file);
+    let helper = crate::own_binary()?;
+    let input: Box<dyn std::io::Read> = if from_stdin {
+        Box::new(std::io::stdin().lock())
+    } else {
+        Box::new(std::fs::File::open(file).map_err(|e| format!("Cannot open {}: {e}", file.display()))?)
+    };
+    let passphrase = passphrase(passphrase_file, from_stdin, false)?;
+    let summary = backup::restore(data, &helper, &passphrase, input, replace)?;
+    audit(data, Action::ConsoleRestore, None, serde_json::json!({ "stations": summary.stations }));
+    eprintln!("Restored {} stations. Everybody has to sign in again", summary.stations);
+    if let Some(previous) = summary.previous {
+        eprintln!("The state before it is in {}, with the same passphrase", previous.display());
+    }
     Ok(())
 }

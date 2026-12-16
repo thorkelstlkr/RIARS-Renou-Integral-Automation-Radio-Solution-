@@ -237,5 +237,15 @@
     "password": "Kata laluan",
     "hint": "Sambung dengan RIARS (DJ jauh) atau mana-mana program sumber Icecast, dengan TLS, dalam MP3 atau Ogg Vorbis.",
     "once": "Salin kata laluan sekarang: ia tidak akan dipaparkan lagi. Yang sebelumnya tidak lagi sah."
+  },
+  "backup": {
+    "title": "Sandaran",
+    "hint": "Fail disulitkan yang mengandungi akaun serta tetapan, jadual dan pustaka setiap stesen, dibuat semasa stesen berjalan. Muzik tidak disertakan. Tanpa frasa laluan, fail tidak boleh dibuka: simpan frasa itu di tempat lain",
+    "passphrase": "Frasa laluan untuk sandaran",
+    "repeat": "Ulang frasa laluan",
+    "mismatch": "Frasa laluan tidak sepadan",
+    "make": "Muat turun sandaran",
+    "making": "Membuat sandaran…",
+    "done": "Sandaran dimuat turun. Untuk memulihkannya, gunakan arahan riarscast restore pada pelayan"
   }
 }

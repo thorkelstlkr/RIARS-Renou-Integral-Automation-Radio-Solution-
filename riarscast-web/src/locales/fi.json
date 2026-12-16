@@ -237,5 +237,15 @@
     "password": "Salasana",
     "hint": "Yhdistä RIARSilla (etä-DJ) tai millä tahansa Icecast-lähdeohjelmalla, TLS:llä, MP3- tai Ogg Vorbis -muodossa.",
     "once": "Kopioi salasana nyt: sitä ei näytetä uudelleen. Edellinen ei enää toimi."
+  },
+  "backup": {
+    "title": "Varmuuskopiot",
+    "hint": "Salattu tiedosto, jossa ovat tilit sekä jokaisen aseman asetukset, ohjelma-aikataulu ja kirjasto; se tehdään asemien ollessa käynnissä. Musiikki ei sisälly siihen. Ilman tunnuslausetta tiedostoa ei voi avata: säilytä se muualla",
+    "passphrase": "Varmuuskopion tunnuslause",
+    "repeat": "Toista tunnuslause",
+    "mismatch": "Tunnuslauseet eivät täsmää",
+    "make": "Lataa varmuuskopio",
+    "making": "Tehdään varmuuskopiota…",
+    "done": "Varmuuskopio ladattu. Palauta se palvelimella komennolla riarscast restore"
   }
 }

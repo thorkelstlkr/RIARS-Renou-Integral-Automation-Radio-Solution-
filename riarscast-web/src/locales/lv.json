@@ -237,5 +237,15 @@
     "password": "Parole",
     "hint": "Pieslēdzieties ar RIARS (attālais DJ) vai jebkuru Icecast avota programmu, ar TLS, MP3 vai Ogg Vorbis formātā.",
     "once": "Nokopējiet paroli tagad: tā vairs netiks rādīta. Iepriekšējā vairs neder."
+  },
+  "backup": {
+    "title": "Rezerves kopijas",
+    "hint": "Šifrēts fails ar kontiem un katras stacijas iestatījumiem, grafiku un bibliotēku, izveidots, tām darbojoties. Mūzika nav iekļauta. Bez piekļuves frāzes to nevar atvērt: glabājiet to citur",
+    "passphrase": "Kopijas piekļuves frāze",
+    "repeat": "Atkārtojiet piekļuves frāzi",
+    "mismatch": "Piekļuves frāzes nesakrīt",
+    "make": "Lejupielādēt kopiju",
+    "making": "Tiek veidota kopija…",
+    "done": "Kopija lejupielādēta. Lai to atjaunotu, serverī izmantojiet komandu riarscast restore"
   }
 }

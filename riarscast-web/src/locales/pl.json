@@ -237,5 +237,15 @@
     "password": "Hasło",
     "hint": "Połącz się przez RIARS (zdalny DJ) lub dowolny program nadający do Icecast, z TLS, w MP3 lub Ogg Vorbis.",
     "once": "Skopiuj hasło teraz: nie zostanie ponownie pokazane. Poprzednie już nie działa."
+  },
+  "backup": {
+    "title": "Kopie zapasowe",
+    "hint": "Zaszyfrowany plik z kontami oraz ustawieniami, harmonogramem i biblioteką każdej stacji, tworzony bez ich zatrzymywania. Nie zawiera muzyki. Bez hasła frazowego nie da się go otworzyć: przechowuj je w innym miejscu",
+    "passphrase": "Hasło frazowe kopii",
+    "repeat": "Powtórz hasło frazowe",
+    "mismatch": "Hasła frazowe nie są zgodne",
+    "make": "Pobierz kopię",
+    "making": "Tworzenie kopii…",
+    "done": "Kopia pobrana. Aby ją przywrócić, użyj na serwerze polecenia riarscast restore"
   }
 }

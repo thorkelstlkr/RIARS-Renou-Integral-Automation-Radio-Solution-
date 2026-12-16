@@ -237,5 +237,15 @@
     "password": "Heslo",
     "hint": "Připojte se přes RIARS (vzdálený DJ) nebo jakýkoli zdrojový program pro Icecast, s TLS, v MP3 nebo Ogg Vorbis.",
     "once": "Zkopírujte heslo teď: znovu se nezobrazí. Předchozí už neplatí."
+  },
+  "backup": {
+    "title": "Zálohy",
+    "hint": "Šifrovaný soubor s účty a s nastavením, programem a knihovnou každé stanice, vytvořený za jejich běhu. Hudba v něm není. Bez přístupové fráze ho nelze otevřít: uložte ji jinam",
+    "passphrase": "Přístupová fráze zálohy",
+    "repeat": "Zopakujte přístupovou frázi",
+    "mismatch": "Přístupové fráze se neshodují",
+    "make": "Stáhnout zálohu",
+    "making": "Vytváří se záloha…",
+    "done": "Záloha stažena. Obnovíte ji na serveru příkazem riarscast restore"
   }
 }

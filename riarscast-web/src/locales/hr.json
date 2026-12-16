@@ -237,5 +237,15 @@
     "password": "Lozinka",
     "hint": "Povežite se s RIARS-om (udaljeni DJ) ili bilo kojim programom za emitiranje na Icecast, s TLS-om, u MP3 ili Ogg Vorbis formatu.",
     "once": "Kopirajte lozinku sada: neće se ponovno prikazati. Prethodna više ne vrijedi."
+  },
+  "backup": {
+    "title": "Sigurnosne kopije",
+    "hint": "Šifrirana datoteka s računima te postavkama, rasporedom i bibliotekom svake postaje, napravljena dok rade. Glazba nije uključena. Bez zaporne fraze ne može se otvoriti: čuvajte je na drugom mjestu",
+    "passphrase": "Zaporna fraza za kopiju",
+    "repeat": "Ponovite zapornu frazu",
+    "mismatch": "Zaporne fraze se ne podudaraju",
+    "make": "Preuzmi kopiju",
+    "making": "Izrada kopije…",
+    "done": "Kopija je preuzeta. Vratite je na poslužitelju naredbom riarscast restore"
   }
 }

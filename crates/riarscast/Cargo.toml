@@ -38,6 +38,10 @@ futures-util = { version = "0.3", default-features = false, features = ["sink", 
 # Checks uploads (docs/riarscast-1g.md): the same version and formats as riars-core.
 symphonia = { version = "0.5", features = ["mp3", "flac", "ogg", "wav", "aac", "isomp4"] }
 
+# Encrypts the backups with a passphrase (docs/riarscast-2e.md): the age format, which
+# the `age` command line tool also opens.
+age = { version = "0.13", default-features = false }
+
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
 riars-api = { path = "../riars-api" }

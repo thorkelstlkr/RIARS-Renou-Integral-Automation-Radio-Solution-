@@ -57,4 +57,28 @@ Run console commands with `docker compose exec riarscast riarscast …`, as abov
 
 ## Data
 
-Everything lives in the Docker volume `riarscast_riarscast-data`: accounts, stations, their music and settings. Back it up with the containers stopped. The volume `riarscast_caddy-data` holds the HTTPS certificates.
+Everything lives in the Docker volume `riarscast_riarscast-data`: accounts, stations, their music and settings. The volume `riarscast_caddy-data` holds the HTTPS certificates, which Caddy can get again.
+
+## Backups
+
+A backup is one file, encrypted with a passphrase you choose, with the accounts and the settings, schedule and library of every station. It is made while they run. **The music is not in it**: copy it apart. Nobody can open the file without the passphrase, not even you: keep it somewhere else.
+
+In the panel, **Backups** downloads one (administrators only). On the console:
+
+```sh
+docker compose exec riarscast riarscast backup /tmp/riarscast.age
+docker compose cp riarscast:/tmp/riarscast.age .
+docker compose exec riarscast rm /tmp/riarscast.age
+```
+
+To restore it, on this server or on a new one already installed with the steps above:
+
+```sh
+docker compose stop riarscast
+sudo chown 990 riarscast.age        # the user riarscast of the container
+docker compose run --rm --no-deps -v "$PWD/riarscast.age:/restore.age:ro" \
+  --entrypoint riarscast riarscast restore /restore.age
+docker compose up -d
+```
+
+If there are already users or stations, it refuses: add `--replace` at the end of the `restore` line. Their state is then kept first in `before-restore-<date>.age`, in the data volume, with the same passphrase. The music already in the stations' folders is not touched, and everybody has to sign in again. A backup is restored by the same version of RIARSCast or a newer one.

@@ -46,7 +46,11 @@ impl DataDir {
         self.root.join("riarscast.lock")
     }
 
-    /// The shared Icecast's admin password, relay password and auth secret.
+    /// Held while a backup is made or restored: one at a time (docs/riarscast-2e.md).
+    pub fn backup_lock(&self) -> PathBuf {
+        self.root.join("backup.lock")
+    }
+
     /// The key of the sign-in delays (docs/riarscast-1e.md): 32 random bytes, owner-only,
     /// made once. Made with `create_new`, so the console and the server never make two.
     pub fn login_key(&self) -> Result<[u8; 32], String> {
@@ -82,6 +86,7 @@ impl DataDir {
         }
     }
 
+    /// The shared Icecast's admin password, relay password and auth secret.
     pub fn icecast_secrets(&self) -> PathBuf {
         self.root.join("icecast_secrets")
     }
