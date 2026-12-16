@@ -62,7 +62,9 @@ fn fill(data: &DataDir) {
     add_station(data, "dos");
     Connection::open(data.database())
         .unwrap()
-        .execute_batch("INSERT INTO sessions (id_hash, user_id, pending_totp, csrf_token, created_at, last_seen) VALUES ('session-of-ana', 1, 0, 'c', 0, 0)")
+        .execute_batch("INSERT INTO sessions (id_hash, user_id, pending_totp, csrf_token, created_at, last_seen) VALUES ('session-of-ana', 1, 0, 'c', 0, 0); \
+             INSERT INTO api_keys (user_id, name, secret_hash, created_at, expires_at) VALUES (1, 'k', 'key-of-ana', 0, 9000000000); \
+             INSERT INTO api_key_stations (key_id, station_id) VALUES (1, 1)")
         .unwrap();
     let dir = data.station("uno").unwrap().path().to_path_buf();
     library(&dir.join("riars_library.db"), "song");
@@ -138,7 +140,9 @@ fn a_backup_made_while_in_use_restores_in_an_empty_folder() {
     let done = restore(&to, helper(), PASSPHRASE, bytes.as_slice(), false).unwrap();
     assert_eq!((done.stations, done.previous), (2, None));
     assert_eq!(open(&to).get_user("ana").unwrap().unwrap().password_hash, "hash-of-ana");
-    assert_eq!(query::<i64>(&to.database(), "SELECT COUNT(*) FROM sessions"), 0);
+    for table in ["sessions", "api_keys", "api_key_stations"] {
+        assert_eq!(query::<i64>(&to.database(), &format!("SELECT COUNT(*) FROM {table}")), 0, "{table}");
+    }
     let uno = to.station("uno").unwrap();
     assert_eq!(query::<String>(&uno.library_db(), "SELECT group_concat(title) FROM tracks"), "second");
     let session = std::fs::read_to_string(uno.path().join("riars_session.json")).unwrap();

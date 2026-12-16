@@ -247,5 +247,15 @@
     "make": "Mentés letöltése",
     "making": "Készül a mentés…",
     "done": "A mentés letöltve. Visszaállításához használja a kiszolgálón a riarscast restore parancsot"
+  },
+  "keys": {
+    "title": "API-kulcsok",
+    "hint": "A kulccsal egy program a kiválasztott állomásokat az Ön jogosultságaival, a jelszava nélkül használhatja. A jelszó vagy a hitelesítő alkalmazás cseréje mindet visszavonja",
+    "valid_for": "Érvényesség",
+    "last_used": "Utoljára használva: {{date}}",
+    "once": "Másolja ki most a kulcsot: többé nem jelenik meg",
+    "revoke": "Visszavonás",
+    "revoke_all": "Összes visszavonása",
+    "exists": "Már van ilyen nevű kulcsa"
   }
 }

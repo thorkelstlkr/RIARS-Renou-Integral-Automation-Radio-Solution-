@@ -247,5 +247,15 @@
     "make": "Preuzmi kopiju",
     "making": "Izrada kopije…",
     "done": "Kopija je preuzeta. Vratite je na poslužitelju naredbom riarscast restore"
+  },
+  "keys": {
+    "title": "API ključevi",
+    "hint": "Ključ programu omogućuje korištenje postaja koje odaberete, s vašim dopuštenjima i bez vaše lozinke. Ako promijenite lozinku ili aplikaciju za provjeru autentičnosti, svi se opozivaju",
+    "valid_for": "Vrijedi",
+    "last_used": "Zadnja upotreba: {{date}}",
+    "once": "Kopirajte ključ sada: neće se ponovno prikazati",
+    "revoke": "Opozovi",
+    "revoke_all": "Opozovi sve",
+    "exists": "Već imate ključ s tim imenom"
   }
 }

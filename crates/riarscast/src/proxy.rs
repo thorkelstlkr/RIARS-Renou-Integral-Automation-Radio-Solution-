@@ -35,13 +35,31 @@ use crate::supervisor::Running;
 use crate::web::ClientIp;
 
 /// The signed-in user, put in the request by the session layer (1e). Only the id
-/// counts for authorization: `station_access` reads the rest from the database.
+/// and `via` count for authorization: `caller_access` reads the rest from the database.
 #[derive(Debug, Clone)]
 pub struct CurrentUser {
     pub id: i64,
     pub username: String,
-    /// The `id_hash` of the session: an open WebSocket closes when it ends.
-    pub session: String,
+    pub via: Via,
+}
+
+/// What the request came with: an open WebSocket closes when it stops being good.
+#[derive(Debug, Clone)]
+pub enum Via {
+    /// The `id_hash` of the session.
+    Session(String),
+    /// An API key (docs/riarscast-2d.md).
+    Key { id: i64, name: String },
+}
+
+impl CurrentUser {
+    /// The API key's name, for the audit log.
+    pub fn key(&self) -> Option<&str> {
+        match &self.via {
+            Via::Session(_) => None,
+            Via::Key { name, .. } => Some(name),
+        }
+    }
 }
 
 /// How much one user or station may use at once. Over the limit, the answer is 503
@@ -236,11 +254,11 @@ async fn check(state: &ProxyState, user: Option<&CurrentUser>, ip: Option<IpAddr
     if validate_slug(slug).is_err() {
         return Err(not_found());
     }
-    let (store, data, user_id, slug_owned) = (Arc::clone(&state.0.store), state.0.data.clone(), user.id, slug.to_string());
+    let (store, data, caller, slug_owned) = (Arc::clone(&state.0.store), state.0.data.clone(), user.clone(), slug.to_string());
     // The database and the token file are blocking I/O: off the async threads, and the
     // lock is never held across an await.
     let found = tokio::task::spawn_blocking(move || {
-        let access = store.lock().unwrap_or_else(|e| e.into_inner()).station_access(user_id, &slug_owned)?;
+        let access = store.lock().unwrap_or_else(|e| e.into_inner()).caller_access(&caller, &slug_owned, crate::store::now_secs()?)?;
         let token = data.station(&slug_owned).ok().and_then(|dir| dir.read_token());
         Ok::<_, String>((access, token))
     })
@@ -259,7 +277,7 @@ async fn check(state: &ProxyState, user: Option<&CurrentUser>, ip: Option<IpAddr
         let actor = Actor::User { id: user.id, name: user.username.clone() };
         let mut entry = Entry::new(actor, Action::ProxyDenied, Outcome::Denied).station(slug);
         entry.ip = ip;
-        let detail = serde_json::json!({ "method": method.as_str(), "path": station_path });
+        let detail = serde_json::json!({ "method": method.as_str(), "path": station_path, "key": user.key() });
         audit::record_later(&state.0.store, entry.detail(detail), crate::store::now_secs().unwrap_or(0));
         response
     };
@@ -393,7 +411,7 @@ async fn forward(
         let outcome = if response.status().is_success() { Outcome::Ok } else { Outcome::Failed };
         let mut entry = Entry::new(actor, Action::ProxyChange, outcome).station(&slug);
         entry.ip = ip;
-        let detail = serde_json::json!({ "method": method.as_str(), "path": station_path, "status": status });
+        let detail = serde_json::json!({ "method": method.as_str(), "path": station_path, "status": status, "key": user.key() });
         audit::record_later(&state.0.store, entry.detail(detail), crate::store::now_secs().unwrap_or(0));
     }
     response
@@ -527,14 +545,16 @@ async fn relay(
 }
 
 async fn still_allowed(state: &ProxyState, user: &CurrentUser, slug: &str) -> bool {
-    let (store, slug_owned, user_id, session) = (Arc::clone(&state.0.store), slug.to_string(), user.id, user.session.clone());
+    let (store, slug_owned, user) = (Arc::clone(&state.0.store), slug.to_string(), user.clone());
     let access = tokio::task::spawn_blocking(move || {
         let store = store.lock().unwrap_or_else(|e| e.into_inner());
         let now = crate::store::now_secs()?;
-        if !store.session_alive(&session, now)? {
-            return Ok(None);
+        if let Via::Session(session) = &user.via {
+            if !store.session_alive(session, now)? {
+                return Ok(None);
+            }
         }
-        store.station_access(user_id, &slug_owned)
+        store.caller_access(&user, &slug_owned, now)
     })
     .await
     .ok()

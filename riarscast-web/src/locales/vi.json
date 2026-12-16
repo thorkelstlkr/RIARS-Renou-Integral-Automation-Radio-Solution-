@@ -247,5 +247,15 @@
     "make": "Tải bản sao lưu",
     "making": "Đang tạo bản sao lưu…",
     "done": "Đã tải bản sao lưu. Để khôi phục, hãy dùng lệnh riarscast restore trên máy chủ"
+  },
+  "keys": {
+    "title": "Khóa API",
+    "hint": "Khóa cho phép một chương trình dùng các đài bạn chọn, với quyền của bạn và không cần mật khẩu. Khi bạn đổi mật khẩu hoặc ứng dụng xác thực, tất cả khóa sẽ bị thu hồi",
+    "valid_for": "Có hiệu lực trong",
+    "last_used": "Dùng lần cuối: {{date}}",
+    "once": "Sao chép khóa ngay: khóa sẽ không hiện lại",
+    "revoke": "Thu hồi",
+    "revoke_all": "Thu hồi tất cả",
+    "exists": "Bạn đã có khóa với tên đó"
   }
 }

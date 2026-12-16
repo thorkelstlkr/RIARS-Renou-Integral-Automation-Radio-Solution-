@@ -247,5 +247,15 @@
     "make": "Ladda ner säkerhetskopia",
     "making": "Gör säkerhetskopian…",
     "done": "Säkerhetskopian är nedladdad. Använd kommandot riarscast restore på servern för att återställa den"
+  },
+  "keys": {
+    "title": "API-nycklar",
+    "hint": "En nyckel låter ett program använda de stationer du väljer, med dina behörigheter och utan ditt lösenord. Om du byter lösenord eller autentiseringsapp återkallas alla",
+    "valid_for": "Giltig i",
+    "last_used": "Senast använd: {{date}}",
+    "once": "Kopiera nyckeln nu: den visas inte igen",
+    "revoke": "Återkalla",
+    "revoke_all": "Återkalla alla",
+    "exists": "Du har redan en nyckel med det namnet"
   }
 }

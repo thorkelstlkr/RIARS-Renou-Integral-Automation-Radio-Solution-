@@ -247,5 +247,15 @@
     "make": "Baixar backup",
     "making": "Fazendo o backup…",
     "done": "Backup baixado. Para restaurá-lo, use o comando riarscast restore no servidor"
+  },
+  "keys": {
+    "title": "Chaves de API",
+    "hint": "Uma chave permite que um programa use as emissoras que você escolher, com as suas permissões e sem a sua senha. Se você mudar a senha ou o aplicativo de autenticação, todas são revogadas",
+    "valid_for": "Válida por",
+    "last_used": "Último uso: {{date}}",
+    "once": "Copie a chave agora: ela não será mostrada de novo",
+    "revoke": "Revogar",
+    "revoke_all": "Revogar todas",
+    "exists": "Você já tem uma chave com esse nome"
   }
 }

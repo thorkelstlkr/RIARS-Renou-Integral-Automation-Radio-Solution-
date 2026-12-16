@@ -247,5 +247,15 @@
     "make": "Transferir cópia",
     "making": "A fazer a cópia…",
     "done": "Cópia transferida. Para a restaurar, use o comando riarscast restore no servidor"
+  },
+  "keys": {
+    "title": "Chaves de API",
+    "hint": "Uma chave permite que um programa use as estações que escolher, com as suas permissões e sem a sua palavra-passe. Se mudar a palavra-passe ou a aplicação de autenticação, todas são revogadas",
+    "valid_for": "Válida durante",
+    "last_used": "Última utilização: {{date}}",
+    "once": "Copie a chave agora: não voltará a ser mostrada",
+    "revoke": "Revogar",
+    "revoke_all": "Revogar todas",
+    "exists": "Já tem uma chave com esse nome"
   }
 }

@@ -5,6 +5,7 @@
 //! checks `Origin` and the CSRF token, and puts `Session`, `ClientIp` and, for a full
 //! session only, `proxy::CurrentUser` in the request. The own API checks what each
 //! route needs in one place (`api::dispatch`, from the table in `api::api_routes`).
+//! A request with an API key (docs/riarscast-2d.md) has a `CurrentUser` and no `Session`.
 
 // Handlers answer early with a ready `Response` as their error: a cold path.
 #![allow(clippy::result_large_err)]
@@ -13,6 +14,7 @@ pub mod accounts;
 pub mod api;
 pub mod backups;
 pub mod djs;
+pub mod keys;
 pub mod limits;
 pub mod login;
 pub mod panel;
@@ -29,7 +31,7 @@ use axum::response::{IntoResponse, Response};
 use axum::Router;
 
 use crate::accounts::sessions::Session;
-use crate::proxy::{CurrentUser, ProxyState};
+use crate::proxy::{CurrentUser, ProxyState, Via};
 use crate::store::Store;
 use crate::supervisor::Running;
 
@@ -75,6 +77,8 @@ pub(crate) struct WebInner {
     pub audit_keep_days: u32,
     /// Sign-in attempts per client: 10 a minute.
     pub per_ip: Mutex<limits::Window>,
+    /// Wrong API keys per client: 10 a minute.
+    pub wrong_keys: Mutex<limits::Window>,
     /// Role changes per user: 30 a minute.
     pub role_changes: Mutex<limits::Window>,
     /// The panel's files, when they were found.
@@ -111,6 +115,7 @@ impl WebState {
             max_stations: options.max_stations,
             audit_keep_days: options.audit_keep_days,
             per_ip: Mutex::new(limits::Window::new(10, 60, 65_536)),
+            wrong_keys: Mutex::new(limits::Window::new(10, 60, 65_536)),
             role_changes: Mutex::new(limits::Window::new(30, 60, 65_536)),
             panel,
             uploads: None,
@@ -232,6 +237,17 @@ async fn session_layer(State(state): State<WebState>, mut req: Request, next: Ne
     let ip = client_ip(&state, &req);
     req.extensions_mut().insert(ClientIp(ip));
 
+    // With an API key the cookies are not even read: one request never has two owners.
+    if let Some(key) = keys::sent_key(req.headers()) {
+        return match keys::user_of(&state, key, ip, req.uri().path()).await {
+            Ok(user) => {
+                req.extensions_mut().insert(user);
+                finish(next.run(req).await, true)
+            }
+            Err(response) => finish(response, true),
+        };
+    }
+
     let session = match cookie(req.headers(), SESSION_COOKIE) {
         Some(id) => {
             let now = state.now();
@@ -271,7 +287,7 @@ async fn session_layer(State(state): State<WebState>, mut req: Request, next: Ne
             req.extensions_mut().insert(CurrentUser {
                 id: session.user_id,
                 username: session.username.clone(),
-                session: session.id_hash.clone(),
+                via: Via::Session(session.id_hash.clone()),
             });
         }
     }

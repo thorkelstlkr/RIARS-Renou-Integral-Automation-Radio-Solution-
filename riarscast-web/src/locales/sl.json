@@ -247,5 +247,15 @@
     "make": "Prenesi kopijo",
     "making": "Izdelava kopije…",
     "done": "Kopija je prenesena. Obnovite jo v strežniku z ukazom riarscast restore"
+  },
+  "keys": {
+    "title": "Ključi API",
+    "hint": "Ključ programu omogoči uporabo postaj, ki jih izberete, z vašimi dovoljenji in brez vašega gesla. Če zamenjate geslo ali aplikacijo za preverjanje pristnosti, se vsi prekličejo",
+    "valid_for": "Veljavnost",
+    "last_used": "Zadnja uporaba: {{date}}",
+    "once": "Kopirajte ključ zdaj: ne bo več prikazan",
+    "revoke": "Prekliči",
+    "revoke_all": "Prekliči vse",
+    "exists": "Ključ s tem imenom že imate"
   }
 }

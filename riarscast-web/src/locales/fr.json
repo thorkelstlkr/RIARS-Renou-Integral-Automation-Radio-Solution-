@@ -247,5 +247,15 @@
     "make": "Télécharger la sauvegarde",
     "making": "Sauvegarde en cours…",
     "done": "Sauvegarde téléchargée. Pour la restaurer, utilisez la commande riarscast restore sur le serveur"
+  },
+  "keys": {
+    "title": "Clés d'API",
+    "hint": "Une clé permet à un programme d'utiliser les stations que vous choisissez, avec vos autorisations et sans votre mot de passe. Changer de mot de passe ou d'application d'authentification les révoque toutes",
+    "valid_for": "Valable pendant",
+    "last_used": "Dernière utilisation : {{date}}",
+    "once": "Copiez la clé maintenant : elle ne sera plus affichée",
+    "revoke": "Révoquer",
+    "revoke_all": "Tout révoquer",
+    "exists": "Vous avez déjà une clé de ce nom"
   }
 }

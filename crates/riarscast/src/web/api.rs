@@ -21,6 +21,7 @@ use crate::accounts::sessions::Session;
 use crate::audit::{Action, Actor, Entry, Outcome};
 use crate::authz::roles::{RoleChange, RoleEdit};
 use crate::authz::{allows, Permission, Perms, Rule};
+use crate::proxy::CurrentUser;
 use crate::station::NewStation;
 use crate::store::AddRefused;
 
@@ -37,6 +38,8 @@ pub enum Need {
     Admin,
     /// A full session with this permission in the station of `{slug}`.
     Station(Permission),
+    /// As `Station`, and an API key that names the station will do as well.
+    StationOrKey(Permission),
 }
 
 pub(crate) type BoxResponse = Pin<Box<dyn Future<Output = Response> + Send>>;
@@ -48,6 +51,8 @@ pub(crate) struct Ctx {
     pub headers: HeaderMap,
     /// The session of the request: full, or waiting for its code.
     pub session: Option<Session>,
+    /// Who makes the request: the full session's user, or an API key's owner.
+    pub user: Option<CurrentUser>,
     pub params: HashMap<String, String>,
     /// The body, read up to `MAX_BODY`; empty for a streamed route.
     pub body: Bytes,
@@ -94,6 +99,10 @@ pub(crate) fn api_routes() -> Vec<ApiRoute> {
         route!(GET, "/api/account/dj", Need::Session, super::djs::credential),
         route!(POST, "/api/account/dj", Need::Session, super::djs::new_credential),
         route!(DELETE, "/api/account/dj", Need::Session, super::djs::remove_credential),
+        route!(GET, "/api/account/keys", Need::Session, super::keys::list),
+        route!(POST, "/api/account/keys", Need::Session, super::keys::create),
+        route!(DELETE, "/api/account/keys", Need::Session, super::keys::revoke_all),
+        route!(DELETE, "/api/account/keys/{id}", Need::Session, super::keys::revoke),
         route!(GET, "/api/stations/{slug}/dj", Need::Station(Permission::View), super::djs::station),
         route!(GET, "/api/users", Need::Admin, users),
         route!(PUT, "/api/users/{username}/admin", Need::Admin, make_admin),
@@ -111,7 +120,7 @@ pub(crate) fn api_routes() -> Vec<ApiRoute> {
         route!(GET, "/api/stations/{slug}/roles", Need::Station(Permission::Users), roles),
         route!(PUT, "/api/stations/{slug}/roles/{username}", Need::Station(Permission::Users), set_role),
         route!(DELETE, "/api/stations/{slug}/roles/{username}", Need::Station(Permission::Users), remove_role),
-        route!(POST, "/api/stations/{slug}/upload", Need::Station(Permission::Upload), super::uploads::upload, streamed),
+        route!(POST, "/api/stations/{slug}/upload", Need::StationOrKey(Permission::Upload), super::uploads::upload, streamed),
         route!(POST, "/api/backup", Need::Admin, super::backups::download),
         route!(GET, "/api/audit", Need::Admin, audit_all),
         route!(GET, "/api/roles", Need::Session, list_roles),
@@ -146,6 +155,7 @@ async fn dispatch(state: WebState, index: usize, req: Request) -> Response {
     let routes = api_routes();
     let route = &routes[index];
     let session = session_of(&req);
+    let user = req.extensions().get::<CurrentUser>().cloned();
     let ip = req.extensions().get::<ClientIp>().map(|c| c.0).unwrap_or(IpAddr::from([0, 0, 0, 0]));
     let (mut parts, body) = req.into_parts();
     let params = match <Path<HashMap<String, String>> as axum::extract::FromRequestParts<WebState>>::from_request_parts(&mut parts, &state).await {
@@ -160,15 +170,21 @@ async fn dispatch(state: WebState, index: usize, req: Request) -> Response {
         Need::Session | Need::Admin | Need::Station(_) if full.is_none() => {
             return json_error(StatusCode::UNAUTHORIZED, "Not signed in");
         }
+        Need::StationOrKey(_) if user.is_none() => {
+            return json_error(StatusCode::UNAUTHORIZED, "Not signed in");
+        }
         Need::Session => {}
         Need::Admin => {
             if !full.is_some_and(|s| s.is_admin) {
                 return json_error(StatusCode::FORBIDDEN, "Forbidden");
             }
         }
-        Need::Station(permission) => {
-            let (user_id, slug) = (full.map(|s| s.user_id).unwrap_or(0), params.get("slug").cloned().unwrap_or_default());
-            match state.with_store(move |store| store.station_access(user_id, &slug)).await {
+        Need::Station(permission) | Need::StationOrKey(permission) => {
+            let Some(caller) = user.clone() else {
+                return json_error(StatusCode::UNAUTHORIZED, "Not signed in");
+            };
+            let (slug, now) = (params.get("slug").cloned().unwrap_or_default(), state.now());
+            match state.with_store(move |store| store.caller_access(&caller, &slug, now)).await {
                 Ok(Some((_, access))) if allows(access, Rule::Perm(permission)) => {}
                 Ok(Some(_)) => return json_error(StatusCode::FORBIDDEN, "Forbidden"),
                 Ok(None) => return json_error(StatusCode::NOT_FOUND, "Not found"),
@@ -186,7 +202,7 @@ async fn dispatch(state: WebState, index: usize, req: Request) -> Response {
         }
     };
     let query = parts.uri.query().map(query_params).unwrap_or_default();
-    let ctx = Ctx { state, ip, headers: parts.headers, session, params, query, body, stream: std::sync::Mutex::new(stream) };
+    let ctx = Ctx { state, ip, headers: parts.headers, session, user, params, query, body, stream: std::sync::Mutex::new(stream) };
     if route.method == Method::GET {
         return (route.handler)(ctx).await;
     }
@@ -225,11 +241,12 @@ pub(crate) fn no_content() -> Response {
     response
 }
 
-/// An audit line by the session's user, from the request's address.
+/// An audit line by the request's user (its session's or its API key's), from its address.
 pub(crate) fn audit_entry(ctx: &Ctx, action: Action, outcome: Outcome) -> Entry {
-    let actor = match &ctx.session {
-        Some(s) => Actor::User { id: s.user_id, name: s.username.clone() },
-        None => Actor::Anonymous,
+    let actor = match (&ctx.session, &ctx.user) {
+        (Some(s), _) => Actor::User { id: s.user_id, name: s.username.clone() },
+        (None, Some(u)) => Actor::User { id: u.id, name: u.username.clone() },
+        (None, None) => Actor::Anonymous,
     };
     Entry::new(actor, action, outcome).ip(ctx.ip)
 }

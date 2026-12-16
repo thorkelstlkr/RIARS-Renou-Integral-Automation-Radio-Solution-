@@ -247,5 +247,15 @@
     "make": "Download backup",
     "making": "Making the backup…",
     "done": "Backup downloaded. To restore it, use the command riarscast restore on the server"
+  },
+  "keys": {
+    "title": "API keys",
+    "hint": "A key lets a program use the stations you choose, with your permissions, without your password. Changing your password or authenticator app revokes them all",
+    "valid_for": "Valid for",
+    "last_used": "Last used: {{date}}",
+    "once": "Copy the key now: it is not shown again",
+    "revoke": "Revoke",
+    "revoke_all": "Revoke all",
+    "exists": "You already have a key with that name"
   }
 }

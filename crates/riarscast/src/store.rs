@@ -9,7 +9,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 9;
+pub const SCHEMA_VERSION: i64 = 10;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -165,6 +165,25 @@ CREATE TABLE dj_credentials (
   created_at INTEGER NOT NULL
 );";
 
+/// API keys (docs/riarscast-2d.md): only their SHA-256, and the stations each one names.
+const SCHEMA_10: &str = "\
+CREATE TABLE api_keys (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 64),
+  secret_hash TEXT NOT NULL UNIQUE,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  last_used INTEGER,
+  UNIQUE (user_id, name)
+);
+CREATE TABLE api_key_stations (
+  key_id INTEGER NOT NULL REFERENCES api_keys(id) ON DELETE CASCADE,
+  station_id INTEGER NOT NULL REFERENCES stations(id) ON DELETE CASCADE,
+  PRIMARY KEY (key_id, station_id)
+);
+CREATE INDEX api_key_stations_station ON api_key_stations(station_id);";
+
 const SCHEMA: &str = "\
 CREATE TABLE stations (
   id INTEGER PRIMARY KEY,
@@ -250,6 +269,10 @@ impl Store {
             if version == 8 {
                 tx.execute_batch(SCHEMA_9).map_err(|e| format!("Cannot add the DJ credentials to {path}: {e}"))?;
                 version = 9;
+            }
+            if version == 9 {
+                tx.execute_batch(SCHEMA_10).map_err(|e| format!("Cannot add the API keys to {path}: {e}"))?;
+                version = 10;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))
