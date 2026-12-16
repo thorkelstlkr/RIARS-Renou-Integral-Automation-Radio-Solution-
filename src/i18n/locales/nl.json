@@ -1090,6 +1090,7 @@
     "connectionMenu": "Dj-verbinding…",
     "server": "Servertype",
     "azuracastHint": "De gegevens staan in AzuraCast, op de pagina ‘Streamers/DJ Accounts’ van het station.",
+    "riarscastHint": "De gegevens staan in het paneel van RIARSCast, in het onderdeel ‘Dj op afstand’ op de pagina van het station. Daar maak je ook het wachtwoord aan.",
     "icecastHint": "Vraag het station om de server, poort, het mountpoint, de gebruikersnaam en het wachtwoord.",
     "noConnection": "Nog geen verbindingsgegevens",
     "notEncrypted": "De verbinding is niet versleuteld: het wachtwoord kan onderweg worden gelezen. Gebruik dit wachtwoord nergens anders.",

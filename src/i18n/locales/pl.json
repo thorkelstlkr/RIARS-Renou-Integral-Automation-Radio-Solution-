@@ -1096,6 +1096,7 @@
     "connectionMenu": "Połączenie DJ-a…",
     "server": "Typ serwera",
     "azuracastHint": "Dane znajdziesz w AzuraCast, na stronie stacji „Streamers/DJ Accounts”.",
+    "riarscastHint": "Dane znajdziesz w panelu RIARSCast, w sekcji „Zdalny DJ” na stronie stacji. Tam też tworzy się hasło.",
     "icecastHint": "Poproś stację o serwer, port, punkt montowania, nazwę użytkownika i hasło.",
     "noConnection": "Brak danych połączenia",
     "notEncrypted": "Połączenie nie jest szyfrowane: ktoś może odczytać hasło po drodze. Nie używaj tego hasła nigdzie indziej.",

@@ -3,7 +3,7 @@ id: remote-dj
 title: DJ remoto
 section: onair
 order: 12
-keywords: dj, remoto, azuracast, icecast, streamer, conexión, conectar, versión, modo, instalador, salir al aire, contraseña
+keywords: dj, remoto, azuracast, riarscast, icecast, streamer, conexión, conectar, versión, modo, instalador, salir al aire, contraseña
 ---
 
 # DJ remoto
@@ -25,15 +25,18 @@ Es el mismo programa. Cada versión guarda **su propia música y sus propios aju
 
 Pulsa la rueda dentada de la cabecera, o **Emisión ▸ Conexión de DJ…**, y rellena lo que te dé la emisora:
 
-1. **Tipo de servidor**: **AzuraCast** o **Icecast**.
+1. **Tipo de servidor**: **AzuraCast**, **RIARSCast** o **Icecast**.
 2. **Servidor** y **Puerto**. Puedes pegar la dirección entera, por ejemplo `radio.ejemplo.com:8005`.
 3. **Usuario** y **Contraseña** de DJ.
 4. **Punto de montaje**: en AzuraCast suele ser `/`.
 5. **Bitrate**: 128 kbps es lo habitual.
 
-En AzuraCast, estos datos están en la página **Streamers/DJ Accounts** de la emisora.
+Dónde están estos datos:
 
-Marca **Conexión cifrada (TLS)** si el servidor la admite: pregunta a la emisora qué puerto usar. RIARS comprueba el certificado del servidor y, si no es válido, no envía nada.
+- **AzuraCast**: en la página **Streamers/DJ Accounts** de la emisora.
+- **RIARSCast**: en el panel, en el apartado **DJ remoto** de la página de la emisora. Allí creas también tu contraseña de DJ, que es distinta de la del panel y solo se enseña una vez.
+
+Con RIARSCast la conexión siempre va cifrada. Con los demás, marca **Conexión cifrada (TLS)** si el servidor la admite: pregunta a la emisora qué puerto usar. RIARS comprueba el certificado del servidor y, si no es válido, no envía nada.
 
 > Advertencia: sin esa casilla, la conexión no va cifrada y alguien podría leer la contraseña por el camino. No uses esa contraseña en ningún otro sitio.
 

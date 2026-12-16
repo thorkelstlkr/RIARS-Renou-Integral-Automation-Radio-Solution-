@@ -18,6 +18,7 @@ const S: Record<string, React.CSSProperties> = {
 
 const START: Record<DjServer, Pick<DjForm, "port" | "mount">> = {
   azuracast: { port: 8005, mount: "/" },
+  riarscast: { port: 8010, mount: "" },
   icecast: { port: 8000, mount: "/live" },
 };
 
@@ -35,9 +36,12 @@ export default function ConnectionDialog({ saved, onSaved, onClose }: {
   const set = <K extends keyof DjForm>(key: K, value: DjForm[K]) => setForm((f) => ({ ...f, [key]: value }));
 
   // The usual port and mount of each server, unless the DJ already typed others.
+  // RIARSCast always has TLS (the program checks it again).
   const setServer = (server: DjServer) => setForm((f) => {
     const before = START[f.server];
-    return f.port === before.port && f.mount === before.mount ? { ...f, server, ...START[server] } : { ...f, server };
+    const usual = f.port === before.port && f.mount === before.mount ? START[server] : {};
+    const tls = server === "riarscast" || (f.server !== "riarscast" && f.tls);
+    return { ...f, server, tls, ...usual };
   });
 
   // The program keeps the password for this same server and account (it checks it again).
@@ -59,10 +63,11 @@ export default function ConnectionDialog({ saved, onSaved, onClose }: {
           {t("dj.server")}
           <select style={S.input} value={form.server} onChange={(e) => setServer(e.target.value as DjServer)}>
             <option value="azuracast">AzuraCast</option>
+            <option value="riarscast">RIARSCast</option>
             <option value="icecast">Icecast</option>
           </select>
         </label>
-        <div style={S.hint}>{t(form.server === "azuracast" ? "dj.azuracastHint" : "dj.icecastHint")}</div>
+        <div style={S.hint}>{t(`dj.${form.server}Hint`)}</div>
         <div style={S.row}>
           <label style={S.field}>
             {t("stream.host")}
@@ -76,7 +81,8 @@ export default function ConnectionDialog({ saved, onSaved, onClose }: {
           </label>
         </div>
         <label style={S.check}>
-          <input type="checkbox" checked={form.tls} onChange={(e) => set("tls", e.target.checked)} />
+          <input type="checkbox" checked={form.tls} disabled={form.server === "riarscast"}
+            onChange={(e) => set("tls", e.target.checked)} />
           {t("stream.tls")}
         </label>
         <div style={S.row}>
@@ -95,7 +101,9 @@ export default function ConnectionDialog({ saved, onSaved, onClose }: {
         <div style={S.row}>
           <label style={S.field}>
             {t("stream.mount")}
-            <input style={S.input} value={form.mount} onChange={(e) => set("mount", e.target.value)} />
+            <input style={S.input} value={form.mount}
+              required={form.server === "riarscast"} placeholder={form.server === "riarscast" ? "/radio-dj" : undefined}
+              onChange={(e) => set("mount", e.target.value)} />
           </label>
           <label style={{ ...S.field, flex: "0 0 112px" }}>
             {t("stream.bitrate")}

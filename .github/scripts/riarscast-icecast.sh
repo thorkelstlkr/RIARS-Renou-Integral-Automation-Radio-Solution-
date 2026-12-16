@@ -39,7 +39,10 @@ expect "each station connects with its own password" "yes yes" "$(alive $A) $(al
 expect "the station updates its metadata (riars-stream does)" "yes" \
   "$(curl -s -u "radio-a:$PA" "http://127.0.0.1:8000/admin/metadata?mount=/radio-a.mp3&mode=updinfo&song=Test" | grep -q successful && echo yes || echo no)"
 expect "a station cannot change another station's title" "no"   "$(curl -s -u "radio-b:$PB" "http://127.0.0.1:8000/admin/metadata?mount=/radio-a.mp3&mode=updinfo&song=X" | grep -q successful && echo yes || echo no)"
-expect "the title reaches the listeners' stats" "yes"   "$(curl -s -u "admin:$ADMIN" http://127.0.0.1:8000/admin/stats | grep -q '<title>Test</title>' && echo yes || echo no)"
+title() { curl -s -u "admin:$ADMIN" http://127.0.0.1:8000/admin/stats | grep -q '<title>Test</title>' && echo yes || echo no; }
+# Icecast puts it in its stats a moment after it answers.
+for i in $(seq 1 10); do [ "$(title)" = yes ] && break; sleep 0.5; done
+expect "the title reaches the listeners' stats" "yes" "$(title)"
 X=$(source_to radio-a wrong /radio-a.mp3?x); sleep 3
 expect "a wrong password is refused" "no" "$(alive $X)"
 Y=$(source_to source "$G" /radio-c.mp3); sleep 3

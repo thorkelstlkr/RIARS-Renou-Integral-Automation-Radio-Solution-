@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 /** A whole station, or a DJ who goes on air in a station somewhere else. */
 export type AppMode = "full" | "dj";
-export type DjServer = "azuracast" | "icecast";
+export type DjServer = "azuracast" | "riarscast" | "icecast";
 
 export interface DjConnection {
   server: DjServer;

@@ -1066,6 +1066,7 @@
     "connectionMenu": "DJ 連線…",
     "server": "伺服器類型",
     "azuracastHint": "連線資料在 AzuraCast 中該電台的「Streamers/DJ Accounts」頁面。",
+    "riarscastHint": "連線資料在 RIARSCast 面板中該電台頁面的「遠端 DJ」區塊。密碼也在那裡建立。",
     "icecastHint": "請向電台索取伺服器、連接埠、掛載點、使用者名稱和密碼。",
     "noConnection": "尚無連線資料",
     "notEncrypted": "連線未加密：密碼可能在傳輸途中被讀取。請勿在其他地方使用此密碼。",

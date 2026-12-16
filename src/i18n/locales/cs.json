@@ -1138,6 +1138,7 @@
     "connectionMenu": "Připojení DJ…",
     "server": "Typ serveru",
     "azuracastHint": "Údaje najdete v AzuraCastu na stránce stanice „Streamers/DJ Accounts“.",
+    "riarscastHint": "Údaje najdete v panelu RIARSCast na stránce stanice v části „Vzdálený DJ“. Tam si také vytvoříte heslo.",
     "icecastHint": "Vyžádejte si od stanice server, port, přípojný bod, uživatelské jméno a heslo.",
     "noConnection": "Chybí údaje připojení",
     "notEncrypted": "Připojení není šifrované: heslo může někdo cestou přečíst. Nepoužívejte toto heslo nikde jinde.",

@@ -1,5 +1,5 @@
 //! The connection of a remote DJ: where the app goes on air in the "Remote DJ" mode.
-//! AzuraCast and Icecast both take a source client, so only the hints differ.
+//! They all take a source client: the hints differ, and RIARSCast always uses TLS.
 
 use std::path::Path;
 
@@ -14,6 +14,7 @@ pub const DJ_FILE: &str = "riars_dj.json";
 #[serde(rename_all = "lowercase")]
 pub enum DjServer {
     Azuracast,
+    Riarscast,
     Icecast,
 }
 
@@ -46,7 +47,8 @@ impl DjConnection {
     /// Clean what the DJ typed and check it. An empty password keeps the one in `saved`,
     /// only for the same server and account.
     pub fn checked(mut self, saved: Option<&DjConnection>) -> Result<Self, String> {
-        self.config.tls |= asks_for_tls(&self.config.host);
+        // RIARSCast only takes DJs over TLS (docs/riarscast-2c2.md).
+        self.config.tls |= self.server == DjServer::Riarscast || asks_for_tls(&self.config.host);
         let (host, port) = split_address(&self.config.host)?;
         self.config.host = host;
         self.config.port = port.unwrap_or(self.config.port);
@@ -56,6 +58,9 @@ impl DjConnection {
         self.config.mount = format!("/{}", self.config.mount.trim().trim_start_matches('/'));
         if self.config.mount.chars().any(|c| c.is_whitespace() || c.is_control()) {
             return Err("The mount cannot contain spaces".to_string());
+        }
+        if self.server == DjServer::Riarscast && self.config.mount == "/" {
+            return Err("Type the mount of the station, as its RIARSCast panel shows it".to_string());
         }
         self.config.username = self.config.username.trim().to_string();
         // A colon would end the user name in HTTP Basic authentication.
@@ -148,6 +153,18 @@ mod tests {
             wrong.config.username = user.into();
             assert!(wrong.checked(None).is_err(), "{user}");
         }
+    }
+
+    #[test]
+    fn riarscast_always_has_tls_and_a_mount() {
+        let mut typed = connection("radio.example.com", "secret");
+        typed.server = DjServer::Riarscast;
+        assert!(typed.clone().checked(None).is_err());
+        typed.config.mount = "my-radio-dj".into();
+        let clean = typed.checked(None).unwrap().config;
+        assert!(clean.tls);
+        assert_eq!(clean.mount, "/my-radio-dj");
+        assert!(!connection("radio.example.com", "secret").checked(None).unwrap().config.tls);
     }
 
     #[test]

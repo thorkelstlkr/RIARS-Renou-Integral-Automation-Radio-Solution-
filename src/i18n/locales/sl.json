@@ -1138,6 +1138,7 @@
     "connectionMenu": "Povezava DJ-ja…",
     "server": "Vrsta strežnika",
     "azuracastHint": "Podatki so v AzuraCastu, na strani postaje »Streamers/DJ Accounts«.",
+    "riarscastHint": "Podatki so na plošči RIARSCast, v razdelku »Oddaljeni DJ« na strani postaje. Tam se ustvari tudi geslo.",
     "icecastHint": "Postajo prosite za strežnik, vrata, priklopno točko, uporabniško ime in geslo.",
     "noConnection": "Manjkajo podatki za povezavo",
     "notEncrypted": "Povezava ni šifrirana: geslo bi lahko kdo prebral med potjo. Tega gesla ne uporabljajte nikjer drugje.",

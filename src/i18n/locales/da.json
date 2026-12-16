@@ -1090,6 +1090,7 @@
     "connectionMenu": "DJ-forbindelse…",
     "server": "Servertype",
     "azuracastHint": "Oplysningerne står i AzuraCast på stationens side “Streamers/DJ Accounts”.",
+    "riarscastHint": "Oplysningerne står i RIARSCast-panelet i afsnittet “Fjern-DJ” på stationens side. Der opretter du også adgangskoden.",
     "icecastHint": "Spørg stationen om server, port, mountpoint, brugernavn og adgangskode.",
     "noConnection": "Forbindelsesoplysninger mangler",
     "notEncrypted": "Forbindelsen er ikke krypteret: adgangskoden kan læses undervejs. Brug ikke denne adgangskode andre steder.",

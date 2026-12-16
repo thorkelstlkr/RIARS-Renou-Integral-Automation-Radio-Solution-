@@ -57,14 +57,18 @@
 <h2 id="poner-los-datos-de-conexion">Poner los datos de conexión</h2>
 <p>Pulsa la rueda dentada de la cabecera, o <strong>Emisión ▸ Conexión de DJ…</strong>, y rellena lo que te dé la emisora:</p>
 <ol>
-<li><strong>Tipo de servidor</strong>: <strong>AzuraCast</strong> o <strong>Icecast</strong>.</li>
+<li><strong>Tipo de servidor</strong>: <strong>AzuraCast</strong>, <strong>RIARSCast</strong> o <strong>Icecast</strong>.</li>
 <li><strong>Servidor</strong> y <strong>Puerto</strong>. Puedes pegar la dirección entera, por ejemplo <code>radio.ejemplo.com:8005</code>.</li>
 <li><strong>Usuario</strong> y <strong>Contraseña</strong> de DJ.</li>
 <li><strong>Punto de montaje</strong>: en AzuraCast suele ser <code>/</code>.</li>
 <li><strong>Bitrate</strong>: 128 kbps es lo habitual.</li>
 </ol>
-<p>En AzuraCast, estos datos están en la página <strong>Streamers/DJ Accounts</strong> de la emisora.</p>
-<p>Marca <strong>Conexión cifrada (TLS)</strong> si el servidor la admite: pregunta a la emisora qué puerto usar. RIARS comprueba el certificado del servidor y, si no es válido, no envía nada.</p>
+<p>Dónde están estos datos:</p>
+<ul>
+<li><strong>AzuraCast</strong>: en la página <strong>Streamers/DJ Accounts</strong> de la emisora.</li>
+<li><strong>RIARSCast</strong>: en el panel, en el apartado <strong>DJ remoto</strong> de la página de la emisora. Allí creas también tu contraseña de DJ, que es distinta de la del panel y solo se enseña una vez.</li>
+</ul>
+<p>Con RIARSCast la conexión siempre va cifrada. Con los demás, marca <strong>Conexión cifrada (TLS)</strong> si el servidor la admite: pregunta a la emisora qué puerto usar. RIARS comprueba el certificado del servidor y, si no es válido, no envía nada.</p>
 <div class="callout">
 <p>Advertencia: sin esa casilla, la conexión no va cifrada y alguien podría leer la contraseña por el camino. No uses esa contraseña en ningún otro sitio.</p>
 </div>

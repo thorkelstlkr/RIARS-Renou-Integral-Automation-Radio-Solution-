@@ -1076,6 +1076,7 @@
     "connectionMenu": "Ligação de DJ…",
     "server": "Tipo de servidor",
     "azuracastHint": "Os dados estão no AzuraCast, na página «Streamers/DJ Accounts» da estação.",
+    "riarscastHint": "Os dados estão no painel do RIARSCast, na secção «DJ remoto» da página da estação. A palavra-passe também é criada lá.",
     "icecastHint": "Peça à estação o servidor, a porta, o ponto de montagem, o utilizador e a palavra-passe.",
     "noConnection": "Faltam os dados da ligação",
     "notEncrypted": "A ligação não é encriptada: alguém poderia ler a palavra-passe pelo caminho. Não use esta palavra-passe em mais lado nenhum.",

@@ -3,7 +3,7 @@ id: remote-dj
 title: Remote DJ
 section: onair
 order: 12
-keywords: dj, remote, azuracast, icecast, streamer, connection, connect, version, mode, installer, go on air, password
+keywords: dj, remote, azuracast, riarscast, icecast, streamer, connection, connect, version, mode, installer, go on air, password
 ---
 
 # Remote DJ
@@ -25,15 +25,18 @@ It is the same program. Each version keeps **its own music and its own settings*
 
 Click the gear in the header, or **Broadcast ▸ DJ connection…**, and fill in what the station gives you:
 
-1. **Server type**: **AzuraCast** or **Icecast**.
+1. **Server type**: **AzuraCast**, **RIARSCast** or **Icecast**.
 2. **Server** and **Port**. You can paste the whole address, for example `radio.example.com:8005`.
 3. Your DJ **User** and **Password**.
 4. **Mount point**: in AzuraCast it is usually `/`.
 5. **Bitrate**: 128 kbps is the usual choice.
 
-In AzuraCast these details are on the **Streamers/DJ Accounts** page of the station.
+Where to find these details:
 
-Tick **Encrypted connection (TLS)** if the server supports it: ask the station which port to use. RIARS checks the certificate of the server and sends nothing if it is not valid.
+- **AzuraCast**: on the **Streamers/DJ Accounts** page of the station.
+- **RIARSCast**: in the panel, in the **Remote DJ** section of the station's page. You also make your DJ password there: it is not the one of the panel, and it is shown only once.
+
+With RIARSCast the connection is always encrypted. With the others, tick **Encrypted connection (TLS)** if the server supports it: ask the station which port to use. RIARS checks the certificate of the server and sends nothing if it is not valid.
 
 > Warning: without that box the connection is not encrypted, so the password could be read on the way. Do not use that password anywhere else.
 
