@@ -19,7 +19,9 @@ La frase cumple la misma política que las contraseñas (12 caracteres y no fác
 
 ## Cada emisora, con su usuario
 
-Con `--station-users`, RIARSCast no puede leer las carpetas de las emisoras. Lo hace `riarscast pack-station` (y al restaurar, `unpack-station`), lanzado como el usuario dueño de la carpeta y confinado como la comprobación de subidas. Un enlace puesto por una emisora solo llega a lo que ella ya puede leer. RIARSCast trata lo que devuelve como una entrada cualquiera: nombres de la lista, tamaños máximos y diez minutos como mucho.
+Con `--station-users`, RIARSCast no puede leer las carpetas de las emisoras. Lo hace `riarscast pack-station` (y al restaurar, `unpack-station`), lanzado como el usuario dueño de la carpeta y confinado como la comprobación de subidas. Un enlace puesto por una emisora solo llega a lo que ella ya puede leer. RIARSCast trata lo que devuelve como una entrada cualquiera: nombres de la lista, tamaños máximos y diez minutos como mucho. El proceso se cierra a los demás de su usuario (`PR_SET_DUMPABLE`) y tiene tope de memoria, CPU y tamaño de archivo.
+
+Si una emisora tiene la biblioteca o un ajuste dañados, la copia entera falla y dice cuál es: una copia incompleta que parece buena es peor que ninguna.
 
 Para eso la consola necesita las capacidades `SETUID` y `SETGID`: en Docker, `riarscast-cli.sh` las conserva solo en `backup` y `restore`.
 

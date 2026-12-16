@@ -155,7 +155,8 @@ pub fn confine(command: &mut Command, user: Option<(u32, u32)>, dir: &std::path:
     Ok(())
 }
 
-/// Hard limits for the process that checks an upload (docs/riarscast-1g.md): memory,
+/// Hard limits for the processes that check an upload (docs/riarscast-1g.md) and pack or
+/// unpack a station (docs/riarscast-2e.md): memory,
 /// CPU time, the largest file it may write and open files. Linux only; lowering a limit
 /// needs no privilege. Call before `confine`, so the limits are set first.
 #[cfg(target_os = "linux")]

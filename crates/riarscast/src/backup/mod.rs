@@ -65,8 +65,10 @@ pub fn create<W: Write>(data: &DataDir, helper: &Path, passphrase: &str, out: W)
 fn create_locked<W: Write>(data: &DataDir, helper: &Path, passphrase: &str, out: W) -> Result<(W, Summary), String> {
     let snapshot = data.root().join(".backup.db");
     let result = write_backup(data, helper, passphrase, out, &snapshot);
-    remove_database(&snapshot)?;
-    result
+    let cleaned = remove_database(&snapshot);
+    let made = result?;
+    cleaned?;
+    Ok(made)
 }
 
 fn write_backup<W: Write>(
@@ -368,12 +370,17 @@ fn version(text: &str) -> Option<(u64, u64, u64)> {
     parts.next().is_none().then_some(version)
 }
 
-/// Lock the file at `path`, or `None` when another process holds it.
+/// Lock the file at `path`, or `None` when another process holds it. It is owner-only: a
+/// station's process that could open it could also lock it, and stop every backup.
 fn lock(path: &Path) -> Result<Option<File>, String> {
-    let file = std::fs::OpenOptions::new()
-        .create(true)
-        .truncate(false)
-        .write(true)
+    let mut options = std::fs::OpenOptions::new();
+    options.create(true).truncate(false).write(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let file = options
         .open(path)
         .map_err(|e| format!("Cannot open {}: {e}", path.display()))?;
     match file.try_lock() {

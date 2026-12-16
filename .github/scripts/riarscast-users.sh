@@ -142,6 +142,7 @@ expect "and says what it needs" "yes" "$(grep -q CAP_SETUID nocaps-backup.log &&
 expect "leaving no file" "no" "$([ -e nocaps.age ] && echo yes || echo no)"
 capped $R backup copy.age --passphrase-file phrase.txt; expect "a backup works while the stations run" "0" "$?"
 expect "it is owner-only" "600" "$(stat -c %a copy.age)"
+expect "no station can hold the backup lock" "600" "$(stat -c %a data/backup.lock)"
 capped $R backup copy.age --passphrase-file phrase.txt 2>/dev/null; expect "it never writes over a file" "1" "$?"
 expect "nothing is left in the station's folder" "0" "$(sudo ls -A data/stations/radio-a | grep -c '^\.riarscast')"
 panel_backup() { # $1 password, $2 code

@@ -25,6 +25,9 @@ const MAX_JSON: u64 = 64 * 1024 * 1024;
 const MAX_LIBRARY: u64 = 16 * 1024 * 1024 * 1024;
 /// How long one station may take.
 const LIMIT: Duration = Duration::from_secs(600);
+/// The memory one helper may use.
+#[cfg(target_os = "linux")]
+const MEMORY: u64 = 1024 * 1024 * 1024;
 const SNAPSHOT: &str = ".riarscast-backup.db";
 
 /// The most bytes `name` may have, or `None` when no backup has such a file.
@@ -224,6 +227,8 @@ impl Helper {
         command.arg(what).arg(dir.path()).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
         #[cfg(unix)]
         command.env_clear();
+        #[cfg(target_os = "linux")]
+        crate::users::limit(&mut command, MEMORY, LIMIT.as_secs(), MAX_LIBRARY, 64);
         crate::users::confine(&mut command, user, dir.path())?;
         let mut child = command.spawn().map_err(|e| match user {
             Some((uid, _)) => format!("Cannot start {what} as uid {uid} (it needs CAP_SETUID and CAP_SETGID): {e}"),
