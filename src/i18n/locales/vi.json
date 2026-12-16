@@ -1072,7 +1072,9 @@
     "notEncrypted": "Kết nối không được mã hóa: mật khẩu có thể bị đọc trên đường truyền. Đừng dùng mật khẩu này ở nơi khác.",
     "goLive": "Lên sóng",
     "leave": "Rời sóng",
-    "playing": "Đang phát"
+    "playing": "Đang phát",
+    "riarsHint": "Dán mã kết nối mà đài đã đưa cho bạn: mọi thứ khác đều có trong đó.",
+    "codeSaved": "Đã lưu mã; dán mã khác để thay đổi"
   },
   "djInput": {
     "menu": "Nhận DJ từ xa…",
@@ -1088,6 +1090,16 @@
     "onAir": "DJ từ xa đang lên sóng",
     "held": "DJ đã kết nối, chưa lên sóng",
     "back": "Trở về đài",
-    "give": "Đưa DJ lên sóng"
+    "give": "Đưa DJ lên sóng",
+    "source": "Nơi DJ kết nối",
+    "direct": "Trực tiếp tới máy tính này",
+    "icecast": "Tới máy chủ Icecast",
+    "directHint": "DJ dùng RIARS ở phiên bản DJ từ xa và mã kết nối bạn tạo tại đây. Kết nối luôn được mã hóa.",
+    "local": "Máy chủ chỉ chấp nhận kết nối từ chính máy tính của nó. Hãy khởi động với --dj-bind để DJ có thể kết nối.",
+    "address": "Địa chỉ của máy tính này mà DJ truy cập được",
+    "newCode": "Tạo mã kết nối",
+    "replace": "Mã hiện tại sẽ không còn dùng được và DJ đang dùng mã đó sẽ bị ngắt. Tạo mã khác?",
+    "code": "Mã kết nối",
+    "codeOnce": "Hãy sao chép ngay: mã sẽ không hiển thị lại. Ai có mã đều có thể lên sóng."
   }
 }

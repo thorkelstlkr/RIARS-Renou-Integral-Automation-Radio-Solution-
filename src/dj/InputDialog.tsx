@@ -2,10 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import Dialog from "../menu/Dialog";
+import DirectFields from "./DirectFields";
 
 // Types mirror crates/riars-stream/src/receive.rs and crates/riars-core/src/audio/dj.rs.
 interface InputConfig {
   enabled: boolean;
+  source: "icecast" | "direct";
+  direct_port: number;
   host: string;
   port: number;
   tls: boolean;
@@ -23,6 +26,8 @@ interface InputInfo {
   saved_password: boolean;
   receiver: { state: "Off" | "Connecting" | "Waiting" | "Receiving" | "Error"; last_error: string | null; format: string | null };
   dj: { live: boolean; held_back: boolean };
+  /** Null where a DJ cannot connect directly to this RIARS. */
+  direct: { bind: string; has_code: boolean } | null;
 }
 
 const S: Record<string, React.CSSProperties> = {
@@ -40,7 +45,7 @@ const S: Record<string, React.CSSProperties> = {
   btn: { padding: "6px 14px", borderRadius: "var(--radius)", background: "var(--bg-panel)", fontSize: 13 },
 };
 
-/** Broadcast ▸ Receive a remote DJ: the Icecast mount the DJ goes on air in. */
+/** Broadcast ▸ Receive a remote DJ: the Icecast mount the DJ goes on air in, or this computer. */
 export default function InputDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const [info, setInfo] = useState<InputInfo | null>(null);
@@ -51,7 +56,12 @@ export default function InputDialog({ onClose }: { onClose: () => void }) {
   const show = useCallback((next: InputInfo) => {
     setInfo(next);
     // Only the first reading fills the form: later ones bring the state.
-    if (!loaded.current) { loaded.current = true; setForm(next.config); }
+    if (!loaded.current) {
+      loaded.current = true;
+      // With nothing set up yet, offer the simplest way where there is one.
+      const fresh = !!next.direct && !next.config.enabled && !next.config.host;
+      setForm(fresh ? { ...next.config, source: "direct" } : next.config);
+    }
   }, []);
 
   useEffect(() => {
@@ -65,14 +75,14 @@ export default function InputDialog({ onClose }: { onClose: () => void }) {
 
   const set = <K extends keyof InputConfig>(key: K, value: InputConfig[K]) => setForm((f) => f && { ...f, [key]: value });
 
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const save = async (): Promise<boolean> => {
     try {
       const next = await invoke<InputInfo>("dj_input_set", { config: form });
       setInfo(next);
       setForm(next.config);
       setError(null);
-    } catch (err) { setError(String(err)); }
+      return true;
+    } catch (err) { setError(String(err)); return false; }
   };
 
   const receiver = info?.receiver;
@@ -92,8 +102,8 @@ export default function InputDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title={t("djInput.title")} width={480} onClose={onClose}>
       {form ? (
-        <form style={S.form} onSubmit={(e) => void save(e)}>
-          <div style={S.hint}>{t("djInput.hint")}</div>
+        <form style={S.form} onSubmit={(e) => { e.preventDefault(); void save(); }}>
+          <div style={S.hint}>{t(form.source === "direct" ? "djInput.directHint" : "djInput.hint")}</div>
           <div style={S.state} role="status">
             <span style={{ ...S.dot, background: color }} aria-hidden />{label}
             {receiver?.format && <span style={S.format}>{receiver.format}</span>}
@@ -106,39 +116,55 @@ export default function InputDialog({ onClose }: { onClose: () => void }) {
             {t("djInput.name")}
             <input style={S.input} value={form.name} maxLength={100} required onChange={(e) => set("name", e.target.value)} />
           </label>
-          <div style={S.row}>
+          {info?.direct && (
             <label style={S.field}>
-              {t("stream.host")}
-              <input style={S.input} value={form.host} placeholder="radio.example.com" required={form.enabled}
-                onChange={(e) => set("host", e.target.value)} />
+              {t("djInput.source")}
+              <select style={S.input} value={form.source} onChange={(e) => set("source", e.target.value as InputConfig["source"])}>
+                <option value="direct">{t("djInput.direct")}</option>
+                <option value="icecast">{t("djInput.icecast")}</option>
+              </select>
             </label>
-            <label style={{ ...S.field, flex: "0 0 96px" }}>
-              {t("stream.port")}
-              <input style={S.input} type="number" min={1} max={65535} required value={form.port || ""}
-                onChange={(e) => set("port", Number(e.target.value))} />
-            </label>
-          </div>
-          <label style={S.check}>
-            <input type="checkbox" checked={form.tls} onChange={(e) => set("tls", e.target.checked)} />
-            {t("stream.tls")}
-          </label>
-          <label style={S.field}>
-            {t("stream.mount")}
-            <input style={S.input} value={form.mount} required onChange={(e) => set("mount", e.target.value)} />
-          </label>
-          <div style={S.row}>
-            <label style={S.field}>
-              {t("stream.username")}
-              <input style={S.input} value={form.username} autoComplete="off" onChange={(e) => set("username", e.target.value)} />
-            </label>
-            <label style={S.field}>
-              {t("stream.password")}
-              <input style={S.input} type="password" autoComplete="off" value={form.password}
-                placeholder={info?.saved_password ? t("stream.passwordSaved") : undefined}
-                onChange={(e) => set("password", e.target.value)} />
-            </label>
-          </div>
-          <div style={S.hint}>{t("djInput.login")}</div>
+          )}
+          {info?.direct && form.source === "direct" ? (
+            <DirectFields bind={info.direct.bind} hasCode={info.direct.has_code} port={form.direct_port}
+              onPort={(port) => set("direct_port", port)} save={save} onError={setError} />
+          ) : (
+            <>
+              <div style={S.row}>
+                <label style={S.field}>
+                  {t("stream.host")}
+                  <input style={S.input} value={form.host} placeholder="radio.example.com" required={form.enabled}
+                    onChange={(e) => set("host", e.target.value)} />
+                </label>
+                <label style={{ ...S.field, flex: "0 0 96px" }}>
+                  {t("stream.port")}
+                  <input style={S.input} type="number" min={1} max={65535} required value={form.port || ""}
+                    onChange={(e) => set("port", Number(e.target.value))} />
+                </label>
+              </div>
+              <label style={S.check}>
+                <input type="checkbox" checked={form.tls} onChange={(e) => set("tls", e.target.checked)} />
+                {t("stream.tls")}
+              </label>
+              <label style={S.field}>
+                {t("stream.mount")}
+                <input style={S.input} value={form.mount} required onChange={(e) => set("mount", e.target.value)} />
+              </label>
+              <div style={S.row}>
+                <label style={S.field}>
+                  {t("stream.username")}
+                  <input style={S.input} value={form.username} autoComplete="off" onChange={(e) => set("username", e.target.value)} />
+                </label>
+                <label style={S.field}>
+                  {t("stream.password")}
+                  <input style={S.input} type="password" autoComplete="off" value={form.password}
+                    placeholder={info?.saved_password ? t("stream.passwordSaved") : undefined}
+                    onChange={(e) => set("password", e.target.value)} />
+                </label>
+              </div>
+              <div style={S.hint}>{t("djInput.login")}</div>
+            </>
+          )}
           <div style={{ ...S.row, alignItems: "flex-end" }}>
             <label style={S.field}>{t("djInput.returnSecs")}{seconds("return_secs", 1, 60)}</label>
             <label style={S.field}>{t("djInput.silenceSecs")}{seconds("silence_secs", 5, 600)}</label>

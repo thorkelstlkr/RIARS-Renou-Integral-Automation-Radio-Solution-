@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 /** A whole station, or a DJ who goes on air in a station somewhere else. */
 export type AppMode = "full" | "dj";
-export type DjServer = "azuracast" | "riarscast" | "icecast";
+export type DjServer = "azuracast" | "riarscast" | "icecast" | "riars";
 
 export interface DjConnection {
   server: DjServer;
@@ -18,6 +18,8 @@ export interface DjForm {
   username: string;
   /** Empty keeps the saved one, for the same server and account. */
   password: string;
+  /** The connection code of a RIARS Server; empty keeps the saved one. */
+  code: string;
   bitrate: number;
 }
 

@@ -1092,7 +1092,9 @@
     "notEncrypted": "Savienojums nav šifrēts: paroli pa ceļam kāds var izlasīt. Nelietojiet šo paroli nekur citur.",
     "goLive": "Iet ēterā",
     "leave": "Iziet no ētera",
-    "playing": "Atskaņo"
+    "playing": "Atskaņo",
+    "riarsHint": "Ielīmējiet stacijas doto savienojuma kodu: viss pārējais ir tajā.",
+    "codeSaved": "Kods saglabāts; lai to mainītu, ielīmējiet citu"
   },
   "djInput": {
     "menu": "Uztvert attālo DJ…",
@@ -1108,6 +1110,16 @@
     "onAir": "Attālais DJ ēterā",
     "held": "DJ pieslēdzies, nav ēterā",
     "back": "Atpakaļ uz staciju",
-    "give": "Palaist DJ ēterā"
+    "give": "Palaist DJ ēterā",
+    "source": "Kur pieslēdzas dīdžejs",
+    "direct": "Tieši šim datoram",
+    "icecast": "Icecast serverim",
+    "directHint": "Dīdžejs izmanto RIARS attālā dīdžeja versijā un šeit izveidoto savienojuma kodu. Savienojums vienmēr ir šifrēts.",
+    "local": "Serveris pieņem savienojumus tikai no sava datora. Palaidiet to ar --dj-bind, lai dīdžejs varētu pieslēgties.",
+    "address": "Šī datora adrese, kurā dīdžejs to sasniedz",
+    "newCode": "Izveidot savienojuma kodu",
+    "replace": "Pašreizējais kods vairs nederēs, un dīdžejs, kas to izmanto, tiks atvienots. Izveidot jaunu?",
+    "code": "Savienojuma kods",
+    "codeOnce": "Nokopējiet to tagad: tas vairs netiks rādīts. Ikviens, kam tas ir, var iziet ēterā."
   }
 }

@@ -57,18 +57,20 @@
 <h2 id="enter-the-connection-details">Enter the connection details</h2>
 <p>Click the gear in the header, or <strong>Broadcast ▸ DJ connection…</strong>, and fill in what the station gives you:</p>
 <ol>
-<li><strong>Server type</strong>: <strong>AzuraCast</strong>, <strong>RIARSCast</strong> or <strong>Icecast</strong>.</li>
+<li><strong>Server type</strong>: <strong>AzuraCast</strong>, <strong>RIARSCast</strong>, <strong>Icecast</strong> or <strong>RIARS Server</strong>.</li>
 <li><strong>Server</strong> and <strong>Port</strong>. You can paste the whole address, for example <code>radio.example.com:8005</code>.</li>
 <li>Your DJ <strong>User</strong> and <strong>Password</strong>.</li>
 <li><strong>Mount point</strong>: in AzuraCast it is usually <code>/</code>.</li>
 <li><strong>Bitrate</strong>: 128 kbps is the usual choice.</li>
 </ol>
+<p>With <strong>RIARS Server</strong> you only paste the <strong>connection code</strong> the station gives you and choose the bitrate: everything else is in the code. Keep it like a password.</p>
 <p>Where to find these details:</p>
 <ul>
 <li><strong>AzuraCast</strong>: on the <strong>Streamers/DJ Accounts</strong> page of the station.</li>
 <li><strong>RIARSCast</strong>: in the panel, in the <strong>Remote DJ</strong> section of the station's page. You also make your DJ password there: it is not the one of the panel, and it is shown only once.</li>
+<li><strong>RIARS Server</strong>: in its web console, under <strong>Broadcast ▸ <a href="receive-dj.html">Receive a remote DJ</a>…</strong>.</li>
 </ul>
-<p>With RIARSCast the connection is always encrypted. With the others, tick <strong>Encrypted connection (TLS)</strong> if the server supports it: ask the station which port to use. RIARS checks the certificate of the server and sends nothing if it is not valid.</p>
+<p>With RIARSCast and RIARS Server the connection is always encrypted. With the others, tick <strong>Encrypted connection (TLS)</strong> if the server supports it: ask the station which port to use. RIARS checks the certificate of the server and sends nothing if it is not valid.</p>
 <div class="callout callout-warning">
 <p><strong>Warning:</strong> without that box the connection is not encrypted, so the password could be read on the way. Do not use that password anywhere else.</p>
 </div>
@@ -81,7 +83,7 @@
 </ol>
 <p>Listeners hear you a few seconds later. If the connection drops, RIARS tries again on its own. Opening the program never puts you on air: you always have to click the button.</p>
 <div class="callout callout-note">
-<p><strong>Note:</strong> if you see <strong>Stream error</strong>, hover over the message to read all of it. The usual causes are a mistyped user name or password, or another DJ already connected.</p>
+<p><strong>Note:</strong> if you see <strong>Stream error</strong>, hover over the message to read all of it. The usual causes are a mistyped user name or password, or another DJ already connected. With RIARS Server, the station may also have created another code: ask for it.</p>
 </div>
         <nav class="manual-pager" aria-label="Manual contents">
           <a class="prev" href="rds.html" rel="prev"><span>Previous</span>RDS</a>

@@ -1082,7 +1082,9 @@
     "notEncrypted": "La connexion n'est pas chiffrée : quelqu'un pourrait lire le mot de passe en chemin. N'utilisez ce mot de passe nulle part ailleurs.",
     "goLive": "Passer à l'antenne",
     "leave": "Quitter l'antenne",
-    "playing": "En lecture"
+    "playing": "En lecture",
+    "riarsHint": "Collez le code de connexion fourni par la station : il contient tout le reste.",
+    "codeSaved": "Code enregistré ; collez-en un autre pour le changer"
   },
   "djInput": {
     "menu": "Recevoir un DJ à distance…",
@@ -1098,6 +1100,16 @@
     "onAir": "DJ à distance à l'antenne",
     "held": "DJ connecté, hors antenne",
     "back": "Revenir à la station",
-    "give": "Passer le DJ à l'antenne"
+    "give": "Passer le DJ à l'antenne",
+    "source": "Où le DJ se connecte",
+    "direct": "Directement à cet ordinateur",
+    "icecast": "À un serveur Icecast",
+    "directHint": "Le DJ utilise RIARS en version DJ à distance et le code de connexion créé ici. La connexion est toujours chiffrée.",
+    "local": "Le serveur n'accepte que les connexions de son propre ordinateur. Lancez-le avec --dj-bind pour que le DJ puisse se connecter.",
+    "address": "Adresse de cet ordinateur, telle que le DJ la joint",
+    "newCode": "Créer un code de connexion",
+    "replace": "Le code actuel ne fonctionnera plus et le DJ qui l'utilise sera coupé. En créer un autre ?",
+    "code": "Code de connexion",
+    "codeOnce": "Copiez-le maintenant : il ne sera plus affiché. Quiconque le possède peut passer à l'antenne."
   }
 }

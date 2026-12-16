@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Recibir a un DJ remoto — Manual de RIARS</title>
-  <meta name="description" content="Tu emisora puede dar paso a un DJ que está en otro sitio. El DJ se conecta a un Icecast, RIARS escucha ese punto de montaje y, en cuanto suena, le da el…">
+  <meta name="description" content="Tu emisora puede dar paso a un DJ que está en otro sitio. En cuanto suena, RIARS le da el aire. Cuando el DJ se va, vuelve la música.">
   <meta name="theme-color" content="#0d1117">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Recibir a un DJ remoto — Manual de RIARS">
-  <meta property="og:description" content="Tu emisora puede dar paso a un DJ que está en otro sitio. El DJ se conecta a un Icecast, RIARS escucha ese punto de montaje y, en cuanto suena, le da el…">
+  <meta property="og:description" content="Tu emisora puede dar paso a un DJ que está en otro sitio. En cuanto suena, RIARS le da el aire. Cuando el DJ se va, vuelve la música.">
   <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/receive-dj.html">
   <meta property="og:site_name" content="RIARS">
   <meta property="og:locale" content="es_ES">
@@ -42,14 +42,36 @@
       <article class="manual-body">
         <p class="kicker"><a href="./">Manual</a> · En antena<a class="to-toc" href="#manual-toc">Índice</a></p>
         <h1 id="recibir-a-un-dj-remoto">Recibir a un DJ remoto</h1>
-<p>Tu emisora puede dar paso a un DJ que está en otro sitio. El DJ se conecta a un <strong>Icecast</strong>, RIARS escucha ese punto de montaje y, en cuanto suena, le da el aire. Cuando el DJ se va, vuelve la música.</p>
-<p>Funciona en el programa y en el <a href="headless-server.html">servidor</a> (desde la <a href="web-panel.html">consola web</a>).</p>
-<h2 id="que-necesitas">Qué necesitas</h2>
-<p>Un servidor Icecast con <strong>un punto de montaje solo para el DJ</strong>, distinto del que usan tus oyentes. Por ejemplo, la emisora emite en <code>/radio</code> y el DJ entra por <code>/dj</code>. RIARS no deja poner el de la propia emisora, porque se oiría a sí misma.</p>
-<h2 id="configurarlo">Configurarlo</h2>
+<p>Tu emisora puede dar paso a un DJ que está en otro sitio. En cuanto suena, RIARS le da el aire. Cuando el DJ se va, vuelve la música.</p>
+<p>Puede llegar de dos maneras:</p>
+<ul>
+<li><strong>Directamente a este equipo</strong>: solo en el <a href="headless-server.html">servidor</a>, desde la <a href="web-panel.html">consola web</a>. No hace falta nada más. Es lo más sencillo para un equipo pequeño junto al transmisor.</li>
+<li><strong>A un servidor Icecast</strong>: en el programa y en el servidor. Sirve para un DJ con cualquier programa.</li>
+</ul>
+<h2 id="directamente-a-este-equipo">Directamente a este equipo</h2>
+<p>El DJ necesita RIARS en la <a href="remote-dj.html">versión de DJ remoto</a>. En <strong>Emisión ▸ Recibir a un DJ remoto…</strong>:</p>
+<ol>
+<li>En <strong>Dónde se conecta el DJ</strong>, elige <strong>Directamente a este equipo</strong>.</li>
+<li>Marca <strong>Dar el aire al DJ cuando se conecte</strong> y escribe el <strong>nombre del DJ o del programa</strong>.</li>
+<li>Comprueba la <strong>dirección de este equipo, tal como la ve el DJ</strong>. Si el router usa otro puerto, escríbelo detrás: <code>radio.ejemplo.com:4000</code>.</li>
+<li>Pulsa <strong>Crear código de conexión</strong> y cópialo: solo se muestra una vez. También guarda lo que hayas cambiado.</li>
+<li>Envía el código al DJ por un medio privado. Lo pega en su programa y ya puede salir al aire.</li>
+</ol>
+<p>La conexión va siempre cifrada, sin certificados que pedir ni renovar. Solo entra <strong>un DJ a la vez</strong>.</p>
+<div class="callout">
+<p>Advertencia: quien tenga el código puede salir al aire. Si se pierde o lo ve quien no debe, crea otro: el anterior deja de valer al momento y se corta al DJ que lo esté usando.</p>
+</div>
+<h3 id="para-que-el-dj-llegue-al-equipo">Para que el DJ llegue al equipo</h3>
+<ul>
+<li><strong>En la misma red</strong>: arranca el servidor con <code>--bind 0.0.0.0</code>, o con <code>--dj-bind 0.0.0.0</code> para abrir solo la entrada del DJ. Si hay cortafuegos, abre el puerto 3102 (TCP).</li>
+<li><strong>Desde fuera</strong>: lo más seguro es una VPN como Tailscale en los dos equipos; usa como dirección la que te dé. La otra opción es abrir el puerto 3102 en el router.</li>
+</ul>
+<h2 id="a-un-servidor-icecast">A un servidor Icecast</h2>
+<p>El DJ se conecta a un <strong>Icecast</strong> y RIARS escucha ese punto de montaje. Necesitas un servidor Icecast con <strong>un punto de montaje solo para el DJ</strong>, distinto del que usan tus oyentes. Por ejemplo, la emisora emite en <code>/radio</code> y el DJ entra por <code>/dj</code>. RIARS no deja poner el de la propia emisora, porque se oiría a sí misma.</p>
+<h3 id="configurarlo">Configurarlo</h3>
 <p>En <strong>Emisión ▸ Recibir a un DJ remoto…</strong>:</p>
 <ol>
-<li>Marca <strong>Dar el aire al DJ cuando se conecte</strong>.</li>
+<li>Marca <strong>Dar el aire al DJ cuando se conecte</strong>. En el servidor, elige además <strong>A un servidor Icecast</strong>.</li>
 <li>Escribe el <strong>nombre del DJ o del programa</strong>. Se ve cuando el DJ no manda títulos, y es lo que queda en el registro.</li>
 <li>Pon el <strong>servidor</strong>, el <strong>puerto</strong> y el <strong>punto de montaje</strong> del DJ.</li>
 <li><strong>Usuario</strong> y <strong>contraseña</strong>: solo si ese punto de montaje los pide para escuchar. No son los del DJ.</li>
@@ -74,7 +96,7 @@
 </ul>
 <p>RIARS vuelve a conectarse solo y devuelve el aire al DJ cuando suena otra vez.</p>
 <div class="callout">
-<p>Advertencia: sin <strong>Conexión cifrada (TLS)</strong>, la conexión con Icecast no va cifrada. Usa para el DJ una contraseña que no uses en ningún otro sitio.</p>
+<p>Advertencia: con Icecast y sin <strong>Conexión cifrada (TLS)</strong>, la conexión con Icecast no va cifrada. Usa para el DJ una contraseña que no uses en ningún otro sitio.</p>
 </div>
         <nav class="manual-pager" aria-label="Índice del manual">
           <a class="prev" href="remote-dj.html" rel="prev"><span>Anterior</span>DJ remoto</a>

@@ -1082,7 +1082,9 @@
     "notEncrypted": "The connection is not encrypted: the password could be read on the way. Do not use this password anywhere else.",
     "goLive": "Go on air",
     "leave": "Leave the air",
-    "playing": "Playing"
+    "playing": "Playing",
+    "riarsHint": "Paste the connection code the station gave you: everything else is in it.",
+    "codeSaved": "Code saved; paste another one to change it"
   },
   "djInput": {
     "menu": "Receive a remote DJ…",
@@ -1098,6 +1100,16 @@
     "onAir": "Remote DJ on air",
     "held": "DJ connected, off air",
     "back": "Back to the station",
-    "give": "Put the DJ on air"
+    "give": "Put the DJ on air",
+    "source": "Where the DJ connects",
+    "direct": "Directly to this computer",
+    "icecast": "To an Icecast server",
+    "directHint": "The DJ uses RIARS in its Remote DJ version and the connection code you create here. The connection is always encrypted.",
+    "local": "The server only accepts connections from its own computer. Start it with --dj-bind so the DJ can connect.",
+    "address": "Address of this computer, as the DJ reaches it",
+    "newCode": "Create connection code",
+    "replace": "The current code will stop working and a DJ connected with it will be cut off. Create another one?",
+    "code": "Connection code",
+    "codeOnce": "Copy it now: it is not shown again. Whoever has it can go on air."
   }
 }

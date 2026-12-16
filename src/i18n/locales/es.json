@@ -1082,7 +1082,9 @@
     "notEncrypted": "La conexión no va cifrada: alguien podría leer la contraseña por el camino. No uses esta contraseña en ningún otro sitio.",
     "goLive": "Salir al aire",
     "leave": "Dejar el aire",
-    "playing": "Sonando"
+    "playing": "Sonando",
+    "riarsHint": "Pega el código de conexión que te ha dado la emisora: ahí está todo lo demás.",
+    "codeSaved": "Código guardado; pega otro para cambiarlo"
   },
   "djInput": {
     "menu": "Recibir a un DJ remoto…",
@@ -1098,6 +1100,16 @@
     "onAir": "DJ remoto en el aire",
     "held": "DJ conectado, fuera del aire",
     "back": "Volver a la emisora",
-    "give": "Dar el aire al DJ"
+    "give": "Dar el aire al DJ",
+    "source": "Dónde se conecta el DJ",
+    "direct": "Directamente a este equipo",
+    "icecast": "A un servidor Icecast",
+    "directHint": "El DJ usa RIARS en la versión de DJ remoto y el código de conexión que crees aquí. La conexión va siempre cifrada.",
+    "local": "El servidor solo acepta conexiones de su propio equipo. Arráncalo con --dj-bind para que el DJ pueda conectarse.",
+    "address": "Dirección de este equipo, tal como la ve el DJ",
+    "newCode": "Crear código de conexión",
+    "replace": "El código actual dejará de valer y se cortará al DJ que lo esté usando. ¿Crear otro?",
+    "code": "Código de conexión",
+    "codeOnce": "Cópialo ahora: no se vuelve a mostrar. Quien lo tenga puede salir al aire."
   }
 }

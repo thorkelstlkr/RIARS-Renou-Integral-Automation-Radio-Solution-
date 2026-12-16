@@ -1092,7 +1092,9 @@
     "notEncrypted": "Conexiunea nu este criptată: cineva ar putea citi parola pe drum. Nu folosi această parolă în altă parte.",
     "goLive": "Intră în direct",
     "leave": "Ieși din direct",
-    "playing": "Se redă"
+    "playing": "Se redă",
+    "riarsHint": "Lipește codul de conectare primit de la post: tot restul se află în el.",
+    "codeSaved": "Cod salvat; lipește altul pentru a-l schimba"
   },
   "djInput": {
     "menu": "Primește un DJ la distanță…",
@@ -1108,6 +1110,16 @@
     "onAir": "DJ la distanță în emisie",
     "held": "DJ conectat, nu în emisie",
     "back": "Înapoi la post",
-    "give": "Pune DJ-ul în emisie"
+    "give": "Pune DJ-ul în emisie",
+    "source": "Unde se conectează DJ-ul",
+    "direct": "Direct la acest computer",
+    "icecast": "La un server Icecast",
+    "directHint": "DJ-ul folosește RIARS în versiunea pentru DJ la distanță și codul de conectare creat aici. Conexiunea este întotdeauna criptată.",
+    "local": "Serverul acceptă doar conexiuni de pe propriul computer. Pornește-l cu --dj-bind pentru ca DJ-ul să se poată conecta.",
+    "address": "Adresa acestui computer, așa cum ajunge DJ-ul la el",
+    "newCode": "Creează un cod de conectare",
+    "replace": "Codul actual nu va mai funcționa, iar DJ-ul care îl folosește va fi deconectat. Creezi altul?",
+    "code": "Cod de conectare",
+    "codeOnce": "Copiază-l acum: nu va mai fi afișat. Oricine îl are poate intra în direct."
   }
 }

@@ -1096,7 +1096,9 @@
     "notEncrypted": "De verbinding is niet versleuteld: het wachtwoord kan onderweg worden gelezen. Gebruik dit wachtwoord nergens anders.",
     "goLive": "On air gaan",
     "leave": "Stoppen met uitzenden",
-    "playing": "Speelt nu"
+    "playing": "Speelt nu",
+    "riarsHint": "Plak de verbindingscode die je van het station hebt gekregen: al het andere staat erin.",
+    "codeSaved": "Code opgeslagen; plak een andere om hem te wijzigen"
   },
   "djInput": {
     "menu": "Een externe dj ontvangen…",
@@ -1112,6 +1114,16 @@
     "onAir": "Externe dj on air",
     "held": "Dj verbonden, niet on air",
     "back": "Terug naar het station",
-    "give": "Dj on air zetten"
+    "give": "Dj on air zetten",
+    "source": "Waar de dj verbinding mee maakt",
+    "direct": "Rechtstreeks met deze computer",
+    "icecast": "Met een Icecast-server",
+    "directHint": "De dj gebruikt RIARS in de versie voor externe dj's en de verbindingscode die je hier maakt. De verbinding is altijd versleuteld.",
+    "local": "De server accepteert alleen verbindingen van de eigen computer. Start hem met --dj-bind zodat de dj verbinding kan maken.",
+    "address": "Adres van deze computer, zoals de dj hem bereikt",
+    "newCode": "Verbindingscode maken",
+    "replace": "De huidige code werkt dan niet meer en een dj die hem gebruikt, wordt afgebroken. Een nieuwe maken?",
+    "code": "Verbindingscode",
+    "codeOnce": "Kopieer hem nu: hij wordt niet opnieuw getoond. Wie hem heeft, kan de uitzending in."
   }
 }

@@ -1144,7 +1144,9 @@
     "notEncrypted": "Pripojenie nie je šifrované: heslo môže niekto cestou prečítať. Nepoužívajte toto heslo nikde inde.",
     "goLive": "Vstúpiť do vysielania",
     "leave": "Opustiť vysielanie",
-    "playing": "Prehráva sa"
+    "playing": "Prehráva sa",
+    "riarsHint": "Vložte kód pripojenia, ktorý vám dala stanica: všetko ostatné je v ňom.",
+    "codeSaved": "Kód je uložený; ak ho chcete zmeniť, vložte iný"
   },
   "djInput": {
     "menu": "Prijímať vzdialeného DJ…",
@@ -1160,6 +1162,16 @@
     "onAir": "Vzdialený DJ vo vysielaní",
     "held": "DJ pripojený, mimo vysielania",
     "back": "Späť k stanici",
-    "give": "Pustiť DJ do vysielania"
+    "give": "Pustiť DJ do vysielania",
+    "source": "Kam sa DJ pripája",
+    "direct": "Priamo k tomuto počítaču",
+    "icecast": "K serveru Icecast",
+    "directHint": "DJ používa RIARS vo verzii pre vzdialeného DJ a kód pripojenia, ktorý tu vytvoríte. Pripojenie je vždy šifrované.",
+    "local": "Server prijíma pripojenia len z vlastného počítača. Spustite ho s voľbou --dj-bind, aby sa DJ mohol pripojiť.",
+    "address": "Adresa tohto počítača, na ktorej ho DJ nájde",
+    "newCode": "Vytvoriť kód pripojenia",
+    "replace": "Súčasný kód prestane platiť a DJ, ktorý ho používa, bude odpojený. Vytvoriť nový?",
+    "code": "Kód pripojenia",
+    "codeOnce": "Skopírujte ho teraz: znova sa nezobrazí. Kto ho má, môže ísť do vysielania."
   }
 }

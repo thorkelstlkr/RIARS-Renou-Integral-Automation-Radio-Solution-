@@ -3,24 +3,46 @@ id: receive-dj
 title: Recibir a un DJ remoto
 section: onair
 order: 13
-keywords: dj, remoto, recibir, recepción, icecast, punto de montaje, mount, directo, invitado, locutor, conexión, volver a la emisora
+keywords: dj, remoto, código de conexión, directo al servidor, raspberry pi, transmisor, recibir, recepción, icecast, punto de montaje, mount, directo, invitado, locutor, conexión, volver a la emisora
 ---
 
 # Recibir a un DJ remoto
 
-Tu emisora puede dar paso a un DJ que está en otro sitio. El DJ se conecta a un **Icecast**, RIARS escucha ese punto de montaje y, en cuanto suena, le da el aire. Cuando el DJ se va, vuelve la música.
+Tu emisora puede dar paso a un DJ que está en otro sitio. En cuanto suena, RIARS le da el aire. Cuando el DJ se va, vuelve la música.
 
-Funciona en el programa y en el [servidor](topic:headless-server) (desde la [consola web](topic:web-panel)).
+Puede llegar de dos maneras:
 
-## Qué necesitas
+- **Directamente a este equipo**: solo en el [servidor](topic:headless-server), desde la [consola web](topic:web-panel). No hace falta nada más. Es lo más sencillo para un equipo pequeño junto al transmisor.
+- **A un servidor Icecast**: en el programa y en el servidor. Sirve para un DJ con cualquier programa.
 
-Un servidor Icecast con **un punto de montaje solo para el DJ**, distinto del que usan tus oyentes. Por ejemplo, la emisora emite en `/radio` y el DJ entra por `/dj`. RIARS no deja poner el de la propia emisora, porque se oiría a sí misma.
+## Directamente a este equipo
 
-## Configurarlo
+El DJ necesita RIARS en la [versión de DJ remoto](topic:remote-dj). En **Emisión ▸ Recibir a un DJ remoto…**:
+
+1. En **Dónde se conecta el DJ**, elige **Directamente a este equipo**.
+2. Marca **Dar el aire al DJ cuando se conecte** y escribe el **nombre del DJ o del programa**.
+3. Comprueba la **dirección de este equipo, tal como la ve el DJ**. Si el router usa otro puerto, escríbelo detrás: `radio.ejemplo.com:4000`.
+4. Pulsa **Crear código de conexión** y cópialo: solo se muestra una vez. También guarda lo que hayas cambiado.
+5. Envía el código al DJ por un medio privado. Lo pega en su programa y ya puede salir al aire.
+
+La conexión va siempre cifrada, sin certificados que pedir ni renovar. Solo entra **un DJ a la vez**.
+
+> Advertencia: quien tenga el código puede salir al aire. Si se pierde o lo ve quien no debe, crea otro: el anterior deja de valer al momento y se corta al DJ que lo esté usando.
+
+### Para que el DJ llegue al equipo
+
+- **En la misma red**: arranca el servidor con `--bind 0.0.0.0`, o con `--dj-bind 0.0.0.0` para abrir solo la entrada del DJ. Si hay cortafuegos, abre el puerto 3102 (TCP).
+- **Desde fuera**: lo más seguro es una VPN como Tailscale en los dos equipos; usa como dirección la que te dé. La otra opción es abrir el puerto 3102 en el router.
+
+## A un servidor Icecast
+
+El DJ se conecta a un **Icecast** y RIARS escucha ese punto de montaje. Necesitas un servidor Icecast con **un punto de montaje solo para el DJ**, distinto del que usan tus oyentes. Por ejemplo, la emisora emite en `/radio` y el DJ entra por `/dj`. RIARS no deja poner el de la propia emisora, porque se oiría a sí misma.
+
+### Configurarlo
 
 En **Emisión ▸ Recibir a un DJ remoto…**:
 
-1. Marca **Dar el aire al DJ cuando se conecte**.
+1. Marca **Dar el aire al DJ cuando se conecte**. En el servidor, elige además **A un servidor Icecast**.
 2. Escribe el **nombre del DJ o del programa**. Se ve cuando el DJ no manda títulos, y es lo que queda en el registro.
 3. Pon el **servidor**, el **puerto** y el **punto de montaje** del DJ.
 4. **Usuario** y **contraseña**: solo si ese punto de montaje los pide para escuchar. No son los del DJ.
@@ -49,4 +71,4 @@ RIARS guarda unos 3 segundos de audio, así que un corte corto de la red no se n
 
 RIARS vuelve a conectarse solo y devuelve el aire al DJ cuando suena otra vez.
 
-> Advertencia: sin **Conexión cifrada (TLS)**, la conexión con Icecast no va cifrada. Usa para el DJ una contraseña que no uses en ningún otro sitio.
+> Advertencia: con Icecast y sin **Conexión cifrada (TLS)**, la conexión con Icecast no va cifrada. Usa para el DJ una contraseña que no uses en ningún otro sitio.

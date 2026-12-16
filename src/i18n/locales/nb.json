@@ -1096,7 +1096,9 @@
     "notEncrypted": "Tilkoblingen er ikke kryptert: passordet kan leses underveis. Ikke bruk dette passordet andre steder.",
     "goLive": "Gå på lufta",
     "leave": "Gå av lufta",
-    "playing": "Spiller"
+    "playing": "Spiller",
+    "riarsHint": "Lim inn tilkoblingskoden du fikk av stasjonen: alt annet står i den.",
+    "codeSaved": "Koden er lagret; lim inn en annen for å endre den"
   },
   "djInput": {
     "menu": "Ta imot en ekstern DJ…",
@@ -1112,6 +1114,16 @@
     "onAir": "Ekstern DJ på lufta",
     "held": "DJ tilkoblet, ikke på lufta",
     "back": "Tilbake til stasjonen",
-    "give": "Sett DJ-en på lufta"
+    "give": "Sett DJ-en på lufta",
+    "source": "Hvor DJ-en kobler til",
+    "direct": "Direkte til denne datamaskinen",
+    "icecast": "Til en Icecast-server",
+    "directHint": "DJ-en bruker RIARS i versjonen for ekstern DJ og tilkoblingskoden du lager her. Tilkoblingen er alltid kryptert.",
+    "local": "Serveren godtar bare tilkoblinger fra sin egen datamaskin. Start den med --dj-bind slik at DJ-en kan koble til.",
+    "address": "Adressen til denne datamaskinen, slik DJ-en når den",
+    "newCode": "Lag tilkoblingskode",
+    "replace": "Den nåværende koden slutter å virke, og en DJ som bruker den, blir koblet fra. Lage en ny?",
+    "code": "Tilkoblingskode",
+    "codeOnce": "Kopier den nå: den vises ikke igjen. Den som har den, kan gå på lufta."
   }
 }

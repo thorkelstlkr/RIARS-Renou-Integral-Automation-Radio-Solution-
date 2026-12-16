@@ -1072,7 +1072,9 @@
     "notEncrypted": "Koneksi tidak dienkripsi: kata sandi bisa dibaca orang di perjalanan. Jangan gunakan kata sandi ini di tempat lain.",
     "goLive": "Mengudara",
     "leave": "Berhenti mengudara",
-    "playing": "Sedang diputar"
+    "playing": "Sedang diputar",
+    "riarsHint": "Tempel kode koneksi yang diberikan stasiun: semua yang lain ada di dalamnya.",
+    "codeSaved": "Kode tersimpan; tempel kode lain untuk menggantinya"
   },
   "djInput": {
     "menu": "Terima DJ jarak jauh…",
@@ -1088,6 +1090,16 @@
     "onAir": "DJ jarak jauh mengudara",
     "held": "DJ terhubung, tidak mengudara",
     "back": "Kembali ke stasiun",
-    "give": "Udarakan DJ"
+    "give": "Udarakan DJ",
+    "source": "Tempat DJ terhubung",
+    "direct": "Langsung ke komputer ini",
+    "icecast": "Ke server Icecast",
+    "directHint": "DJ memakai RIARS versi DJ jarak jauh dan kode koneksi yang Anda buat di sini. Koneksi selalu terenkripsi.",
+    "local": "Server hanya menerima koneksi dari komputernya sendiri. Jalankan dengan --dj-bind agar DJ dapat terhubung.",
+    "address": "Alamat komputer ini yang dapat dijangkau DJ",
+    "newCode": "Buat kode koneksi",
+    "replace": "Kode saat ini tidak akan berlaku lagi dan DJ yang memakainya akan terputus. Buat yang baru?",
+    "code": "Kode koneksi",
+    "codeOnce": "Salin sekarang: kode tidak akan ditampilkan lagi. Siapa pun yang memilikinya dapat mengudara."
   }
 }

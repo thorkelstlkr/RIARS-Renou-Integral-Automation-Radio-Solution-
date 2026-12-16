@@ -1082,7 +1082,9 @@
     "notEncrypted": "Die Verbindung ist nicht verschlüsselt: Das Passwort könnte unterwegs gelesen werden. Verwenden Sie dieses Passwort nirgendwo sonst.",
     "goLive": "Auf Sendung gehen",
     "leave": "Sendung verlassen",
-    "playing": "Wiedergabe läuft"
+    "playing": "Wiedergabe läuft",
+    "riarsHint": "Füge den Verbindungscode ein, den du vom Sender bekommen hast: Alles Weitere steht darin.",
+    "codeSaved": "Code gespeichert; zum Ändern einen anderen einfügen"
   },
   "djInput": {
     "menu": "Remote-DJ empfangen…",
@@ -1098,6 +1100,16 @@
     "onAir": "Remote-DJ auf Sendung",
     "held": "DJ verbunden, nicht auf Sendung",
     "back": "Zurück zum Sender",
-    "give": "DJ auf Sendung schalten"
+    "give": "DJ auf Sendung schalten",
+    "source": "Wohin sich der DJ verbindet",
+    "direct": "Direkt mit diesem Computer",
+    "icecast": "Mit einem Icecast-Server",
+    "directHint": "Der DJ verwendet RIARS in der Version für Remote-DJs und den Verbindungscode, den du hier erstellst. Die Verbindung ist immer verschlüsselt.",
+    "local": "Der Server nimmt nur Verbindungen vom eigenen Computer an. Starte ihn mit --dj-bind, damit sich der DJ verbinden kann.",
+    "address": "Adresse dieses Computers, wie der DJ ihn erreicht",
+    "newCode": "Verbindungscode erstellen",
+    "replace": "Der aktuelle Code wird ungültig und ein damit verbundener DJ wird getrennt. Einen neuen erstellen?",
+    "code": "Verbindungscode",
+    "codeOnce": "Kopiere ihn jetzt: Er wird nicht noch einmal angezeigt. Wer ihn hat, kann auf Sendung gehen."
   }
 }

@@ -1096,7 +1096,9 @@
     "notEncrypted": "A kapcsolat nincs titkosítva: a jelszót útközben elolvashatják. Ne használja ezt a jelszót máshol.",
     "goLive": "Adásba lépés",
     "leave": "Kilépés az adásból",
-    "playing": "Lejátszás"
+    "playing": "Lejátszás",
+    "riarsHint": "Illessze be az állomástól kapott kapcsolódási kódot: minden más benne van.",
+    "codeSaved": "A kód mentve; a módosításához illesszen be egy másikat"
   },
   "djInput": {
     "menu": "Távoli DJ fogadása…",
@@ -1112,6 +1114,16 @@
     "onAir": "Távoli DJ adásban",
     "held": "DJ csatlakozva, nincs adásban",
     "back": "Vissza az állomáshoz",
-    "give": "DJ adásba tétele"
+    "give": "DJ adásba tétele",
+    "source": "Hová csatlakozik a DJ",
+    "direct": "Közvetlenül ehhez a számítógéphez",
+    "icecast": "Egy Icecast-kiszolgálóhoz",
+    "directHint": "A DJ a RIARS távoli DJ változatát és az itt létrehozott kapcsolódási kódot használja. A kapcsolat mindig titkosított.",
+    "local": "A kiszolgáló csak a saját számítógépéről fogad kapcsolatokat. Indítsa el a --dj-bind kapcsolóval, hogy a DJ csatlakozhasson.",
+    "address": "Ennek a számítógépnek a címe, ahogyan a DJ eléri",
+    "newCode": "Kapcsolódási kód létrehozása",
+    "replace": "A jelenlegi kód érvényét veszti, és az azt használó DJ kapcsolata megszakad. Létrehoz egy újat?",
+    "code": "Kapcsolódási kód",
+    "codeOnce": "Másolja ki most: többé nem jelenik meg. Akinek megvan, adásba léphet vele."
   }
 }

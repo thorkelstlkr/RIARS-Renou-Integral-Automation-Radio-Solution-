@@ -1096,7 +1096,9 @@
     "notEncrypted": "Bağlantı şifreli değil: parola yolda okunabilir. Bu parolayı başka hiçbir yerde kullanmayın.",
     "goLive": "Yayına gir",
     "leave": "Yayından çık",
-    "playing": "Çalıyor"
+    "playing": "Çalıyor",
+    "riarsHint": "İstasyonun verdiği bağlantı kodunu yapıştırın: geri kalan her şey içindedir.",
+    "codeSaved": "Kod kaydedildi; değiştirmek için başka birini yapıştırın"
   },
   "djInput": {
     "menu": "Uzaktaki DJ'yi al…",
@@ -1112,6 +1114,16 @@
     "onAir": "Uzaktaki DJ yayında",
     "held": "DJ bağlı, yayında değil",
     "back": "İstasyona dön",
-    "give": "DJ'yi yayına al"
+    "give": "DJ'yi yayına al",
+    "source": "DJ'in bağlandığı yer",
+    "direct": "Doğrudan bu bilgisayara",
+    "icecast": "Bir Icecast sunucusuna",
+    "directHint": "DJ, RIARS'ın uzak DJ sürümünü ve burada oluşturduğunuz bağlantı kodunu kullanır. Bağlantı her zaman şifrelidir.",
+    "local": "Sunucu yalnızca kendi bilgisayarından gelen bağlantıları kabul ediyor. DJ'in bağlanabilmesi için --dj-bind ile başlatın.",
+    "address": "Bu bilgisayarın, DJ'in ulaştığı adresi",
+    "newCode": "Bağlantı kodu oluştur",
+    "replace": "Geçerli kod artık çalışmayacak ve onu kullanan DJ'in bağlantısı kesilecek. Yenisi oluşturulsun mu?",
+    "code": "Bağlantı kodu",
+    "codeOnce": "Şimdi kopyalayın: bir daha gösterilmez. Koda sahip olan herkes yayına çıkabilir."
   }
 }

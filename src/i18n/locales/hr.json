@@ -1120,7 +1120,9 @@
     "notEncrypted": "Veza nije šifrirana: netko bi putem mogao pročitati lozinku. Ne koristite ovu lozinku nigdje drugdje.",
     "goLive": "Izađi u eter",
     "leave": "Napusti eter",
-    "playing": "Reproducira se"
+    "playing": "Reproducira se",
+    "riarsHint": "Zalijepite kod za povezivanje koji vam je dala postaja: sve ostalo je u njemu.",
+    "codeSaved": "Kod je spremljen; zalijepite drugi da biste ga promijenili"
   },
   "djInput": {
     "menu": "Primi udaljenog DJ-a…",
@@ -1136,6 +1138,16 @@
     "onAir": "Udaljeni DJ u eteru",
     "held": "DJ spojen, nije u eteru",
     "back": "Natrag na postaju",
-    "give": "Pusti DJ-a u eter"
+    "give": "Pusti DJ-a u eter",
+    "source": "Gdje se DJ povezuje",
+    "direct": "Izravno s ovim računalom",
+    "icecast": "S poslužiteljem Icecast",
+    "directHint": "DJ koristi RIARS u inačici za udaljenog DJ-a i kod za povezivanje koji ovdje izradite. Veza je uvijek šifrirana.",
+    "local": "Poslužitelj prihvaća veze samo s vlastitog računala. Pokrenite ga s opcijom --dj-bind kako bi se DJ mogao povezati.",
+    "address": "Adresa ovog računala na kojoj ga DJ može dosegnuti",
+    "newCode": "Izradi kod za povezivanje",
+    "replace": "Trenutačni kod prestat će vrijediti, a DJ koji ga koristi bit će isključen. Izraditi novi?",
+    "code": "Kod za povezivanje",
+    "codeOnce": "Kopirajte ga sada: neće se ponovno prikazati. Tko ga ima, može ići u eter."
   }
 }

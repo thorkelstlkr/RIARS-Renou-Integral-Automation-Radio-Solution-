@@ -1,6 +1,6 @@
 # Entrada directa de DJ en riars-server
 
-Estado: hecha la entrega 1 (el servidor y la parte de la app sin pantallas). Faltan la consola, la app y el manual.
+Estado: hechas las entregas 1 y 2. Falta la prueba en mediaserver y una versión nueva.
 
 ## Para qué
 
