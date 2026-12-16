@@ -1,8 +1,11 @@
-//! A remote DJ received from a mount of an Icecast server (`riars_stream::receive`).
+//! A remote DJ, from a mount of an Icecast server or connected to this computer
+//! (`riars_stream::receive`).
 
 use std::sync::Arc;
 
 use axum::extract::State;
+use axum::http::header;
+use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use riars_stream::receive::{DjInputConfig, DjInputInfo};
@@ -12,7 +15,7 @@ use crate::routes::ApiError;
 use crate::AppState;
 
 pub fn router() -> Router<Arc<AppState>> {
-    Router::new().route("/dj", get(get_dj).put(set_dj)).route("/dj/hold", post(hold))
+    Router::new().route("/dj", get(get_dj).put(set_dj)).route("/dj/hold", post(hold)).route("/dj/code", post(new_code))
 }
 
 #[derive(Deserialize)]
@@ -41,6 +44,23 @@ async fn set_dj(State(state): State<Arc<AppState>>, Json(config): Json<DjInputCo
     .await
     .map_err(ApiError::internal)??;
     info(&state)
+}
+
+#[derive(Deserialize)]
+struct CodeRequest {
+    /// Where the DJ's app finds this computer: `host` or `host:port`.
+    address: String,
+}
+
+/// A new connection code. It is a password: only this answer has it.
+async fn new_code(State(state): State<Arc<AppState>>, Json(req): Json<CodeRequest>) -> Result<impl IntoResponse, ApiError> {
+    let code = tokio::task::spawn_blocking(move || match &state.dj {
+        Some(service) => service.new_code(&req.address),
+        None => Err("A remote DJ needs an audio output".to_string()),
+    })
+    .await
+    .map_err(ApiError::internal)??;
+    Ok(([(header::CACHE_CONTROL, "no-store")], Json(serde_json::json!({ "code": code }))))
 }
 
 async fn hold(State(state): State<Arc<AppState>>, Json(req): Json<HoldRequest>) -> Result<Json<serde_json::Value>, ApiError> {

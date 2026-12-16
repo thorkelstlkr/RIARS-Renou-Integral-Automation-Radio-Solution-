@@ -202,36 +202,7 @@ fn metadata_mount(uri: &str) -> Option<String> {
 
 /// Decode `%XX` and `+`; `None` for a bad escape or text that is not UTF-8.
 pub(crate) fn percent_decode(text: &str) -> Option<String> {
-    String::from_utf8(percent_bytes(text)?).ok()
-}
-
-/// The same, for text that may not be UTF-8.
-pub(crate) fn percent_bytes(text: &str) -> Option<Vec<u8>> {
-    let bytes = text.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        match bytes[i] {
-            b'%' => {
-                let hex = bytes.get(i + 1..i + 3)?;
-                // from_str_radix alone would take "+5".
-                if !hex.iter().all(u8::is_ascii_hexdigit) {
-                    return None;
-                }
-                out.push(u8::from_str_radix(std::str::from_utf8(hex).ok()?, 16).ok()?);
-                i += 3;
-            }
-            b'+' => {
-                out.push(b' ');
-                i += 1;
-            }
-            byte => {
-                out.push(byte);
-                i += 1;
-            }
-        }
-    }
-    Some(out)
+    String::from_utf8(riars_source::percent_bytes(text)?).ok()
 }
 
 /// Compare without stopping at the first difference (the length may show).

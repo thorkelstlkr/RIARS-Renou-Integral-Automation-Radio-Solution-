@@ -10,6 +10,7 @@ name = "riarscast"
 path = "src/main.rs"
 
 [dependencies]
+riars-source = { path = "../riars-source" }
 rusqlite = { version = "0.32", features = ["bundled"] }
 clap = { version = "4", features = ["derive"] }
 uuid = { workspace = true }

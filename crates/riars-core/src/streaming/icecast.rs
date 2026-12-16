@@ -24,6 +24,10 @@ pub struct IcecastConfig {
     /// Encrypt the connection (TLS) and check the certificate of the server.
     #[serde(default)]
     pub tls: bool,
+    /// SHA-256 (hexadecimal) of the only certificate to accept, for a riars-server with a
+    /// certificate of its own: always TLS, and no authority is asked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fingerprint: Option<String>,
     pub mount: String,
     pub username: String,
     pub password: String,
@@ -43,6 +47,7 @@ impl Default for IcecastConfig {
             host: "localhost".to_string(),
             port: 8000,
             tls: false,
+            fingerprint: None,
             mount: "/stream".to_string(),
             username: "source".to_string(),
             password: String::new(),

@@ -15,7 +15,6 @@ pub mod api;
 pub mod backups;
 pub mod djs;
 pub mod keys;
-pub mod limits;
 pub mod login;
 pub mod panel;
 pub mod uploads;
@@ -29,6 +28,7 @@ use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::Router;
+use riars_source::limits;
 
 use crate::accounts::sessions::Session;
 use crate::proxy::{CurrentUser, ProxyState, Via};

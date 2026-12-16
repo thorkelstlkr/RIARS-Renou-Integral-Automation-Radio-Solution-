@@ -671,6 +671,7 @@ pub fn run() {
                 Some(data_dir.join(riars_stream::receive::DJ_INPUT_FILE)),
                 stream.as_ref(),
                 &[],
+                None,
             );
 
             app.manage(AppState {

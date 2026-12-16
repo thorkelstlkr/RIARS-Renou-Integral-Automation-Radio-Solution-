@@ -15,7 +15,9 @@ symphonia = { version = "0.5", default-features = false, features = ["mp3", "ogg
 # TLS to the Icecast server, as ureq already does in riars-meta.
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 webpki-roots = "1"
-
-[dev-dependencies]
-# Certificates for the test servers.
+# The direct entrance for a DJ (docs/dj-direct.md): its certificate, password and code.
+riars-source = { path = "../riars-source" }
 rcgen = { version = "0.14", default-features = false, features = ["ring", "crypto"] }
+sha2 = "0.10"
+getrandom = "0.2"
+data-encoding = "2"

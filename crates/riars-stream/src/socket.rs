@@ -2,18 +2,27 @@
 //!
 //! With TLS the certificate must be valid for the host and signed by a public authority
 //! (the Mozilla list). There is no way to skip that check: without it, whoever is in the
-//! middle could read the password.
+//! middle could read the password. A riars-server with a certificate of its own
+//! (`direct.rs`) is known by the fingerprint in its connection code instead, which must
+//! match exactly.
 
 use std::io::{Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpStream, ToSocketAddrs};
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
-use rustls::pki_types::ServerName;
+use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
+use rustls::crypto::{verify_tls13_signature, WebPkiSupportedAlgorithms};
+use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
+use rustls::{CertificateError, DigitallySignedStruct, SignatureScheme};
 use rustls::{ClientConfig, ClientConnection, RootCertStore, StreamOwned};
+
+use crate::code::{fingerprint_bytes, same, sha256};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
+/// The name in the certificate of a direct entrance, whatever its address is.
+pub(crate) const PINNED_NAME: &str = "riars-dj";
 
 pub(crate) enum Socket {
     Plain(TcpStream),
@@ -22,11 +31,15 @@ pub(crate) enum Socket {
 
 impl Socket {
     /// Connect, and with `tls` finish the handshake too, so nothing is sent before the
-    /// certificate was checked.
-    pub fn open(host: &str, port: u16, tls: bool) -> Result<Self, String> {
+    /// certificate was checked. With a `fingerprint` it is always TLS.
+    pub fn open(host: &str, port: u16, tls: bool, fingerprint: Option<&str>) -> Result<Self, String> {
+        if let Some(text) = fingerprint {
+            let config = pinned_config(fingerprint_bytes(text).ok_or("The fingerprint of the server is not valid")?)?;
+            return secure(connect(host, port)?, host, PINNED_NAME, config);
+        }
         let socket = connect(host, port)?;
         if tls {
-            secure(socket, host, client_config()?)
+            secure(socket, host, host, client_config()?)
         } else {
             Ok(Self::Plain(socket))
         }
@@ -111,8 +124,67 @@ fn config_with(roots: RootCertStore) -> Result<Arc<ClientConfig>, String> {
     Ok(Arc::new(config))
 }
 
-fn secure(mut socket: TcpStream, host: &str, config: Arc<ClientConfig>) -> Result<Socket, String> {
-    let name = ServerName::try_from(host.trim().to_string()).map_err(|_| format!("{host} is not a valid host name"))?;
+/// Accepts one certificate, known by its fingerprint, and checks that the server has its key.
+#[derive(Debug)]
+struct Pinned {
+    fingerprint: [u8; 32],
+    algorithms: WebPkiSupportedAlgorithms,
+}
+
+impl ServerCertVerifier for Pinned {
+    fn verify_server_cert(
+        &self,
+        certificate: &CertificateDer<'_>,
+        _intermediates: &[CertificateDer<'_>],
+        _name: &ServerName<'_>,
+        _ocsp: &[u8],
+        _now: UnixTime,
+    ) -> Result<ServerCertVerified, rustls::Error> {
+        if same(&sha256(certificate), &self.fingerprint) {
+            Ok(ServerCertVerified::assertion())
+        } else {
+            Err(CertificateError::ApplicationVerificationFailure.into())
+        }
+    }
+
+    fn verify_tls12_signature(
+        &self,
+        _message: &[u8],
+        _certificate: &CertificateDer<'_>,
+        _signature: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, rustls::Error> {
+        Err(rustls::Error::General("only TLS 1.3".to_string()))
+    }
+
+    fn verify_tls13_signature(
+        &self,
+        message: &[u8],
+        certificate: &CertificateDer<'_>,
+        signature: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, rustls::Error> {
+        verify_tls13_signature(message, certificate, signature, &self.algorithms)
+    }
+
+    fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
+        self.algorithms.supported_schemes()
+    }
+}
+
+fn pinned_config(fingerprint: [u8; 32]) -> Result<Arc<ClientConfig>, String> {
+    let provider = rustls::crypto::ring::default_provider();
+    let algorithms = provider.signature_verification_algorithms;
+    let config = ClientConfig::builder_with_provider(Arc::new(provider))
+        .with_protocol_versions(&[&rustls::version::TLS13])
+        .map_err(|e| format!("Cannot prepare the encryption: {e}"))?
+        .dangerous()
+        .with_custom_certificate_verifier(Arc::new(Pinned { fingerprint, algorithms }))
+        .with_no_client_auth();
+    Ok(Arc::new(config))
+}
+
+/// `name` is the one its certificate must have.
+fn secure(mut socket: TcpStream, host: &str, name: &str, config: Arc<ClientConfig>) -> Result<Socket, String> {
+    let name = ServerName::try_from(name.trim().to_string()).map_err(|_| format!("{host} is not a valid host name"))?;
     let mut conn = ClientConnection::new(config, name).map_err(|e| format!("Cannot prepare the encryption: {e}"))?;
     socket.set_read_timeout(Some(CONNECT_TIMEOUT)).map_err(|e| e.to_string())?;
     socket.set_write_timeout(Some(CONNECT_TIMEOUT)).map_err(|e| e.to_string())?;
@@ -145,6 +217,9 @@ fn step(conn: &mut ClientConnection, socket: &mut TcpStream) -> std::io::Result<
 
 fn handshake_error(host: &str, error: &std::io::Error) -> String {
     match error.get_ref().and_then(|e| e.downcast_ref::<rustls::Error>()) {
+        Some(rustls::Error::InvalidCertificate(CertificateError::ApplicationVerificationFailure)) => {
+            format!("{host} is not the station of the connection code: nothing was sent")
+        }
         Some(rustls::Error::InvalidCertificate(why)) => {
             format!("The certificate of {host} is not valid ({why}): nothing was sent")
         }
@@ -192,7 +267,7 @@ pub(crate) mod tests {
             // A clean end: no error for a missing goodbye.
             assert_eq!(stream.read_to_end(&mut Vec::new()).unwrap(), 200_000);
         });
-        let mut socket = secure(connect("127.0.0.1", port).unwrap(), "localhost", config).unwrap();
+        let mut socket = secure(connect("127.0.0.1", port).unwrap(), "localhost", "localhost", config).unwrap();
         socket.write_all(b"hello").unwrap();
         let mut back = [0u8; 5];
         socket.read_exact(&mut back).unwrap();
@@ -210,7 +285,7 @@ pub(crate) mod tests {
             stream.write_all(b"b").unwrap();
             let _ = stream.read(&mut [0]);
         });
-        let mut socket = secure(connect("127.0.0.1", port).unwrap(), "localhost", config).unwrap();
+        let mut socket = secure(connect("127.0.0.1", port).unwrap(), "localhost", "localhost", config).unwrap();
         socket.set_timeouts(Duration::from_millis(50), CONNECT_TIMEOUT).unwrap();
         let (mut got, mut waits) = (Vec::new(), 0);
         while got.len() < 2 {
@@ -231,7 +306,7 @@ pub(crate) mod tests {
     fn a_certificate_nobody_vouches_for_or_of_another_host_is_refused() {
         let refused = |config: Option<Arc<ClientConfig>>, port| {
             let config = config.unwrap_or_else(|| client_config().unwrap());
-            secure(connect("127.0.0.1", port).unwrap(), "localhost", config).err().unwrap()
+            secure(connect("127.0.0.1", port).unwrap(), "localhost", "localhost", config).err().unwrap()
         };
         let got_nothing = |mut stream: StreamOwned<ServerConnection, TcpStream>| {
             assert!(stream.read(&mut [0u8; 1]).is_err());
@@ -253,7 +328,7 @@ pub(crate) mod tests {
             let _ = socket.read(&mut [0u8; 1024]);
             let _ = socket.write_all(b"HTTP/1.0 400 Bad Request\r\n\r\n");
         });
-        let error = Socket::open("127.0.0.1", port, true).err().unwrap();
+        let error = Socket::open("127.0.0.1", port, true, None).err().unwrap();
         assert!(error.contains("TLS"), "{error}");
         thread.join().unwrap();
     }

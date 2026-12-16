@@ -1,6 +1,8 @@
-//! Parsing of an Icecast source client request head, plus a decoder for
-//! "Transfer-Encoding: chunked". Both are fed bytes from hostile clients, so
-//! nothing here panics, indexes out of bounds, or grows without a limit.
+//! Parsing of an Icecast source client request: its head, its user and its title updates.
+//! It is fed bytes from hostile clients, so nothing here panics, indexes out of bounds, or
+//! grows without a limit.
+
+const MAX_TITLE: usize = 200;
 
 /// The request head of a source client (PUT, SOURCE) or a title update (GET).
 pub struct Head {
@@ -147,96 +149,91 @@ impl Head {
     }
 }
 
-/// Longest line with the size of a chunk.
-const MAX_SIZE_LINE: usize = 128;
-
-enum Step {
-    /// The line with the size; what has arrived of it.
-    Size(Vec<u8>),
-    /// Bytes of data still to come.
-    Data(u32),
-    /// The line break after the data; true once its '\r' has arrived.
-    End(bool),
-    Done,
-    Failed,
-}
-
-/// Decoder of "Transfer-Encoding: chunked", fed with whatever pieces arrive. It keeps
-/// nothing but the size line: a chunk may claim any size without taking memory.
-pub struct Chunked {
-    step: Step,
-}
-
-impl Default for Chunked {
-    fn default() -> Self {
-        Self { step: Step::Size(Vec::new()) }
-    }
-}
-
-impl Chunked {
-    /// Append the decoded data of `input` to `out`. Ok(true) once the last chunk (size 0)
-    /// has been seen; everything after it is ignored.
-    pub fn decode(&mut self, input: &[u8], out: &mut Vec<u8>) -> Result<bool, &'static str> {
-        let result = self.advance(input, out);
-        if result.is_err() {
-            self.step = Step::Failed;
+/// The position after the blank line that ends the head, looking from `from`.
+pub fn head_end(bytes: &[u8], from: usize) -> Option<usize> {
+    (from..bytes.len()).find_map(|i| {
+        let rest = &bytes[i..];
+        if rest.starts_with(b"\n\r\n") {
+            Some(i + 3)
+        } else if rest.starts_with(b"\n\n") {
+            Some(i + 2)
+        } else {
+            None
         }
-        result
-    }
+    })
+}
 
-    fn advance(&mut self, mut input: &[u8], out: &mut Vec<u8>) -> Result<bool, &'static str> {
-        while let Some((&byte, rest)) = input.split_first() {
-            match &mut self.step {
-                Step::Size(line) if byte == b'\n' => {
-                    input = rest;
-                    let size = chunk_size(line.strip_suffix(b"\r").ok_or("bad chunk size")?)?;
-                    self.step = if size == 0 { Step::Done } else { Step::Data(size) };
+/// User and password of the one `Authorization: Basic` header.
+pub fn basic_auth(head: &Head) -> Option<(String, String)> {
+    let value = head.one("authorization").ok()??;
+    let (scheme, encoded) = value.split_once(' ')?;
+    if !scheme.eq_ignore_ascii_case("basic") {
+        return None;
+    }
+    let decoded = data_encoding::BASE64.decode(encoded.trim().as_bytes()).ok()?;
+    let text = String::from_utf8(decoded).ok()?;
+    text.split_once(':').map(|(user, pass)| (user.to_string(), pass.to_string()))
+}
+
+/// The mount and the title of `GET /admin/metadata?mount=...&mode=updinfo&song=...`.
+pub fn title_update(query: &str) -> Result<(String, String), &'static str> {
+    let (mut mount, mut mode, mut song) = (None, None, None);
+    for pair in query.split('&') {
+        let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
+        let slot = match name {
+            "mount" => &mut mount,
+            "mode" => &mut mode,
+            "song" => &mut song,
+            _ => continue,
+        };
+        if slot.replace(percent_bytes(value).ok_or("bad parameter")?).is_some() {
+            return Err("a parameter comes twice");
+        }
+    }
+    if mode.as_deref() != Some(b"updinfo".as_slice()) {
+        return Err("only mode=updinfo");
+    }
+    let mount = String::from_utf8(mount.ok_or("no mount")?).map_err(|_| "not a DJ mount")?;
+    Ok((mount, clean_title(&song.ok_or("no song")?)))
+}
+
+/// UTF-8 or else Latin-1, short, without control characters nor the end mark of a title.
+fn clean_title(bytes: &[u8]) -> String {
+    let text = match std::str::from_utf8(bytes) {
+        Ok(text) => text.to_string(),
+        Err(_) => bytes.iter().map(|&b| b as char).collect(),
+    };
+    let text: String = text.chars().filter(|c| !c.is_control()).take(MAX_TITLE).collect();
+    text.trim().replace("';", "' ;")
+}
+
+/// Decode `%XX` and `+`; `None` for a bad escape.
+pub fn percent_bytes(text: &str) -> Option<Vec<u8>> {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'%' => {
+                let hex = bytes.get(i + 1..i + 3)?;
+                // from_str_radix alone would take "+5".
+                if !hex.iter().all(u8::is_ascii_hexdigit) {
+                    return None;
                 }
-                Step::Size(line) => {
-                    input = rest;
-                    // One more for the '\r' of the line break.
-                    if line.len() > MAX_SIZE_LINE {
-                        return Err("chunk line too long");
-                    }
-                    line.push(byte);
-                }
-                Step::Data(left) => {
-                    let take = input.len().min(*left as usize);
-                    out.extend_from_slice(&input[..take]);
-                    input = &input[take..];
-                    *left -= take as u32;
-                    if *left == 0 {
-                        self.step = Step::End(false);
-                    }
-                }
-                Step::End(false) if byte == b'\r' => {
-                    input = rest;
-                    self.step = Step::End(true);
-                }
-                Step::End(true) if byte == b'\n' => {
-                    input = rest;
-                    self.step = Step::Size(Vec::new());
-                }
-                Step::End(_) => return Err("missing chunk terminator"),
-                Step::Done | Step::Failed => break,
+                out.push(u8::from_str_radix(std::str::from_utf8(hex).ok()?, 16).ok()?);
+                i += 3;
+            }
+            b'+' => {
+                out.push(b' ');
+                i += 1;
+            }
+            byte => {
+                out.push(byte);
+                i += 1;
             }
         }
-        match self.step {
-            Step::Failed => Err("chunked stream already failed"),
-            Step::Done => Ok(true),
-            _ => Ok(false),
-        }
     }
-}
-
-/// 1 to 8 hex digits, and maybe an extension after ';'.
-fn chunk_size(line: &[u8]) -> Result<u32, &'static str> {
-    let hex = line.split(|&b| b == b';').next().unwrap_or_default();
-    // from_str_radix alone would take "+5".
-    if hex.is_empty() || hex.len() > 8 || !hex.iter().all(u8::is_ascii_hexdigit) {
-        return Err("bad chunk size");
-    }
-    std::str::from_utf8(hex).ok().and_then(|h| u32::from_str_radix(h, 16).ok()).ok_or("bad chunk size")
+    Some(out)
 }
 
 #[cfg(test)]
@@ -338,89 +335,38 @@ mod tests {
     }
 
     #[test]
-    fn chunked_simple() {
-        let mut d = Chunked::default();
-        let mut out = Vec::new();
-        let done = d.decode(b"5\r\nhello\r\n0\r\n\r\n", &mut out).unwrap();
-        assert!(done);
-        assert_eq!(out, b"hello");
-    }
-
-    #[test]
-    fn chunked_split_everywhere() {
-        let stream = b"4\r\nWiki\r\n5\r\npedia\r\n0\r\n\r\n";
-        for split in 0..=stream.len() {
-            let mut d = Chunked::default();
-            let mut out = Vec::new();
-            let a = d.decode(&stream[..split], &mut out).unwrap();
-            let b = d.decode(&stream[split..], &mut out).unwrap();
-            assert_eq!(out, b"Wikipedia", "split at {split}");
-            assert!(a || b, "split at {split}");
+    fn titles_are_cleaned() {
+        let long = "x".repeat(500);
+        for (raw, clean) in [("  A - B \r\n", "A - B"), ("a';StreamUrl='x", "a' ;StreamUrl='x"), ("\u{0}\u{7}", ""), (long.as_str(), &long[..200])] {
+            assert_eq!(clean_title(raw.as_bytes()), clean);
         }
     }
 
     #[test]
-    fn chunked_extension() {
-        let mut d = Chunked::default();
-        let mut out = Vec::new();
-        let done = d.decode(b"5;name=value\r\nhello\r\n0\r\n\r\n", &mut out).unwrap();
-        assert!(done);
-        assert_eq!(out, b"hello");
+    fn title_updates_are_read_once() {
+        assert_eq!(
+            title_update("mount=%2Fdj&mode=updinfo&song=Ana+-+Uno"),
+            Ok(("/dj".to_string(), "Ana - Uno".to_string()))
+        );
+        for wrong in [
+            "",
+            "mount=/dj&mode=updinfo",
+            "mount=/dj&song=a",
+            "mount=/dj&mount=/dj&mode=updinfo&song=a",
+            "mount=/dj&mode=updinfo&song=%+5",
+        ] {
+            assert!(title_update(wrong).is_err(), "{wrong}");
+        }
     }
 
     #[test]
-    fn chunked_bad_hex() {
-        let mut d = Chunked::default();
-        let mut out = Vec::new();
-        assert!(d.decode(b"zz\r\n", &mut out).is_err());
-    }
-
-    #[test]
-    fn chunked_plus_is_not_a_size() {
-        let mut d = Chunked::default();
-        let mut out = Vec::new();
-        assert!(d.decode(b"+5\r\nhello\r\n", &mut out).is_err());
-    }
-
-    #[test]
-    fn chunked_line_too_long() {
-        let mut d = Chunked::default();
-        let mut out = Vec::new();
-        let mut line = vec![b'a'; 200];
-        line.extend_from_slice(b"\r\n");
-        assert!(d.decode(&line, &mut out).is_err());
-
-        let mut d2 = Chunked::default();
-        let mut out2 = Vec::new();
-        assert!(d2.decode(&[b'a'; 200], &mut out2).is_err());
-    }
-
-    #[test]
-    fn chunked_missing_terminator() {
-        let mut d = Chunked::default();
-        let mut out = Vec::new();
-        assert!(d.decode(b"5\r\nhello\rX", &mut out).is_err());
-
-        let mut d2 = Chunked::default();
-        let mut out2 = Vec::new();
-        assert!(d2.decode(b"5\r\nhelloX\n", &mut out2).is_err());
-    }
-
-    #[test]
-    fn chunked_error_is_sticky() {
-        let mut d = Chunked::default();
-        let mut out = Vec::new();
-        assert!(d.decode(b"zz\r\n", &mut out).is_err());
-        assert!(d.decode(b"", &mut out).is_err());
-    }
-
-    #[test]
-    fn a_huge_chunk_is_handed_over_as_it_comes() {
-        let mut c = Chunked::default();
-        let mut out = Vec::new();
-        assert_eq!(c.decode(b"ffffffff\r\nabc", &mut out), Ok(false));
-        assert_eq!(out, b"abc");
-        assert_eq!(c.decode(b"def", &mut out), Ok(false));
-        assert_eq!(out, b"abcdef");
+    fn the_password_may_have_colons() {
+        let with = |value: &str| {
+            parse_head(format!("PUT /dj HTTP/1.1\r\nAuthorization: {value}\r\n\r\n").as_bytes()).unwrap()
+        };
+        assert_eq!(basic_auth(&with("Basic YTpiOmM=")), Some(("a".to_string(), "b:c".to_string())));
+        for wrong in ["Basic", "Basic ???", "Bearer YTpi", "Basic YWI="] {
+            assert_eq!(basic_auth(&with(wrong)), None, "{wrong}");
+        }
     }
 }

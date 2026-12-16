@@ -1,0 +1,275 @@
+//! The direct entrance over real sockets, with the app's own client (`Socket`).
+
+use riars_core::audio::dj::DjRules;
+use riars_core::AudioEngine;
+
+use super::*;
+use crate::receive::tests::mp3;
+use crate::receive::{DjInputService, DjSource};
+use crate::socket::Socket;
+
+const LOCAL: IpAddr = IpAddr::V4(std::net::Ipv4Addr::LOCALHOST);
+
+struct World {
+    engine: AudioEngine,
+    service: DjInputService,
+    code: Code,
+}
+
+fn free_port() -> u16 {
+    TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
+}
+
+fn config(port: u16) -> DjInputConfig {
+    DjInputConfig {
+        enabled: true,
+        source: DjSource::Direct,
+        direct_port: port,
+        rules: DjRules { name: "Ana".into(), return_secs: 1, silence_secs: 30 },
+        ..Default::default()
+    }
+}
+
+fn eventually(what: &str, mut is: impl FnMut() -> bool) {
+    let start = Instant::now();
+    while !is() {
+        assert!(start.elapsed() < Duration::from_secs(20), "{what}");
+        std::thread::sleep(Duration::from_millis(30));
+    }
+}
+
+impl World {
+    fn new() -> Self {
+        let engine = AudioEngine::new_headless().unwrap();
+        let service = DjInputService::new(engine.dj_link(), None, None, &[], Some(LOCAL));
+        let port = free_port();
+        service.set_config(config(port)).unwrap();
+        let code = Code::parse(&service.new_code("127.0.0.1").unwrap()).unwrap();
+        let world = Self { engine, service, code };
+        world.wait_for(ReceiveState::Waiting);
+        world
+    }
+
+    fn state(&self) -> ReceiveStatus {
+        self.service.info(self.engine.dj_status()).receiver
+    }
+
+    fn wait_for(&self, state: ReceiveState) {
+        eventually(&format!("{state:?}"), || self.state().state == state);
+    }
+
+    fn open(&self) -> Socket {
+        let socket = Socket::open("127.0.0.1", self.code.port, false, Some(&self.code.fingerprint)).unwrap();
+        socket.set_timeouts(Duration::from_secs(12), Duration::from_secs(5)).unwrap();
+        socket
+    }
+
+    /// Send a request and read the head of the answer, or whatever there is at the end.
+    fn ask(&self, request: &str) -> (Socket, String) {
+        let mut socket = self.open();
+        socket.write_all(request.as_bytes()).unwrap();
+        let (mut answer, mut byte) = (Vec::new(), [0]);
+        while !answer.ends_with(b"\r\n\r\n") && matches!(socket.read(&mut byte), Ok(1)) {
+            answer.push(byte[0]);
+        }
+        (socket, String::from_utf8(answer).unwrap())
+    }
+
+    fn put(&self, password: &str, more: &str) -> (Socket, String) {
+        self.ask(&format!("PUT /dj HTTP/1.1\r\n{}Content-Type: audio/mpeg\r\n{more}\r\n", auth(password)))
+    }
+
+    /// A DJ on air.
+    fn dj(&self) -> Socket {
+        let (mut socket, answer) = self.put(&self.code.password, "Expect: 100-continue\r\n");
+        assert_eq!(answer, "HTTP/1.1 100 Continue\r\n\r\n");
+        socket.write_all(&mp3(2)).unwrap();
+        self.wait_for(ReceiveState::Receiving);
+        socket
+    }
+}
+
+fn auth(password: &str) -> String {
+    format!("Authorization: Basic {}\r\n", BASE64.encode(format!("dj:{password}").as_bytes()))
+}
+
+/// Whether the other end closed it.
+fn ends(socket: &mut Socket) -> bool {
+    !matches!(socket.read(&mut [0]), Ok(n) if n > 0)
+}
+
+#[test]
+fn a_dj_goes_on_air_with_titles_and_leaves() {
+    let mut w = World::new();
+    let mut socket = w.dj();
+    let title = format!("GET /admin/metadata?mount=%2Fdj&mode=updinfo&song=Ana%20-%20Uno HTTP/1.0\r\n{}\r\n", auth(&w.code.password));
+    assert!(w.ask(&title).1.starts_with("HTTP/1.0 200"));
+    eventually("on air", || {
+        w.engine.poll();
+        w.engine.dj_status().live
+    });
+    assert_eq!(w.engine.now_playing_title().as_deref(), Some("Ana - Uno"));
+    socket.write_all(&mp3(1)).unwrap();
+    socket.close();
+    w.wait_for(ReceiveState::Waiting);
+    assert_eq!(w.state().last_error, None, "leaving is not an error");
+    eventually("the station is back", || {
+        w.engine.poll();
+        !w.engine.dj_status().live
+    });
+    assert!(w.ask(&title).1.starts_with("HTTP/1.0 403"), "no titles without a DJ");
+}
+
+#[test]
+fn wrong_passwords_are_limited_and_never_lock_the_dj_out() {
+    let w = World::new();
+    let other = "x".repeat(w.code.password.len());
+    for _ in 0..10 {
+        assert!(w.put(&other, "").1.starts_with("HTTP/1.0 401"));
+    }
+    assert!(w.put(&other, "").1.starts_with("HTTP/1.0 429"));
+    assert!(w.ask("PUT /dj HTTP/1.1\r\n\r\n").1.starts_with("HTTP/1.0 429"), "no password counts too");
+    w.dj();
+}
+
+#[test]
+fn only_the_apps_requests_are_understood() {
+    let w = World::new();
+    let pass = auth(&w.code.password);
+    for (request, code) in [
+        (format!("PUT /dj HTTP/1.1\r\n{pass}Content-Type: audio/mpeg\r\nTransfer-Encoding: chunked\r\n\r\n"), "400"),
+        (format!("PUT /dj HTTP/1.1\r\n{pass}Content-Type: audio/mpeg\r\nContent-Length: 5\r\n\r\n"), "400"),
+        (format!("PUT /dj HTTP/1.1\r\n{pass}{pass}Content-Type: audio/mpeg\r\n\r\n"), "401"),
+        (format!("PUT /dj HTTP/1.1\r\n{pass}Content-Type: text/plain\r\n\r\n"), "415"),
+        (format!("PUT /other HTTP/1.1\r\n{pass}Content-Type: audio/mpeg\r\n\r\n"), "405"),
+        (format!("GET / HTTP/1.1\r\n{pass}\r\n"), "405"),
+        ("rubbish\r\n\r\n".to_string(), "400"),
+        (format!("PUT /dj HTTP/1.1\r\nX: {}\r\n\r\n", "a".repeat(MAX_HEAD)), "400"),
+    ] {
+        let answer = w.ask(&request).1;
+        assert!(answer.starts_with(&format!("HTTP/1.0 {code}")), "{request:.60}: {answer}");
+    }
+    // Without TLS there is no answer at all.
+    let mut plain = TcpStream::connect((LOCAL, w.code.port)).unwrap();
+    plain.write_all(format!("PUT /dj HTTP/1.1\r\n{pass}\r\n").as_bytes()).unwrap();
+    let mut answer = Vec::new();
+    let _ = plain.read_to_end(&mut answer);
+    assert!(!String::from_utf8_lossy(&answer).contains("HTTP"));
+}
+
+#[test]
+fn a_second_dj_waits_until_the_first_one_is_silent() {
+    let w = World::new();
+    let mut first = w.dj();
+    assert!(w.put(&w.code.password, "").1.starts_with("HTTP/1.0 403"));
+    std::thread::sleep(REPLACE_AFTER + Duration::from_millis(300));
+    let second = w.dj();
+    assert!(ends(&mut first), "the old connection is over");
+    assert!(w.put(&w.code.password, "").1.starts_with("HTTP/1.0 403"), "the place is the second one's");
+    drop(second);
+    w.wait_for(ReceiveState::Waiting);
+    w.dj();
+}
+
+#[test]
+fn a_new_code_cuts_the_dj_and_the_old_code() {
+    let mut w = World::new();
+    let mut socket = w.dj();
+    let old = w.code.clone();
+    w.code = Code::parse(&w.service.new_code("radio.example.com:4000").unwrap()).unwrap();
+    assert_eq!((w.code.host.as_str(), w.code.port), ("radio.example.com", 4000), "the port of the router");
+    assert_eq!(w.code.fingerprint, old.fingerprint, "the certificate stays");
+    w.code.port = old.port;
+    assert!(ends(&mut socket));
+    w.wait_for(ReceiveState::Waiting);
+    assert!(w.put(&old.password, "").1.starts_with("HTTP/1.0 401"));
+    w.dj();
+    // Switched off, nobody listens.
+    w.service.set_config(DjInputConfig { enabled: false, ..config(old.port) }).unwrap();
+    w.wait_for(ReceiveState::Off);
+    assert!(TcpStream::connect((LOCAL, old.port)).is_err());
+}
+
+#[test]
+fn another_certificate_gets_nothing() {
+    let w = World::new();
+    let error = Socket::open("127.0.0.1", w.code.port, true, Some(&"ab".repeat(32))).err().unwrap();
+    assert!(error.contains("nothing was sent"), "{error}");
+    // Nor does it pass for one that a public authority vouches for.
+    assert!(Socket::open("127.0.0.1", w.code.port, true, None).is_err());
+    assert!(Socket::open("127.0.0.1", w.code.port, true, Some("ab")).is_err());
+}
+
+#[test]
+fn slow_clients_are_closed_in_time_and_cannot_take_every_place() {
+    let w = World::new();
+    let connect = || TcpStream::connect((LOCAL, w.code.port)).unwrap();
+    let start = Instant::now();
+    let mut slow: Vec<_> = (0..MAX_PER_CLIENT).map(|_| connect()).collect();
+    std::thread::sleep(Duration::from_millis(300));
+    let mut extra = connect();
+    extra.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    assert!(!matches!(extra.read(&mut [0]), Ok(1..)) && start.elapsed() < Duration::from_secs(4), "closed at once");
+    // The start of a TLS record of 16 KiB, and then a byte now and then.
+    slow[0].write_all(&[22, 3, 1, 0x40, 0]).unwrap();
+    slow[0].set_read_timeout(Some(Duration::from_millis(100))).unwrap();
+    loop {
+        let sent = slow[0].write_all(&[0]);
+        match slow[0].read(&mut [0; 64]) {
+            Ok(1..) => {}
+            Err(e) if sent.is_ok() && matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {}
+            _ => break,
+        }
+        assert!(start.elapsed() < HEAD_TIMEOUT + Duration::from_secs(5), "still open");
+    }
+    drop(slow);
+    std::thread::sleep(Duration::from_millis(500));
+    w.dj();
+}
+
+#[test]
+fn a_port_in_use_is_said_and_tried_again() {
+    let w = World::new();
+    let taken = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = taken.local_addr().unwrap().port();
+    w.service.set_config(config(port)).unwrap();
+    w.wait_for(ReceiveState::Error);
+    assert!(w.state().last_error.unwrap().contains("Cannot listen"));
+    drop(taken);
+    w.wait_for(ReceiveState::Waiting);
+}
+
+#[test]
+fn it_is_only_where_the_host_offers_it_and_the_secret_is_kept() {
+    let dir = std::env::temp_dir().join(format!("riars-direct-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join(crate::receive::DJ_INPUT_FILE);
+    let engine = AudioEngine::new_headless().unwrap();
+    let start = |bind| DjInputService::new(engine.dj_link(), Some(path.clone()), None, &[], bind);
+
+    let without = start(None);
+    assert!(without.new_code("127.0.0.1").is_err());
+    assert!(without.set_config(config(free_port())).is_err());
+    assert!(without.info(Default::default()).direct.is_none());
+
+    let with = start(Some(LOCAL));
+    with.set_config(config(free_port())).unwrap();
+    assert!(!with.info(Default::default()).direct.unwrap().has_code);
+    eventually("asks for a code", || with.info(Default::default()).receiver.last_error.is_some());
+    assert!(with.new_code("").is_err());
+    let code = Code::parse(&with.new_code("[::1]").unwrap()).unwrap();
+    assert_eq!(code.host, "::1");
+    let file = std::fs::read_to_string(dir.join(DJ_TLS_FILE)).unwrap();
+    assert!(!file.contains(&code.password));
+    let shown = serde_json::to_string(&with.info(Default::default())).unwrap();
+    assert!(!shown.contains("sha256") && !shown.contains(&code.password), "{shown}");
+
+    // The next start finds it; a damaged file only needs a new code.
+    let again = Direct::new(LOCAL, Some(dir.join(DJ_TLS_FILE)));
+    assert!(again.info().has_code);
+    std::fs::write(dir.join(DJ_TLS_FILE), "{\"cert\":\"x\",\"key\":\"\",\"password_sha256\":\"\"}").unwrap();
+    let damaged = Direct::new(LOCAL, Some(dir.join(DJ_TLS_FILE)));
+    let new = Code::parse(&damaged.new_code("a".into(), 3102).unwrap()).unwrap();
+    assert_ne!(new.fingerprint, code.fingerprint);
+    let _ = std::fs::remove_dir_all(&dir);
+}

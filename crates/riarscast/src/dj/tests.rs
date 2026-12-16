@@ -271,11 +271,3 @@ async fn one_client_cannot_take_every_connection() {
     tokio::time::sleep(Duration::from_millis(1_500)).await;
     assert!(w.live().await.1.contains("100"), "free again");
 }
-
-#[test]
-fn titles_are_cleaned() {
-    let long = "x".repeat(500);
-    for (raw, clean) in [("  A - B \r\n", "A - B"), ("a';StreamUrl='x", "a' ;StreamUrl='x"), ("\u{0}\u{7}", ""), (long.as_str(), &long[..200])] {
-        assert_eq!(clean_title(raw.as_bytes()), clean);
-    }
-}

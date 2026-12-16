@@ -2,6 +2,8 @@
 //! MP3 and sends it to an Icecast server as a source client, reconnecting on failure.
 //! `receive` is the other way: it reads a remote DJ from a mount and hands them to the engine.
 
+mod code;
+pub mod direct;
 pub mod dj;
 mod icy;
 pub mod receive;
@@ -211,7 +213,7 @@ fn fill_password(last: Option<&IcecastConfig>, mut config: IcecastConfig) -> Res
 /// Same server, port, mount and user (the host case-insensitive). A password that was
 /// only sent encrypted is not sent in the clear because a box was unticked.
 fn same_account(a: &IcecastConfig, b: &IcecastConfig) -> bool {
-    a.host.trim().eq_ignore_ascii_case(b.host.trim()) && a.port == b.port && a.mount == b.mount && a.username == b.username && (b.tls || !a.tls)
+    a.host.trim().eq_ignore_ascii_case(b.host.trim()) && a.port == b.port && a.mount == b.mount && a.username == b.username && a.fingerprint == b.fingerprint && (b.tls || !a.tls)
 }
 
 fn bitrate(kbps: u32) -> Result<Bitrate, String> {
@@ -305,7 +307,7 @@ fn public_url(config: &IcecastConfig) -> String {
 }
 
 fn connect(config: &IcecastConfig) -> Result<Socket, String> {
-    let mut socket = Socket::open(&config.host, config.port, config.tls)?;
+    let mut socket = Socket::open(&config.host, config.port, config.tls, config.fingerprint.as_deref())?;
     socket.set_timeouts(Duration::from_secs(5), Duration::from_secs(10))?;
 
     let auth = base64_encode(format!("{}:{}", config.username, config.password).as_bytes());
@@ -513,7 +515,7 @@ fn send_metadata(config: &IcecastConfig, title: String) {
 
 fn post_title(config: &IcecastConfig, title: &str) {
     let result = (|| -> Result<String, String> {
-        let mut socket = Socket::open(&config.host, config.port, config.tls)?;
+        let mut socket = Socket::open(&config.host, config.port, config.tls, config.fingerprint.as_deref())?;
         socket.set_timeouts(Duration::from_secs(5), Duration::from_secs(5))?;
         let auth = base64_encode(format!("{}:{}", config.username, config.password).as_bytes());
         let request = format!(

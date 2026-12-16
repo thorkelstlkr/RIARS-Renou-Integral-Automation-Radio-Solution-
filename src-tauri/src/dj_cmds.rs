@@ -104,6 +104,9 @@ pub struct DjForm {
     /// Empty keeps the saved one (same server and account only).
     password: String,
     bitrate: u32,
+    /// The connection code of a RIARS Server; empty keeps the saved one.
+    #[serde(default)]
+    code: String,
 }
 
 #[tauri::command]
@@ -116,6 +119,7 @@ pub fn dj_connection_save(form: DjForm, state: State<ModeState>) -> Result<DjCon
     });
     let typed = DjConnection {
         server: form.server,
+        code: form.code,
         config: riars_core::IcecastConfig {
             host: form.host,
             port: form.port,
