@@ -15,7 +15,7 @@ Each person has their own account and, in each station, a **role** that says wha
 1. As an administrator, open **Users** and type the user name under **Invite someone**.
 2. Send them the link privately. It works once, expires after 3 days and is shown only at that moment.
 3. They open the link, add the account to their authenticator app, choose a password of at least 12 characters and keep their recovery codes.
-4. Give them a role: open the station, go to **Users**, type their name, choose the role and press **Save**. Until then they see no station.
+4. Give them a role: open the station, go to **RIARSCast ▸ Users**, type their name, choose the role and press **Save**. Until then they see no station.
 
 To take away their access to a station, press **Remove** on that same page.
 
@@ -46,4 +46,4 @@ The session closes after 30 minutes without use, and always after 12 hours.
 
 **Audit log** shows who did what and when: sign-ins, failed attempts, permission changes, uploads, DJs, keys and backups. You can filter by user, action and dates.
 
-The administrator sees everything. Whoever has the **Users** permission in a station sees that station's, from its page. It is kept for one year.
+The administrator sees everything. Whoever has the **Users** permission in a station sees that station's, in **RIARSCast ▸ Audit log** of its console. It is kept for one year.

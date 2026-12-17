@@ -8,7 +8,7 @@ keywords: riarscast, several stations, server, install, docker, streaming, azura
 
 # RIARSCast: installing and first station
 
-**RIARSCast** runs many stations on one Linux server. Each is a RIARS of its own, with its music, schedule and users, and all are run from the same web panel. It includes the server for the listeners (Icecast) and HTTPS encryption.
+**RIARSCast** runs many stations on one Linux server. Each is a RIARS of its own, with its music, schedule and users, and all are run from the browser with the same interface as the app. It includes the server for the listeners (Icecast) and HTTPS encryption.
 
 > Warning: RIARSCast is in development and is not part of the RIARS downloads. Try it, but do not rely on it yet for a station on air.
 

@@ -36,7 +36,7 @@ With **RIARS Server** you only paste the **connection code** the station gives y
 Where to find these details:
 
 - **AzuraCast**: on the **Streamers/DJ Accounts** page of the station.
-- **RIARSCast**: in the panel, in the **Remote DJ** section of the station's page. You also make your DJ password there: it is not the one of the panel, and it is shown only once.
+- **RIARSCast**: in the station's console, under **Broadcast ▸ Remote DJ**, or in its simple view. You also make your DJ password there: it is not the one of your account, and it is shown only once.
 - **RIARS Server**: in its web console, under **Broadcast ▸ [Receive a remote DJ](topic:receive-dj)…**.
 
 With RIARSCast and RIARS Server the connection is always encrypted. With the others, tick **Encrypted connection (TLS)** if the server supports it: ask the station which port to use. RIARS checks the certificate of the server and sends nothing if it is not valid.

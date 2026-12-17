@@ -15,7 +15,7 @@ Cada persona tiene su propia cuenta y, en cada emisora, un **rol** que dice lo q
 1. Como administrador, abre **Usuarios** y escribe el nombre de usuario en **Invitar a alguien**.
 2. Envíale el enlace por un medio privado. Sirve una sola vez, caduca a los 3 días y solo se enseña en ese momento.
 3. La persona abre el enlace, añade la cuenta a su app de autenticación, elige una contraseña de al menos 12 caracteres y guarda sus códigos de recuperación.
-4. Dale un rol: abre la emisora, entra en **Usuarios**, escribe su nombre, elige el rol y pulsa **Guardar**. Hasta entonces no ve ninguna emisora.
+4. Dale un rol: abre la emisora, entra en **RIARSCast ▸ Usuarios**, escribe su nombre, elige el rol y pulsa **Guardar**. Hasta entonces no ve ninguna emisora.
 
 Para quitarle el acceso a una emisora, pulsa **Quitar** en esa misma página.
 
@@ -46,4 +46,4 @@ La sesión se cierra tras 30 minutos sin usarla, y siempre a las 12 horas.
 
 **Registro** muestra quién hizo qué y cuándo: entradas, intentos fallidos, cambios de permisos, subidas, DJ, claves y copias. Puedes filtrar por usuario, acción y fechas.
 
-El administrador ve todo. Quien tiene el permiso **Usuarios** en una emisora ve el de esa emisora, desde su página. Se guarda un año.
+El administrador ve todo. Quien tiene el permiso **Usuarios** en una emisora ve el de esa emisora, en **RIARSCast ▸ Registro de actividad** de su consola. Se guarda un año.
