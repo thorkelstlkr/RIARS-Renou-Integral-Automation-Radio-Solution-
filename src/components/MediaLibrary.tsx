@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useCommand } from "../commands";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
+import AnalysisBar from "../analysis/AnalysisBar";
 import CueEditor from "../analysis/CueEditor";
 import { analysis, preview } from "../analysis/api";
 import ContextMenu, { type ContextEntry } from "../menu/ContextMenu";
@@ -458,6 +459,7 @@ export default function MediaLibrary() {
             </div>
           )}
           <div style={S.count} data-testid="library-count">{t("library.count", { count: total })}</div>
+          <AnalysisBar />
           <div ref={listRef} style={S.list} onScroll={onScroll} tabIndex={0} onKeyDown={onListKeyDown}
             onClick={() => listRef.current?.focus()} data-testid="library-list">
             {loading && <div style={S.empty}>{t("library.loading")}</div>}
