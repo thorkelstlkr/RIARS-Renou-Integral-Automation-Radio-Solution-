@@ -1061,6 +1061,22 @@
     "stdioHelp": "Pievienojiet šo aģenta MCP iestatījumiem. RIARS jābūt atvērtam, ar ieslēgtu serveri."
   },
   "cast": {
+    "page": {
+      "title": "Lapa un logrīki",
+      "logo": "Logotips",
+      "choose": "Izvēlēties attēlu",
+      "theme": "Motīvs",
+      "dark": "Tumšs",
+      "light": "Gaišs",
+      "accent": "Krāsa",
+      "text": "Teksts",
+      "widgets": "Kopējiet šo kodu, lai ievietotu atskaņotāju citā vietnē",
+      "card": "Atskaņotājs",
+      "bar": "Josla",
+      "now": "Tagad skan",
+      "autoplay": "Sākt automātiski",
+      "badImage": "Šo attēlu nevar nolasīt"
+    },
     "listen": "Klausīties",
     "stopListening": "Beigt klausīties",
     "connecting": "Notiek savienošana…",

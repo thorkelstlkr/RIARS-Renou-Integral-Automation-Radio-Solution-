@@ -1,0 +1,38 @@
+:root { --bg: #141416; --panel: #1e1e21; --text: #f2f2f3; --soft: #a6a6ad; --accent: #e93550; --on-accent: #fff; }
+:root.light { --bg: #f5f5f4; --panel: #e6e6e4; --text: #1b1b1d; --soft: #5c5c63; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--text); font: 400 15px/1.4 system-ui, "Segoe UI", Roboto, sans-serif; }
+[hidden] { display: none !important; }
+main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 24px; text-align: center; }
+#logo { width: min(240px, 60vw); aspect-ratio: 1; flex-shrink: 0; border-radius: 16px; background: var(--panel) center / contain no-repeat; display: grid; place-items: center; overflow: hidden; color: var(--soft); font-size: 88px; font-weight: 500; }
+#logo:has(img) { background: none; }
+#logo img { width: 100%; height: 100%; object-fit: contain; }
+#texts { min-width: 0; max-width: min(560px, 100%); }
+h1 { font-size: 28px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+#text { margin-top: 4px; color: var(--soft); overflow-wrap: anywhere; }
+#now { margin-top: 24px; min-height: 48px; }
+#title, #artist { display: block; overflow-wrap: anywhere; }
+#title { font-size: 18px; font-weight: 500; }
+#artist { color: var(--soft); }
+#listen { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 500; cursor: pointer; flex-shrink: 0; }
+#listen:hover { filter: brightness(1.08); }
+#listen:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* Widgets: a card, and a bar whose texts stay on one line. */
+.card main { gap: 12px; padding: 16px; }
+.card #logo { width: 120px; border-radius: 12px; font-size: 48px; }
+.card h1 { font-size: 18px; }
+.card #now { margin-top: 8px; min-height: 44px; }
+.card #title { font-size: 15px; }
+.bar main { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 8px 12px; text-align: start; }
+.bar #logo { width: 56px; border-radius: 8px; font-size: 24px; }
+.bar #texts { flex: 1; }
+.bar h1 { font-size: 13px; font-weight: 500; color: var(--soft); }
+.bar #text { display: none; }
+.bar #now { margin: 0; min-height: 0; }
+.bar #title { font-size: 15px; }
+.bar #artist { font-size: 13px; }
+.bar h1, .bar #title, .bar #artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar #listen { width: 48px; padding: 0; justify-content: center; }
+.bar #label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

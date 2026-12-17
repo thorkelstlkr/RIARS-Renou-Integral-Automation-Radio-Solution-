@@ -1089,6 +1089,22 @@
     "stdioHelp": "Dodajte ovo u MCP podešavanja agenta. RIARS mora biti otvoren, a server uključen."
   },
   "cast": {
+    "page": {
+      "title": "Stranica i vidžeti",
+      "logo": "Logotip",
+      "choose": "Izaberi sliku",
+      "theme": "Tema",
+      "dark": "Tamna",
+      "light": "Svetla",
+      "accent": "Boja",
+      "text": "Tekst",
+      "widgets": "Kopirajte ovaj kod da postavite plejer na drugi sajt",
+      "card": "Plejer",
+      "bar": "Traka",
+      "now": "Sada se pušta",
+      "autoplay": "Pokreni samo",
+      "badImage": "Ova slika ne može da se pročita"
+    },
     "listen": "Slušaj",
     "stopListening": "Prestani da slušaš",
     "connecting": "Povezivanje…",

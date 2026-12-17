@@ -21,9 +21,18 @@ It is the same interface as in the app and in [RIARS Server](topic:web-panel): [
 - It shows only the tabs and menus your role allows.
 - It has no **On air** tab, with the microphone and the sound bank: a server has no sound card. To speak live, use the [remote DJ](topic:remote-dj).
 - RIARSCast sets the streaming details, so they are not here either.
-- **Listen**, next to the name of the station, plays it in your browser as the listeners get it: a few seconds behind. If it says **No signal**, the stream is not going out. The icon beside it opens it in another tab.
-- **Broadcast ▸ Address for listeners** shows the link to listen to the station.
+- **Listen**, next to the name of the station, plays it in your browser as the listeners get it: a few seconds behind. If it says **No signal**, the stream is not going out. The icon beside it opens the page for listeners.
+- **Broadcast ▸ Address for listeners** shows both links: the page with the player, and the stream alone for radio apps and devices.
+- **Broadcast ▸ Page and widgets** is the look of that page and the code to put the player on another website.
 - The **RIARSCast** menu leads to your other stations, to the users and the audit log, to the simple view and to your account, and signs you out.
+
+## Page for listeners
+
+Each station has a page with its name, its logo, what is playing and the player: the address of the server, followed by `/listen/` and the short name. Anyone who can reach the server can open it, without an account. It starts by itself; if the browser does not allow it, it starts when the page is touched.
+
+In **Broadcast ▸ Page and widgets**, whoever can manage the station's users changes the logo, the theme, the colour and the text. The logo is saved when you choose it; the rest, with **Save**.
+
+To put the station on another website, choose **Player**, **Bar** or **Now playing**, copy the code and paste it there. Only people who can reach the server see it: if it is on a private network, others do not.
 
 ## Uploading music
 

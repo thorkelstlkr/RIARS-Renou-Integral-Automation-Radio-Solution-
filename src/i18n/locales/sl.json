@@ -1113,6 +1113,22 @@
     "stdioHelp": "To dodajte v nastavitve MCP agenta. RIARS mora biti odprt, strežnik pa vklopljen."
   },
   "cast": {
+    "page": {
+      "title": "Stran in gradniki",
+      "logo": "Logotip",
+      "choose": "Izberi sliko",
+      "theme": "Tema",
+      "dark": "Temna",
+      "light": "Svetla",
+      "accent": "Barva",
+      "text": "Besedilo",
+      "widgets": "Kopirajte to kodo, da predvajalnik postavite na drugo spletno mesto",
+      "card": "Predvajalnik",
+      "bar": "Vrstica",
+      "now": "Zdaj se predvaja",
+      "autoplay": "Začni samodejno",
+      "badImage": "Te slike ni mogoče prebrati"
+    },
     "listen": "Poslušaj",
     "stopListening": "Nehaj poslušati",
     "connecting": "Povezovanje…",

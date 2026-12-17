@@ -1065,6 +1065,22 @@
     "stdioHelp": "Lisää tämä agentin MCP-asetuksiin. RIARSin on oltava auki ja palvelimen päällä."
   },
   "cast": {
+    "page": {
+      "title": "Sivu ja widgetit",
+      "logo": "Logo",
+      "choose": "Valitse kuva",
+      "theme": "Teema",
+      "dark": "Tumma",
+      "light": "Vaalea",
+      "accent": "Väri",
+      "text": "Teksti",
+      "widgets": "Kopioi tämä koodi, niin saat soittimen toiselle sivustolle",
+      "card": "Soitin",
+      "bar": "Palkki",
+      "now": "Nyt soi",
+      "autoplay": "Käynnistä itsestään",
+      "badImage": "Tätä kuvaa ei voi lukea"
+    },
     "listen": "Kuuntele",
     "stopListening": "Lopeta kuuntelu",
     "connecting": "Yhdistetään…",

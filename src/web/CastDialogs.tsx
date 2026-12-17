@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
 import Dialog from "../menu/Dialog";
-import { can, listenersUrl } from "../platform";
+import { can, listenersPage, listenersUrl } from "../platform";
 
 const S: Record<string, React.CSSProperties> = {
   btn: { padding: "6px 12px", borderRadius: "var(--radius)", background: "var(--bg-panel)", fontSize: 13 },
@@ -15,7 +15,7 @@ const S: Record<string, React.CSSProperties> = {
   error: { color: "var(--red)", marginTop: 12 },
 };
 
-function Copy({ text }: { text: string }) {
+export function Copy({ text }: { text: string }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   return (
@@ -29,11 +29,15 @@ function Copy({ text }: { text: string }) {
 /** RIARSCast: where the station's listeners hear it. */
 export function CastAddressDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
-  const address = listenersUrl();
   return (
     <Dialog title={t("cast.address")} onClose={onClose}>
-      <a href={address} target="_blank" rel="noreferrer" dir="ltr" style={{ ...S.value, color: "var(--text-primary)" }}>{address}</a>
-      <div style={S.row}><Copy text={address} /></div>
+      {/* The page with the player, and the stream alone for apps and radios. */}
+      {[listenersPage("listen"), listenersUrl()].map((address) => (
+        <div key={address} style={{ ...S.row, marginTop: 0, marginBottom: 12 }}>
+          <a href={address} target="_blank" rel="noreferrer" dir="ltr" style={{ ...S.value, color: "var(--text-primary)" }}>{address}</a>
+          <Copy text={address} />
+        </div>
+      ))}
     </Dialog>
   );
 }

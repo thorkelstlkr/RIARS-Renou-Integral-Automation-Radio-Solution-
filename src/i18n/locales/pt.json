@@ -1051,6 +1051,22 @@
     "stdioHelp": "Adicione isto às definições MCP do agente. O RIARS tem de estar aberto, com o servidor ligado."
   },
   "cast": {
+    "page": {
+      "title": "Página e widgets",
+      "logo": "Logótipo",
+      "choose": "Escolher imagem",
+      "theme": "Tema",
+      "dark": "Escuro",
+      "light": "Claro",
+      "accent": "Cor",
+      "text": "Texto",
+      "widgets": "Copie este código para pôr o leitor noutro site",
+      "card": "Leitor",
+      "bar": "Barra",
+      "now": "A tocar agora",
+      "autoplay": "Começar sozinho",
+      "badImage": "Não é possível ler esta imagem"
+    },
     "listen": "Ouvir",
     "stopListening": "Parar de ouvir",
     "connecting": "A ligar…",

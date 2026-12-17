@@ -1041,6 +1041,22 @@
     "stdioHelp": "将此内容添加到智能体的 MCP 设置中。RIARS 必须处于打开状态，且服务器已开启。"
   },
   "cast": {
+    "page": {
+      "title": "页面和小组件",
+      "logo": "标志",
+      "choose": "选择图片",
+      "theme": "主题",
+      "dark": "深色",
+      "light": "浅色",
+      "accent": "颜色",
+      "text": "文字",
+      "widgets": "复制此代码，将播放器放到其他网站",
+      "card": "播放器",
+      "bar": "横条",
+      "now": "正在播放",
+      "autoplay": "自动开始",
+      "badImage": "无法读取此图片"
+    },
     "listen": "收听",
     "stopListening": "停止收听",
     "connecting": "正在连接…",

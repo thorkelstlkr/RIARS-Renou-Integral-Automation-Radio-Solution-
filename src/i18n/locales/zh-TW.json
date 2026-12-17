@@ -1041,6 +1041,22 @@
     "stdioHelp": "將此內容加入代理的 MCP 設定。RIARS 必須保持開啟，且伺服器已啟用。"
   },
   "cast": {
+    "page": {
+      "title": "頁面與小工具",
+      "logo": "標誌",
+      "choose": "選擇圖片",
+      "theme": "主題",
+      "dark": "深色",
+      "light": "淺色",
+      "accent": "顏色",
+      "text": "文字",
+      "widgets": "複製此程式碼，將播放器放到其他網站",
+      "card": "播放器",
+      "bar": "橫條",
+      "now": "正在播放",
+      "autoplay": "自動開始",
+      "badImage": "無法讀取此圖片"
+    },
     "listen": "收聽",
     "stopListening": "停止收聽",
     "connecting": "正在連線…",

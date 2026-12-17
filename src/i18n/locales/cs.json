@@ -1113,6 +1113,22 @@
     "stdioHelp": "Přidejte toto do nastavení MCP agenta. RIARS musí být otevřený a server zapnutý."
   },
   "cast": {
+    "page": {
+      "title": "Stránka a widgety",
+      "logo": "Logo",
+      "choose": "Vybrat obrázek",
+      "theme": "Motiv",
+      "dark": "Tmavý",
+      "light": "Světlý",
+      "accent": "Barva",
+      "text": "Text",
+      "widgets": "Zkopírujte tento kód a vložte přehrávač na jiný web",
+      "card": "Přehrávač",
+      "bar": "Lišta",
+      "now": "Právě hraje",
+      "autoplay": "Spustit automaticky",
+      "badImage": "Tento obrázek nelze přečíst"
+    },
     "listen": "Poslouchat",
     "stopListening": "Přestat poslouchat",
     "connecting": "Připojování…",

@@ -1089,6 +1089,22 @@
     "stdioHelp": "Dodajte ovo u MCP postavke agenta. RIARS mora biti otvoren, a poslužitelj uključen."
   },
   "cast": {
+    "page": {
+      "title": "Stranica i widgeti",
+      "logo": "Logotip",
+      "choose": "Odaberi sliku",
+      "theme": "Tema",
+      "dark": "Tamna",
+      "light": "Svijetla",
+      "accent": "Boja",
+      "text": "Tekst",
+      "widgets": "Kopirajte ovaj kod da postavite svirač na drugu web-stranicu",
+      "card": "Svirač",
+      "bar": "Traka",
+      "now": "Sada svira",
+      "autoplay": "Pokreni samo",
+      "badImage": "Ova se slika ne može pročitati"
+    },
     "listen": "Slušaj",
     "stopListening": "Prestani slušati",
     "connecting": "Povezivanje…",

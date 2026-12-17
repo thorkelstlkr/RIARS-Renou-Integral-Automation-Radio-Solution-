@@ -399,7 +399,7 @@ pub fn save(config: &RdsConfig, path: &Path) -> Result<(), String> {
 }
 
 /// The item on air, as the RDS texts need it.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct OnAirInfo {
     pub artist: String,
     pub title: String,
