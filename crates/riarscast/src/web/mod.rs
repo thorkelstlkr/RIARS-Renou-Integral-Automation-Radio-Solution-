@@ -13,6 +13,7 @@
 pub mod accounts;
 pub mod api;
 pub mod backups;
+pub mod console;
 pub mod djs;
 pub mod keys;
 pub mod login;
@@ -83,6 +84,8 @@ pub(crate) struct WebInner {
     pub role_changes: Mutex<limits::Window>,
     /// The panel's files, when they were found.
     pub panel: Option<panel::Panel>,
+    /// The stations' console (docs/riarscast-console.md), when its files were found.
+    pub console: Option<console::Console>,
     /// Music uploads (docs/riarscast-1g.md), when turned on.
     pub uploads: Option<uploads::Uploads>,
     /// Backups (docs/riarscast-2e.md), when turned on.
@@ -118,6 +121,7 @@ impl WebState {
             wrong_keys: Mutex::new(limits::Window::new(10, 60, 65_536)),
             role_changes: Mutex::new(limits::Window::new(30, 60, 65_536)),
             panel,
+            console: None,
             uploads: None,
             backups: None,
             dj: None,
@@ -128,6 +132,12 @@ impl WebState {
     /// state is shared.
     pub fn with_uploads(mut self, uploads: uploads::Uploads) -> Self {
         Arc::get_mut(&mut self.0).expect("with_uploads is called right after new").uploads = Some(uploads);
+        self
+    }
+
+    /// Serve the stations' console. Only right after `new`, as `with_uploads`.
+    pub fn with_console(mut self, console: console::Console) -> Self {
+        Arc::get_mut(&mut self.0).expect("with_console is called right after new").console = Some(console);
         self
     }
 
@@ -181,8 +191,10 @@ pub struct ClientIp(pub IpAddr);
 /// layer.
 pub fn router(state: WebState) -> Router {
     let files = state.0.panel.clone().map(|p| p.router(&state.0.origin)).unwrap_or_default();
+    let console = state.0.console.clone().map(|c| c.router(&state.0.origin)).unwrap_or_default();
     Router::new()
         .merge(files)
+        .merge(console)
         .merge(api::router(state.clone()))
         .merge(crate::proxy::router(state.0.proxy.clone()))
         .fallback(|| async { json_error(StatusCode::NOT_FOUND, "Not found") })

@@ -1061,6 +1061,8 @@
     "stdioHelp": "Lisää tämä agentin MCP-asetuksiin. RIARSin on oltava auki ja palvelimen päällä."
   },
   "web": {
+    "stations": "Asemat",
+    "notAllowed": "Sinulla ei ole oikeutta tähän",
     "tokenHelp": "Anna API-tunnus (riars-server --api-token tai käynnistyksessä näytetty).",
     "enter": "Siirry",
     "badToken": "Väärä tunnus",

@@ -21,6 +21,8 @@ struct Fake {
     seen: Vec<(String, String, HeaderMap)>,
     /// Status, content type and body of the next answers.
     answer: Option<(u16, String, String)>,
+    /// The query of every WebSocket request.
+    ws_queries: Vec<String>,
     /// Messages the browser side managed to send to the station's WebSocket.
     ws_received: Vec<String>,
 }
@@ -69,7 +71,8 @@ async fn fake_http(axum::extract::State(fake): axum::extract::State<Arc<Mutex<Fa
     response
 }
 
-async fn fake_ws(axum::extract::State(fake): axum::extract::State<Arc<Mutex<Fake>>>, upgrade: WebSocketUpgrade) -> Response {
+async fn fake_ws(axum::extract::State(fake): axum::extract::State<Arc<Mutex<Fake>>>, uri: axum::http::Uri, upgrade: WebSocketUpgrade) -> Response {
+    fake.lock().unwrap().ws_queries.push(uri.query().unwrap_or("").to_string());
     upgrade.on_upgrade(move |mut socket| async move {
         let _ = socket.send(WsMessage::Text("hello".into())).await;
         let mut tick = tokio::time::interval(Duration::from_millis(50));
@@ -346,6 +349,13 @@ async fn events_flow_one_way_and_stop_when_the_role_goes() {
     assert_eq!(next_text(&mut socket).await.as_deref(), Some("tick"));
     assert!(w.fake.lock().unwrap().ws_received.is_empty(), "the browser reached the station");
 
+    let mut consoles = Vec::new();
+    for query in ["?token=x&console=1", "?console=11", "?console=1%26x"] {
+        consoles.push(open(addr, &format!("/api/stations/uno/ws/events{query}")).await.unwrap());
+    }
+    assert_eq!(w.fake.lock().unwrap().ws_queries, ["", "console=1", "", ""], "only `console=1` is passed on");
+    drop(consoles);
+
     w.store.lock().unwrap().remove_station_role("ana", "uno").unwrap();
     let closed = tokio::time::timeout(Duration::from_secs(5), async {
         while next_text(&mut socket).await.is_some() {}
@@ -379,6 +389,8 @@ async fn changes_and_refusals_reach_the_audit_log_and_reads_do_not() {
     assert_eq!(w.get(&w.admin, "/api/stations/uno/v1/status").await.0, StatusCode::OK);
     assert_eq!(w.post(&w.admin, "/api/stations/uno/v1/player/play?secret=no").await, StatusCode::OK);
     assert_eq!(w.post(&w.viewer, "/api/stations/uno/v1/player/play").await, StatusCode::FORBIDDEN);
+    // A search is a read, whatever its method.
+    assert_eq!(w.post(&w.viewer, "/api/stations/uno/v1/library/search").await, StatusCode::OK);
     // A station that answers with a redirect is a 502 to the browser, and so in the log.
     w.answer(302, "application/json", "{}");
     assert_eq!(w.post(&w.admin, "/api/stations/uno/v1/player/stop").await, StatusCode::BAD_GATEWAY);

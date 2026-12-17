@@ -1,4 +1,7 @@
 /** `@tauri-apps/api/core` for the web console: each command becomes an API request. */
+import i18n from "i18next";
+import { can, isHosted } from "../../src/platform";
+import { needs } from "../src/access";
 import { commands, type Args } from "../src/commands";
 import { http } from "../src/http";
 
@@ -13,7 +16,10 @@ let last: Promise<unknown> = Promise.resolve();
 
 export async function invoke<T = unknown>(command: string, args: Args = {}): Promise<T> {
   const run = commands[command];
-  if (!run) throw `Not available in the web console (${command})`;
+  const need = needs(command);
+  if (!run || (isHosted && need === "none")) throw `Not available in the web console (${command})`;
+  // Not even asked: RIARSCast writes each refusal in its audit log.
+  if (isHosted && !can(need as Exclude<typeof need, "none">)) throw i18n.t("web.notAllowed");
   if (!inOrder(command)) return (await run(args, http)) as T;
   const result = last.then(() => run(args, http));
   last = result.catch(() => {});

@@ -29,6 +29,7 @@
     "busy": "伺服器忙碌中。請稍後再試"
   },
   "stations": {
+    "open_console": "開啟主控台",
     "title": "電台",
     "none": "您還沒有電台",
     "running": "執行中",

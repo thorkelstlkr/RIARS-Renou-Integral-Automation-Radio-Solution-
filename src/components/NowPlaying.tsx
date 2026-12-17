@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { can } from "../platform";
 
 interface EngineState {
   state: "Stopped" | "Playing" | "Paused";
@@ -64,9 +65,9 @@ export default function NowPlaying({ isDj }: { isDj: boolean }) {
       <div style={S.track} title={es.current_track ?? undefined}>
         {es.current_track ? es.current_track.replace(/\.[a-z0-9]{2,4}$/i, "") : t("nowPlaying.noTrack")}
       </div>
-      <div style={S.bar} data-testid="progress" title={t("nowPlaying.seekHint")}
+      <div style={S.bar} data-testid="progress" title={can("playback") ? t("nowPlaying.seekHint") : undefined}
         onClick={(e) => {
-          if (es.duration_ms <= 0) return;
+          if (es.duration_ms <= 0 || !can("playback")) return;
           const r = e.currentTarget.getBoundingClientRect();
           const fraction = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
           const position = Math.round(fraction * es.duration_ms);

@@ -1037,6 +1037,8 @@
     "stdioHelp": "将此内容添加到智能体的 MCP 设置中。RIARS 必须处于打开状态，且服务器已开启。"
   },
   "web": {
+    "stations": "电台",
+    "notAllowed": "您没有执行此操作的权限",
     "tokenHelp": "请输入 API 令牌（riars-server --api-token，或启动时显示的令牌）。",
     "enter": "进入",
     "badToken": "令牌错误",

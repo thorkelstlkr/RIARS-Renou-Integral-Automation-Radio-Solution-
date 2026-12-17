@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: using a station
 section: remote
 order: 5
-keywords: riarscast, station, upload music, play, non-stop, automation, api key, api, curl, remote dj, dj password
+keywords: riarscast, station, upload music, play, non-stop, automation, console, open console, api key, api, curl, remote dj, dj password
 ---
 
 # RIARSCast: using a station
@@ -12,6 +12,17 @@ In **Stations**, press the name of one to open it. What you see depends on [your
 
 - At the top is what is playing now, with **Play**, **Pause**, **Stop** and **Next**.
 - Below are the remote DJ, the playlist with what comes next, and the area to upload music.
+- **Open console** opens the station with the full RIARS interface.
+
+## The console
+
+It is the same interface as in the app and in [RIARS Server](topic:web-panel): [library](topic:library), [playlist](topic:playlist), [events](topic:events), [clocks](topic:clocks), [grid](topic:grid), [categories](topic:categories), [advertising](topic:advertisers-campaigns), log and level meter.
+
+- It shows only the tabs and menus your role allows.
+- It has no **On air** tab, with the microphone and the sound bank: a server has no sound card. To speak live, use the [remote DJ](topic:remote-dj).
+- Music is uploaded from the station's page, not from the console.
+- RIARSCast sets the streaming details, so they are not here either.
+- **File ▸ Stations** goes back to the panel.
 
 ## Uploading music
 
@@ -19,34 +30,13 @@ Drop the files on **Upload music**, or press **Choose files**. MP3, FLAC, WAV, O
 
 ## Playing without stopping
 
-The RIARSCast panel cannot build the playlist or the schedule yet. For now that is done with an **API key** and a few commands. With these, the station chooses by itself among all the music you have uploaded.
+In the console, the station can choose by itself among all the music you have uploaded:
 
-Create a key for the station, as explained below. In a Linux or macOS terminal, type your details:
+1. In **Categories**, press **New**, type a name, tick **Smart category** and press **Save**. With no filter it takes all the music, also what you upload later.
+2. Open **Station settings**, choose that category in **Fallback category**, tick **Automation enabled** and press **Save settings**.
+3. Press **Play**.
 
-```
-KEY='rcst_...'
-API='https://radio.example.com/api/stations/<short-name>/v1'
-```
-
-Create a [category](topic:categories) with all the music. The answer begins with its number, for example `{"id":1`:
-
-```
-curl -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
-  -d '{"id":0,"name":"All","kind":"Music","filter":{}}' "$API/automation/categories"
-```
-
-Tell the automation to use that category. Change the `1` if you got another number:
-
-```
-curl -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
-  -d '{"enabled":true,"fallback_category":1}' "$API/automation/config"
-```
-
-Finally, press **Play** in the panel. Music you upload later joins the category by itself.
-
-> Warning: the last command puts every other automation setting back to its default. Use it only on a new station.
-
-With the same key you can also set up [clocks](topic:clocks), the [grid](topic:grid), [events](topic:events) and [advertising](topic:advertisers-campaigns). The routes are in `docs/automation.md`, inside the project.
+For something more elaborate, set up [clocks](topic:clocks) and a [grid](topic:grid).
 
 ## API keys
 
@@ -59,6 +49,7 @@ A key lets a program use the stations you choose, with your permissions and with
 
 - The key goes in the `Authorization: Bearer …` header, never in the address.
 - It does not work for users, roles or server settings, not even an administrator's.
+- The routes are in `docs/automation.md`, inside the project. For example, `https://radio.example.com/api/stations/<short-name>/v1/automation/categories`.
 - **Revoke** cancels it at once. Changing the password or the authenticator app revokes them all.
 
 > Warning: whoever has the key can do the same as you in those stations. Keep it like a password.

@@ -29,6 +29,7 @@
     "busy": "Der Server ist ausgelastet. Bitte gleich noch einmal versuchen"
   },
   "stations": {
+    "open_console": "Konsole öffnen",
     "title": "Sender",
     "none": "Sie haben noch keine Sender",
     "running": "Läuft",

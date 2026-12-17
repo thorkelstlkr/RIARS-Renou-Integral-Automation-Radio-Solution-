@@ -29,6 +29,7 @@
     "busy": "Palvelin on varattu. Yritä hetken kuluttua uudelleen"
   },
   "stations": {
+    "open_console": "Avaa konsoli",
     "title": "Asemat",
     "none": "Sinulla ei ole vielä asemia",
     "running": "Käynnissä",

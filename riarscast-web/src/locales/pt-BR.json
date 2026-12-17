@@ -29,6 +29,7 @@
     "busy": "O servidor está ocupado. Tente de novo daqui a pouco"
   },
   "stations": {
+    "open_console": "Abrir o console",
     "title": "Emissoras",
     "none": "Você ainda não tem emissoras",
     "running": "Em execução",

@@ -29,6 +29,7 @@
     "busy": "Máy chủ đang bận. Hãy thử lại sau giây lát"
   },
   "stations": {
+    "open_console": "Mở bảng điều khiển",
     "title": "Đài",
     "none": "Bạn chưa có đài nào",
     "running": "Đang chạy",

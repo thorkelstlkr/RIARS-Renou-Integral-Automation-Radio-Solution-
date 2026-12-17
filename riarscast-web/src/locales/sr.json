@@ -29,6 +29,7 @@
     "busy": "Server je zauzet. Pokušajte ponovo za trenutak"
   },
   "stations": {
+    "open_console": "Otvori konzolu",
     "title": "Stanice",
     "none": "Još nemate nijednu stanicu",
     "running": "Radi",

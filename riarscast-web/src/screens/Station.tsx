@@ -14,6 +14,7 @@ import Upload from "./Upload";
 
 interface StationProps {
   slug: string;
+  hasConsole: boolean;
   onBack: () => void;
   onOpenUsers: (slug: string) => void;
   onOpenAudit: (slug: string) => void;
@@ -26,7 +27,7 @@ function formatTime(ms: number): string {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
-export default function Station({ slug, onBack, onOpenUsers, onOpenAudit }: StationProps) {
+export default function Station({ slug, hasConsole, onBack, onOpenUsers, onOpenAudit }: StationProps) {
   const { t } = useTranslation();
   const [station, setStation] = useState<StationInfo | null | undefined>(undefined);
   const [engine, setEngine] = useState<EngineState | null>(null);
@@ -201,6 +202,11 @@ export default function Station({ slug, onBack, onOpenUsers, onOpenAudit }: Stat
         <button type="button" className="link-button" onClick={onBack}>
           {t("station.back")}
         </button>
+        {hasConsole && station.running && (
+          <a className="link-button" href={`/station/${station.slug}`}>
+            {t("stations.open_console")}
+          </a>
+        )}
         {can("users") && (
           <button type="button" className="link-button" onClick={() => onOpenUsers(station.slug)}>
             {t("station.users")}

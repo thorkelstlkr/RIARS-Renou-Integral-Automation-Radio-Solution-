@@ -29,6 +29,7 @@
     "busy": "Server je zaneprázdněn. Zkuste to znovu za chvíli"
   },
   "stations": {
+    "open_console": "Otevřít konzoli",
     "title": "Stanice",
     "none": "Zatím nemáte žádné stanice",
     "running": "Běží",

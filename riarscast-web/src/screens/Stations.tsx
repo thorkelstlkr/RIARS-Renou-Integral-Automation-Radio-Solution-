@@ -109,6 +109,11 @@ export default function Stations({ session, onOpen }: StationsProps) {
                 </div>
                 <div className="station-side">
                   <span className={badge.className}>{badge.label}</span>
+                  {session.console && station.running && (
+                    <a className="btn" href={`/station/${station.slug}`}>
+                      {t("stations.open_console")}
+                    </a>
+                  )}
                   {session.is_admin && (
                     <div className="actions">
                       {station.enabled ? (

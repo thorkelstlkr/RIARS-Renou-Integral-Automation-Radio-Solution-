@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { fmtDuration, type PlaylistItem } from "./api";
 import { useOnAir } from "./useOnAir";
+import { can } from "../platform";
 
 const S: Record<string, React.CSSProperties> = {
   bar: {
@@ -102,7 +103,7 @@ export default function OnAirBar({ isDj }: { isDj: boolean }) {
         <div style={{ ...S.box, borderInlineStartColor: BOX.air.borderInlineStartColor, background: "var(--bg-panel)" }} aria-label={t("djInput.onAir")}>
           <span style={{ ...S.label, color: BOX.air.label }}><span style={S.lamp} aria-hidden />{t("djInput.onAir")}</span>
           <span style={S.title} title={remote}>{remote}</span>
-          <button style={S.dj} onClick={() => hold(true)}>{t("djInput.back")}</button>
+          {can("playback") && <button style={S.dj} onClick={() => hold(true)}>{t("djInput.back")}</button>}
         </div>
       ) : <Item label={engine.state === "Paused" ? t("nowPlaying.paused") : t(isDj ? "dj.playing" : "automation.onAir.onAir")} item={onAir}
         tone={engine.state === "Playing" && !isDj ? BOX.air : BOX.idle} lit={engine.state === "Playing" && !isDj} raised>
@@ -113,7 +114,7 @@ export default function OnAirBar({ isDj }: { isDj: boolean }) {
           <span>{fmtDuration(engine.position_ms)}</span>
           <span>{fmtDuration(engine.duration_ms)}</span>
         </div>
-        {engine.dj_held_back && <button style={S.dj} onClick={() => hold(false)}>{t("djInput.give")}</button>}
+        {engine.dj_held_back && can("playback") && <button style={S.dj} onClick={() => hold(false)}>{t("djInput.give")}</button>}
       </Item>}
       <Item label={t("automation.onAir.next")} item={next} tone={BOX.next} />
     </div>

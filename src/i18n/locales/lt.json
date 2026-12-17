@@ -1109,6 +1109,8 @@
     "stdioHelp": "Pridėkite tai prie agento MCP nustatymų. RIARS turi būti atidaryta, o serveris įjungtas."
   },
   "web": {
+    "stations": "Stotys",
+    "notAllowed": "Neturite tam leidimo",
     "tokenHelp": "Įveskite API prieigos raktą (riars-server --api-token arba parodytą paleidžiant).",
     "enter": "Įeiti",
     "badToken": "Neteisingas prieigos raktas",

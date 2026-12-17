@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import ContextMenu, { type ContextEntry } from "../menu/ContextMenu";
 import { tabsApi, type PlaylistTab, type Tabs } from "./playlistTabs";
 import { IconClose } from "./icons";
+import { can } from "../platform";
 
 const S: Record<string, React.CSSProperties> = {
   bar: {
@@ -79,15 +80,16 @@ export default function PlaylistTabBar({ tabs, shown, onShow, onTabs, onError }:
     if (name.trim()) void act(() => tabsApi.rename(id, name));
   };
 
+  const edits = can("playlists");
   const menuItems = (tab: PlaylistTab): ContextEntry[] => [
     {
-      label: t("playlist.tabs.putOnAir"), disabled: tab.id === tabs.on_air,
+      label: t("playlist.tabs.putOnAir"), disabled: tab.id === tabs.on_air || !can("playback"),
       action: () => { void act(() => tabsApi.onAir(tab.id)); },
     },
-    { label: t("playlist.tabs.rename"), action: () => setRenaming({ id: tab.id, name: tabName(tab, t) }) },
+    { label: t("playlist.tabs.rename"), disabled: !edits, action: () => setRenaming({ id: tab.id, name: tabName(tab, t) }) },
     "separator",
     {
-      label: t("playlist.tabs.close"), danger: true, disabled: tab.id === tabs.on_air,
+      label: t("playlist.tabs.close"), danger: true, disabled: tab.id === tabs.on_air || !edits,
       action: () => close(tab),
     },
   ];
@@ -101,7 +103,7 @@ export default function PlaylistTabBar({ tabs, shown, onShow, onTabs, onError }:
             style={{ ...S.tab, ...(tab.id === shown ? S.shown : {}) }}
             title={onAir ? t("playlist.tabs.onAirHint") : tabName(tab, t)}
             onClick={() => onShow(tab.id)}
-            onDoubleClick={() => setRenaming({ id: tab.id, name: tabName(tab, t) })}
+            onDoubleClick={() => edits && setRenaming({ id: tab.id, name: tabName(tab, t) })}
             onContextMenu={(e) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY, tab }); }}>
             {onAir && <span style={S.dot} aria-label={t("playlist.tabs.onAir")} />}
             {renaming?.id === tab.id
@@ -115,15 +117,15 @@ export default function PlaylistTabBar({ tabs, shown, onShow, onTabs, onError }:
                   }} />
               : <span style={S.name}>{tabName(tab, t)}</span>}
             <span style={S.count}>{tab.items}</span>
-            {!onAir && (
+            {!onAir && edits && (
               <button style={S.close} title={t("playlist.tabs.close")} aria-label={t("playlist.tabs.close")}
                 onClick={(e) => { e.stopPropagation(); close(tab); }}><IconClose size={12} /></button>
             )}
           </div>
         );
       })}
-      <button style={S.add} title={t("playlist.tabs.add")} aria-label={t("playlist.tabs.add")}
-        onClick={() => { void add(); }} data-testid="playlist-tab-add">+</button>
+      {edits && <button style={S.add} title={t("playlist.tabs.add")} aria-label={t("playlist.tabs.add")}
+        onClick={() => { void add(); }} data-testid="playlist-tab-add">+</button>}
       {menu && (
         <ContextMenu x={menu.x} y={menu.y} title={tabName(menu.tab, t)} items={menuItems(menu.tab)} onClose={() => setMenu(null)} />
       )}

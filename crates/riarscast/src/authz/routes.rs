@@ -65,6 +65,9 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("GET", "/api/v1/automation/log", VIEW),
     ("GET", "/api/v1/automation/log.csv", VIEW),
     ("GET", "/ws/events", VIEW),
+    // Only the station's own media folder: `riars-server` checks every path.
+    ("GET", "/api/v1/fs/roots", VIEW),
+    ("GET", "/api/v1/fs/list", VIEW),
     // Playback.
     ("GET", "/api/v1/player/levels", PLAYBACK),
     ("POST", "/api/v1/dj/hold", PLAYBACK),
@@ -83,6 +86,7 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("POST", "/api/v1/live/mode", PLAYBACK),
     // Playlists.
     ("POST", "/api/v1/playlist/add", PLAYLISTS),
+    ("POST", "/api/v1/playlist/drop", PLAYLISTS),
     ("POST", "/api/v1/playlist/remove", PLAYLISTS),
     ("POST", "/api/v1/playlist/move", PLAYLISTS),
     ("POST", "/api/v1/playlist/clear", PLAYLISTS),
@@ -107,6 +111,7 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("DELETE", "/api/v1/library/folders", LIBRARY),
     ("POST", "/api/v1/library/metadata/lookup", LIBRARY),
     ("POST", "/api/v1/library/tracks/remove", LIBRARY),
+    ("POST", "/api/v1/library/tracks/for-file", LIBRARY),
     ("POST", "/api/v1/library/metadata/cancel", LIBRARY),
     ("POST", "/api/v1/library/metadata/apply", LIBRARY),
     ("GET", "/api/v1/library/metadata/settings", LIBRARY),
@@ -166,13 +171,9 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("PUT", "/api/v1/live/mic/config", HIDDEN),
     ("GET", "/api/v1/live/mic/devices", HIDDEN),
     ("GET", "/api/v1/rds/mpx/devices", HIDDEN),
-    // The web console of a standalone server: the server's folders, its files and its
-    // own uploads. RIARSCast has uploads of its own, with a quota per station.
+    // RIARSCast has uploads of its own, with a quota per station.
     ("POST", "/api/v1/library/upload", HIDDEN),
-    ("GET", "/api/v1/fs/roots", HIDDEN),
-    ("GET", "/api/v1/fs/list", HIDDEN),
-    ("POST", "/api/v1/playlist/drop", HIDDEN),
-    ("POST", "/api/v1/library/tracks/for-file", HIDDEN),
+    // Loading carts in memory ahead of time: in a shared server they play from disk.
     ("POST", "/api/v1/live/preload", HIDDEN),
     // Hidden: RIARSCast owns the stream.
     ("GET", "/api/v1/stream", HIDDEN),

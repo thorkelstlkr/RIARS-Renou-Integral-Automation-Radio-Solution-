@@ -16,6 +16,9 @@ for i in $(seq 1 60); do [ "$(code https://localhost/api/session)" = 401 ] && br
 expect "the API answers through Caddy over HTTPS" "401" "$(code https://localhost/api/session)"
 expect "the panel loads" "200" "$(code https://localhost/)"
 expect "the panel has its CSP" "yes" "$(curl -skI https://localhost/ | grep -qi '^content-security-policy:' && echo yes || echo no)"
+expect "the stations' console loads" "200" "$(code https://localhost/station/radio-a)"
+expect "the console has its CSP" "yes" \
+  "$(curl -sk -D - -o /dev/null https://localhost/station/radio-a | grep -qi "^content-security-policy:.*script-src 'self'" && echo yes || echo no)"
 
 in_cast riarscast station add radio-a --name "Radio A" >/dev/null
 expect "the station's files belong to riarscast, not root" "riarscast" "$(in_cast stat -c %U riarscast-data/riarscast.db)"

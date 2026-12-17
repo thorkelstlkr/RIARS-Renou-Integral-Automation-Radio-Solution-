@@ -38,4 +38,5 @@ exec setpriv --reuid=riarscast --regid=riarscast --init-groups --inh-caps="$CAPS
   --station-users 100000 \
   --riars-server /opt/riarscast/riars-server \
   --panel-dir /opt/riarscast/panel \
+  --console-dir /opt/riarscast/console \
   "$@"

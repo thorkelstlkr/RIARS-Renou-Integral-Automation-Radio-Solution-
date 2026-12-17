@@ -1037,6 +1037,8 @@
     "stdioHelp": "에이전트의 MCP 설정에 이것을 추가하세요. RIARS가 열려 있고 서버가 켜져 있어야 합니다."
   },
   "web": {
+    "stations": "방송국",
+    "notAllowed": "이 작업을 할 권한이 없습니다",
     "tokenHelp": "API 토큰을 입력하세요(riars-server --api-token 또는 시작할 때 표시된 토큰).",
     "enter": "들어가기",
     "badToken": "잘못된 토큰",

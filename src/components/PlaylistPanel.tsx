@@ -14,7 +14,7 @@ import { metadata, type TrackMetadata } from "./metadataReview";
 import PlaylistTabBar, { tabName } from "./PlaylistTabBar";
 import { plannedStarts, setShownTab, tabsApi, type TabList, type Tabs } from "./playlistTabs";
 import { IconClose, IconDown, IconMic, IconStopAfter, IconUp } from "./icons";
-import { isWeb } from "../platform";
+import { can, isWeb } from "../platform";
 
 interface Playlist {
   name?: string;
@@ -251,11 +251,12 @@ export default function PlaylistPanel() {
   const starts = onAir
     ? engine ? startTimes(items, current_index, engine) : []
     : plannedStarts(items, shownInfo?.start_time ?? null);
+  const edits = can("playlists");
   const drop = usePlaylistDrop(listRef, items.map((item) => item.id), draftId);
   // A list not on air does not play: double click and Enter pre-listen instead.
   const activate = (i: number) => {
-    if (onAir) void run("playlist_play", { index: i });
-    else preview.playPath(items[i].track_path, 0).catch((e) => setError(String(e)));
+    if (onAir) { if (can("playback")) void run("playlist_play", { index: i }); }
+    else if (!isWeb) preview.playPath(items[i].track_path, 0).catch((e) => setError(String(e)));
   };
 
   // Forget the rows that left the playlist.
@@ -358,6 +359,7 @@ export default function PlaylistPanel() {
       e.preventDefault();
       const dir = e.key === "ArrowDown" ? 1 : -1;
       if (e.altKey) {
+        if (!edits) return;
         if (idxs.length !== 1) return;
         const i = idxs[0];
         if (dir === -1 && i > 0) void run("playlist_move", { from: i, to: i - 1 });
@@ -385,7 +387,7 @@ export default function PlaylistPanel() {
     }
     if (e.key === "Delete") {
       e.preventDefault();
-      if (idxs.length > 0) void run("playlist_remove_many", { ids: selectedIds() });
+      if (idxs.length > 0 && edits) void run("playlist_remove_many", { ids: selectedIds() });
       return;
     }
     if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
@@ -506,7 +508,7 @@ export default function PlaylistPanel() {
   // Copy or move the selection to the other tabs; from a list not on air, also straight
   // after the track on air.
   const otherTabs = (tabs?.tabs ?? []).filter((tab) => tab.id !== shownId);
-  const copyEntries = (): ContextEntry[] => [
+  const copyEntries = (): ContextEntry[] => !edits ? [] : [
     ...(onAir ? [] : [{
       label: t("playlist.tabs.insertNextOnAir"), disabled: menuIds.length === 0,
       action: () => { void tabAction(() => tabsApi.copy(menuIds, draftId, null, "Next", false)); },
@@ -524,12 +526,12 @@ export default function PlaylistPanel() {
   const playlistMenu = (): ContextEntry[] => [
     ...(onAir ? [
       {
-        label: t("contextMenu.playNow"), shortcut: t("contextMenu.keyEnter"), disabled: menuIndex === null,
+        label: t("contextMenu.playNow"), shortcut: t("contextMenu.keyEnter"), disabled: menuIndex === null || !can("playback"),
         action: atItem((i) => { void run("playlist_play", { index: i }); }),
       },
       {
         label: t("contextMenu.playNext"),
-        disabled: menuIndex === null || menuIndex === current_index,
+        disabled: menuIndex === null || menuIndex === current_index || !edits,
         action: () => { if (menuItem) void run("playlist_play_next", { id: menuItem.id }); },
       },
     ] : []),
@@ -539,44 +541,44 @@ export default function PlaylistPanel() {
     }]),
     {
       label: t("contextMenu.stopAfter"), checked: menuItem?.stop_after ?? false,
-      disabled: menuIndex === null,
+      disabled: menuIndex === null || !edits,
       action: () => { void toggleStopAfter(); },
     },
     {
-      label: t("contextMenu.marks"), disabled: menuIndex === null,
+      label: t("contextMenu.marks"), disabled: menuIndex === null || !can("library"),
       action: () => { void openMarks(); },
     },
     "separator",
     {
       label: t("contextMenu.moveUp"), shortcut: "Alt+↑",
-      disabled: menuIndex === null || menuIndex === 0,
+      disabled: menuIndex === null || menuIndex === 0 || !edits,
       action: atItem((i) => { if (i > 0) void run("playlist_move", { from: i, to: i - 1 }); }),
     },
     {
       label: t("contextMenu.moveDown"), shortcut: "Alt+↓",
-      disabled: menuIndex === null || menuIndex === items.length - 1,
+      disabled: menuIndex === null || menuIndex === items.length - 1 || !edits,
       action: atItem((i) => { if (i < itemsRef.current.length - 1) void run("playlist_move", { from: i, to: i + 1 }); }),
     },
     {
-      label: t("contextMenu.moveTop"), disabled: menuIndex === null || menuIndex === 0,
+      label: t("contextMenu.moveTop"), disabled: menuIndex === null || menuIndex === 0 || !edits,
       action: atItem((i) => { void run("playlist_move", { from: i, to: 0 }); }),
     },
     {
-      label: t("contextMenu.moveBottom"), disabled: menuIndex === null || menuIndex === items.length - 1,
+      label: t("contextMenu.moveBottom"), disabled: menuIndex === null || menuIndex === items.length - 1 || !edits,
       action: atItem((i) => { void run("playlist_move", { from: i, to: itemsRef.current.length - 1 }); }),
     },
     "separator",
     {
       label: t("contextMenu.removeFromPlaylist"), shortcut: t("contextMenu.keyDelete"), danger: true,
-      disabled: menuIndexes.length === 0,
+      disabled: menuIndexes.length === 0 || !edits,
       action: () => { void run("playlist_remove_many", { ids: menuIds }); },
     },
     ...(onAir ? [{
-      label: t("contextMenu.removePlayed"), disabled: current_index === 0,
+      label: t("contextMenu.removePlayed"), disabled: current_index === 0 || !edits,
       action: () => { void run("playlist_remove_played"); },
     }] : []),
     {
-      label: t("contextMenu.clearPlaylist"), danger: true,
+      label: t("contextMenu.clearPlaylist"), danger: true, disabled: !edits,
       action: () => {
         if (window.confirm(t("contextMenu.confirmClear"))) void run("playlist_clear");
       },
@@ -607,23 +609,23 @@ export default function PlaylistPanel() {
             <label style={{ fontSize: 12, color: "var(--text-secondary)", display: "flex", alignItems: "center", gap: 6 }}
               title={t("playlist.tabs.startAtHint")}>
               {t("playlist.tabs.startAt")}
-              <input key={draftId} type="time" step={1} style={{ fontSize: 12 }} data-testid="playlist-tab-start"
+              <input key={draftId} type="time" step={1} disabled={!edits} style={{ fontSize: 12 }} data-testid="playlist-tab-start"
                 defaultValue={shownInfo.start_time ?? ""}
                 onBlur={(e) => {
                   const value = e.target.value || null;
                   if (value !== (shownInfo.start_time ?? null)) void tabAction(() => tabsApi.setStart(draftId, value));
                 }} />
             </label>
-            <button style={{ ...S.btn, background: "var(--accent)", color: "#fff" }} data-testid="playlist-tab-on-air"
+            <button style={{ ...S.btn, background: "var(--accent)", color: "#fff" }} disabled={!can("playback")} data-testid="playlist-tab-on-air"
               title={t("playlist.tabs.putOnAirHint")}
               onClick={() => { void tabAction(() => tabsApi.onAir(draftId)); }}>
               {t("playlist.tabs.putOnAir")}
             </button>
           </>
         )}
-        <button style={S.btn} onClick={() => openMenu("open")}>{t("playlist.open")}</button>
-        <button style={S.btn} onClick={() => openMenu("save")} disabled={items.length === 0}>{t("playlist.save")}</button>
-        <button style={S.btn} onClick={() => run("playlist_clear")} disabled={items.length === 0}>
+        <button style={S.btn} onClick={() => openMenu("open")} disabled={!edits}>{t("playlist.open")}</button>
+        <button style={S.btn} onClick={() => openMenu("save")} disabled={items.length === 0 || !edits}>{t("playlist.save")}</button>
+        <button style={S.btn} onClick={() => run("playlist_clear")} disabled={items.length === 0 || !edits}>
           {t("playlist.clear")}
         </button>
       </div>
@@ -717,11 +719,11 @@ export default function PlaylistPanel() {
               </span>
               <span style={S.dur}>{fmt(item.duration_ms)}</span>
               <span style={S.act}>
-                <button style={S.icon} title={t("playlist.moveUp")} disabled={i === 0}
+                <button style={S.icon} title={t("playlist.moveUp")} disabled={i === 0 || !edits}
                   onClick={(e) => { e.stopPropagation(); void run("playlist_move", { from: i, to: i - 1 }); }}><IconUp /></button>
-                <button style={S.icon} title={t("playlist.moveDown")} disabled={i === items.length - 1}
+                <button style={S.icon} title={t("playlist.moveDown")} disabled={i === items.length - 1 || !edits}
                   onClick={(e) => { e.stopPropagation(); void run("playlist_move", { from: i, to: i + 1 }); }}><IconDown /></button>
-                <button style={S.icon} title={t("playlist.remove")}
+                <button style={S.icon} title={t("playlist.remove")} disabled={!edits}
                   onClick={(e) => { e.stopPropagation(); void run("playlist_remove", { index: i }); }}><IconClose /></button>
               </span>
             </div>

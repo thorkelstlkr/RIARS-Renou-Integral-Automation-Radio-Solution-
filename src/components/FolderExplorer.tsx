@@ -8,7 +8,7 @@ import { useLibraryScan } from "./useLibraryScan";
 import { startTrackDrag } from "./trackDrag";
 import { shownTab } from "./playlistTabs";
 import { IconClose, IconCollapse, IconExpand } from "./icons";
-import { isWeb } from "../platform";
+import { can, isWeb } from "../platform";
 
 interface DirEntry {
   name: string;
@@ -328,6 +328,7 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
   const files = selected ? listings[selected]?.files ?? [] : [];
 
   const insertFiles = useCallback(async (list: FileEntry[], position: "End" | "Next") => {
+    if (!can("playlists")) return;
     if (list.length === 0) return;
     try {
       await invoke("playlist_insert", {
@@ -450,17 +451,18 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
     return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
   };
 
+  const edits = can("library");
   const menuFiles = selectedFileList();
   const menuFile = menuFiles.length === 1 ? menuFiles[0] : null;
   const menuTitle = menuFile ? fileTitle(menuFile) : t("contextMenu.selected", { count: selectedFiles.size });
 
   const fileMenu = (): ContextEntry[] => [
     {
-      label: t("contextMenu.addToPlaylist"), disabled: menuFiles.length === 0,
+      label: t("contextMenu.addToPlaylist"), disabled: menuFiles.length === 0 || !can("playlists"),
       action: () => { void insertFiles(menuFiles, "End"); },
     },
     {
-      label: t("contextMenu.playNext"), disabled: menuFiles.length === 0,
+      label: t("contextMenu.playNext"), disabled: menuFiles.length === 0 || !can("playlists"),
       action: () => { void insertFiles(menuFiles, "Next"); },
     },
     ...(isWeb ? [] : [{
@@ -521,10 +523,10 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
     <div style={S.wrap}>
       <div style={S.header}>
         <h3 style={S.title}>{t("library.folders.libraryFolders")}</h3>
-        <div style={S.headerButtons}>
+        {edits && <div style={S.headerButtons}>
           <button style={S.btn} onClick={() => { void addFolders(); }}>{t("library.folders.add")}</button>
           <button style={S.btn} disabled={busy} onClick={() => { void rescan(); }}>{t("library.folders.rescan")}</button>
-        </div>
+        </div>}
       </div>
 
       {notice && (
@@ -542,12 +544,12 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
               <span style={S.folderParent}>{parentPath(folder.path)}</span>
             </span>
             <span style={S.folderCount}>{t("library.folders.tracks", { count: folder.track_count })}</span>
-            <button type="button" style={S.removeBtn}
+            {edits && <button type="button" style={S.removeBtn}
               aria-label={t("library.folders.removeTitle", { folder: folder.path })}
               title={t("library.folders.removeTitle", { folder: folder.path })}
               onClick={() => setRemoveTarget(folder.path)}>
               <IconClose />
-            </button>
+            </button>}
           </div>
         ))}
       </div>

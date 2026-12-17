@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { IconClose } from "./icons";
+import { isHosted } from "../platform";
 
 // Serde's externally tagged enums, as the Rust side sends them.
 type Trigger =
@@ -239,8 +240,8 @@ export default function SchedulePanel() {
             <option value="PlayPlaylist">{t("schedule.playPlaylist")}</option>
             <option value="SetVolume">{t("schedule.setVolume")}</option>
             <option value="FadeToVolume">{t("schedule.fadeToVolume")}</option>
-            <option value="StartStreaming">{t("schedule.startStreaming")}</option>
-            <option value="StopStreaming">{t("schedule.stopStreaming")}</option>
+            {!isHosted && <option value="StartStreaming">{t("schedule.startStreaming")}</option>}
+            {!isHosted && <option value="StopStreaming">{t("schedule.stopStreaming")}</option>}
           </select>
         </label>
         {actionKind === "PlayTrack" && (

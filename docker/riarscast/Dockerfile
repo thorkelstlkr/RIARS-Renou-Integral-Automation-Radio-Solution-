@@ -1,15 +1,17 @@
 # RIARSCast and riars-server (docs/riarscast-1f.md, "1f-b"). Build from the repository root:
 #   docker compose -f docker/riarscast/docker-compose.yml build
 
-# The panel (riarscast-web), built to index.html, app.js and app.css.
+# The panel (riarscast-web) and the stations' console (web-console).
 FROM node:22-bookworm-slim AS panel
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
-COPY src/i18n ./src/i18n
-COPY src/styles ./src/styles
+COPY tsconfig*.json ./
+COPY public ./public
+COPY src ./src
+COPY web-console ./web-console
 COPY riarscast-web ./riarscast-web
-RUN npm run panel:build
+RUN npm run panel:build && npm run console:build
 
 # riarscast and riars-server.
 FROM rust:1-bookworm AS build
@@ -31,6 +33,7 @@ RUN apt-get update \
  && chmod 0700 /var/lib/riarscast/riarscast-data
 COPY --from=build /src/target/release/riarscast /src/target/release/riars-server /opt/riarscast/
 COPY --from=panel /src/riarscast-web/dist /opt/riarscast/panel
+COPY --from=panel /src/web-console/dist /opt/riarscast/console
 COPY --chmod=0755 docker/riarscast/entrypoint.sh /usr/local/sbin/riarscast-entrypoint
 COPY --chmod=0755 docker/riarscast/riarscast-cli.sh /usr/local/bin/riarscast
 # The default --data-dir, riarscast-data, is then the volume.

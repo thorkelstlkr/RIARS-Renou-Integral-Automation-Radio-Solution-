@@ -1037,6 +1037,8 @@
     "stdioHelp": "Tambahkan ini ke pengaturan MCP agen. RIARS harus terbuka, dengan server aktif."
   },
   "web": {
+    "stations": "Stasiun",
+    "notAllowed": "Anda tidak memiliki izin untuk ini",
     "tokenHelp": "Masukkan token API (riars-server --api-token, atau yang ditampilkan saat mulai).",
     "enter": "Masuk",
     "badToken": "Token salah",

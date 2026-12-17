@@ -29,6 +29,7 @@
     "busy": "Serveris ir aizņemts. Mēģiniet vēlreiz pēc brīža"
   },
   "stations": {
+    "open_console": "Atvērt konsoli",
     "title": "Stacijas",
     "none": "Jums vēl nav staciju",
     "running": "Darbojas",

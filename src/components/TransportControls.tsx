@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { IconNext, IconPause, IconPlay, IconStop } from "./icons";
+import { can, isHosted, isWeb } from "../platform";
 
 interface Props {
   volume: number;
@@ -33,6 +34,10 @@ function SpeakerIcon({ off }: { off: boolean }) {
   );
 }
 
+/** How long the volume must rest before the web console sends it: one change per
+ *  adjustment, not one for each step of the slider. */
+const VOLUME_REST = 300;
+
 export default function TransportControls({ volume, onVolumeChange }: Props) {
   const { t } = useTranslation();
 
@@ -41,6 +46,8 @@ export default function TransportControls({ volume, onVolumeChange }: Props) {
   const stop = useCallback(() => invoke("engine_stop"), []);
   const next = useCallback(() => invoke("engine_next"), []);
   const [muted, setMuted] = useState(false);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const rest = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // Follow the engine: the web panel and AI agents can mute it too.
   useEffect(() => {
@@ -58,28 +65,41 @@ export default function TransportControls({ volume, onVolumeChange }: Props) {
   const handleVolume = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const v = parseFloat(e.target.value);
-      onVolumeChange(v);
-      invoke("engine_set_volume", { volume: v });
+      if (!isWeb) {
+        onVolumeChange(v);
+        invoke("engine_set_volume", { volume: v });
+        return;
+      }
+      // Until it is sent, the slider shows the choice and not what the engine says.
+      setChosen(v);
+      clearTimeout(rest.current);
+      rest.current = setTimeout(() => {
+        invoke("engine_set_volume", { volume: v }).then(() => onVolumeChange(v)).catch(() => {}).finally(() => {
+          setChosen((now) => (now === v ? null : now));
+        });
+      }, VOLUME_REST);
     },
     [onVolumeChange],
   );
+  const shown = chosen ?? volume;
+  const off = !can("playback");
 
   return (
     <div style={S.wrap}>
-      <button style={S.btn} onClick={play} title={t("transport.play")} aria-label={t("transport.play")}><IconPlay /></button>
-      <button style={S.btn} onClick={pause} title={t("transport.pause")} aria-label={t("transport.pause")}><IconPause /></button>
-      <button style={S.btn} onClick={stop} title={t("transport.stop")} aria-label={t("transport.stop")}><IconStop /></button>
-      <button style={S.btn} onClick={next} title={t("transport.next")} aria-label={t("transport.next")}><IconNext /></button>
+      <button style={S.btn} disabled={off} onClick={play} title={t("transport.play")} aria-label={t("transport.play")}><IconPlay /></button>
+      <button style={S.btn} disabled={off} onClick={pause} title={t("transport.pause")} aria-label={t("transport.pause")}><IconPause /></button>
+      <button style={S.btn} disabled={off} onClick={stop} title={t("transport.stop")} aria-label={t("transport.stop")}><IconStop /></button>
+      <button style={S.btn} disabled={off} onClick={next} title={t("transport.next")} aria-label={t("transport.next")}><IconNext /></button>
       <div style={S.vol}>
         <span style={S.volLabel}>{t("transport.volume")}</span>
-        <input type="range" min={0} max={1} step={0.01} value={volume} onChange={handleVolume}
+        <input type="range" min={0} max={1} step={0.01} value={shown} onChange={handleVolume} disabled={off}
           style={{ width: 96 }} />
-        <span style={S.pct}>{Math.round(volume * 100)}%</span>
-        <button style={{ ...S.mute, ...(muted ? S.muted : {}) }} onClick={toggleMute} aria-pressed={muted}
+        <span style={S.pct}>{Math.round(shown * 100)}%</span>
+        {!isHosted && <button style={{ ...S.mute, ...(muted ? S.muted : {}) }} onClick={toggleMute} aria-pressed={muted}
           title={muted ? `${t("transport.muted")}. ${t("transport.unmute")}` : t("transport.mute")}
           aria-label={muted ? t("transport.unmute") : t("transport.mute")}>
           <SpeakerIcon off={muted} />
-        </button>
+        </button>}
       </div>
     </div>
   );

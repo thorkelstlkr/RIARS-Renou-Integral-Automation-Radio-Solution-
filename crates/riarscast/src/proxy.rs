@@ -98,6 +98,8 @@ const LONG_ROUTES: &[(&str, &str)] = &[
     ("POST", "/api/v1/library/metadata/apply"),
     ("POST", "/api/v1/tracks/{id}/analyze"),
     ("POST", "/api/v1/player/load"),
+    ("POST", "/api/v1/playlist/drop"),
+    ("POST", "/api/v1/library/tracks/for-file"),
 ];
 const ALLOWED_TYPES: &[&str] = &["application/json", "text/csv", "text/plain"];
 
@@ -244,7 +246,7 @@ fn split_path(raw: &str) -> Option<(&str, String)> {
 /// Steps 1 to 6 of the spec. `Err` is the answer to give (a cold path: its size is
 /// no concern).
 #[allow(clippy::result_large_err)]
-async fn check(state: &ProxyState, user: Option<&CurrentUser>, ip: Option<IpAddr>, method: &Method, raw_path: &str) -> Result<(Station, Target, &'static str), Response> {
+async fn check(state: &ProxyState, user: Option<&CurrentUser>, ip: Option<IpAddr>, method: &Method, raw_path: &str) -> Result<(Station, Target, &'static str, Rule), Response> {
     let Some(user) = user else {
         return Err(error(StatusCode::UNAUTHORIZED, "Not signed in"));
     };
@@ -297,7 +299,7 @@ async fn check(state: &ProxyState, user: Option<&CurrentUser>, ip: Option<IpAddr
     let (Some(addr), Some(token)) = (addr, token) else {
         return Err(error(StatusCode::SERVICE_UNAVAILABLE, "The station is not running"));
     };
-    Ok((station, Target { addr, token }, pattern))
+    Ok((station, Target { addr, token }, pattern, rule))
 }
 
 async fn http(axum::extract::State(state): axum::extract::State<ProxyState>, req: Request) -> Response {
@@ -305,7 +307,7 @@ async fn http(axum::extract::State(state): axum::extract::State<ProxyState>, req
     let user = parts.extensions.get::<CurrentUser>().cloned();
     let raw_path = parts.uri.path().to_string();
     let ip = parts.extensions.get::<ClientIp>().map(|c| c.0);
-    let (station, target, pattern) = match check(&state, user.as_ref(), ip, &parts.method, &raw_path).await {
+    let (station, target, pattern, rule) = match check(&state, user.as_ref(), ip, &parts.method, &raw_path).await {
         Ok(found) => found,
         Err(response) => return response,
     };
@@ -353,7 +355,10 @@ async fn http(axum::extract::State(state): axum::extract::State<ProxyState>, req
 
     let limit = if LONG_ROUTES.contains(&(parts.method.as_str(), pattern)) { LONG_TIMEOUT } else { TIMEOUT };
     let is_read = parts.method == Method::GET;
-    let finish = forward(state, upstream, limit, parts.method, user, ip, station.slug, station_path);
+    // Searches and other reads that need a body are POST too: a console makes hundreds of
+    // them, and they would bury the changes in the audit log. A refused one is written.
+    let changes = !is_read && rule != Rule::Perm(Permission::View);
+    let finish = forward(state, upstream, limit, parts.method, changes, user, ip, station.slug, station_path);
     if is_read {
         return finish.await;
     }
@@ -376,6 +381,7 @@ async fn forward(
     upstream: axum::http::Request<Full<Bytes>>,
     limit: Duration,
     method: Method,
+    changes: bool,
     user: CurrentUser,
     ip: Option<IpAddr>,
     slug: String,
@@ -393,7 +399,7 @@ async fn forward(
         Ok(Ok((head, _))) => head.status.as_u16(),
         _ => 0,
     };
-    if method != Method::GET {
+    if changes {
         log::info!("Proxy: {} {} {:?} {:?} -> {}", user.username, method, slug, station_path, status);
     }
     let response = match answer {
@@ -405,7 +411,7 @@ async fn forward(
         Ok(Ok((head, body))) => pass_back(&slug, &station_path, head.status, &head.headers, body),
     };
     // What the browser gets, after `pass_back`: not the station's own status.
-    if method != Method::GET {
+    if changes {
         let status = response.status().as_u16();
         let actor = Actor::User { id: user.id, name: user.username.clone() };
         let outcome = if response.status().is_success() { Outcome::Ok } else { Outcome::Failed };
@@ -463,7 +469,7 @@ async fn events(
 ) -> Response {
     let user = user.map(|u| u.0);
     let ip = ip.map(|i| i.0 .0);
-    let (station, target, _) = match check(&state, user.as_ref(), ip, &method, uri.path()).await {
+    let (station, target, _, _) = match check(&state, user.as_ref(), ip, &method, uri.path()).await {
         Ok(found) => found,
         Err(response) => return response,
     };
@@ -471,8 +477,10 @@ async fn events(
     let Some(slot) = state.take_socket(&station.slug, user.id) else {
         return error(StatusCode::SERVICE_UNAVAILABLE, "Too many requests, try again");
     };
-    // The browser's query (which may carry `token=`) is not passed on.
-    let mut request = match format!("ws://{}/ws/events", target.addr).into_client_request() {
+    // The browser's query (which may carry `token=`) is not passed on: only whether it is
+    // the console, which also gets the levels and the playlist's revision.
+    let query = if uri.query().is_some_and(|q| q.split('&').any(|pair| pair == "console=1")) { "?console=1" } else { "" };
+    let mut request = match format!("ws://{}/ws/events{query}", target.addr).into_client_request() {
         Ok(request) => request,
         Err(_) => return error(StatusCode::BAD_GATEWAY, "The station gave an invalid answer"),
     };

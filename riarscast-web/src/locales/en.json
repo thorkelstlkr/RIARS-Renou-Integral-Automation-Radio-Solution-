@@ -29,6 +29,7 @@
     "busy": "The server is busy. Try again in a moment"
   },
   "stations": {
+    "open_console": "Open console",
     "title": "Stations",
     "none": "You have no stations yet",
     "running": "Running",

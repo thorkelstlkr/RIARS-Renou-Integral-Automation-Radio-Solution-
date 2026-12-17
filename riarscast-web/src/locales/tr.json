@@ -29,6 +29,7 @@
     "busy": "Sunucu meşgul. Biraz sonra yeniden deneyin"
   },
   "stations": {
+    "open_console": "Konsolu aç",
     "title": "İstasyonlar",
     "none": "Henüz istasyonunuz yok",
     "running": "Çalışıyor",

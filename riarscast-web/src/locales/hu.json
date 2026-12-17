@@ -29,6 +29,7 @@
     "busy": "A szerver foglalt. Próbálja újra egy pillanat múlva"
   },
   "stations": {
+    "open_console": "Konzol megnyitása",
     "title": "Állomások",
     "none": "Még nincs állomása",
     "running": "Fut",

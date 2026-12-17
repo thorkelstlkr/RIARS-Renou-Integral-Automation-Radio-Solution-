@@ -46,25 +46,27 @@
 <ul>
 <li>Arriba está lo que suena ahora, con <strong>Reproducir</strong>, <strong>Pausa</strong>, <strong>Parar</strong> y <strong>Siguiente</strong>.</li>
 <li>Debajo, el DJ remoto, la lista con lo que viene después y la zona para subir música.</li>
+<li><strong>Abrir consola</strong> abre la emisora con la interfaz completa de RIARS.</li>
+</ul>
+<h2 id="la-consola">La consola</h2>
+<p>Es la misma interfaz que la de la app y la de <a href="web-panel.html">RIARS Server</a>: <a href="library.html">biblioteca</a>, <a href="playlist.html">lista de reproducción</a>, <a href="events.html">eventos</a>, <a href="clocks.html">relojes</a>, <a href="grid.html">parrilla</a>, <a href="categories.html">categorías</a>, <a href="advertisers-campaigns.html">publicidad</a>, registro y medidor de nivel.</p>
+<ul>
+<li>Solo muestra las pestañas y los menús que permite tu rol.</li>
+<li>No tiene la pestaña <strong>En directo</strong>, con el micrófono y el banco de sonidos: un servidor no tiene tarjeta de sonido. Para hablar en directo, usa el <a href="remote-dj.html">DJ remoto</a>.</li>
+<li>La música se sube desde la página de la emisora, no desde la consola.</li>
+<li>Los datos de la emisión los fija RIARSCast, y tampoco están aquí.</li>
+<li><strong>Archivo ▸ Emisoras</strong> vuelve al panel.</li>
 </ul>
 <h2 id="subir-musica">Subir música</h2>
 <p>Suelta los archivos en <strong>Subir música</strong>, o pulsa <strong>Elegir archivos</strong>. Se admiten MP3, FLAC, WAV, OGG, AAC y M4A, de hasta 500 MB cada uno y 20 GB en total por emisora. La emisora tiene que estar en marcha. Cuando aparece <strong>Subido</strong>, la canción ya está en su biblioteca.</p>
 <h2 id="que-suene-sin-parar">Que suene sin parar</h2>
-<p>El panel de RIARSCast todavía no permite montar la lista ni la programación. De momento se hace con una <strong>clave de API</strong> y unas pocas órdenes. Con estas, la emisora elige ella sola entre toda la música que hayas subido.</p>
-<p>Crea una clave para la emisora, como se explica más abajo. En un terminal de Linux o macOS, escribe tus datos:</p>
-<pre><code>KEY='rcst_...'
-API='https://radio.ejemplo.com/api/stations/&lt;nombre-corto&gt;/v1'</code></pre>
-<p>Crea una <a href="categories.html">categoría</a> con toda la música. La respuesta empieza por su número, por ejemplo <code>{&quot;id&quot;:1</code>:</p>
-<pre><code>curl -H &quot;Authorization: Bearer $KEY&quot; -H 'Content-Type: application/json' \
-  -d '{&quot;id&quot;:0,&quot;name&quot;:&quot;Todo&quot;,&quot;kind&quot;:&quot;Music&quot;,&quot;filter&quot;:{}}' &quot;$API/automation/categories&quot;</code></pre>
-<p>Dile a la automatización que use esa categoría. Cambia el <code>1</code> si te ha salido otro número:</p>
-<pre><code>curl -H &quot;Authorization: Bearer $KEY&quot; -H 'Content-Type: application/json' \
-  -d '{&quot;enabled&quot;:true,&quot;fallback_category&quot;:1}' &quot;$API/automation/config&quot;</code></pre>
-<p>Por último, pulsa <strong>Reproducir</strong> en el panel. La música que subas después entra sola en la categoría.</p>
-<div class="callout">
-<p>Advertencia: la última orden deja el resto de los ajustes de la automatización como vienen de serie. Úsala solo en una emisora nueva.</p>
-</div>
-<p>Con la misma clave puedes montar también <a href="clocks.html">relojes</a>, <a href="grid.html">parrilla</a>, <a href="events.html">eventos</a> y <a href="advertisers-campaigns.html">publicidad</a>. Las rutas están en <code>docs/automation.md</code>, dentro del proyecto.</p>
+<p>En la consola, la emisora puede elegir ella sola entre toda la música que hayas subido:</p>
+<ol>
+<li>En <strong>Categorías</strong>, pulsa <strong>Nueva</strong>, escribe un nombre, marca <strong>Categoría inteligente</strong> y pulsa <strong>Guardar</strong>. Sin ningún filtro entra toda la música, también la que subas después.</li>
+<li>Abre <strong>Ajustes de la emisora</strong>, elige esa categoría en <strong>Categoría de reserva</strong>, marca <strong>Automatización activada</strong> y pulsa <strong>Guardar ajustes</strong>.</li>
+<li>Pulsa <strong>Reproducir</strong>.</li>
+</ol>
+<p>Para algo más elaborado, monta <a href="clocks.html">relojes</a> y una <a href="grid.html">parrilla</a>.</p>
 <h2 id="claves-de-api">Claves de API</h2>
 <p>Una clave deja que un programa use las emisoras que elijas, con tus permisos y sin tu contraseña. En <strong>Mi cuenta ▸ Claves de API</strong>:</p>
 <ol>
@@ -76,6 +78,7 @@ API='https://radio.ejemplo.com/api/stations/&lt;nombre-corto&gt;/v1'</code></pre
 <ul>
 <li>La clave se envía en la cabecera <code>Authorization: Bearer …</code>, nunca en la dirección.</li>
 <li>No sirve para usuarios, roles ni ajustes del servidor, tampoco si es de un administrador.</li>
+<li>Las rutas están en <code>docs/automation.md</code>, dentro del proyecto. Por ejemplo, <code>https://radio.ejemplo.com/api/stations/&lt;nombre-corto&gt;/v1/automation/categories</code>.</li>
 <li><strong>Revocar</strong> la anula al momento. Cambiar la contraseña o la app de autenticación revoca todas.</li>
 </ul>
 <div class="callout">

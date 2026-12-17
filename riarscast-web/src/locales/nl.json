@@ -29,6 +29,7 @@
     "busy": "De server is bezet. Probeer het zo meteen opnieuw"
   },
   "stations": {
+    "open_console": "Console openen",
     "title": "Zenders",
     "none": "U hebt nog geen zenders",
     "running": "Actief",

@@ -9,6 +9,8 @@ export interface Session {
   username: string;
   is_admin: boolean;
   csrf: string;
+  /** The stations' console is served at `/station/<short-name>`. */
+  console: boolean;
 }
 
 /** A role's name: `admin` for a global administrator, a built-in role or a custom one. */

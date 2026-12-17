@@ -1085,6 +1085,8 @@
     "stdioHelp": "Dodajte ovo u MCP postavke agenta. RIARS mora biti otvoren, a poslužitelj uključen."
   },
   "web": {
+    "stations": "Postaje",
+    "notAllowed": "Nemate dopuštenje za ovo",
     "tokenHelp": "Unesite API token (riars-server --api-token ili onaj ispisan pri pokretanju).",
     "enter": "Uđi",
     "badToken": "Pogrešan token",

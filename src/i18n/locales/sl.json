@@ -1109,6 +1109,8 @@
     "stdioHelp": "To dodajte v nastavitve MCP agenta. RIARS mora biti odprt, strežnik pa vklopljen."
   },
   "web": {
+    "stations": "Postaje",
+    "notAllowed": "Za to nimate dovoljenja",
     "tokenHelp": "Vnesite žeton API (riars-server --api-token ali tistega, ki se izpiše ob zagonu).",
     "enter": "Vstopi",
     "badToken": "Napačen žeton",
