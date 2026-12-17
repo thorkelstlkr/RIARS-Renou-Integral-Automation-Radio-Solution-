@@ -9,21 +9,21 @@ use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use riars_source::head::{basic_auth, head_end, parse_head, title_update, Head};
+use riars_source::limits::{client_key, Window};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{watch, OwnedSemaphorePermit, Semaphore};
 use tokio::task::JoinSet;
 
 use super::accounts::DjUser;
-use super::http::{parse_head, Chunked, Head};
+use super::chunked::Chunked;
 use super::relay::{Kind, Writer};
 use super::{slug_of, Hub};
 use crate::audit::{self, Action, Actor, Entry, Outcome};
-use crate::auth::percent_bytes;
 use crate::paths::DataDir;
 use crate::store::Store;
 use crate::supervisor::Running;
-use crate::web::limits::{client_key, Window};
 
 const MAX_HEAD: usize = 8 * 1024;
 const HEAD_TIMEOUT: Duration = Duration::from_secs(10);
@@ -35,7 +35,6 @@ const MAX_CONNECTIONS: usize = 64;
 const MAX_PER_CLIENT: usize = 16;
 /// The longest PROXY protocol v1 line, with its line break.
 const MAX_PROXY_LINE: usize = 107;
-const MAX_TITLE: usize = 200;
 
 pub struct Ingress {
     pub hub: Hub,
@@ -189,20 +188,6 @@ async fn read_some(socket: &mut TcpStream, buffer: &mut Vec<u8>, max: usize) -> 
     }
 }
 
-/// The position after the blank line that ends the head, looking from `from`.
-fn head_end(bytes: &[u8], from: usize) -> Option<usize> {
-    (from..bytes.len()).find_map(|i| {
-        let rest = &bytes[i..];
-        if rest.starts_with(b"\n\r\n") {
-            Some(i + 3)
-        } else if rest.starts_with(b"\n\n") {
-            Some(i + 2)
-        } else {
-            None
-        }
-    })
-}
-
 /// Read the PROXY protocol v1 line, which comes before anything else: the client's
 /// address, with what came after the line left in `buffer`.
 async fn read_proxy_line(socket: &mut TcpStream, buffer: &mut Vec<u8>) -> Option<IpAddr> {
@@ -232,18 +217,6 @@ fn proxy_client(line: &[u8]) -> Option<IpAddr> {
         ("TCP4", IpAddr::V4(_)) | ("TCP6", IpAddr::V6(_)) => Some(ip.to_canonical()),
         _ => None,
     }
-}
-
-/// User and password of the one `Authorization: Basic` header.
-pub(super) fn basic_auth(head: &Head) -> Option<(String, String)> {
-    let value = head.one("authorization").ok()??;
-    let (scheme, encoded) = value.split_once(' ')?;
-    if !scheme.eq_ignore_ascii_case("basic") {
-        return None;
-    }
-    let decoded = data_encoding::BASE64.decode(encoded.trim().as_bytes()).ok()?;
-    let text = String::from_utf8(decoded).ok()?;
-    text.split_once(':').map(|(user, pass)| (user.to_string(), pass.to_string()))
 }
 
 /// How the audio comes.
@@ -296,39 +269,6 @@ fn source(head: &Head) -> Result<Source, Refusal> {
         .ok_or(("415 Unsupported Media Type", "only MP3 and Ogg Vorbis can go on air"))?;
     let wants_continue = one("expect")?.is_some_and(|v| v.eq_ignore_ascii_case("100-continue"));
     Ok(Source { slug, kind, body, wants_continue })
-}
-
-/// The station and the title of `GET /admin/metadata`.
-fn title_update(query: &str) -> Result<(String, String), &'static str> {
-    let (mut mount, mut mode, mut song) = (None, None, None);
-    for pair in query.split('&') {
-        let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
-        let slot = match name {
-            "mount" => &mut mount,
-            "mode" => &mut mode,
-            "song" => &mut song,
-            _ => continue,
-        };
-        if slot.replace(percent_bytes(value).ok_or("bad parameter")?).is_some() {
-            return Err("a parameter comes twice");
-        }
-    }
-    if mode.as_deref() != Some(b"updinfo".as_slice()) {
-        return Err("only mode=updinfo");
-    }
-    let mount = String::from_utf8(mount.ok_or("no mount")?).map_err(|_| "not a DJ mount")?;
-    let slug = slug_of(&mount).ok_or("not a DJ mount")?.to_string();
-    Ok((slug, clean_title(&song.ok_or("no song")?)))
-}
-
-/// UTF-8 or else Latin-1, short, without control characters nor the end mark of a title.
-fn clean_title(bytes: &[u8]) -> String {
-    let text = match std::str::from_utf8(bytes) {
-        Ok(text) => text.to_string(),
-        Err(_) => bytes.iter().map(|&b| b as char).collect(),
-    };
-    let text: String = text.chars().filter(|c| !c.is_control()).take(MAX_TITLE).collect();
-    text.trim().replace("';", "' ;")
 }
 
 async fn write(socket: &mut TcpStream, text: &str) -> bool {
@@ -463,7 +403,9 @@ impl State {
     }
 
     async fn title(&self, mut socket: TcpStream, head: &Head, user: &DjUser) {
-        match title_update(head.query.as_deref().unwrap_or("")) {
+        let asked = title_update(head.query.as_deref().unwrap_or(""))
+            .and_then(|(mount, title)| slug_of(&mount).map(|slug| (slug.to_string(), title)).ok_or("not a DJ mount"));
+        match asked {
             Ok((slug, title)) if self.ingress.hub.set_title(&slug, user.id, &title) => {
                 answer(&mut socket, "200 OK", "Metadata update successful").await;
             }

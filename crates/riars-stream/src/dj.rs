@@ -1,11 +1,14 @@
 //! The connection of a remote DJ: where the app goes on air in the "Remote DJ" mode.
-//! They all take a source client: the hints differ, and RIARSCast always uses TLS.
+//! They all take a source client: the hints differ, and RIARSCast always uses TLS. A
+//! riars-server gives a connection code with everything in it (docs/dj-direct.md).
 
 use std::path::Path;
 
 use riars_core::session::write_private;
 use riars_core::streaming::icecast::{IcecastConfig, StreamFormat};
 use serde::{Deserialize, Serialize};
+
+use crate::code::Code;
 
 /// Next to the library database of the DJ mode.
 pub const DJ_FILE: &str = "riars_dj.json";
@@ -16,12 +19,18 @@ pub enum DjServer {
     Azuracast,
     Riarscast,
     Icecast,
+    /// A riars-server that takes the DJ directly.
+    Riars,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DjConnection {
     pub server: DjServer,
     pub config: IcecastConfig,
+    /// The connection code just pasted, for `DjServer::Riars`: `checked` turns it into
+    /// `config`. Never saved.
+    #[serde(skip)]
+    pub code: String,
 }
 
 impl DjConnection {
@@ -47,6 +56,9 @@ impl DjConnection {
     /// Clean what the DJ typed and check it. An empty password keeps the one in `saved`,
     /// only for the same server and account.
     pub fn checked(mut self, saved: Option<&DjConnection>) -> Result<Self, String> {
+        if self.server == DjServer::Riars {
+            return self.with_code(saved);
+        }
         // RIARSCast only takes DJs over TLS (docs/riarscast-2c2.md).
         self.config.tls |= self.server == DjServer::Riarscast || asks_for_tls(&self.config.host);
         let (host, port) = split_address(&self.config.host)?;
@@ -73,6 +85,31 @@ impl DjConnection {
         Ok(self)
     }
 
+    /// The address, password and fingerprint come from the code, or without one from
+    /// `saved`; only the quality and the name are typed.
+    fn with_code(mut self, saved: Option<&DjConnection>) -> Result<Self, String> {
+        let config = if self.code.trim().is_empty() {
+            let saved = saved.filter(|s| s.server == DjServer::Riars && s.config.fingerprint.is_some());
+            saved.ok_or("Paste the connection code of the station")?.config.clone()
+        } else {
+            let code = Code::parse(&self.code)?;
+            IcecastConfig {
+                host: code.host,
+                port: code.port,
+                tls: true,
+                fingerprint: Some(code.fingerprint),
+                mount: crate::direct::MOUNT.to_string(),
+                username: crate::direct::USER.to_string(),
+                password: code.password,
+                ..IcecastConfig::default()
+            }
+        };
+        crate::bitrate(self.config.bitrate)?;
+        self.config = IcecastConfig { bitrate: self.config.bitrate, station_name: self.config.station_name, ..config };
+        self.code.clear();
+        Ok(self)
+    }
+
     /// The same connection with the password blanked, for the window.
     pub fn without_password(mut self) -> Self {
         self.config.password.clear();
@@ -91,6 +128,16 @@ pub(crate) fn split_address(text: &str) -> Result<(String, Option<u16>), String>
     let text = text.trim();
     let rest = text.split_once("://").map_or(text, |(_, rest)| rest);
     let address = rest.split('/').next().unwrap_or("");
+    // An IPv6 address as browsers write it: `[fd7a::1]` or `[fd7a::1]:3102`.
+    if let Some((host, rest)) = address.strip_prefix('[').and_then(|a| a.split_once(']')) {
+        let port = match rest.strip_prefix(':') {
+            Some(port) => Some(port.parse::<u16>().map_err(|_| format!("Invalid port: {port}"))?),
+            None => None,
+        };
+        if host.parse::<std::net::Ipv6Addr>().is_ok() && (port.is_some() || rest.is_empty()) {
+            return Ok((host.to_string(), port));
+        }
+    }
     let (host, port) = match address.rsplit_once(':') {
         // More than one colon is an IPv6 address without a port.
         Some((host, port)) if !host.contains(':') => {
@@ -111,6 +158,7 @@ mod tests {
     fn connection(host: &str, password: &str) -> DjConnection {
         DjConnection {
             server: DjServer::Azuracast,
+            code: String::new(),
             config: IcecastConfig {
                 host: host.into(),
                 port: 8005,
@@ -129,6 +177,8 @@ mod tests {
             ("radio.example.com:8010", "radio.example.com", Some(8010)),
             ("http://radio.example.com:8010/live", "radio.example.com", Some(8010)),
             ("::1", "::1", None),
+            ("http://[fd7a::1]/", "fd7a::1", None),
+            ("[fd7a::1]:3102", "fd7a::1", Some(3102)),
         ] {
             assert_eq!(split_address(text).unwrap(), (host.to_string(), port), "{text}");
         }
@@ -165,6 +215,27 @@ mod tests {
         assert!(clean.tls);
         assert_eq!(clean.mount, "/my-radio-dj");
         assert!(!connection("radio.example.com", "secret").checked(None).unwrap().config.tls);
+    }
+
+    #[test]
+    fn a_riars_server_needs_only_its_code() {
+        let typed = |code: &str| DjConnection { server: DjServer::Riars, code: code.into(), ..connection("ignored.example.com", "") };
+        let code = Code { host: "100.64.0.7".into(), port: 3102, password: "secret".into(), fingerprint: "ab".repeat(32) };
+        let saved = typed(&code.to_text().unwrap()).checked(None).unwrap();
+        let c = &saved.config;
+        assert_eq!((c.host.as_str(), c.port, c.mount.as_str(), c.password.as_str()), ("100.64.0.7", 3102, "/dj", "secret"));
+        assert!(c.tls && c.fingerprint == Some(code.fingerprint) && saved.code.is_empty());
+        let back: DjConnection = serde_json::from_str(&serde_json::to_string(&saved).unwrap()).unwrap();
+        // Without a code the saved one stays, with the new quality; another type's does not.
+        let mut again = typed("");
+        again.config.bitrate = 192;
+        let again = again.checked(Some(&back)).unwrap().config;
+        assert_eq!((again.password.as_str(), again.bitrate, again.fingerprint.is_some()), ("secret", 192, true));
+        assert!(typed("").checked(None).is_err());
+        assert!(typed("").checked(Some(&connection("radio.example.com", "secret"))).is_err());
+        assert!(typed("riarsdj1.rubbish").checked(Some(&back)).is_err());
+        // Nor does its password go anywhere else.
+        assert!(connection("100.64.0.7", "").checked(Some(&back)).is_err());
     }
 
     #[test]

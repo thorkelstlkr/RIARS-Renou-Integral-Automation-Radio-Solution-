@@ -4,10 +4,11 @@ Open-source radio station automation with native AI agent support.
 
 ## Architecture
 
-Rust workspace with nine members:
+Rust workspace with ten members:
 
 - **riars-core** (`crates/riars-core/`) — Platform-independent audio engine, playlist management, scheduling, automation, analysis, live broadcasting, and media library. No GUI and no network. It does local I/O only: sound cards (cpal), the SQLite library database and the settings files next to it.
 - **riars-stream** (`crates/riars-stream/`) — Icecast source client and MP3 encoder, and the reader of a remote DJ's mount (`receive.rs`). riars-core holds only the streaming settings (`riars-core/src/streaming/icecast.rs`).
+- **riars-source** (`crates/riars-source/`) — What every entrance for DJs reads from a source client (request head, title updates) and the limit of failed attempts. Shared by riars-stream and riarscast; no network.
 - **riars-meta** (`crates/riars-meta/`) — Metadata lookups over HTTP (MusicBrainz, AcoustID, Cover Art Archive), and the check for a newer GitHub release (`updates.rs`), which the desktop app runs at start; on Windows it downloads the installer and verifies its sha256 digest.
 - **riars-rds** (`crates/riars-rds/`) — Sends RDS to external encoders (TCP, UDP, serial, file) and opens the MPX output.
 - **riars-api** (`crates/riars-api/`) — REST + WebSocket API server (axum), plus the web console at `/` and a simple panel for phones at `/simple` (`panel.html`). AI agents and remote clients control the radio through this.
@@ -73,7 +74,7 @@ The monitor mute (`/api/v1/player/monitor-mute`, MCP `set_monitor_mute`, `Engine
 
 Cue points and loudness (`/api/v1/analysis`, `/api/v1/tracks/{id}/cues`, MCP `get_track_cues` etc.) live in `riars-core/src/analysis/`: intro and outro detection, EBU R128 loudness for normalization (with own targets for spots and imaging, and ReplayGain tags for tracks not analysed yet: `riars-core/src/audio/normalize.rs`), and batch analysis of the library. The plan is in `docs/intro-outro.md`.
 
-Live broadcasting (`/api/v1/live`, MCP `get_live_status` etc.) lives in `riars-core/src/live/` and `riars-core/src/audio/live.rs`: the microphone channel, the cart banks and the play modes (automatic, assisted, manual). Opening the microphone over the API or MCP is refused unless `allow_remote` is set in the microphone settings; it is off by default. The plan is in `docs/live.md`.
+Live broadcasting (`/api/v1/live`, MCP `get_live_status` etc.) lives in `riars-core/src/live/` and `riars-core/src/audio/live.rs`: the microphone channel, the cart banks and the play modes (automatic, assisted, manual). A DJ can also connect to a riars-server with nothing in between (`riars-stream/src/direct.rs`, design in `docs/dj-direct.md`): TLS 1.3 on port 3102 with a certificate of its own, on the address of `--dj-bind` (or `--bind`), off by default and never with `--remote-profile` or `--mcp-stdio`. The app gets the address, the password and the fingerprint of the certificate from a connection code (`POST /api/v1/dj/code`, shown once; only the SHA-256 of the password is kept, in `riars_dj_tls.json`). Opening the microphone over the API or MCP is refused unless `allow_remote` is set in the microphone settings; it is off by default. The plan is in `docs/live.md`.
 
 ## User manual
 

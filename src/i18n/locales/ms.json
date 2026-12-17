@@ -1072,7 +1072,9 @@
     "notEncrypted": "Sambungan tidak disulitkan: kata laluan boleh dibaca dalam perjalanan. Jangan gunakan kata laluan ini di tempat lain.",
     "goLive": "Ke udara",
     "leave": "Berhenti ke udara",
-    "playing": "Sedang dimainkan"
+    "playing": "Sedang dimainkan",
+    "riarsHint": "Tampal kod sambungan yang diberikan oleh stesen: semua yang lain ada di dalamnya.",
+    "codeSaved": "Kod disimpan; tampal kod lain untuk menukarnya"
   },
   "djInput": {
     "menu": "Terima DJ jarak jauh…",
@@ -1088,6 +1090,16 @@
     "onAir": "DJ jarak jauh di udara",
     "held": "DJ bersambung, tidak di udara",
     "back": "Kembali ke stesen",
-    "give": "Letakkan DJ ke udara"
+    "give": "Letakkan DJ ke udara",
+    "source": "Tempat DJ menyambung",
+    "direct": "Terus ke komputer ini",
+    "icecast": "Ke pelayan Icecast",
+    "directHint": "DJ menggunakan RIARS versi DJ jauh dan kod sambungan yang anda cipta di sini. Sambungan sentiasa disulitkan.",
+    "local": "Pelayan hanya menerima sambungan daripada komputernya sendiri. Mulakannya dengan --dj-bind supaya DJ boleh menyambung.",
+    "address": "Alamat komputer ini yang boleh dicapai oleh DJ",
+    "newCode": "Cipta kod sambungan",
+    "replace": "Kod semasa tidak akan berfungsi lagi dan DJ yang menggunakannya akan diputuskan. Cipta yang baharu?",
+    "code": "Kod sambungan",
+    "codeOnce": "Salin sekarang: kod tidak akan dipaparkan lagi. Sesiapa yang memilikinya boleh ke udara."
   }
 }

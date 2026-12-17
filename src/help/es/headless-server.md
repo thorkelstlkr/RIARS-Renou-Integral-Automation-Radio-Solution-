@@ -82,6 +82,7 @@ Para pararlo, pulsa Ctrl+C o, en Linux y macOS, envíale SIGTERM (es lo que hace
 | `--bind <dirección>` | Dirección en la que escucha la API. `0.0.0.0` abre el servidor a toda la red. | `127.0.0.1` (solo este equipo) |
 | `--api-token <t>` | Token de acceso. También vale la variable `RIARS_API_TOKEN`. Sin él, se genera uno la primera vez y se guarda en `riars_api_token`, junto a la base de datos. | — |
 | `--media-root <carpeta>` | Carpeta de la que la API y los agentes pueden reproducir, añadir, escanear y etiquetar archivos. Se puede repetir. Las carpetas de la biblioteca siempre cuentan. | solo las carpetas de la biblioteca |
+| `--dj-bind <dirección>` | Dirección en la que escucha la entrada directa de un [DJ remoto](topic:receive-dj), cuando se activa en la consola (puerto 3102, siempre cifrada). Permite abrir solo esa entrada y dejar la API cerrada. No se puede combinar con `--remote-profile` ni con `--mcp-stdio`. | la de `--bind` |
 | `--stream-host <servidor>` | Servidor Icecast al que se puede emitir o del que se puede [recibir a un DJ](topic:receive-dj), como `servidor` o `servidor:puerto`. Se puede repetir. | cualquiera |
 | `--cors-origin <origen>` | Web de otro dominio que puede usar la API desde el navegador, por ejemplo `https://panel.ejemplo.com`. Se puede repetir. El panel incluido no lo necesita. | ninguna |
 | `--db-path <ruta>` | Base de datos de la biblioteca. | `riars_library.db` |
@@ -96,7 +97,7 @@ Para pararlo, pulsa Ctrl+C o, en Linux y macOS, envíale SIGTERM (es lo que hace
 
 ## Archivos
 
-Junto a la base de datos se guardan la programación de eventos (`riars_schedule.json`), la sesión (`riars_session.json`) y el token generado (`riars_api_token`). En Linux, la sesión y el token solo los puede leer el usuario del servidor: la sesión guarda la contraseña de Icecast. El servidor crea además en esa carpeta un archivo de bloqueo, `riars.lock`: si arrancas un segundo servidor sobre la misma base de datos, se detiene con el mensaje «Another RIARS process is using…» en vez de escribir los mismos archivos. Al reiniciar, el servidor sigue con la misma lista, en la misma posición, con el mismo volumen y la emisión conectada si lo estaba.
+Junto a la base de datos se guardan la programación de eventos (`riars_schedule.json`), la sesión (`riars_session.json`), la clave de la entrada del DJ (`riars_dj_tls.json`) y el token generado (`riars_api_token`). En Linux, la sesión, la clave y el token solo los puede leer el usuario del servidor: la sesión guarda la contraseña de Icecast. El servidor crea además en esa carpeta un archivo de bloqueo, `riars.lock`: si arrancas un segundo servidor sobre la misma base de datos, se detiene con el mensaje «Another RIARS process is using…» en vez de escribir los mismos archivos. Al reiniciar, el servidor sigue con la misma lista, en la misma posición, con el mismo volumen y la emisión conectada si lo estaba.
 
 ## Seguridad
 

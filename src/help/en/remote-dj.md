@@ -3,7 +3,7 @@ id: remote-dj
 title: Remote DJ
 section: onair
 order: 12
-keywords: dj, remote, azuracast, riarscast, icecast, streamer, connection, connect, version, mode, installer, go on air, password
+keywords: dj, remote, connection code, riars server, azuracast, riarscast, icecast, streamer, connection, connect, version, mode, installer, go on air, password
 ---
 
 # Remote DJ
@@ -25,18 +25,21 @@ It is the same program. Each version keeps **its own music and its own settings*
 
 Click the gear in the header, or **Broadcast ▸ DJ connection…**, and fill in what the station gives you:
 
-1. **Server type**: **AzuraCast**, **RIARSCast** or **Icecast**.
+1. **Server type**: **AzuraCast**, **RIARSCast**, **Icecast** or **RIARS Server**.
 2. **Server** and **Port**. You can paste the whole address, for example `radio.example.com:8005`.
 3. Your DJ **User** and **Password**.
 4. **Mount point**: in AzuraCast it is usually `/`.
 5. **Bitrate**: 128 kbps is the usual choice.
 
+With **RIARS Server** you only paste the **connection code** the station gives you and choose the bitrate: everything else is in the code. Keep it like a password.
+
 Where to find these details:
 
 - **AzuraCast**: on the **Streamers/DJ Accounts** page of the station.
 - **RIARSCast**: in the panel, in the **Remote DJ** section of the station's page. You also make your DJ password there: it is not the one of the panel, and it is shown only once.
+- **RIARS Server**: in its web console, under **Broadcast ▸ [Receive a remote DJ](topic:receive-dj)…**.
 
-With RIARSCast the connection is always encrypted. With the others, tick **Encrypted connection (TLS)** if the server supports it: ask the station which port to use. RIARS checks the certificate of the server and sends nothing if it is not valid.
+With RIARSCast and RIARS Server the connection is always encrypted. With the others, tick **Encrypted connection (TLS)** if the server supports it: ask the station which port to use. RIARS checks the certificate of the server and sends nothing if it is not valid.
 
 > Warning: without that box the connection is not encrypted, so the password could be read on the way. Do not use that password anywhere else.
 
@@ -49,4 +52,4 @@ With RIARSCast the connection is always encrypted. With the others, tick **Encry
 
 Listeners hear you a few seconds later. If the connection drops, RIARS tries again on its own. Opening the program never puts you on air: you always have to click the button.
 
-> Note: if you see **Stream error**, hover over the message to read all of it. The usual causes are a mistyped user name or password, or another DJ already connected.
+> Note: if you see **Stream error**, hover over the message to read all of it. The usual causes are a mistyped user name or password, or another DJ already connected. With RIARS Server, the station may also have created another code: ask for it.

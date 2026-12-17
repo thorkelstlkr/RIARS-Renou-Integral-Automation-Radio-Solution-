@@ -1,9 +1,9 @@
-//! A remote DJ: reads what they send to a mount of an Icecast server, decodes it and
-//! hands it to the engine, which puts it on air (`riars_core::audio::dj`). The network and
+//! A remote DJ: reads what they send to a mount of an Icecast server, or to this computer
+//! (`direct.rs`), decodes it and hands it to the engine, which puts it on air (`riars_core::audio::dj`). The network and
 //! the decoder run on their own thread; the engine is never waited for.
 
 use std::io::{BufReader, Read, Write};
-use std::net::ToSocketAddrs;
+use std::net::{IpAddr, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -20,6 +20,7 @@ use symphonia::core::io::{MediaSourceStream, ReadOnlySource};
 use symphonia::core::meta::StandardTagKey;
 use symphonia::default::formats::{MpaReader, OggReader};
 
+use crate::direct::{Direct, DirectInfo, DJ_TLS_FILE};
 use crate::icy::IcyReader;
 use crate::socket::Socket;
 use crate::util::base64_encode;
@@ -32,16 +33,30 @@ pub const DJ_INPUT_FILE: &str = "riars_dj_input.json";
 const WAIT: Duration = Duration::from_secs(2);
 const MAX_BACKOFF: Duration = Duration::from_secs(30);
 /// Without data for this long the connection is dead.
-const DATA_TIMEOUT: Duration = Duration::from_secs(10);
+pub(crate) const DATA_TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_HEADER: usize = 16 * 1024;
 /// Packets in a row that cannot be decoded before giving the connection up.
 const MAX_BAD_PACKETS: u32 = 200;
+
+/// Who the remote DJ connects to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum DjSource {
+    #[default]
+    Icecast,
+    /// This computer, with a connection code (docs/dj-direct.md).
+    Direct,
+}
 
 /// Where the remote DJ is heard.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct DjInputConfig {
     pub enabled: bool,
+    pub source: DjSource,
+    /// Where this computer listens with `DjSource::Direct`; the rest of the address is for
+    /// Icecast.
+    pub direct_port: u16,
     pub host: String,
     pub port: u16,
     /// Encrypt the connection (TLS) and check the certificate of the server.
@@ -58,6 +73,8 @@ impl Default for DjInputConfig {
     fn default() -> Self {
         Self {
             enabled: false,
+            source: DjSource::default(),
+            direct_port: 3102,
             host: String::new(),
             port: 8000,
             tls: false,
@@ -92,7 +109,10 @@ impl DjInputConfig {
         self.rules.name = self.rules.name.trim().to_string();
         self.rules.validate()?;
         self.host = self.host.trim().to_string();
-        if self.enabled || !self.host.is_empty() {
+        if self.direct_port < 1024 {
+            return Err("The port must be between 1024 and 65535".to_string());
+        }
+        if (self.enabled && self.source == DjSource::Icecast) || !self.host.is_empty() {
             self.tls |= crate::dj::asks_for_tls(&self.host);
             let (host, port) = crate::dj::split_address(&self.host)?;
             self.host = host;
@@ -151,6 +171,8 @@ pub struct DjInputInfo {
     pub saved_password: bool,
     pub receiver: ReceiveStatus,
     pub dj: DjStatus,
+    /// `None` where a DJ cannot connect directly.
+    pub direct: Option<DirectInfo>,
 }
 
 struct Control {
@@ -159,10 +181,12 @@ struct Control {
     generation: u64,
 }
 
-struct Shared {
+pub(crate) struct Shared {
     control: Mutex<Control>,
     status: Mutex<ReceiveStatus>,
-    link: DjLink,
+    pub(crate) link: DjLink,
+    /// Only where the host offers the direct entrance.
+    pub(crate) direct: Option<Direct>,
     allowed_hosts: Vec<String>,
     /// The station's own stream: reading it back on air would be a loop.
     own_stream: Option<Arc<StreamInner>>,
@@ -177,8 +201,15 @@ pub struct DjInputService {
 
 impl DjInputService {
     /// Start with the settings saved in `path`. `allowed_hosts` as in
-    /// `StreamService::set_allowed_hosts`.
-    pub fn new(link: DjLink, path: Option<PathBuf>, stream: Option<&StreamService>, allowed_hosts: &[String]) -> Self {
+    /// `StreamService::set_allowed_hosts`. With `direct`, a DJ may connect to this
+    /// computer, on that address.
+    pub fn new(
+        link: DjLink,
+        path: Option<PathBuf>,
+        stream: Option<&StreamService>,
+        allowed_hosts: &[String],
+        direct: Option<IpAddr>,
+    ) -> Self {
         let config = path.as_deref().map_or_else(|| Ok(DjInputConfig::default()), DjInputConfig::load).unwrap_or_else(|e| {
             log::warn!("{e}; the remote DJ is off");
             DjInputConfig::default()
@@ -188,6 +219,7 @@ impl DjInputService {
             control: Mutex::new(Control { config, generation: 0 }),
             status: Mutex::new(ReceiveStatus::default()),
             link,
+            direct: direct.map(|bind| Direct::new(bind, path.as_deref().map(|p| p.with_file_name(DJ_TLS_FILE)))),
             allowed_hosts: allowed_hosts.iter().map(|h| h.trim().to_lowercase()).filter(|h| !h.is_empty()).collect(),
             own_stream: stream.map(|s| Arc::clone(&s.inner)),
         });
@@ -204,8 +236,10 @@ impl DjInputService {
     pub fn set_config(&self, config: DjInputConfig) -> Result<(), String> {
         let saved = self.shared.control.lock().map_err(|e| e.to_string())?.config.clone();
         let config = config.checked(&saved)?;
-        if config.enabled {
-            self.shared.check_address(&config)?;
+        match config.source {
+            DjSource::Icecast if config.enabled => self.shared.check_address(&config)?,
+            DjSource::Direct if self.shared.direct.is_none() => return Err(NOT_DIRECT.to_string()),
+            _ => {}
         }
         if let Some(path) = &self.path {
             config.save(path)?;
@@ -221,22 +255,38 @@ impl DjInputService {
         Ok(())
     }
 
+    /// A new connection code for a DJ who connects directly: `address` is where their app
+    /// finds this computer, with a port only if it is not the one it listens on. It is the
+    /// only time the code is seen; the one before stops working and its DJ is cut off.
+    /// Writes a file: not for async workers.
+    pub fn new_code(&self, address: &str) -> Result<String, String> {
+        let direct = self.shared.direct.as_ref().ok_or(NOT_DIRECT)?;
+        let (host, port) = crate::dj::split_address(address)?;
+        let listening = self.shared.control.lock().map_err(|e| e.to_string())?.config.direct_port;
+        let code = direct.new_code(host, port.unwrap_or(listening))?;
+        let mut control = self.shared.control.lock().map_err(|e| e.to_string())?;
+        if control.config.source == DjSource::Direct {
+            control.generation += 1;
+        }
+        Ok(code)
+    }
+
     /// The settings and the state, with what the engine says of the DJ.
     pub fn info(&self, dj: DjStatus) -> DjInputInfo {
         let mut config = self.shared.control.lock().map(|c| c.config.clone()).unwrap_or_default();
         let saved_password = !config.password.is_empty();
         config.password.clear();
         let receiver = self.shared.status.lock().map(|s| s.clone()).unwrap_or_default();
-        DjInputInfo { config, saved_password, receiver, dj }
+        DjInputInfo { config, saved_password, receiver, dj, direct: self.shared.direct.as_ref().map(Direct::info) }
     }
 }
 
 impl Shared {
-    fn generation(&self) -> u64 {
+    pub(crate) fn generation(&self) -> u64 {
         self.control.lock().map(|c| c.generation).unwrap_or(0)
     }
 
-    fn set_status(&self, f: impl FnOnce(&mut ReceiveStatus)) {
+    pub(crate) fn set_status(&self, f: impl FnOnce(&mut ReceiveStatus)) {
         if let Ok(mut status) = self.status.lock() {
             f(&mut status);
         }
@@ -262,6 +312,8 @@ impl Shared {
     }
 }
 
+pub(crate) const NOT_DIRECT: &str = "A DJ cannot connect directly to this RIARS";
+
 /// How a connection ended, when it was not an error.
 enum Ended {
     /// No DJ in the mount, or the DJ left.
@@ -285,7 +337,10 @@ fn run(shared: &Arc<Shared>) {
                 }
             });
             // Whatever arrives from outside must not end this thread.
-            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| receive(shared, &config, generation)))
+            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| match config.source {
+                DjSource::Icecast => receive(shared, &config, generation),
+                DjSource::Direct => crate::direct::listen(shared, &config, generation).map(|()| Ended::Changed),
+            }))
                 .unwrap_or_else(|_| Err("The DJ's audio could not be decoded".to_string()));
             match result {
                 Ok(Ended::NoDj) => {
@@ -363,11 +418,11 @@ fn request(config: &DjInputConfig) -> String {
 }
 
 #[derive(Debug, Default, PartialEq)]
-struct Answer {
-    code: u16,
-    content_type: String,
-    metaint: usize,
-    chunked: bool,
+pub(crate) struct Answer {
+    pub(crate) code: u16,
+    pub(crate) content_type: String,
+    pub(crate) metaint: usize,
+    pub(crate) chunked: bool,
 }
 
 fn read_answer(reader: &mut impl Read) -> Result<Answer, String> {
@@ -407,7 +462,7 @@ fn read_answer(reader: &mut impl Read) -> Result<Answer, String> {
 /// One connection, from the request until the DJ leaves.
 fn receive(shared: &Arc<Shared>, config: &DjInputConfig, generation: u64) -> Result<Ended, String> {
     shared.check_address(config)?;
-    let mut socket = Socket::open(&config.host, config.port, config.tls)?;
+    let mut socket = Socket::open(&config.host, config.port, config.tls, None)?;
     socket.set_timeouts(Duration::from_millis(500), Duration::from_secs(5))?;
     socket.write_all(request(config).as_bytes()).map_err(|e| format!("Cannot ask for the mount: {e}"))?;
     let mut reader = BufReader::new(Guarded { socket, shared: Arc::clone(shared), generation });
@@ -437,7 +492,7 @@ fn receive(shared: &Arc<Shared>, config: &DjInputConfig, generation: u64) -> Res
 }
 
 /// Decode until the connection ends (`Ok`) or cannot go on.
-fn decode(reader: impl Read + Send + Sync + 'static, answer: &Answer, shared: &Arc<Shared>) -> Result<(), String> {
+pub(crate) fn decode(reader: impl Read + Send + Sync + 'static, answer: &Answer, shared: &Arc<Shared>) -> Result<(), String> {
     let titles = shared.link.clone();
     let audio = IcyReader::new(reader, answer.metaint, Box::new(move |title| titles.set_title(&title)));
     let source = MediaSourceStream::new(Box::new(ReadOnlySource::new(audio)), Default::default());
@@ -544,7 +599,7 @@ fn set_vorbis_title(format: &mut dyn FormatReader, link: &DjLink) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::net::TcpListener;
 
     use mp3lame_encoder::{Builder, FlushNoGap, InterleavedPcm};
@@ -604,7 +659,7 @@ mod tests {
         assert!(read_answer(&mut std::io::repeat(b'a')).is_err());
     }
 
-    fn mp3(secs: usize) -> Vec<u8> {
+    pub(crate) fn mp3(secs: usize) -> Vec<u8> {
         let mut builder = Builder::new().unwrap();
         builder.set_num_channels(2).unwrap();
         builder.set_sample_rate(44_100).unwrap();
@@ -654,7 +709,7 @@ mod tests {
         });
 
         let mut engine = AudioEngine::new_headless().unwrap();
-        let service = DjInputService::new(engine.dj_link(), None, None, &[]);
+        let service = DjInputService::new(engine.dj_link(), None, None, &[], None);
         let mut settings = config(port);
         settings.rules = DjRules { name: "Ana".into(), return_secs: 1, silence_secs: 30 };
         service.set_config(settings).unwrap();
@@ -686,7 +741,7 @@ mod tests {
             ..Default::default()
         };
         stream.start(own).unwrap();
-        let service = DjInputService::new(engine.dj_link(), None, Some(&stream), &["127.0.0.1".into()]);
+        let service = DjInputService::new(engine.dj_link(), None, Some(&stream), &["127.0.0.1".into()], None);
         assert!(service.set_config(config(1)).unwrap_err().contains("own stream"));
         assert!(service.set_config(DjInputConfig { host: "10.0.0.1".into(), ..config(1) }).unwrap_err().contains("not allowed"));
         stream.stop();

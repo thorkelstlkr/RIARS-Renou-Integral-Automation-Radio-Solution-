@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Receiving a remote DJ — RIARS manual</title>
-  <meta name="description" content="Your station can hand the air to a DJ who is somewhere else. The DJ connects to an Icecast server, RIARS listens to that mount and puts them on air as…">
+  <meta name="description" content="Your station can hand the air to a DJ who is somewhere else. RIARS puts them on air as soon as there is sound. When the DJ leaves, the music comes back.">
   <meta name="theme-color" content="#0d1117">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Receiving a remote DJ — RIARS manual">
-  <meta property="og:description" content="Your station can hand the air to a DJ who is somewhere else. The DJ connects to an Icecast server, RIARS listens to that mount and puts them on air as…">
+  <meta property="og:description" content="Your station can hand the air to a DJ who is somewhere else. RIARS puts them on air as soon as there is sound. When the DJ leaves, the music comes back.">
   <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/receive-dj.html">
   <meta property="og:site_name" content="RIARS">
   <meta property="og:locale" content="en_GB">
@@ -42,14 +42,36 @@
       <article class="manual-body">
         <p class="kicker"><a href="./">Manual</a> · On air<a class="to-toc" href="#manual-toc">Contents</a></p>
         <h1 id="receiving-a-remote-dj">Receiving a remote DJ</h1>
-<p>Your station can hand the air to a DJ who is somewhere else. The DJ connects to an <strong>Icecast</strong> server, RIARS listens to that mount and puts them on air as soon as there is sound. When the DJ leaves, the music comes back.</p>
-<p>It works in the app and in the <a href="headless-server.html">server</a> (from the <a href="web-panel.html">web console</a>).</p>
-<h2 id="what-you-need">What you need</h2>
-<p>An Icecast server with <strong>a mount only for the DJ</strong>, different from the one your listeners use. For example, the station streams to <code>/radio</code> and the DJ comes in through <code>/dj</code>. RIARS does not accept the station's own mount, because it would hear itself.</p>
-<h2 id="setting-it-up">Setting it up</h2>
+<p>Your station can hand the air to a DJ who is somewhere else. RIARS puts them on air as soon as there is sound. When the DJ leaves, the music comes back.</p>
+<p>They can come in two ways:</p>
+<ul>
+<li><strong>Directly to this computer</strong>: only in the <a href="headless-server.html">server</a>, from the <a href="web-panel.html">web console</a>. Nothing else is needed. It is the simplest way for a small computer next to the transmitter.</li>
+<li><strong>To an Icecast server</strong>: in the app and in the server. It suits a DJ with any program.</li>
+</ul>
+<h2 id="directly-to-this-computer">Directly to this computer</h2>
+<p>The DJ needs RIARS in its <a href="remote-dj.html">remote DJ version</a>. In <strong>Broadcast ▸ Receive a remote DJ…</strong>:</p>
+<ol>
+<li>In <strong>Where the DJ connects</strong>, choose <strong>Directly to this computer</strong>.</li>
+<li>Tick <strong>Put the DJ on air when they connect</strong> and type the <strong>name of the DJ or show</strong>.</li>
+<li>Check the <strong>address of this computer, as the DJ reaches it</strong>. If the router uses another port, type it after the address: <code>radio.example.com:4000</code>.</li>
+<li>Click <strong>Create connection code</strong> and copy it: it is shown only once. This also saves what you changed.</li>
+<li>Send the code to the DJ privately. They paste it in their program and can go on air.</li>
+</ol>
+<p>The connection is always encrypted, with no certificates to request or renew. Only <strong>one DJ at a time</strong> can come in.</p>
+<div class="callout callout-warning">
+<p><strong>Warning:</strong> whoever has the code can go on air. If it gets lost or the wrong person sees it, create another one: the previous code stops working at once and a DJ using it is cut off.</p>
+</div>
+<h3 id="so-the-dj-can-reach-the-computer">So the DJ can reach the computer</h3>
+<ul>
+<li><strong>On the same network</strong>: start the server with <code>--bind 0.0.0.0</code>, or with <code>--dj-bind 0.0.0.0</code> to open only the DJ's entrance. If there is a firewall, open port 3102 (TCP).</li>
+<li><strong>From outside</strong>: the safest way is a VPN such as Tailscale on both computers; use the address it gives you. The other option is to open port 3102 in the router.</li>
+</ul>
+<h2 id="to-an-icecast-server">To an Icecast server</h2>
+<p>The DJ connects to an <strong>Icecast</strong> server and RIARS listens to that mount. You need an Icecast server with <strong>a mount only for the DJ</strong>, different from the one your listeners use. For example, the station streams to <code>/radio</code> and the DJ comes in through <code>/dj</code>. RIARS does not accept the station's own mount, because it would hear itself.</p>
+<h3 id="setting-it-up">Setting it up</h3>
 <p>In <strong>Broadcast ▸ Receive a remote DJ…</strong>:</p>
 <ol>
-<li>Tick <strong>Put the DJ on air when they connect</strong>.</li>
+<li>Tick <strong>Put the DJ on air when they connect</strong>. In the server, also choose <strong>To an Icecast server</strong>.</li>
 <li>Type the <strong>name of the DJ or show</strong>. It is shown when the DJ sends no titles, and it is what the log keeps.</li>
 <li>Fill in the <strong>server</strong>, the <strong>port</strong> and the <strong>mount</strong> of the DJ.</li>
 <li><strong>Username</strong> and <strong>password</strong>: only if that mount asks its listeners for them. They are not the DJ's own.</li>
@@ -74,7 +96,7 @@
 </ul>
 <p>RIARS reconnects by itself and gives the air back to the DJ when there is sound again.</p>
 <div class="callout callout-warning">
-<p><strong>Warning:</strong> without <strong>Encrypted connection (TLS)</strong>, the connection to Icecast is not encrypted. Give the DJ a password that is not used anywhere else.</p>
+<p><strong>Warning:</strong> with Icecast and without <strong>Encrypted connection (TLS)</strong>, the connection to Icecast is not encrypted. Give the DJ a password that is not used anywhere else.</p>
 </div>
         <nav class="manual-pager" aria-label="Manual contents">
           <a class="prev" href="remote-dj.html" rel="prev"><span>Previous</span>Remote DJ</a>

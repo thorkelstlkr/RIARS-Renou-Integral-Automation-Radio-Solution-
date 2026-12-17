@@ -1096,7 +1096,9 @@
     "notEncrypted": "Forbindelsen er ikke krypteret: adgangskoden kan læses undervejs. Brug ikke denne adgangskode andre steder.",
     "goLive": "Gå i luften",
     "leave": "Forlad æteren",
-    "playing": "Afspiller"
+    "playing": "Afspiller",
+    "riarsHint": "Indsæt den forbindelseskode, stationen har givet dig: alt det andet står i den.",
+    "codeSaved": "Koden er gemt; indsæt en anden for at ændre den"
   },
   "djInput": {
     "menu": "Modtag en fjern-DJ…",
@@ -1112,6 +1114,16 @@
     "onAir": "Fjern-DJ i luften",
     "held": "DJ forbundet, ikke i luften",
     "back": "Tilbage til stationen",
-    "give": "Sæt DJ'en i luften"
+    "give": "Sæt DJ'en i luften",
+    "source": "Hvor dj'en opretter forbindelse",
+    "direct": "Direkte til denne computer",
+    "icecast": "Til en Icecast-server",
+    "directHint": "Dj'en bruger RIARS i versionen til fjern-dj og den forbindelseskode, du opretter her. Forbindelsen er altid krypteret.",
+    "local": "Serveren accepterer kun forbindelser fra sin egen computer. Start den med --dj-bind, så dj'en kan oprette forbindelse.",
+    "address": "Denne computers adresse, som dj'en når den",
+    "newCode": "Opret forbindelseskode",
+    "replace": "Den nuværende kode holder op med at virke, og en dj, der bruger den, bliver afbrudt. Opret en ny?",
+    "code": "Forbindelseskode",
+    "codeOnce": "Kopiér den nu: den vises ikke igen. Den, der har den, kan gå i luften."
   }
 }

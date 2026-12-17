@@ -186,6 +186,7 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     // Hidden: RIARSCast says where each station hears its DJ (docs/riarscast-2c2.md).
     ("GET", "/api/v1/dj", HIDDEN),
     ("PUT", "/api/v1/dj", HIDDEN),
+    ("POST", "/api/v1/dj/code", HIDDEN),
 ];
 
 /// Match a raw station path (no query, not decoded) against `ROUTES`.

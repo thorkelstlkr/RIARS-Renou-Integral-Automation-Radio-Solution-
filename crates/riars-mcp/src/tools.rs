@@ -554,6 +554,7 @@ pub fn handle_tool_call(name: &str, args: &Value, state: &McpState) -> Result<Va
             let station_genre = args.get("station_genre").and_then(|v| v.as_str());
 
             let config = IcecastConfig {
+                fingerprint: None,
                 host: host.to_string(),
                 port,
                 tls: args["tls"].as_bool().unwrap_or(false),

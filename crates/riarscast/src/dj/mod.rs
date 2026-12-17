@@ -5,7 +5,7 @@
 
 pub mod accounts;
 pub mod feed;
-pub mod http;
+pub mod chunked;
 pub mod ingress;
 pub mod ogg;
 pub mod relay;

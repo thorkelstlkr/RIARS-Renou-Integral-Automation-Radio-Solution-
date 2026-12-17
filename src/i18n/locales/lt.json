@@ -1144,7 +1144,9 @@
     "notEncrypted": "Ryšys nešifruojamas: slaptažodį pakeliui gali kas nors perskaityti. Niekur kitur nenaudokite šio slaptažodžio.",
     "goLive": "Eiti į eterį",
     "leave": "Išeiti iš eterio",
-    "playing": "Grojama"
+    "playing": "Grojama",
+    "riarsHint": "Įklijuokite stoties duotą prisijungimo kodą: visa kita yra jame.",
+    "codeSaved": "Kodas išsaugotas; norėdami pakeisti, įklijuokite kitą"
   },
   "djInput": {
     "menu": "Priimti nuotolinį DJ…",
@@ -1160,6 +1162,16 @@
     "onAir": "Nuotolinis DJ eteryje",
     "held": "DJ prisijungęs, ne eteryje",
     "back": "Grįžti į stotį",
-    "give": "Paleisti DJ į eterį"
+    "give": "Paleisti DJ į eterį",
+    "source": "Kur jungiasi DJ",
+    "direct": "Tiesiai prie šio kompiuterio",
+    "icecast": "Prie „Icecast“ serverio",
+    "directHint": "DJ naudoja RIARS nuotolinio DJ versiją ir čia sukurtą prisijungimo kodą. Ryšys visada šifruojamas.",
+    "local": "Serveris priima ryšius tik iš savo kompiuterio. Paleiskite jį su --dj-bind, kad DJ galėtų prisijungti.",
+    "address": "Šio kompiuterio adresas, kuriuo jį pasiekia DJ",
+    "newCode": "Sukurti prisijungimo kodą",
+    "replace": "Dabartinis kodas nustos galioti, o jį naudojantis DJ bus atjungtas. Sukurti naują?",
+    "code": "Prisijungimo kodas",
+    "codeOnce": "Nukopijuokite dabar: daugiau jis nebus rodomas. Kas jį turi, gali išeiti į eterį."
   }
 }

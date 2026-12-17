@@ -1072,7 +1072,9 @@
     "notEncrypted": "连接未加密：密码可能在传输途中被读取。请勿在其他地方使用此密码。",
     "goLive": "开始直播",
     "leave": "结束直播",
-    "playing": "正在播放"
+    "playing": "正在播放",
+    "riarsHint": "粘贴电台给您的连接码：其余信息都已包含在内。",
+    "codeSaved": "连接码已保存；粘贴新的即可更换"
   },
   "djInput": {
     "menu": "接收远程 DJ…",
@@ -1088,6 +1090,16 @@
     "onAir": "远程 DJ 播出中",
     "held": "DJ 已连接，未播出",
     "back": "切回电台",
-    "give": "让 DJ 播出"
+    "give": "让 DJ 播出",
+    "source": "DJ 连接到哪里",
+    "direct": "直接连接到这台电脑",
+    "icecast": "Icecast 服务器",
+    "directHint": "DJ 使用远程 DJ 版的 RIARS 和您在此创建的连接码。连接始终加密。",
+    "local": "服务器只接受来自本机的连接。请使用 --dj-bind 启动，以便 DJ 连接。",
+    "address": "DJ 可以访问到的本机地址",
+    "newCode": "创建连接码",
+    "replace": "当前连接码将失效，正在使用它的 DJ 会被断开。要创建新的吗？",
+    "code": "连接码",
+    "codeOnce": "请立即复制：它不会再次显示。持有连接码的人都可以上线直播。"
   }
 }

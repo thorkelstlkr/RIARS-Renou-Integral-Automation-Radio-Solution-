@@ -1096,7 +1096,9 @@
     "notEncrypted": "Yhteyttä ei ole salattu: joku voi lukea salasanan matkalla. Älä käytä tätä salasanaa missään muualla.",
     "goLive": "Aloita lähetys",
     "leave": "Lopeta lähetys",
-    "playing": "Toistetaan"
+    "playing": "Toistetaan",
+    "riarsHint": "Liitä asemalta saamasi yhteyskoodi: kaikki muu on siinä.",
+    "codeSaved": "Koodi tallennettu; vaihda se liittämällä toinen"
   },
   "djInput": {
     "menu": "Vastaanota etä-DJ…",
@@ -1112,6 +1114,16 @@
     "onAir": "Etä-DJ lähetyksessä",
     "held": "DJ yhdistetty, ei lähetyksessä",
     "back": "Takaisin asemalle",
-    "give": "Päästä DJ lähetykseen"
+    "give": "Päästä DJ lähetykseen",
+    "source": "Mihin DJ yhdistää",
+    "direct": "Suoraan tähän tietokoneeseen",
+    "icecast": "Icecast-palvelimeen",
+    "directHint": "DJ käyttää RIARSin etä-DJ-versiota ja täällä luomaasi yhteyskoodia. Yhteys on aina salattu.",
+    "local": "Palvelin hyväksyy yhteyksiä vain omalta tietokoneeltaan. Käynnistä se valitsimella --dj-bind, jotta DJ voi yhdistää.",
+    "address": "Tämän tietokoneen osoite, josta DJ tavoittaa sen",
+    "newCode": "Luo yhteyskoodi",
+    "replace": "Nykyinen koodi lakkaa toimimasta ja sitä käyttävän DJ:n yhteys katkeaa. Luodaanko uusi?",
+    "code": "Yhteyskoodi",
+    "codeOnce": "Kopioi se nyt: sitä ei näytetä uudelleen. Kuka tahansa, jolla se on, voi mennä lähetykseen."
   }
 }

@@ -32,6 +32,11 @@ struct Cli {
     #[arg(long = "cors-origin", value_name = "ORIGIN")]
     cors_origins: Vec<String>,
 
+    /// Address the direct entrance for a remote DJ listens on, once it is switched on in
+    /// the settings. Defaults to --bind. It is always encrypted, unlike the API.
+    #[arg(long, value_name = "ADDRESS", conflicts_with_all = ["remote_profile", "mcp_stdio"])]
+    dj_bind: Option<std::net::IpAddr>,
+
     /// Run as MCP server over stdio (for AI agent integration)
     #[arg(long)]
     mcp_stdio: bool,
@@ -183,6 +188,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some(std::path::Path::new(&cli.db_path).with_file_name(riars_stream::receive::DJ_INPUT_FILE)),
         stream.as_ref(),
         &cli.stream_hosts,
+        (!cli.remote_profile && !cli.mcp_stdio).then(|| cli.dj_bind.unwrap_or(cli.bind)),
     );
 
     if cli.mcp_stdio {

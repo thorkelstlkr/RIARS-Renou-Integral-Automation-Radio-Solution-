@@ -4348,16 +4348,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "riars-source"
+version = "0.8.0"
+dependencies = [
+ "data-encoding",
+]
+
+[[package]]
 name = "riars-stream"
 version = "0.8.0"
 dependencies = [
+ "data-encoding",
+ "getrandom 0.2.17",
  "log",
  "mp3lame-encoder",
  "rcgen",
  "riars-core",
+ "riars-source",
  "rustls",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "symphonia",
  "webpki-roots",
 ]
@@ -4383,6 +4394,7 @@ dependencies = [
  "regex",
  "riars-api",
  "riars-core",
+ "riars-source",
  "rpassword",
  "rusqlite",
  "serde",

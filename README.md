@@ -179,6 +179,7 @@ Cargo.toml                          Workspace raiz
 crates/
   riars-core/                       Motor de audio y logica (sin red, sin GUI)
   riars-stream/                     Emision a Icecast y codificador MP3
+  riars-source/                     Lectura de las peticiones de los DJ (sin red), compartida con riarscast
   riars-meta/                       Metadatos por Internet (MusicBrainz, AcoustID, caratulas)
   riars-rds/                        Envio de RDS a codificadores externos y salida MPX
   riars-api/                        API REST + WebSocket (axum) y panel web

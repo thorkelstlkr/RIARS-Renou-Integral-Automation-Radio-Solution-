@@ -1102,7 +1102,9 @@
     "notEncrypted": "Połączenie nie jest szyfrowane: ktoś może odczytać hasło po drodze. Nie używaj tego hasła nigdzie indziej.",
     "goLive": "Wejdź na antenę",
     "leave": "Zejdź z anteny",
-    "playing": "Odtwarzanie"
+    "playing": "Odtwarzanie",
+    "riarsHint": "Wklej kod połączenia otrzymany od stacji: zawiera wszystko, czego potrzeba.",
+    "codeSaved": "Kod zapisany; wklej inny, aby go zmienić"
   },
   "djInput": {
     "menu": "Odbieraj zdalnego DJ-a…",
@@ -1118,6 +1120,16 @@
     "onAir": "Zdalny DJ na antenie",
     "held": "DJ połączony, poza anteną",
     "back": "Wróć do stacji",
-    "give": "Wpuść DJ-a na antenę"
+    "give": "Wpuść DJ-a na antenę",
+    "source": "Gdzie łączy się DJ",
+    "direct": "Bezpośrednio z tym komputerem",
+    "icecast": "Z serwerem Icecast",
+    "directHint": "DJ używa RIARS w wersji zdalnego DJ-a i utworzonego tutaj kodu połączenia. Połączenie jest zawsze szyfrowane.",
+    "local": "Serwer przyjmuje połączenia tylko z własnego komputera. Uruchom go z opcją --dj-bind, aby DJ mógł się połączyć.",
+    "address": "Adres tego komputera, pod którym DJ go znajdzie",
+    "newCode": "Utwórz kod połączenia",
+    "replace": "Obecny kod przestanie działać, a używający go DJ zostanie rozłączony. Utworzyć nowy?",
+    "code": "Kod połączenia",
+    "codeOnce": "Skopiuj go teraz: nie zostanie pokazany ponownie. Kto go ma, może wejść na antenę."
   }
 }

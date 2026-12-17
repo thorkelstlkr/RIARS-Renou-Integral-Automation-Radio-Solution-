@@ -1082,7 +1082,9 @@
     "notEncrypted": "La connexió no va xifrada: algú podria llegir la contrasenya pel camí. No facis servir aquesta contrasenya enlloc més.",
     "goLive": "Surt en antena",
     "leave": "Deixa l'antena",
-    "playing": "Sonant"
+    "playing": "Sonant",
+    "riarsHint": "Enganxa el codi de connexió que t'ha donat l'emissora: tota la resta hi és.",
+    "codeSaved": "Codi desat; enganxa'n un altre per canviar-lo"
   },
   "djInput": {
     "menu": "Rebre un DJ remot…",
@@ -1098,6 +1100,16 @@
     "onAir": "DJ remot en antena",
     "held": "DJ connectat, fora d'antena",
     "back": "Tornar a l'emissora",
-    "give": "Donar l'aire al DJ"
+    "give": "Donar l'aire al DJ",
+    "source": "On es connecta el DJ",
+    "direct": "Directament a aquest equip",
+    "icecast": "A un servidor Icecast",
+    "directHint": "El DJ fa servir RIARS en la versió de DJ remot i el codi de connexió que creïs aquí. La connexió va sempre xifrada.",
+    "local": "El servidor només accepta connexions del seu propi equip. Engega'l amb --dj-bind perquè el DJ es pugui connectar.",
+    "address": "Adreça d'aquest equip, tal com la veu el DJ",
+    "newCode": "Crea un codi de connexió",
+    "replace": "El codi actual deixarà de valer i es tallarà el DJ que l'estigui fent servir. Vols crear-ne un altre?",
+    "code": "Codi de connexió",
+    "codeOnce": "Copia'l ara: no es torna a mostrar. Qui el tingui pot sortir a l'aire."
   }
 }

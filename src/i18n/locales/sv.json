@@ -1096,7 +1096,9 @@
     "notEncrypted": "Anslutningen är inte krypterad: lösenordet kan läsas på vägen. Använd inte det här lösenordet någon annanstans.",
     "goLive": "Börja sända",
     "leave": "Sluta sända",
-    "playing": "Spelar"
+    "playing": "Spelar",
+    "riarsHint": "Klistra in anslutningskoden du fått av stationen: allt annat finns i den.",
+    "codeSaved": "Koden är sparad; klistra in en annan för att ändra den"
   },
   "djInput": {
     "menu": "Ta emot en fjärr-DJ…",
@@ -1112,6 +1114,16 @@
     "onAir": "Fjärr-DJ i sändning",
     "held": "DJ ansluten, inte i sändning",
     "back": "Tillbaka till stationen",
-    "give": "Sätt DJ:n i sändning"
+    "give": "Sätt DJ:n i sändning",
+    "source": "Var dj:n ansluter",
+    "direct": "Direkt till den här datorn",
+    "icecast": "Till en Icecast-server",
+    "directHint": "Dj:n använder RIARS i versionen för fjärr-dj och anslutningskoden du skapar här. Anslutningen är alltid krypterad.",
+    "local": "Servern tar bara emot anslutningar från den egna datorn. Starta den med --dj-bind så att dj:n kan ansluta.",
+    "address": "Den här datorns adress, så som dj:n når den",
+    "newCode": "Skapa anslutningskod",
+    "replace": "Den nuvarande koden slutar fungera och en dj som använder den kopplas bort. Skapa en ny?",
+    "code": "Anslutningskod",
+    "codeOnce": "Kopiera den nu: den visas inte igen. Den som har den kan gå ut i sändning."
   }
 }

@@ -4,11 +4,12 @@
 
 use std::time::Duration;
 
+use riars_source::head::basic_auth;
 use tokio::io::AsyncWriteExt;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::watch;
 
-use super::ingress::{basic_auth, read_head, stopped, Connections};
+use super::ingress::{read_head, stopped, Connections};
 use super::relay::Kind;
 use super::{slug_of, Hub};
 use crate::auth::same;
