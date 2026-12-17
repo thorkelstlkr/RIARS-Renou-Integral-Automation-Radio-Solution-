@@ -12,7 +12,7 @@ Entra:
 - La sección de subida en la pantalla de la emisora.
 
 No entra:
-- Subcarpetas. Todo va a la raíz de `media`.
+- ~~Subcarpetas.~~ Desde el 2026-12-17 las hay: ver "Carpetas".
 - Borrar o renombrar archivos subidos.
 - Ver el espacio usado. Llegan con la gestión de archivos (fase 2).
 - La importación de AzuraCast (fase 2). Usará esta misma vía.
@@ -56,6 +56,16 @@ Errores que da el proceso:
 - 500 en lo demás.
 
 El registro del proceso de RIARSCast anota cada subida: usuario, emisora, nombre final y tamaño, o el motivo del rechazo.
+
+## Carpetas
+
+Añadido el 2026-12-17: sin ellas, la música, los programas y los jingles quedaban mezclados.
+
+- **Subir dentro de una:** cabecera `X-Folder`, opcional, con una ruta relativa a `media` (`Jingles/Noche`) codificada con `encodeURIComponent`. Cada nombre se limpia como el del archivo: sin `/`, `\`, `..` ni nombres ocultos, de 200 bytes como mucho, y hasta 8 carpetas una dentro de otra. Si algo no vale, 400.
+- **Quién la crea:** el proceso `check-upload`, como el usuario de la emisora y solo cuando el archivo ya se ha aceptado. Si en ese sitio hay un enlace o un archivo, se niega.
+- **Carpeta vacía:** `POST /api/v1/fs/folder` de la emisora, con `{"path", "name"}`, a través del reenvío y con el permiso `upload`. Comprueba que `path` esté en una carpeta permitida.
+
+`riars-server` usa la misma cabecera en `POST /api/v1/library/upload`, dentro de su carpeta de destino.
 
 ## El nombre
 

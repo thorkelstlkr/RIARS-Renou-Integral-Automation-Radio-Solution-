@@ -6,6 +6,8 @@ import PathPicker from "../src/PathPicker";
 interface OpenOptions {
   directory?: boolean;
   multiple?: boolean;
+  /** A folder: where the choice starts. */
+  defaultPath?: string;
   filters?: { name: string; extensions: string[] }[];
 }
 
@@ -19,7 +21,7 @@ export function open(options: OpenOptions = {}): Promise<string | string[] | nul
       box.remove();
       resolve(path === null ? null : options.multiple ? [path] : path);
     };
-    root.render(<PathPicker directory={options.directory ?? false} onDone={done} />);
+    root.render(<PathPicker directory={options.directory ?? false} start={options.defaultPath} onDone={done} />);
   });
 }
 

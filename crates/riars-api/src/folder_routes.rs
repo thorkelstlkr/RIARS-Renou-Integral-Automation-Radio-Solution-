@@ -25,6 +25,7 @@ pub fn router() -> Router<Arc<AppState>> {
         .route("/library/upload", post(upload_file))
         .route("/fs/roots", get(fs_roots))
         .route("/fs/list", get(fs_list))
+        .route("/fs/folder", post(fs_new_folder))
 }
 
 /// The largest file an upload takes.
@@ -37,6 +38,13 @@ static UPLOADING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 #[derive(Deserialize)]
 struct PathQuery {
     path: String,
+}
+
+#[derive(Deserialize)]
+struct NewFolderRequest {
+    /// The folder it goes in.
+    path: String,
+    name: String,
 }
 
 #[derive(Deserialize)]
@@ -74,6 +82,22 @@ async fn fs_list(
     .map_err(ApiError::internal)?
 }
 
+/// Make a folder inside an allowed one; one that is already there is fine.
+async fn fs_new_folder(
+    State(state): State<Arc<AppState>>,
+    Json(req): Json<NewFolderRequest>,
+) -> Result<(StatusCode, Json<DirEntry>), ApiError> {
+    let name = upload::clean_folder(&req.name)?;
+    state.library.lock().map_err(ApiError::internal)?.check_media_path(&req.path)?;
+    let made = tokio::task::spawn_blocking({
+        let name = name.clone();
+        move || upload::make_folders(std::path::Path::new(&req.path), &[name])
+    })
+    .await
+    .map_err(ApiError::internal)??;
+    Ok((StatusCode::CREATED, Json(DirEntry { name, path: made.to_string_lossy().into_owned() })))
+}
+
 /// Take tracks out of the library; their files stay on the disk.
 async fn remove_tracks(
     State(state): State<Arc<AppState>>,
@@ -104,7 +128,8 @@ impl Drop for TempFile {
 
 /// Store the body as an audio file in `folder` (a library folder, a media root or a
 /// folder inside one) and add it to the library. The name comes in `X-File-Name`,
-/// percent-encoded (`encodeURIComponent`).
+/// percent-encoded (`encodeURIComponent`). `X-Folder`, encoded the same way, is a path
+/// inside `folder`, made if it is missing.
 async fn upload_file(
     State(state): State<Arc<AppState>>,
     Query(query): Query<UploadQuery>,
@@ -123,6 +148,7 @@ async fn upload_file(
         return Err(ApiError(StatusCode::PAYLOAD_TOO_LARGE, message));
     }
     let name = upload::clean_name(&percent_decode(text("x-file-name").unwrap_or(""))?)?;
+    let inside = upload::clean_folders(&percent_decode(text("x-folder").unwrap_or(""))?)?;
     state.library.lock().map_err(ApiError::internal)?.check_media_path(&query.folder)?;
     let folder = std::path::PathBuf::from(&query.folder);
     if !folder.is_dir() {
@@ -166,7 +192,7 @@ async fn upload_file(
         // `temp` moves in, so the file is gone when the next one starts.
         let _one = one;
         let temp = temp;
-        let path = upload::keep(&temp.0, &folder, &name)?;
+        let path = upload::keep(&temp.0, &upload::make_folders(&folder, &inside)?, &name)?;
         log::info!("Uploaded {} ({size} bytes)", path.display());
         track_for_file(&worker.library, &path.to_string_lossy())
     })
@@ -489,6 +515,25 @@ mod tests {
         assert_eq!(call(&state, false, upload(&music, "x.wav", song.len() + 1), song.clone()).await.0, 400);
         assert!(!music.join("x.mp3").exists() && !music.join("x.wav").exists());
         assert!(!upload::temp_path(&music).exists());
+        // Into a folder that does not exist yet, and never out of the destination.
+        let inside = |sub: &str| upload(&music, "c.wav", song.len()).header("x-folder", sub);
+        assert_eq!(call(&state, false, inside("Jingles%2FNoche"), song.clone()).await.0, 201);
+        assert!(music.join("Jingles").join("Noche").join("c.wav").is_file());
+        assert_eq!(call(&state, false, inside("..%2Foutside"), song.clone()).await.0, 400);
+        assert!(std::fs::read_dir(&outside).unwrap().next().is_none());
+        let new_folder = |path: &FsPath, name: &str| {
+            let body = serde_json::json!({ "path": path.to_string_lossy(), "name": name }).to_string();
+            (Request::post("/api/v1/fs/folder").header("content-type", "application/json"), body.into_bytes())
+        };
+        let (request, body) = new_folder(&music, "Programas");
+        let (status, made) = call(&state, false, request, body).await;
+        assert_eq!((status, &made["name"]), (201, &serde_json::json!("Programas")));
+        assert!(music.join("Programas").is_dir());
+        for (path, name) in [(&outside, "x"), (&music, ".."), (&music, "")] {
+            let (request, body) = new_folder(path, name);
+            assert_eq!(call(&state, false, request, body).await.0, 400, "{name:?}");
+        }
+        assert!(std::fs::read_dir(&outside).unwrap().next().is_none());
         // RIARSCast has uploads of its own.
         assert_eq!(call(&state, true, upload(&music, "b.wav", song.len()), song).await.0, 404);
 

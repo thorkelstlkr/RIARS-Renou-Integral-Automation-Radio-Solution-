@@ -13,6 +13,8 @@ pub const TEMP_NAME: &str = ".riars-upload.part";
 const MAX_STEM: usize = 200;
 /// `name.ext`, `name (2).ext` … `name (99).ext`.
 const MAX_COPIES: u32 = 99;
+/// How many folders inside one another an upload makes.
+const MAX_FOLDERS: usize = 8;
 
 /// A safe file name: no folders, no control or reserved characters, not hidden, and
 /// with a supported extension (in lower case).
@@ -37,11 +39,62 @@ pub fn clean_name(name: &str) -> Result<String, String> {
     if stem.is_empty() {
         return Err("Bad file name".to_string());
     }
-    // Windows device names ("con.mp3", "com1.mp3") open the device, not a file.
+    Ok(format!("{}{stem}.{ext}", if is_device(stem) { "_" } else { "" }))
+}
+
+/// Windows device names ("con.mp3", "com1.mp3") open the device, not a file.
+fn is_device(stem: &str) -> bool {
     let device = stem.split('.').next().unwrap_or("").trim_end().to_ascii_lowercase();
     let numbered = |p: &str| device.strip_prefix(p).is_some_and(|n| n.len() == 1 && n.as_bytes()[0].is_ascii_digit());
-    let reserved = matches!(device.as_str(), "con" | "prn" | "aux" | "nul") || numbered("com") || numbered("lpt");
-    Ok(format!("{}{stem}.{ext}", if reserved { "_" } else { "" }))
+    matches!(device.as_str(), "con" | "prn" | "aux" | "nul") || numbered("com") || numbered("lpt")
+}
+
+/// A safe name for one folder: never a path, never hidden, and not `..`.
+pub fn clean_folder(name: &str) -> Result<String, String> {
+    let cleaned: String = name
+        .chars()
+        .filter(|c| !c.is_control())
+        .map(|c| if matches!(c, '/' | '\\' | '<' | '>' | ':' | '"' | '|' | '?' | '*') { '_' } else { c })
+        .collect();
+    let edge = |c: char| c == '.' || c.is_whitespace();
+    let name = cleaned.trim_matches(edge);
+    let mut end = name.len().min(MAX_STEM);
+    while !name.is_char_boundary(end) {
+        end -= 1;
+    }
+    let name = name[..end].trim_end_matches(edge);
+    if name.is_empty() {
+        return Err("Bad folder name".to_string());
+    }
+    Ok(format!("{}{name}", if is_device(name) { "_" } else { "" }))
+}
+
+/// The folders of a relative path such as `Programs/Night show`, each one cleaned.
+pub fn clean_folders(path: &str) -> Result<Vec<String>, String> {
+    let names: Vec<String> = path.split('/').filter(|n| !n.is_empty()).map(clean_folder).collect::<Result<_, _>>()?;
+    if names.len() > MAX_FOLDERS {
+        return Err(format!("At most {MAX_FOLDERS} folders inside one another"));
+    }
+    Ok(names)
+}
+
+/// The folder `names` inside `base`, made where it is missing. Links are refused: they
+/// could lead out of `base`.
+pub fn make_folders(base: &Path, names: &[String]) -> Result<PathBuf, String> {
+    let mut folder = base.to_path_buf();
+    for name in names {
+        folder.push(clean_folder(name)?);
+        match std::fs::create_dir(&folder) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                if !std::fs::symlink_metadata(&folder).is_ok_and(|m| m.is_dir()) {
+                    return Err(format!("{name:?} is not a folder"));
+                }
+            }
+            Err(e) => return Err(format!("Cannot make the folder {name:?}: {e}")),
+        }
+    }
+    Ok(folder)
 }
 
 /// Where the body of an upload to `folder` is written.
@@ -135,6 +188,35 @@ mod tests {
         out.extend(data.to_le_bytes());
         out.resize(out.len() + data as usize, 0);
         out
+    }
+
+    #[test]
+    fn folder_names_never_leave_the_base() {
+        assert_eq!(clean_folders("Programs/Night show").unwrap(), ["Programs", "Night show"]);
+        assert_eq!(clean_folders("/a//b/").unwrap(), ["a", "b"]);
+        assert_eq!(clean_folders("").unwrap(), Vec::<String>::new());
+        assert_eq!(clean_folders(".hidden/C:\\x/con").unwrap(), ["hidden", "C__x", "_con"]);
+        for bad in ["..", "a/../b", ".", "a/ . /b", "1/2/3/4/5/6/7/8/9"] {
+            assert!(clean_folders(bad).is_err(), "{bad:?}");
+        }
+        assert!(clean_folder(&"\u{e9}".repeat(300)).unwrap().len() <= MAX_STEM);
+
+        let base = std::env::temp_dir().join(format!("riars-folders-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).unwrap();
+        let names = ["a".to_string(), "b".to_string()];
+        let made = make_folders(&base, &names).unwrap();
+        assert!(made.is_dir() && made == base.join("a").join("b"));
+        assert_eq!(make_folders(&base, &names).unwrap(), made);
+        assert!(make_folders(&base, &["..".to_string()]).is_err());
+        std::fs::write(base.join("file"), "x").unwrap();
+        assert!(make_folders(&base, &["file".to_string()]).is_err());
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink("/tmp", base.join("link")).unwrap();
+            assert!(make_folders(&base, &["link".to_string()]).is_err());
+        }
+        let _ = std::fs::remove_dir_all(&base);
     }
 
     #[test]

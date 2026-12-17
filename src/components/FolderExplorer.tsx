@@ -216,6 +216,16 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
 
   const { busy } = useLibraryScan(setNotice, refresh);
 
+  // After an upload, which may have made folders.
+  useEffect(() => {
+    const reload = () => {
+      refresh();
+      for (const path of expanded) void loadDir(path);
+    };
+    window.addEventListener("library-changed", reload);
+    return () => window.removeEventListener("library-changed", reload);
+  }, [refresh, loadDir, expanded]);
+
   useEffect(() => {
     invoke<DirEntry[]>("fs_roots").then(setRoots).catch((e) => setNotice({ text: String(e), error: true }));
     void loadFolders();

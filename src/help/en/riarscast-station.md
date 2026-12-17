@@ -26,13 +26,25 @@ It is the same interface as in the app and in [RIARS Server](topic:web-panel): [
 
 ## Uploading music
 
-In the console, press **Upload music** in the **Library** or drop the files on the window. In the simple view, drop them on **Upload music** or press **Choose files**. MP3, FLAC, WAV, OGG, AAC and M4A are accepted, up to 500 MB each and 20 GB in all per station. The station must be running. When **Uploaded** appears, the song is already in its library.
+In the console, press **Upload music** in the **Library** or drop the files on the window. In the simple view, drop them on **Upload music** or press **Choose files**. To upload a whole folder, with the ones inside it, drop it too or press **Choose folder**: only the songs are uploaded, each one in its folder. A name repeated inside a folder gets a number. Do not close the page until it ends. MP3, FLAC, WAV, OGG, AAC and M4A are accepted, up to 500 MB each and 20 GB in all per station. The station must be running. When **Uploaded** appears, the song is already in its library.
+
+### Sorting the content in folders
+
+Use folders to keep music apart from programmes or jingles:
+
+1. In the console, press **Upload music** and then the **Destination folder**.
+2. Press **New folder**, type the name, for example `Jingles`, and press **Create**.
+3. Press **Choose folder** and upload the files: they go to that folder.
+
+In the simple view you choose the destination among the folders that exist. They are all in the **Library**, tab **Folders**.
+
+For the automation to use only one, choose it in **Folder starts with** when you make a [smart category](topic:categories). That way a **Music** category does not include the programmes.
 
 ## Playing without stopping
 
 In the console, the station can choose by itself among all the music you have uploaded:
 
-1. In **Categories**, press **New**, type a name, tick **Smart category** and press **Save**. With no filter it takes all the music, also what you upload later.
+1. In **Categories**, press **New**, type a name, tick **Smart category** and press **Save**. With no filter it takes everything in the station, jingles and programmes too, also what you upload later. To limit it, choose a folder.
 2. Open **Station settings**, choose that category in **Fallback category**, tick **Automation enabled** and press **Save settings**.
 3. Press **Play**.
 

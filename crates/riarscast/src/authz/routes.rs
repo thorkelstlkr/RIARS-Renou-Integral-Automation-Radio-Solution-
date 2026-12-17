@@ -15,6 +15,7 @@ const AUTOMATION: Rule = Rule::Perm(Permission::Automation);
 const SCHEDULE: Rule = Rule::Perm(Permission::Schedule);
 const ADS: Rule = Rule::Perm(Permission::Ads);
 const RDS: Rule = Rule::Perm(Permission::Rds);
+const UPLOAD: Rule = Rule::Perm(Permission::Upload);
 const HIDDEN: Rule = Rule::Hidden;
 
 /// Method, full station path (as `riars-api` serves it) and rule. A route absent here
@@ -147,6 +148,8 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("POST", "/api/v1/automation/advertisers/delete", ADS),
     ("POST", "/api/v1/automation/campaigns", ADS),
     ("POST", "/api/v1/automation/campaigns/delete", ADS),
+    // Uploads: the folders to sort them in. The files go through RIARSCast's own API.
+    ("POST", "/api/v1/fs/folder", UPLOAD),
     // RDS.
     ("GET", "/api/v1/rds", RDS),
     ("POST", "/api/v1/rds/text", RDS),

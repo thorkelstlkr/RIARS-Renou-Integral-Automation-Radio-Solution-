@@ -164,9 +164,10 @@ export const commands: Record<string, Command> = {
     http.send<{ removed: number }>("POST", "/library/tracks/remove", { ids: args.ids }).then((r) => r.removed),
   library_track_for_file: (args, http) => http.send("POST", "/library/tracks/for-file", { path: args.path }),
   library_upload: (args) =>
-    upload(args.folder as string, args.file as File, args.progress as (fraction: number) => void),
+    upload(args.folder as string, args.inside as string, args.file as File, args.progress as (fraction: number) => void),
   fs_roots: (_args, http) => http.get("/fs/roots"),
   fs_list_dir: (args, http) => http.get("/fs/list", { path: args.path as string }),
+  fs_new_folder: (args, http) => http.send("POST", "/fs/folder", { path: args.path, name: args.name }),
   // API returns { removed }, while Tauri returns the number directly; removeTracks maps to remove_tracks.
   library_remove_folder: (args, http) =>
     http
