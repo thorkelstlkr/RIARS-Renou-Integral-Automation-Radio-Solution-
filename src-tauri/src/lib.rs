@@ -766,6 +766,11 @@ pub fn run() {
                     &mut stream,
                 )
             })?;
+            let handle = app.handle().clone();
+            std::thread::Builder::new().name("riars-new-tracks".into()).spawn(move || {
+                let library = Arc::new(analysis_cmds::TauriLibrary(handle.clone()));
+                riars_core::analysis::auto_analysis_loop(library, &handle.state::<AppState>().analysis)
+            })?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

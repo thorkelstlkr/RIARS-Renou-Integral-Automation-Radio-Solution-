@@ -195,10 +195,7 @@ pub async fn playlist_drop_files(
                 let _ = app.emit("playlist-drop", DropProgress { job, state: "reading", done, total });
             }
         };
-        let result =
-            drop_files(&state.engine, &state.library, tab.as_deref(), &paths, before_id.as_deref(), &mut progress)?;
-        crate::analysis_cmds::analyze_new_tracks(&app, result.track_ids.clone());
-        Ok(result)
+        drop_files(&state.engine, &state.library, tab.as_deref(), &paths, before_id.as_deref(), &mut progress)
     })
     .await
     .map_err(|e| e.to_string())?

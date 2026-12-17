@@ -38,4 +38,4 @@ Los dos objetivos propios sirven para que las cuñas o la imagen de la emisora s
 
 La columna **LUFS** de la [lista de reproducción](topic:playlist) muestra la sonoridad de cada pista. El editor de marcas indica la ganancia que se le aplicará.
 
-> Consejo: analiza toda la biblioteca una vez (botón **Analizar biblioteca**, encima de la lista de la biblioteca). Lo que añadas después se puede analizar con el mismo botón; solo procesa lo nuevo.
+> Consejo: analiza toda la biblioteca una vez (botón **Analizar biblioteca**, encima de la lista de la biblioteca). Lo que añadas después se analiza solo.

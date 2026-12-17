@@ -33,7 +33,7 @@ export default function AnalysisBar() {
         if (!alive) return;
         running = status.running;
         // Done: the playlist shows the new intros, outros and loudness.
-        if (wasRunning && !running) window.dispatchEvent(new Event("library-changed"));
+        if (wasRunning && !running) window.dispatchEvent(new Event("cues-changed"));
         wasRunning = running;
         setBatch(status);
         setStats(counts);

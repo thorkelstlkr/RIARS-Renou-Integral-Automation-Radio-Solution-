@@ -240,6 +240,11 @@ pub async fn serve(
     std::thread::Builder::new()
         .name("riars-scheduler".into())
         .spawn(move || run_scheduler(&scheduler_state))?;
+    let analysis_state = Arc::clone(&state);
+    std::thread::Builder::new().name("riars-new-tracks".into()).spawn(move || {
+        let library = analysis_routes::ApiLibrary(Arc::downgrade(&analysis_state));
+        riars_core::analysis::auto_analysis_loop(Arc::new(library), analysis_state.analysis())
+    })?;
     let listener = tokio::net::TcpListener::bind(addr).await?;
     let stopping = Arc::new(tokio::sync::Notify::new());
     let signal = Arc::clone(&stopping);

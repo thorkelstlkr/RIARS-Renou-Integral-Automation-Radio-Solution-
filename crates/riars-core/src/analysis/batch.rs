@@ -35,6 +35,17 @@ pub enum CueDetector {
     Command { program: String, args: Vec<String> },
 }
 
+/// Where the chosen detector is stored in the library database.
+pub const DETECTOR_KEY: &str = "cue_detector";
+
+impl CueDetector {
+    /// The stored detector, Builtin when missing or unreadable.
+    pub fn stored(library: &MediaLibrary) -> Result<Self, String> {
+        let stored = library.kv_get(DETECTOR_KEY)?;
+        Ok(stored.and_then(|json| serde_json::from_str(&json).ok()).unwrap_or_default())
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct BatchStatus {
     pub running: bool,

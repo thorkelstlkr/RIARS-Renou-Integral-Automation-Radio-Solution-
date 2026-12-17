@@ -24,7 +24,8 @@ Las columnas **Intro** y **Outro** de la [lista de reproducción](topic:playlist
 ## Detectarlas
 
 - **Una canción**: botón **✎** en la biblioteca, o clic derecho ▸ **Marcas…**. Se abre el editor con la forma de onda.
-- **Toda la biblioteca**: botón **Analizar biblioteca**, encima de la lista de la [biblioteca](topic:library). Mide también el volumen (LUFS). Se ve mientras quede alguna canción sin analizar.
+- **Las canciones nuevas** se analizan solas, en segundo plano, a los pocos segundos de entrar en la biblioteca: subidas, escaneadas o arrastradas.
+- **Toda la biblioteca**, con las que ya estaban antes: botón **Analizar biblioteca**, encima de la lista de la [biblioteca](topic:library). Mide también el volumen (LUFS). Se ve mientras quede alguna canción sin analizar.
 - **Una categoría, o volver a analizarlo todo**: en **Categorías**, abajo, recuadro **Análisis**. El análisis se hace en segundo plano, una canción tras otra y con pausas, para no quitarle CPU a la emisión. Cada canción se analiza una sola vez.
 
 La detección busca dónde aparece la voz por su energía en la banda vocal, el ritmo de las sílabas y su timbre. **Es aproximada**: propone, y tú confirmas o corriges. Cada marca automática lleva un índice de **confianza**; por debajo del mínimo (0,35 por defecto) no se usa para pisar.

@@ -398,9 +398,15 @@ export default function PlaylistPanel() {
 
   // Cue points for the Intro / Outro / LUFS columns, by file path so items added by
   // hand or from a saved playlist (no track id) get them too. Reloaded when the
-  // playlist changes.
+  // playlist changes or an analysis ends.
   const paths = Array.from(new Set(items.map((item) => item.track_path))).slice(0, 1000);
   const cueKey = paths.join("|");
+  const [cueRev, setCueRev] = useState(0);
+  useEffect(() => {
+    const bump = () => setCueRev((n) => n + 1);
+    window.addEventListener("cues-changed", bump);
+    return () => window.removeEventListener("cues-changed", bump);
+  }, []);
   useEffect(() => {
     if (paths.length === 0) {
       setCues({});
@@ -417,7 +423,7 @@ export default function PlaylistPanel() {
       .catch(() => { /* analysis unavailable */ });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cueKey]);
+  }, [cueKey, cueRev]);
 
   // Album, year and genre come from the library, also by path, so they follow the
   // library: reloaded when the playlist or the library changes (metadata completed).
