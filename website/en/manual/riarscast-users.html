@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RIARSCast: users and permissions — RIARS manual</title>
+  <meta name="description" content="Each person has their own account and, in each station, a role that says what they can do there. Somebody can run one station, be a DJ in another and not…">
+  <meta name="theme-color" content="#0d1117">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="RIARSCast: users and permissions — RIARS manual">
+  <meta property="og:description" content="Each person has their own account and, in each station, a role that says what they can do there. Somebody can run one station, be a DJ in another and not…">
+  <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast-users.html">
+  <meta property="og:site_name" content="RIARS">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:image" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/og-en.jpg">
+  <link rel="canonical" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast-users.html">
+  <link rel="alternate" hreflang="es" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-users.html">
+  <link rel="alternate" hreflang="en" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast-users.html">
+  <link rel="alternate" hreflang="x-default" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-users.html">
+  <link rel="icon" type="image/png" href="../../img/favicon.png">
+  <link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../style.css">
+  <script src="../../manual.js" defer></script>
+</head>
+<body class="manual-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../en/"><img src="../../img/logo-horizontal.png" alt="RIARS" width="143" height="34" loading="eager"></a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="nav-link" href="../../en/">Home</a>
+        <a class="nav-link manual-link" href="./">Manual</a>
+        <a class="nav-link" href="../../en/#download">Download</a>
+        <a class="lang" href="../../manual/riarscast-users.html" hreflang="es" lang="es" aria-label="Español">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="manual">
+    <div class="wrap manual-layout">
+      <article class="manual-body">
+        <p class="kicker"><a href="./">Manual</a> · Remote control and servers<a class="to-toc" href="#manual-toc">Contents</a></p>
+        <h1 id="riarscast-users-and-permissions">RIARSCast: users and permissions</h1>
+<p>Each person has their own account and, in each station, a <strong>role</strong> that says what they can do there. Somebody can run one station, be a DJ in another and not see the rest.</p>
+<h2 id="inviting-somebody">Inviting somebody</h2>
+<ol>
+<li>As an administrator, open <strong>Users</strong> and type the user name under <strong>Invite someone</strong>.</li>
+<li>Send them the link privately. It works once, expires after 3 days and is shown only at that moment.</li>
+<li>They open the link, add the account to their authenticator app, choose a password of at least 12 characters and keep their recovery codes.</li>
+<li>Give them a role: open the station, go to <strong>Users</strong>, type their name, choose the role and press <strong>Save</strong>. Until then they see no station.</li>
+</ol>
+<p>To take away their access to a station, press <strong>Remove</strong> on that same page.</p>
+<h2 id="roles">Roles</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Role</th><th>What it can do in the station</th></tr></thead>
+<tbody>
+<tr><td><strong>Manager</strong></td><td>Everything, including giving and taking roles in it</td></tr>
+<tr><td><strong>Viewer</strong></td><td>See what is playing and the playlist</td></tr>
+<tr><td><strong>DJ</strong></td><td>The same as the viewer, and go live</td></tr>
+</tbody>
+</table></div>
+<p>The <strong>Administrator</strong> is not a station role: they can do everything in all of them, create stations, invite people and download the backups. It is given in <strong>Users</strong>, and there must always be at least one.</p>
+<h3 id="custom-roles">Custom roles</h3>
+<p>In <strong>Roles</strong>, an administrator creates others by ticking permissions: for example, one that only uploads music. The built-in ones cannot be changed. When the permissions of a role change, the people who have it must sign in again.</p>
+<h2 id="your-account">Your account</h2>
+<p>In <strong>My account</strong> you change the password and the authenticator app, for example when you get a new phone. Afterwards you have to sign in again, and your <a href="riarscast-station.html">API keys</a> stop working.</p>
+<ul>
+<li><strong>You lost your phone</strong>: type one of your recovery codes instead of the code from the app. Each works once.</li>
+<li><strong>You have none left, or forgot the password</strong>: ask whoever runs the server. The commands are in <a href="riarscast-maintenance.html">backups and maintenance</a>.</li>
+</ul>
+<p>The session closes after 30 minutes without use, and always after 12 hours.</p>
+<h2 id="audit-log">Audit log</h2>
+<p><strong>Audit log</strong> shows who did what and when: sign-ins, failed attempts, permission changes, uploads, DJs, keys and backups. You can filter by user, action and dates.</p>
+<p>The administrator sees everything. Whoever has the <strong>Users</strong> permission in a station sees that station's, from its page. It is kept for one year.</p>
+        <nav class="manual-pager" aria-label="Manual contents">
+          <a class="prev" href="riarscast-station.html" rel="prev"><span>Previous</span>RIARSCast: using a station</a>
+          <a class="next" href="riarscast-maintenance.html" rel="next"><span>Next</span>RIARSCast: backups and maintenance</a>
+        </nav>
+        <p class="manual-edit"><a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/src/help/en/riarscast-users.md" target="_blank" rel="noopener">Improve this page on GitHub</a></p>
+      </article>
+      <aside class="manual-toc" id="manual-toc">
+        <div class="manual-search" data-no-results="No results.">
+          <label class="visually-hidden" for="manual-q">Search the manual</label>
+          <input id="manual-q" type="search" placeholder="Search the manual" autocomplete="off" spellcheck="false">
+          <ol class="manual-results" hidden></ol>
+        </div>
+        <nav aria-label="Manual contents">
+          <p class="manual-toc-title"><a href="./">User manual</a></p>
+          <h2>Getting started</h2>
+          <ul>
+            <li><a href="welcome.html">Welcome to RIARS</a></li>
+            <li><a href="first-steps.html">First steps</a></li>
+            <li><a href="main-window.html">The main window</a></li>
+          </ul>
+          <h2>On air</h2>
+          <ul>
+            <li><a href="library.html">Media library</a></li>
+            <li><a href="playlist.html">Playlist</a></li>
+            <li><a href="playback.html">Playback</a></li>
+            <li><a href="crossfade.html">Crossfade</a></li>
+            <li><a href="dead-air.html">Silence detector</a></li>
+            <li><a href="streaming.html">Streaming</a></li>
+            <li><a href="normalization.html">Loudness normalisation</a></li>
+            <li><a href="sound-cards.html">Sound cards and pre-listening</a></li>
+            <li><a href="live.html">Live broadcasting</a></li>
+            <li><a href="metadata.html">Complete metadata</a></li>
+            <li><a href="rds.html">RDS</a></li>
+            <li><a href="remote-dj.html">Remote DJ</a></li>
+            <li><a href="receive-dj.html">Receiving a remote DJ</a></li>
+          </ul>
+          <h2>Scheduling</h2>
+          <ul>
+            <li><a href="events.html">Scheduled events</a></li>
+          </ul>
+          <h2>Automation</h2>
+          <ul>
+            <li><a href="automation-overview.html">Automation overview</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="clocks.html">Format clocks</a></li>
+            <li><a href="grid.html">The grid</a></li>
+            <li><a href="imaging.html">Station imaging</a></li>
+            <li><a href="station-settings.html">Station settings</a></li>
+            <li><a href="preview.html">Preview</a></li>
+            <li><a href="intro-outro.html">Intros, outros and talking over the intro</a></li>
+          </ul>
+          <h2>Advertising</h2>
+          <ul>
+            <li><a href="advertisers-campaigns.html">Advertisers and campaigns</a></li>
+            <li><a href="sponsorships.html">Sponsorships</a></li>
+            <li><a href="delivery.html">Delivery report</a></li>
+          </ul>
+          <h2>Logs</h2>
+          <ul>
+            <li><a href="proof-of-play.html">Proof of play</a></li>
+          </ul>
+          <h2>Remote control and servers</h2>
+          <ul>
+            <li><a href="web-panel.html">Web console</a></li>
+            <li><a href="headless-server.html">Headless server</a></li>
+            <li><a href="api-agents.html">API and AI agents</a></li>
+            <li><a href="riarscast.html">RIARSCast: installing and first station</a></li>
+            <li><a href="riarscast-station.html">RIARSCast: using a station</a></li>
+            <li><a href="riarscast-users.html" aria-current="page">RIARSCast: users and permissions</a></li>
+            <li><a href="riarscast-maintenance.html">RIARSCast: backups and maintenance</a></li>
+          </ul>
+          <h2>Reference</h2>
+          <ul>
+            <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+            <li><a href="troubleshooting.html">Troubleshooting</a></li>
+            <li><a href="glossary.html">Glossary</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <img src="../../img/logo-horizontal.png" alt="RIARS" width="117" height="28" loading="lazy">
+        <p>RIARS — Renou Integral Automation Radio Solution. Free software under the MIT licence.</p>
+        <p>© 2026 RIARS Contributors</p>
+        <p>Made by <a href="https://www.kikesilva.es" target="_blank" rel="noopener">Kike Silva</a> · <a href="https://www.paypal.me/kikesilva" target="_blank" rel="noopener">Support the project</a></p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/LICENSE" target="_blank" rel="noopener">Licence</a>
+        <a href="../../en/code-signing.html">Code signing policy</a>
+        <a href="../../en/privacy.html">Privacy</a>
+        <a href="../../" hreflang="es" lang="es">Español</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

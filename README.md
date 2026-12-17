@@ -74,7 +74,7 @@ El AppImage se abre sin instalar: dale permiso de ejecución (`chmod +x`) y haz 
 | **Raspberry Pi** (aarch64 y armv7) | Headless | Terminal + API |
 | **Android** | App movil (planeada, aun sin empezar) | GUI |
 
-**RIARSCast** (en desarrollo): varias emisoras en un mismo servidor Linux con Icecast, con usuarios, panel web y DJ remotos, como alternativa a AzuraCast. Aún no se puede instalar; el plan está en [docs/riarscast.md](docs/riarscast.md).
+**RIARSCast** (en desarrollo): varias emisoras en un mismo servidor Linux con Icecast, con usuarios, panel web y DJ remotos, como alternativa a AzuraCast. Se puede probar con Docker ([instalación](docker/riarscast/README.md), [manual](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast.html)); el plan está en [docs/riarscast.md](docs/riarscast.md).
 
 ## Arquitectura
 
