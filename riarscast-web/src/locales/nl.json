@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Luisteren",
+    "stop_listening": "Stoppen met luisteren",
+    "connecting": "Verbinden…",
+    "no_signal": "Geen signaal",
+    "open_stream": "De uitzending in een ander tabblad openen",
     "now_playing": "Nu te horen",
     "nothing": "Niets in de uitzending",
     "playing": "Speelt af",

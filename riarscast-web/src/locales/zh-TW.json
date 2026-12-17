@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "收聽",
+    "stop_listening": "停止收聽",
+    "connecting": "正在連線…",
+    "no_signal": "沒有訊號",
+    "open_stream": "在其他分頁開啟直播",
     "now_playing": "正在播放",
     "nothing": "目前沒有播出內容",
     "playing": "播放中",

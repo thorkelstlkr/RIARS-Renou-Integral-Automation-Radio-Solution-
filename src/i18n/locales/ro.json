@@ -1061,6 +1061,11 @@
     "stdioHelp": "Adăugați acest text în setările MCP ale agentului. RIARS trebuie să fie deschis, cu serverul activ."
   },
   "cast": {
+    "listen": "Ascultă",
+    "stopListening": "Oprește ascultarea",
+    "connecting": "Se conectează…",
+    "noSignal": "Fără semnal",
+    "openStream": "Deschide emisia în altă filă",
     "simple": "Vizualizare simplă",
     "address": "Adresa pentru ascultători",
     "users": "Utilizatori",

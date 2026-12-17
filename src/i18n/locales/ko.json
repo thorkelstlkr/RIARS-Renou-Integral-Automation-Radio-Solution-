@@ -1041,6 +1041,11 @@
     "stdioHelp": "에이전트의 MCP 설정에 이것을 추가하세요. RIARS가 열려 있고 서버가 켜져 있어야 합니다."
   },
   "cast": {
+    "listen": "듣기",
+    "stopListening": "그만 듣기",
+    "connecting": "연결 중…",
+    "noSignal": "신호 없음",
+    "openStream": "다른 탭에서 방송 열기",
     "simple": "간단히 보기",
     "address": "청취자용 주소",
     "users": "사용자",

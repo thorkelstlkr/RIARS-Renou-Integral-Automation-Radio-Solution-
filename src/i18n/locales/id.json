@@ -1041,6 +1041,11 @@
     "stdioHelp": "Tambahkan ini ke pengaturan MCP agen. RIARS harus terbuka, dengan server aktif."
   },
   "cast": {
+    "listen": "Dengarkan",
+    "stopListening": "Berhenti mendengarkan",
+    "connecting": "Menghubungkan…",
+    "noSignal": "Tidak ada sinyal",
+    "openStream": "Buka siaran di tab lain",
     "simple": "Tampilan sederhana",
     "address": "Alamat untuk pendengar",
     "users": "Pengguna",

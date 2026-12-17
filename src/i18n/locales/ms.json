@@ -1041,6 +1041,11 @@
     "stdioHelp": "Tambah ini ke tetapan MCP ejen. RIARS mesti dibuka dan pelayan dihidupkan."
   },
   "cast": {
+    "listen": "Dengar",
+    "stopListening": "Berhenti mendengar",
+    "connecting": "Menyambung…",
+    "noSignal": "Tiada isyarat",
+    "openStream": "Buka siaran dalam tab lain",
     "simple": "Paparan ringkas",
     "address": "Alamat untuk pendengar",
     "users": "Pengguna",

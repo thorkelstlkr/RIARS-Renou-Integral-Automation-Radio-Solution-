@@ -1041,6 +1041,11 @@
     "stdioHelp": "これをエージェントの MCP 設定に追加してください。RIARS を開き、サーバーをオンにしておく必要があります。"
   },
   "cast": {
+    "listen": "聴く",
+    "stopListening": "聴くのをやめる",
+    "connecting": "接続中…",
+    "noSignal": "信号がありません",
+    "openStream": "配信を別のタブで開く",
     "simple": "シンプル表示",
     "address": "リスナー用アドレス",
     "users": "ユーザー",

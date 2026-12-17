@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Dengarkan",
+    "stop_listening": "Berhenti mendengarkan",
+    "connecting": "Menghubungkan…",
+    "no_signal": "Tidak ada sinyal",
+    "open_stream": "Buka siaran di tab lain",
     "now_playing": "Sedang diputar",
     "nothing": "Tidak ada yang on air",
     "playing": "Memutar",

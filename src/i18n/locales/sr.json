@@ -1089,6 +1089,11 @@
     "stdioHelp": "Dodajte ovo u MCP podešavanja agenta. RIARS mora biti otvoren, a server uključen."
   },
   "cast": {
+    "listen": "Slušaj",
+    "stopListening": "Prestani da slušaš",
+    "connecting": "Povezivanje…",
+    "noSignal": "Nema signala",
+    "openStream": "Otvori prenos u drugoj kartici",
     "simple": "Jednostavan prikaz",
     "address": "Adresa za slušaoce",
     "users": "Korisnici",

@@ -49,6 +49,11 @@
     "dj": "دي جي"
   },
   "station": {
+    "listen": "استماع",
+    "stop_listening": "إيقاف الاستماع",
+    "connecting": "جارٍ الاتصال…",
+    "no_signal": "لا توجد إشارة",
+    "open_stream": "فتح البث في علامة تبويب أخرى",
     "now_playing": "يُبث الآن",
     "nothing": "لا شيء على الهواء",
     "playing": "قيد التشغيل",

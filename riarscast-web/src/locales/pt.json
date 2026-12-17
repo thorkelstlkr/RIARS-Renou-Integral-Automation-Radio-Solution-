@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Ouvir",
+    "stop_listening": "Parar de ouvir",
+    "connecting": "A ligar…",
+    "no_signal": "Sem sinal",
+    "open_stream": "Abrir a emissão noutro separador",
     "now_playing": "A tocar agora",
     "nothing": "Nada no ar",
     "playing": "A tocar",

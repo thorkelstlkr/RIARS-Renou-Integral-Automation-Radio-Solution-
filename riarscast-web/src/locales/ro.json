@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Ascultă",
+    "stop_listening": "Oprește ascultarea",
+    "connecting": "Se conectează…",
+    "no_signal": "Fără semnal",
+    "open_stream": "Deschide emisia în altă filă",
     "now_playing": "Acum în emisie",
     "nothing": "Nimic în emisie",
     "playing": "Redare",

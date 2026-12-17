@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Hallgatás",
+    "stop_listening": "Hallgatás leállítása",
+    "connecting": "Kapcsolódás…",
+    "no_signal": "Nincs jel",
+    "open_stream": "Az adás megnyitása másik lapon",
     "now_playing": "Most szól",
     "nothing": "Semmi sincs adásban",
     "playing": "Lejátszás",

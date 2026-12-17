@@ -49,6 +49,11 @@
     "dj": "Didžej"
   },
   "station": {
+    "listen": "Slušaj",
+    "stop_listening": "Prestani da slušaš",
+    "connecting": "Povezivanje…",
+    "no_signal": "Nema signala",
+    "open_stream": "Otvori prenos u drugoj kartici",
     "now_playing": "Upravo svira",
     "nothing": "Ništa nije u etru",
     "playing": "Reprodukcija",

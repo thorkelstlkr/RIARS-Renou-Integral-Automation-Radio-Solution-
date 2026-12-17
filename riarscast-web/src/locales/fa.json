@@ -49,6 +49,11 @@
     "dj": "دی‌جی"
   },
   "station": {
+    "listen": "شنیدن",
+    "stop_listening": "توقف شنیدن",
+    "connecting": "در حال اتصال…",
+    "no_signal": "سیگنالی نیست",
+    "open_stream": "باز کردن پخش در زبانهٔ دیگر",
     "now_playing": "در حال پخش",
     "nothing": "چیزی روی آنتن نیست",
     "playing": "در حال پخش",

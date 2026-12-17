@@ -341,6 +341,18 @@ body {
   gap: 8px;
 }
 
+.listen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.listen a {
+  color: var(--text-secondary);
+}
+
 .now-track {
   font-size: 18px;
   font-weight: 600;

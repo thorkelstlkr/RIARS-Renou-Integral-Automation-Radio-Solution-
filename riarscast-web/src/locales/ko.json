@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "듣기",
+    "stop_listening": "그만 듣기",
+    "connecting": "연결 중…",
+    "no_signal": "신호 없음",
+    "open_stream": "다른 탭에서 방송 열기",
     "now_playing": "지금 재생 중",
     "nothing": "방송 중인 항목이 없습니다",
     "playing": "재생 중",

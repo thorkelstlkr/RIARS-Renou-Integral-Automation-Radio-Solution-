@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Lyssna",
+    "stop_listening": "Sluta lyssna",
+    "connecting": "Ansluter…",
+    "no_signal": "Ingen signal",
+    "open_stream": "Öppna sändningen i en annan flik",
     "now_playing": "Spelas nu",
     "nothing": "Inget i sändning",
     "playing": "Spelar",

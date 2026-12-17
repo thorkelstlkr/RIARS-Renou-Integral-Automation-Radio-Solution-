@@ -34,6 +34,7 @@ import McpDialog from "./menu/McpDialog";
 import MicSettingsDialog from "./live/MicSettingsDialog";
 import HelpDialog from "./help/HelpDialog";
 import { hostedStation, isHosted, isWeb } from "./platform";
+import ListenButton from "./web/ListenButton";
 import { dj, type AppMode } from "./dj/api";
 import ModeDialog from "./dj/ModeDialog";
 import OnAirControl from "./dj/OnAirControl";
@@ -176,7 +177,7 @@ function Station({ mode, askMode }: { mode: AppMode; askMode: boolean }) {
         <img src="/logo-horizontal-120.png" alt="RIARS" title={t("app.subtitle")} height={32}
           style={{ display: "block", width: "auto", flexShrink: 0 }} />
         <TransportControls volume={volume} onVolumeChange={setVolume} />
-        {isDj ? <OnAirControl /> : isHosted ? <div style={APP_STYLES.station} title={hostedStation()?.name}>{hostedStation()?.name}</div> : <StreamStatus />}
+        {isDj ? <OnAirControl /> : isHosted ? <><div style={APP_STYLES.station} title={hostedStation()?.name}>{hostedStation()?.name}</div><ListenButton /></> : <StreamStatus />}
         <LanguageSelector />
       </header>
       <OnAirBar isDj={isDj} />

@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "聴く",
+    "stop_listening": "聴くのをやめる",
+    "connecting": "接続中…",
+    "no_signal": "信号がありません",
+    "open_stream": "配信を別のタブで開く",
     "now_playing": "オンエア中",
     "nothing": "オンエア中のものはありません",
     "playing": "再生中",

@@ -1065,6 +1065,11 @@
     "stdioHelp": "Føj dette til agentens MCP-indstillinger. RIARS skal være åben, og serveren slået til."
   },
   "cast": {
+    "listen": "Lyt",
+    "stopListening": "Stop med at lytte",
+    "connecting": "Opretter forbindelse…",
+    "noSignal": "Intet signal",
+    "openStream": "Åbn udsendelsen i en anden fane",
     "simple": "Enkel visning",
     "address": "Adresse til lytterne",
     "users": "Brugere",

@@ -21,6 +21,7 @@ It is the same interface as in the app and in [RIARS Server](topic:web-panel): [
 - It shows only the tabs and menus your role allows.
 - It has no **On air** tab, with the microphone and the sound bank: a server has no sound card. To speak live, use the [remote DJ](topic:remote-dj).
 - RIARSCast sets the streaming details, so they are not here either.
+- **Listen**, next to the name of the station, plays it in your browser as the listeners get it: a few seconds behind. If it says **No signal**, the stream is not going out. The icon beside it opens it in another tab.
 - **Broadcast ▸ Address for listeners** shows the link to listen to the station.
 - The **RIARSCast** menu leads to your other stations, to the users and the audit log, to the simple view and to your account, and signs you out.
 

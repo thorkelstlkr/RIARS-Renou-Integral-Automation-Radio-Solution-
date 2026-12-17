@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Klausīties",
+    "stop_listening": "Beigt klausīties",
+    "connecting": "Notiek savienošana…",
+    "no_signal": "Nav signāla",
+    "open_stream": "Atvērt pārraidi citā cilnē",
     "now_playing": "Pašlaik skan",
     "nothing": "Ēterā nekā nav",
     "playing": "Atskaņo",

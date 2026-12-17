@@ -11,6 +11,7 @@ import {
 } from "../api";
 import Dj from "./Dj";
 import Upload from "./Upload";
+import { useStream } from "../../../src/web/useStream";
 
 interface StationProps {
   slug: string;
@@ -19,6 +20,8 @@ interface StationProps {
   onOpenUsers: (slug: string) => void;
   onOpenAudit: (slug: string) => void;
 }
+
+const LISTEN = { off: "listen", connecting: "connecting", on: "stop_listening", failed: "no_signal" };
 
 function formatTime(ms: number): string {
   const total = Math.max(0, Math.round(ms / 1000));
@@ -33,6 +36,9 @@ export default function Station({ slug, hasConsole, onBack, onOpenUsers, onOpenA
   const [engine, setEngine] = useState<EngineState | null>(null);
   const [playlist, setPlaylist] = useState<Playlist | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The streams share the address with the panel (Caddy).
+  const streamUrl = `${location.origin}/${slug}.mp3`;
+  const listening = useStream(streamUrl);
   const [notRunning, setNotRunning] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const lastTrack = useRef<string | null>(null);
@@ -234,6 +240,14 @@ export default function Station({ slug, hasConsole, onBack, onOpenUsers, onOpenA
             {engine?.remote_dj != null ? t("dj.on_air") : stateLabel}
           </span>
           {engine?.dead_air && <span className="warn">{t("station.dead_air")}</span>}
+          <span className="listen">
+            <button type="button" className="btn" aria-pressed={listening.state === "on"} onClick={listening.toggle}>
+              {t(`station.${LISTEN[listening.state]}`)}
+            </button>
+            <a href={streamUrl} target="_blank" rel="noreferrer">
+              {t("station.open_stream")}
+            </a>
+          </span>
         </div>
         <div className={`now-track${onAir ? " on-air" : ""}`}>
           {engine?.remote_dj ?? engine?.current_track ?? t("station.nothing")}

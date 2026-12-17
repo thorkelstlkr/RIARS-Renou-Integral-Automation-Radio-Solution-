@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Klausytis",
+    "stop_listening": "Nebesiklausyti",
+    "connecting": "Jungiamasi…",
+    "no_signal": "Nėra signalo",
+    "open_stream": "Atidaryti transliaciją kitame skirtuke",
     "now_playing": "Dabar groja",
     "nothing": "Eteryje nieko",
     "playing": "Groja",

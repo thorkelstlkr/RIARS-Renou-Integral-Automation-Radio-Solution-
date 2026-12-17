@@ -49,6 +49,11 @@
     "dj": "ดีเจ"
   },
   "station": {
+    "listen": "ฟัง",
+    "stop_listening": "หยุดฟัง",
+    "connecting": "กำลังเชื่อมต่อ…",
+    "no_signal": "ไม่มีสัญญาณ",
+    "open_stream": "เปิดการออกอากาศในแท็บอื่น",
     "now_playing": "กำลังเล่น",
     "nothing": "ไม่มีอะไรออกอากาศ",
     "playing": "กำลังเล่น",
