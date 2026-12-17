@@ -38,4 +38,4 @@ The two own targets let spots or station imaging play slightly above or below th
 
 The **LUFS** column of the [playlist](topic:playlist) shows each track's loudness. The cue-point editor shows the gain the track will get.
 
-> Tip: analyse the whole library once (the **Analyse library** button, above the list of the library). Whatever you add later can be analysed with the same button; it only processes what is new.
+> Tip: analyse the whole library once (the **Analyse library** button, above the list of the library). Whatever you add later is analysed by itself.

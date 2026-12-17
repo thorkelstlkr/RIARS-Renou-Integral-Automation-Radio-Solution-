@@ -18,7 +18,7 @@ use super::db::{read_tags, MediaLibrary, Track};
 pub const AUDIO_EXTENSIONS: [&str; 6] = ["mp3", "flac", "wav", "ogg", "aac", "m4a"];
 
 /// An audio file found on disk, with its tags, ready to be stored.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct ScannedFile {
     pub path: String,
     pub title: String,

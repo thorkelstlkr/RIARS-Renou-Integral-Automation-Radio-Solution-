@@ -8,12 +8,10 @@ use riars_core::analysis::{
     analyze_track_detailed, BatchScope, CueDetector, CueSource, TrackCues,
 };
 use riars_core::audio::normalize::NormalizationConfig;
-use riars_core::MediaLibrary;
 
 use crate::tools::{text_result, ToolDef};
 use crate::McpState;
 
-const DETECTOR_KEY: &str = "cue_detector";
 
 const TOOL_NAMES: &[&str] = &[
     "get_track_cues",
@@ -177,13 +175,6 @@ fn normalization_schema() -> Value {
     })
 }
 
-fn detector_from_library(library: &MediaLibrary) -> Result<CueDetector, String> {
-    let stored = library.kv_get(DETECTOR_KEY)?;
-    Ok(stored
-        .and_then(|json| serde_json::from_str(&json).ok())
-        .unwrap_or_default())
-}
-
 pub fn handle(name: &str, args: &Value, state: &McpState) -> Option<Result<Value, String>> {
     if !TOOL_NAMES.contains(&name) {
         return None;
@@ -244,7 +235,7 @@ fn dispatch(name: &str, args: &Value, state: &McpState) -> Result<Value, String>
                 let track = library
                     .get_track(track_id)?
                     .ok_or_else(|| format!("No track {track_id}"))?;
-                (track.file_path, detector_from_library(&library)?)
+                (track.file_path, CueDetector::stored(&library)?)
             };
             let path = std::path::Path::new(&path);
             let (analysis, _cues) = analyze_track_detailed(
@@ -304,7 +295,7 @@ fn dispatch(name: &str, args: &Value, state: &McpState) -> Result<Value, String>
                 .unwrap_or(false);
             let detector = {
                 let library = state.library.lock().map_err(|e| e.to_string())?;
-                detector_from_library(&library)?
+                CueDetector::stored(&library)?
             };
             state.analysis().start(
                 Arc::new(Arc::clone(&state.library)),

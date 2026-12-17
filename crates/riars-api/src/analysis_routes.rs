@@ -6,7 +6,7 @@ use axum::http::StatusCode;
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use riars_core::analysis::{
-    analyze_track_detailed, AnalysisStats, BatchScope, BatchStatus, CueAnalysis, CueDetector,
+    analyze_track_detailed, AnalysisStats, BatchScope, BatchStatus, CueAnalysis, CueDetector, DETECTOR_KEY,
     CueSource, LibraryAccess, TrackCues,
 };
 use riars_core::audio::normalize::NormalizationConfig;
@@ -17,7 +17,6 @@ use serde::{Deserialize, Serialize};
 use crate::routes::ApiError;
 use crate::AppState;
 
-const DETECTOR_KEY: &str = "cue_detector";
 
 pub fn analysis_routes() -> Router<Arc<AppState>> {
     Router::new()
@@ -52,13 +51,6 @@ impl LibraryAccess for ApiLibrary {
 
 fn not_found(message: impl Into<String>) -> ApiError {
     ApiError(StatusCode::NOT_FOUND, message.into())
-}
-
-fn detector_from_library(library: &MediaLibrary) -> Result<CueDetector, String> {
-    let stored = library.kv_get(DETECTOR_KEY)?;
-    Ok(stored
-        .and_then(|json| serde_json::from_str(&json).ok())
-        .unwrap_or_default())
 }
 
 /// An external detector runs a program on the server, so only the operator sets one
@@ -223,7 +215,7 @@ async fn analyze_track(
             let track = library
                 .get_track(id)?
                 .ok_or_else(|| not_found(format!("No track {id}")))?;
-            (track.file_path, detector_from_library(&library)?)
+            (track.file_path, CueDetector::stored(&library)?)
         };
         let (analysis, cues) = analyze_track_detailed(
             id,
@@ -249,7 +241,7 @@ async fn start_analysis(
 ) -> Result<&'static str, ApiError> {
     let detector = {
         let library = state.library.lock().map_err(ApiError::internal)?;
-        detector_from_library(&library)?
+        CueDetector::stored(&library)?
     };
     state.analysis().start(
         Arc::new(ApiLibrary(Arc::downgrade(&state))),
@@ -315,7 +307,7 @@ async fn get_detector(
     State(state): State<Arc<AppState>>,
 ) -> Result<Json<CueDetector>, ApiError> {
     let library = state.library.lock().map_err(ApiError::internal)?;
-    let detector = detector_from_library(&library)?;
+    let detector = CueDetector::stored(&library)?;
     Ok(Json(detector))
 }
 

@@ -276,6 +276,10 @@ pub fn spawn_host_loops(state: &Arc<McpState>) -> Result<(), Box<dyn std::error:
         };
         riars_core::automation::scheduler_loop(&state.engine, &state.library, &state.scheduler, &state.schedule_path, &mut stream)
     })?;
+    let analysis_state = Arc::clone(state);
+    std::thread::Builder::new().name("riars-new-tracks".into()).spawn(move || {
+        riars_core::analysis::auto_analysis_loop(Arc::new(Arc::clone(&analysis_state.library)), analysis_state.analysis())
+    })?;
     Ok(())
 }
 

@@ -309,6 +309,25 @@ impl MediaLibrary {
         Ok(rows > 0)
     }
 
+    /// The newest track's id, 0 in an empty library. Ids are never given twice.
+    pub fn last_track_id(&self) -> Result<i64, String> {
+        self.conn()
+            .query_row("SELECT COALESCE(MAX(id), 0) FROM tracks", [], |row| row.get(0))
+            .map_err(|e| format!("DB error: {e}"))
+    }
+
+    /// Ids of the tracks added after `after` and not analysed yet, oldest first.
+    pub fn tracks_to_analyze_after(&self, after: i64, limit: usize) -> Result<Vec<i64>, String> {
+        let mut stmt = self
+            .conn()
+            .prepare("SELECT id FROM tracks WHERE id > ?1 AND enabled = 1 AND analyzed_at IS NULL ORDER BY id LIMIT ?2")
+            .map_err(|e| format!("DB error: {e}"))?;
+        let ids = stmt
+            .query_map(params![after, limit as i64], |row| row.get(0))
+            .map_err(|e| format!("DB error: {e}"))?;
+        ids.collect::<Result<_, _>>().map_err(|e| format!("DB error: {e}"))
+    }
+
     pub fn tracks_to_analyze(
         &self,
         category_id: Option<i64>,
