@@ -4237,7 +4237,7 @@ dependencies = [
 
 [[package]]
 name = "riars-api"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "axum",
  "chrono",
@@ -4256,7 +4256,7 @@ dependencies = [
 
 [[package]]
 name = "riars-core"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "chrono",
  "cpal",
@@ -4274,7 +4274,7 @@ dependencies = [
 
 [[package]]
 name = "riars-desktop"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "chrono",
  "env_logger",
@@ -4295,7 +4295,7 @@ dependencies = [
 
 [[package]]
 name = "riars-mcp"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "axum",
  "chrono",
@@ -4311,7 +4311,7 @@ dependencies = [
 
 [[package]]
 name = "riars-meta"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "log",
  "riars-core",
@@ -4323,7 +4323,7 @@ dependencies = [
 
 [[package]]
 name = "riars-rds"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "log",
  "riars-core",
@@ -4333,7 +4333,7 @@ dependencies = [
 
 [[package]]
 name = "riars-server"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "clap",
  "env_logger",
@@ -4349,14 +4349,14 @@ dependencies = [
 
 [[package]]
 name = "riars-source"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "data-encoding",
 ]
 
 [[package]]
 name = "riars-stream"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "data-encoding",
  "getrandom 0.2.17",
@@ -4375,7 +4375,7 @@ dependencies = [
 
 [[package]]
 name = "riarscast"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "age",
  "argon2",
