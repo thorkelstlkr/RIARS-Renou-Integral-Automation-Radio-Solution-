@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RIARSCast: using a station — RIARS manual</title>
+  <meta name="description" content="In Stations, press the name of one to open it. What you see depends on your permissions in it.">
+  <meta name="theme-color" content="#0d1117">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="RIARSCast: using a station — RIARS manual">
+  <meta property="og:description" content="In Stations, press the name of one to open it. What you see depends on your permissions in it.">
+  <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast-station.html">
+  <meta property="og:site_name" content="RIARS">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:image" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/og-en.jpg">
+  <link rel="canonical" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast-station.html">
+  <link rel="alternate" hreflang="es" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-station.html">
+  <link rel="alternate" hreflang="en" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast-station.html">
+  <link rel="alternate" hreflang="x-default" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-station.html">
+  <link rel="icon" type="image/png" href="../../img/favicon.png">
+  <link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../style.css">
+  <script src="../../manual.js" defer></script>
+</head>
+<body class="manual-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../en/"><img src="../../img/logo-horizontal.png" alt="RIARS" width="143" height="34" loading="eager"></a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="nav-link" href="../../en/">Home</a>
+        <a class="nav-link manual-link" href="./">Manual</a>
+        <a class="nav-link" href="../../en/#download">Download</a>
+        <a class="lang" href="../../manual/riarscast-station.html" hreflang="es" lang="es" aria-label="Español">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="manual">
+    <div class="wrap manual-layout">
+      <article class="manual-body">
+        <p class="kicker"><a href="./">Manual</a> · Remote control and servers<a class="to-toc" href="#manual-toc">Contents</a></p>
+        <h1 id="riarscast-using-a-station">RIARSCast: using a station</h1>
+<p>In <strong>Stations</strong>, press the name of one to open it. What you see depends on <a href="riarscast-users.html">your permissions</a> in it.</p>
+<ul>
+<li>At the top is what is playing now, with <strong>Play</strong>, <strong>Pause</strong>, <strong>Stop</strong> and <strong>Next</strong>.</li>
+<li>Below are the remote DJ, the playlist with what comes next, and the area to upload music.</li>
+</ul>
+<h2 id="uploading-music">Uploading music</h2>
+<p>Drop the files on <strong>Upload music</strong>, or press <strong>Choose files</strong>. MP3, FLAC, WAV, OGG, AAC and M4A are accepted, up to 500 MB each and 20 GB in all per station. The station must be running. When <strong>Uploaded</strong> appears, the song is already in its library.</p>
+<h2 id="playing-without-stopping">Playing without stopping</h2>
+<p>The RIARSCast panel cannot build the playlist or the schedule yet. For now that is done with an <strong>API key</strong> and a few commands. With these, the station chooses by itself among all the music you have uploaded.</p>
+<p>Create a key for the station, as explained below. In a Linux or macOS terminal, type your details:</p>
+<pre><code>KEY='rcst_...'
+API='https://radio.example.com/api/stations/&lt;short-name&gt;/v1'</code></pre>
+<p>Create a <a href="categories.html">category</a> with all the music. The answer begins with its number, for example <code>{&quot;id&quot;:1</code>:</p>
+<pre><code>curl -H &quot;Authorization: Bearer $KEY&quot; -H 'Content-Type: application/json' \
+  -d '{&quot;id&quot;:0,&quot;name&quot;:&quot;All&quot;,&quot;kind&quot;:&quot;Music&quot;,&quot;filter&quot;:{}}' &quot;$API/automation/categories&quot;</code></pre>
+<p>Tell the automation to use that category. Change the <code>1</code> if you got another number:</p>
+<pre><code>curl -H &quot;Authorization: Bearer $KEY&quot; -H 'Content-Type: application/json' \
+  -d '{&quot;enabled&quot;:true,&quot;fallback_category&quot;:1}' &quot;$API/automation/config&quot;</code></pre>
+<p>Finally, press <strong>Play</strong> in the panel. Music you upload later joins the category by itself.</p>
+<div class="callout callout-warning">
+<p><strong>Warning:</strong> the last command puts every other automation setting back to its default. Use it only on a new station.</p>
+</div>
+<p>With the same key you can also set up <a href="clocks.html">clocks</a>, the <a href="grid.html">grid</a>, <a href="events.html">events</a> and <a href="advertisers-campaigns.html">advertising</a>. The routes are in <code>docs/automation.md</code>, inside the project.</p>
+<h2 id="api-keys">API keys</h2>
+<p>A key lets a program use the stations you choose, with your permissions and without your password. In <strong>My account ▸ API keys</strong>:</p>
+<ol>
+<li>Type a name and tick the stations.</li>
+<li>Choose how long it lasts: 30, 90 or 365 days.</li>
+<li>Type your current password and press <strong>Create</strong>.</li>
+<li>Copy the key: it is shown only once.</li>
+</ol>
+<ul>
+<li>The key goes in the <code>Authorization: Bearer …</code> header, never in the address.</li>
+<li>It does not work for users, roles or server settings, not even an administrator's.</li>
+<li><strong>Revoke</strong> cancels it at once. Changing the password or the authenticator app revokes them all.</li>
+</ul>
+<div class="callout callout-warning">
+<p><strong>Warning:</strong> whoever has the key can do the same as you in those stations. Keep it like a password.</p>
+</div>
+<h2 id="remote-dj">Remote DJ</h2>
+<p>A DJ can broadcast from home with the permission <strong>Go live</strong>:</p>
+<ol>
+<li>Sign in to the panel and open the station.</li>
+<li>Under <strong>Remote DJ</strong>, press <strong>New password</strong>. It is shown only once and is not the panel's.</li>
+<li>In RIARS, in its <a href="remote-dj.html">remote DJ version</a>, choose the type <strong>RIARSCast</strong> and copy the server, port, mount point, user name and password.</li>
+</ol>
+<p>Any program that streams to Icecast with TLS, in MP3 or Ogg Vorbis, works too.</p>
+<p>The station puts them on air as soon as they sound, and the music comes back when they leave. <strong>Back to the station</strong> takes the air back without waiting, and <strong>Put the DJ on air</strong> returns it. Making another password, deleting it or taking the role away cuts a DJ who is on air within seconds.</p>
+        <nav class="manual-pager" aria-label="Manual contents">
+          <a class="prev" href="riarscast.html" rel="prev"><span>Previous</span>RIARSCast: installing and first station</a>
+          <a class="next" href="riarscast-users.html" rel="next"><span>Next</span>RIARSCast: users and permissions</a>
+        </nav>
+        <p class="manual-edit"><a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/src/help/en/riarscast-station.md" target="_blank" rel="noopener">Improve this page on GitHub</a></p>
+      </article>
+      <aside class="manual-toc" id="manual-toc">
+        <div class="manual-search" data-no-results="No results.">
+          <label class="visually-hidden" for="manual-q">Search the manual</label>
+          <input id="manual-q" type="search" placeholder="Search the manual" autocomplete="off" spellcheck="false">
+          <ol class="manual-results" hidden></ol>
+        </div>
+        <nav aria-label="Manual contents">
+          <p class="manual-toc-title"><a href="./">User manual</a></p>
+          <h2>Getting started</h2>
+          <ul>
+            <li><a href="welcome.html">Welcome to RIARS</a></li>
+            <li><a href="first-steps.html">First steps</a></li>
+            <li><a href="main-window.html">The main window</a></li>
+          </ul>
+          <h2>On air</h2>
+          <ul>
+            <li><a href="library.html">Media library</a></li>
+            <li><a href="playlist.html">Playlist</a></li>
+            <li><a href="playback.html">Playback</a></li>
+            <li><a href="crossfade.html">Crossfade</a></li>
+            <li><a href="dead-air.html">Silence detector</a></li>
+            <li><a href="streaming.html">Streaming</a></li>
+            <li><a href="normalization.html">Loudness normalisation</a></li>
+            <li><a href="sound-cards.html">Sound cards and pre-listening</a></li>
+            <li><a href="live.html">Live broadcasting</a></li>
+            <li><a href="metadata.html">Complete metadata</a></li>
+            <li><a href="rds.html">RDS</a></li>
+            <li><a href="remote-dj.html">Remote DJ</a></li>
+            <li><a href="receive-dj.html">Receiving a remote DJ</a></li>
+          </ul>
+          <h2>Scheduling</h2>
+          <ul>
+            <li><a href="events.html">Scheduled events</a></li>
+          </ul>
+          <h2>Automation</h2>
+          <ul>
+            <li><a href="automation-overview.html">Automation overview</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="clocks.html">Format clocks</a></li>
+            <li><a href="grid.html">The grid</a></li>
+            <li><a href="imaging.html">Station imaging</a></li>
+            <li><a href="station-settings.html">Station settings</a></li>
+            <li><a href="preview.html">Preview</a></li>
+            <li><a href="intro-outro.html">Intros, outros and talking over the intro</a></li>
+          </ul>
+          <h2>Advertising</h2>
+          <ul>
+            <li><a href="advertisers-campaigns.html">Advertisers and campaigns</a></li>
+            <li><a href="sponsorships.html">Sponsorships</a></li>
+            <li><a href="delivery.html">Delivery report</a></li>
+          </ul>
+          <h2>Logs</h2>
+          <ul>
+            <li><a href="proof-of-play.html">Proof of play</a></li>
+          </ul>
+          <h2>Remote control and servers</h2>
+          <ul>
+            <li><a href="web-panel.html">Web console</a></li>
+            <li><a href="headless-server.html">Headless server</a></li>
+            <li><a href="api-agents.html">API and AI agents</a></li>
+            <li><a href="riarscast.html">RIARSCast: installing and first station</a></li>
+            <li><a href="riarscast-station.html" aria-current="page">RIARSCast: using a station</a></li>
+            <li><a href="riarscast-users.html">RIARSCast: users and permissions</a></li>
+            <li><a href="riarscast-maintenance.html">RIARSCast: backups and maintenance</a></li>
+          </ul>
+          <h2>Reference</h2>
+          <ul>
+            <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+            <li><a href="troubleshooting.html">Troubleshooting</a></li>
+            <li><a href="glossary.html">Glossary</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <img src="../../img/logo-horizontal.png" alt="RIARS" width="117" height="28" loading="lazy">
+        <p>RIARS — Renou Integral Automation Radio Solution. Free software under the MIT licence.</p>
+        <p>© 2026 RIARS Contributors</p>
+        <p>Made by <a href="https://www.kikesilva.es" target="_blank" rel="noopener">Kike Silva</a> · <a href="https://www.paypal.me/kikesilva" target="_blank" rel="noopener">Support the project</a></p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/LICENSE" target="_blank" rel="noopener">Licence</a>
+        <a href="../../en/code-signing.html">Code signing policy</a>
+        <a href="../../en/privacy.html">Privacy</a>
+        <a href="../../" hreflang="es" lang="es">Español</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
