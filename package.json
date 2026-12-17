@@ -8,6 +8,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "manual": "node scripts/build-manual.mjs",
+    "diagrams": "node scripts/build-diagrams.mjs",
     "panel:build": "tsc -p riarscast-web && vite build --config riarscast-web/vite.config.ts && vite build --config riarscast-web/player/vite.config.ts",
     "console:build": "tsc -p web-console && vite build --config web-console/vite.config.ts",
     "console:check": "node scripts/check-console-access.mjs",
