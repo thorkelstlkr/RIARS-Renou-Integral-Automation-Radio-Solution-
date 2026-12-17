@@ -1051,6 +1051,11 @@
     "stdioHelp": "Añade esto a la configuración MCP del agente. RIARS tiene que estar abierto y con el servidor encendido."
   },
   "cast": {
+    "listen": "Escuchar",
+    "stopListening": "Dejar de escuchar",
+    "connecting": "Conectando…",
+    "noSignal": "Sin señal",
+    "openStream": "Abrir la emisión en otra pestaña",
     "simple": "Vista sencilla",
     "address": "Dirección para los oyentes",
     "users": "Usuarios",

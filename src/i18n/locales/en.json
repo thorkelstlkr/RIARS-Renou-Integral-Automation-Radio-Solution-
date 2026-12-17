@@ -1051,6 +1051,11 @@
     "stdioHelp": "Add this to the agent's MCP settings. RIARS must be open, with the server on."
   },
   "cast": {
+    "listen": "Listen",
+    "stopListening": "Stop listening",
+    "connecting": "Connecting…",
+    "noSignal": "No signal",
+    "openStream": "Open the stream in another tab",
     "simple": "Simple view",
     "address": "Address for listeners",
     "users": "Users",

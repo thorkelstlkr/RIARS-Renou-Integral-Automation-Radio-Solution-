@@ -1041,6 +1041,11 @@
     "stdioHelp": "Thêm đoạn này vào cài đặt MCP của tác tử. RIARS phải đang mở và máy chủ đang bật."
   },
   "cast": {
+    "listen": "Nghe",
+    "stopListening": "Ngừng nghe",
+    "connecting": "Đang kết nối…",
+    "noSignal": "Không có tín hiệu",
+    "openStream": "Mở luồng phát trong thẻ khác",
     "simple": "Chế độ xem đơn giản",
     "address": "Địa chỉ cho người nghe",
     "users": "Người dùng",

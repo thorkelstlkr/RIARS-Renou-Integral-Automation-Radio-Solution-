@@ -23,7 +23,7 @@ The headless server (`riars-server`) is run from the browser with **the same int
 2. Check the destination folder. Click it to choose another one, or to make one with **New folder**.
 3. Press **Choose files**, or **Choose folder** to upload a whole folder with the ones inside it. From a folder only the songs are uploaded, and its subfolders are kept. In the **Folders** tab, a right click lets you rename, move and delete files and folders of the server: see [Your station in RIARSCast](topic:riarscast-station). You can drag it too.
 
-MP3, FLAC, WAV, OGG, AAC and M4A files of up to 1 GB each are accepted. The server checks that each file is audio, never overwrites another one (it adds a number to the name) and puts it in the library. You can close the window: the upload goes on as long as the page stays open.
+MP3, FLAC, WAV, OGG, AAC and M4A files of up to 1 GB each are accepted. The server checks that each file is audio, never overwrites another one (it adds a number to the name) and puts it in the library. You can go on using the console: the upload panel stays in a corner. Press its title to fold it; while files are uploaded, it still shows how many are done. The upload goes on as long as you do not close or reload the page.
 
 You only see, and can only upload to, the **library folders** and the `--media-root` folders. The server's user needs permission to write in them; with systemd, add the folder to `ReadWritePaths=` ([Headless server](topic:headless-server)).
 

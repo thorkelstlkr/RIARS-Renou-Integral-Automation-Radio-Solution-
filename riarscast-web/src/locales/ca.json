@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Escolta",
+    "stop_listening": "Deixa d'escoltar",
+    "connecting": "S'està connectant…",
+    "no_signal": "No hi ha senyal",
+    "open_stream": "Obre l'emissió en una altra pestanya",
     "now_playing": "Sonant ara",
     "nothing": "No sona res",
     "playing": "Sonant",

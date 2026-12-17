@@ -1041,6 +1041,11 @@
     "stdioHelp": "将此内容添加到智能体的 MCP 设置中。RIARS 必须处于打开状态，且服务器已开启。"
   },
   "cast": {
+    "listen": "收听",
+    "stopListening": "停止收听",
+    "connecting": "正在连接…",
+    "noSignal": "无信号",
+    "openStream": "在其他标签页中打开直播",
     "simple": "简洁视图",
     "address": "听众收听地址",
     "users": "用户",

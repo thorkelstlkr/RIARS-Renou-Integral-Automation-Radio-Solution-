@@ -1065,6 +1065,11 @@
     "stdioHelp": "Bunu ajanın MCP ayarlarına ekleyin. RIARS açık ve sunucu açık olmalı."
   },
   "cast": {
+    "listen": "Dinle",
+    "stopListening": "Dinlemeyi bırak",
+    "connecting": "Bağlanıyor…",
+    "noSignal": "Sinyal yok",
+    "openStream": "Yayını başka bir sekmede aç",
     "simple": "Basit görünüm",
     "address": "Dinleyiciler için adres",
     "users": "Kullanıcılar",

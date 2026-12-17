@@ -1065,6 +1065,11 @@
     "stdioHelp": "Adja hozzá ezt az ügynök MCP-beállításaihoz. A RIARS legyen megnyitva, a szerver bekapcsolva."
   },
   "cast": {
+    "listen": "Hallgatás",
+    "stopListening": "Hallgatás leállítása",
+    "connecting": "Kapcsolódás…",
+    "noSignal": "Nincs jel",
+    "openStream": "Az adás megnyitása másik lapon",
     "simple": "Egyszerű nézet",
     "address": "Cím a hallgatóknak",
     "users": "Felhasználók",

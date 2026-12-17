@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Nghe",
+    "stop_listening": "Ngừng nghe",
+    "connecting": "Đang kết nối…",
+    "no_signal": "Không có tín hiệu",
+    "open_stream": "Mở luồng phát trong thẻ khác",
     "now_playing": "Đang phát",
     "nothing": "Không có gì đang phát sóng",
     "playing": "Đang phát",

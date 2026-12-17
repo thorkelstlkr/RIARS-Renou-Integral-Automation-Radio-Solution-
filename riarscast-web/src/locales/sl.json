@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Poslušaj",
+    "stop_listening": "Nehaj poslušati",
+    "connecting": "Povezovanje…",
+    "no_signal": "Ni signala",
+    "open_stream": "Odpri oddajanje v drugem zavihku",
     "now_playing": "Zdaj predvajamo",
     "nothing": "V etru ni ničesar",
     "playing": "Predvajanje",

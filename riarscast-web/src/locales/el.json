@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Ακρόαση",
+    "stop_listening": "Διακοπή ακρόασης",
+    "connecting": "Σύνδεση…",
+    "no_signal": "Δεν υπάρχει σήμα",
+    "open_stream": "Άνοιγμα της εκπομπής σε άλλη καρτέλα",
     "now_playing": "Παίζει τώρα",
     "nothing": "Τίποτα στον αέρα",
     "playing": "Παίζει",

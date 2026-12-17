@@ -21,6 +21,7 @@ Es la misma interfaz que la de la app y la de [RIARS Server](topic:web-panel): [
 - Solo muestra las pestañas y los menús que permite tu rol.
 - No tiene la pestaña **En directo**, con el micrófono y el banco de sonidos: un servidor no tiene tarjeta de sonido. Para hablar en directo, usa el [DJ remoto](topic:remote-dj).
 - Los datos de la emisión los fija RIARSCast, y tampoco están aquí.
+- **Escuchar**, junto al nombre de la emisora, la pone en tu navegador tal como la reciben los oyentes: con unos segundos de retraso. Si dice **Sin señal**, la emisión no está saliendo. El icono de al lado la abre en otra pestaña.
 - **Emisión ▸ Dirección para los oyentes** enseña el enlace para escuchar la emisora.
 - El menú **RIARSCast** lleva a tus otras emisoras, a los usuarios y al registro de actividad, a la vista sencilla y a tu cuenta, y cierra la sesión.
 

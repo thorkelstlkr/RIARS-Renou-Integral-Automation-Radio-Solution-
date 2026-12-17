@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Kuuntele",
+    "stop_listening": "Lopeta kuuntelu",
+    "connecting": "Yhdistetään…",
+    "no_signal": "Ei signaalia",
+    "open_stream": "Avaa lähetys toisessa välilehdessä",
     "now_playing": "Nyt soi",
     "nothing": "Ei mitään lähetyksessä",
     "playing": "Soi",

@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Lytt",
+    "stop_listening": "Slutt å lytte",
+    "connecting": "Kobler til…",
+    "no_signal": "Ikke noe signal",
+    "open_stream": "Åpne sendingen i en annen fane",
     "now_playing": "Spilles nå",
     "nothing": "Ingenting på lufta",
     "playing": "Spiller",

@@ -49,6 +49,11 @@
     "dj": "די־ג'יי"
   },
   "station": {
+    "listen": "האזנה",
+    "stop_listening": "הפסקת ההאזנה",
+    "connecting": "מתחבר…",
+    "no_signal": "אין אות",
+    "open_stream": "פתיחת השידור בלשונית אחרת",
     "now_playing": "מתנגן עכשיו",
     "nothing": "שום דבר לא בשידור",
     "playing": "מתנגן",

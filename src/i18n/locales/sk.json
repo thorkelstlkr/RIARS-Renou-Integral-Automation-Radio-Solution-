@@ -1113,6 +1113,11 @@
     "stdioHelp": "Pridajte toto do nastavení MCP agenta. RIARS musí byť otvorený a server zapnutý."
   },
   "cast": {
+    "listen": "Počúvať",
+    "stopListening": "Prestať počúvať",
+    "connecting": "Pripája sa…",
+    "noSignal": "Žiadny signál",
+    "openStream": "Otvoriť vysielanie na inej karte",
     "simple": "Jednoduché zobrazenie",
     "address": "Adresa pre poslucháčov",
     "users": "Používatelia",

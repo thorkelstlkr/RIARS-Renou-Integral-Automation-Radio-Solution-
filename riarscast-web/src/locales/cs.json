@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Poslouchat",
+    "stop_listening": "Přestat poslouchat",
+    "connecting": "Připojování…",
+    "no_signal": "Žádný signál",
+    "open_stream": "Otevřít vysílání na jiné kartě",
     "now_playing": "Právě hraje",
     "nothing": "Nic není ve vysílání",
     "playing": "Přehrává se",

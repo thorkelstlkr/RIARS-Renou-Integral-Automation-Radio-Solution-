@@ -1051,6 +1051,11 @@
     "stdioHelp": "Afegeix això a la configuració MCP de l'agent. RIARS ha d'estar obert i amb el servidor engegat."
   },
   "cast": {
+    "listen": "Escolta",
+    "stopListening": "Deixa d'escoltar",
+    "connecting": "S'està connectant…",
+    "noSignal": "No hi ha senyal",
+    "openStream": "Obre l'emissió en una altra pestanya",
     "simple": "Vista senzilla",
     "address": "Adreça per als oients",
     "users": "Usuaris",

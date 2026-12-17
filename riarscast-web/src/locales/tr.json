@@ -49,6 +49,11 @@
     "dj": "DJ"
   },
   "station": {
+    "listen": "Dinle",
+    "stop_listening": "Dinlemeyi bırak",
+    "connecting": "Bağlanıyor…",
+    "no_signal": "Sinyal yok",
+    "open_stream": "Yayını başka bir sekmede aç",
     "now_playing": "Şimdi çalıyor",
     "nothing": "Yayında bir şey yok",
     "playing": "Çalıyor",
