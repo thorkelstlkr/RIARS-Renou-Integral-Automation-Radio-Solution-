@@ -20,6 +20,7 @@ import CategoriesPanel from "./automation/CategoriesPanel";
 import AdsPanel from "./automation/AdsPanel";
 import LogPanel from "./automation/LogPanel";
 import { CastAddressDialog, CastDjDialog } from "./web/CastDialogs";
+import CastPageDialog from "./web/CastPageDialog";
 import LivePanel from "./live/LivePanel";
 import MenuBar from "./menu/MenuBar";
 import { TAB_LABEL, tabsOf, useAppMenus, type DialogId, type Tab } from "./menu/useAppMenus";
@@ -222,6 +223,7 @@ function Station({ mode, askMode }: { mode: AppMode; askMode: boolean }) {
       {dialog === "rds" && <RdsDialog onClose={closeDialog} />}
       {dialog === "djInput" && <InputDialog onClose={closeDialog} />}
       {dialog === "castDj" && <CastDjDialog onClose={closeDialog} />}
+      {dialog === "castPage" && <CastPageDialog onClose={closeDialog} />}
       {dialog === "castAddress" && <CastAddressDialog onClose={closeDialog} />}
       {dialog === "about" && <AboutDialog onClose={closeDialog} />}
       {dialog === "update" && <UpdateDialog onClose={closeDialog} />}

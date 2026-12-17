@@ -1065,6 +1065,22 @@
     "stdioHelp": "Føj dette til agentens MCP-indstillinger. RIARS skal være åben, og serveren slået til."
   },
   "cast": {
+    "page": {
+      "title": "Side og widgets",
+      "logo": "Logo",
+      "choose": "Vælg billede",
+      "theme": "Tema",
+      "dark": "Mørkt",
+      "light": "Lyst",
+      "accent": "Farve",
+      "text": "Tekst",
+      "widgets": "Kopiér denne kode for at sætte afspilleren på et andet websted",
+      "card": "Afspiller",
+      "bar": "Bjælke",
+      "now": "Spiller nu",
+      "autoplay": "Start automatisk",
+      "badImage": "Billedet kan ikke læses"
+    },
     "listen": "Lyt",
     "stopListening": "Stop med at lytte",
     "connecting": "Opretter forbindelse…",

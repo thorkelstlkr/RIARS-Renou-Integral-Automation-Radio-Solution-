@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Radio</title>
+  </head>
+  <body>
+    <main id="player" hidden>
+      <div id="logo" aria-hidden="true"></div>
+      <div id="texts">
+        <h1 id="name"></h1>
+        <p id="text"></p>
+        <p id="now" aria-live="polite"><strong id="title"></strong><span id="artist"></span></p>
+      </div>
+      <button id="listen" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path id="icon" fill="currentColor" /></svg>
+        <span id="label" role="status"></span>
+      </button>
+    </main>
+    <script type="module" src="./player.ts"></script>
+  </body>
+</html>

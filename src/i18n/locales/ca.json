@@ -1051,6 +1051,22 @@
     "stdioHelp": "Afegeix això a la configuració MCP de l'agent. RIARS ha d'estar obert i amb el servidor engegat."
   },
   "cast": {
+    "page": {
+      "title": "Pàgina i ginys",
+      "logo": "Logotip",
+      "choose": "Tria una imatge",
+      "theme": "Tema",
+      "dark": "Fosc",
+      "light": "Clar",
+      "accent": "Color",
+      "text": "Text",
+      "widgets": "Copia aquest codi per posar el reproductor en un altre web",
+      "card": "Reproductor",
+      "bar": "Barra",
+      "now": "Sonant ara",
+      "autoplay": "Comença sol",
+      "badImage": "No es pot llegir aquesta imatge"
+    },
     "listen": "Escolta",
     "stopListening": "Deixa d'escoltar",
     "connecting": "S'està connectant…",

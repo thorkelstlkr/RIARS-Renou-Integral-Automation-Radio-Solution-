@@ -28,6 +28,9 @@ export const hostedStation = (): HostedStation | null => station;
 /** Where its listeners hear it: RIARSCast and the streams share the address (Caddy). */
 export const listenersUrl = (): string => `${location.origin}/${station?.slug ?? ""}.mp3`;
 
+/** Its page for listeners, or the same player for frames in other websites. */
+export const listenersPage = (kind: "listen" | "embed"): string => `${location.origin}/${kind}/${station?.slug ?? ""}`;
+
 /** Whether to offer what needs `permission`. The server decides in any case; everywhere
  *  but in RIARSCast the answer is yes. */
 export const can = (permission: Permission): boolean => !isHosted || (granted?.has(permission) ?? false);

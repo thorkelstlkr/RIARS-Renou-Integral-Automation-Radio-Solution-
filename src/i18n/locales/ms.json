@@ -1041,6 +1041,22 @@
     "stdioHelp": "Tambah ini ke tetapan MCP ejen. RIARS mesti dibuka dan pelayan dihidupkan."
   },
   "cast": {
+    "page": {
+      "title": "Halaman dan widget",
+      "logo": "Logo",
+      "choose": "Pilih imej",
+      "theme": "Tema",
+      "dark": "Gelap",
+      "light": "Cerah",
+      "accent": "Warna",
+      "text": "Teks",
+      "widgets": "Salin kod ini untuk meletakkan pemain di laman web lain",
+      "card": "Pemain",
+      "bar": "Bar",
+      "now": "Sedang dimainkan",
+      "autoplay": "Mula sendiri",
+      "badImage": "Imej ini tidak dapat dibaca"
+    },
     "listen": "Dengar",
     "stopListening": "Berhenti mendengar",
     "connecting": "Menyambung…",

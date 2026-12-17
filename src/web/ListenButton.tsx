@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { ExternalLink, Headphones, Square } from "lucide-react";
-import { listenersUrl } from "../platform";
+import { listenersPage, listenersUrl } from "../platform";
 import { useStream } from "./useStream";
 
 const S: Record<string, React.CSSProperties> = {
@@ -22,7 +22,7 @@ export default function ListenButton() {
         {busy ? <Square size={14} strokeWidth={1.5} aria-hidden /> : <Headphones size={14} strokeWidth={1.5} aria-hidden />}
         <span role="status">{t(label)}</span>
       </button>
-      <a style={S.link} href={listenersUrl()} target="_blank" rel="noreferrer" title={t("cast.openStream")} aria-label={t("cast.openStream")}>
+      <a style={S.link} href={listenersPage("listen")} target="_blank" rel="noreferrer" title={t("cast.openStream")} aria-label={t("cast.openStream")}>
         <ExternalLink size={14} strokeWidth={1.5} aria-hidden />
       </a>
     </div>

@@ -134,6 +134,11 @@ impl ProxyState {
         Self(Arc::new(Inner { store, data, running, limits, client, counts: Mutex::new(Counts::default()) }))
     }
 
+    /// The key to the API of the station `slug`, once it has one.
+    pub(crate) fn station_token(&self, slug: &str) -> Option<String> {
+        self.0.data.station(slug).ok().and_then(|dir| dir.read_token())
+    }
+
     fn counts(&self) -> std::sync::MutexGuard<'_, Counts> {
         self.0.counts.lock().unwrap_or_else(|e| e.into_inner())
     }

@@ -70,7 +70,7 @@ jobs:
       - run: node scripts/build-manual.mjs --check
       # The RIARSCast panel: riarscast serves exactly these three files.
       - run: npm run panel:build
-      - run: test "$(ls riarscast-web/dist | sort | xargs)" = "app.css app.js index.html"
+      - run: test "$(ls riarscast-web/dist | sort | xargs)" = "app.css app.js index.html player.css player.html player.js"
       # The web console of riars-server: the desktop interface built for the browser.
       - run: npm run console:build
       # What each of its commands needs in RIARSCast, against RIARSCast's own route table.

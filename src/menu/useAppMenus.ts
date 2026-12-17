@@ -37,7 +37,7 @@ const entries = (...items: (MenuEntry | false)[]): MenuEntry[] =>
   items.filter((item) => item !== false)
     .filter((item, i, all) => item !== "separator" || (i > 0 && i < all.length - 1 && all[i - 1] !== "separator"));
 
-export type DialogId = "crossfade" | "deadAir" | "normalization" | "audio" | "preview" | "about" | "mic" | "rds" | "update" | "mcp" | "mode" | "djInput" | "castDj" | "castAddress";
+export type DialogId = "crossfade" | "deadAir" | "normalization" | "audio" | "preview" | "about" | "mic" | "rds" | "update" | "mcp" | "mode" | "djInput" | "castDj" | "castAddress" | "castPage";
 
 interface Options {
   /** Remote DJ mode: no schedule, automation, RDS or agents. */
@@ -190,6 +190,7 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
       ) },
       { id: "broadcast", label: t("menu.broadcast"), items: isHosted ? entries(
         { label: `${t("cast.address")}…`, action: () => openDialog("castAddress") },
+        { label: `${t("cast.page.title")}…`, action: () => openDialog("castPage") },
         takesDjs && { label: `${t("cast.dj.title")}…`, action: () => openDialog("castDj") },
         can("rds") && { label: t("menu.rds"), action: () => openDialog("rds") },
       ) : [

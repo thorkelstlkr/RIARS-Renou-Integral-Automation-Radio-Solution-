@@ -21,9 +21,18 @@ Es la misma interfaz que la de la app y la de [RIARS Server](topic:web-panel): [
 - Solo muestra las pestañas y los menús que permite tu rol.
 - No tiene la pestaña **En directo**, con el micrófono y el banco de sonidos: un servidor no tiene tarjeta de sonido. Para hablar en directo, usa el [DJ remoto](topic:remote-dj).
 - Los datos de la emisión los fija RIARSCast, y tampoco están aquí.
-- **Escuchar**, junto al nombre de la emisora, la pone en tu navegador tal como la reciben los oyentes: con unos segundos de retraso. Si dice **Sin señal**, la emisión no está saliendo. El icono de al lado la abre en otra pestaña.
-- **Emisión ▸ Dirección para los oyentes** enseña el enlace para escuchar la emisora.
+- **Escuchar**, junto al nombre de la emisora, la pone en tu navegador tal como la reciben los oyentes: con unos segundos de retraso. Si dice **Sin señal**, la emisión no está saliendo. El icono de al lado abre la página para los oyentes.
+- **Emisión ▸ Dirección para los oyentes** enseña los dos enlaces: la página con el reproductor, y la emisión sola para programas y aparatos de radio.
+- **Emisión ▸ Página y widgets** es el aspecto de esa página y el código para poner el reproductor en otra web.
 - El menú **RIARSCast** lleva a tus otras emisoras, a los usuarios y al registro de actividad, a la vista sencilla y a tu cuenta, y cierra la sesión.
+
+## Página para los oyentes
+
+Cada emisora tiene una página con su nombre, su logotipo, lo que suena y el reproductor: la dirección del servidor, seguida de `/listen/` y el nombre corto. La puede abrir cualquiera que llegue al servidor, sin cuenta. Empieza a sonar sola; si el navegador no lo permite, suena al tocar la página.
+
+En **Emisión ▸ Página y widgets**, quien puede gestionar los usuarios de la emisora cambia el logotipo, el tema, el color y el texto. El logotipo se guarda al elegirlo; lo demás, con **Guardar**.
+
+Para poner la emisora en otra web, elige **Reproductor**, **Barra** o **Sonando ahora**, copia el código y pégalo en esa web. Solo lo verá quien llegue al servidor: si está en una red privada, los demás no.
 
 ## Subir música
 

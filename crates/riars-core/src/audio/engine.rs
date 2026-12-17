@@ -66,6 +66,8 @@ pub struct EngineStateInfo {
     pub state: PlaybackState,
     pub volume: f32,
     pub current_track: Option<String>,
+    /// The item on air as listeners know it; `None` while stopped.
+    pub on_air: Option<crate::rds::OnAirInfo>,
     pub position_ms: u64,
     pub duration_ms: u64,
     /// Silence has lasted longer than the dead-air limit right now.
@@ -1009,6 +1011,7 @@ impl AudioEngine {
             state: self.playback_state(),
             volume: self.volume,
             current_track,
+            on_air: self.rds_on_air(),
             position_ms,
             duration_ms,
         }

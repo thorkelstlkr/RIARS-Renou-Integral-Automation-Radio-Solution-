@@ -14,6 +14,8 @@ pub const BITRATE: u32 = 128;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(1);
 const IO_TIMEOUT: Duration = Duration::from_secs(5);
 const SCAN_TIMEOUT: Duration = Duration::from_secs(300);
+/// The most read of an answer to `status`.
+const MAX_STATUS: u64 = 64 * 1024;
 
 /// Split `host:port` (as given to `--stream-host`).
 pub fn split_host(stream_host: &str) -> Result<(String, u16), String> {
@@ -64,6 +66,18 @@ pub fn probe(port: u16, token: &str) -> Result<(), String> {
     request(port, token, "GET", "/api/v1/status", "", IO_TIMEOUT)
 }
 
+/// The answer of `GET /api/v1/status`, for the listeners' page: what is on air.
+pub fn status(port: u16, token: &str) -> Result<serde_json::Value, String> {
+    let mut socket = send(port, token, "GET", "/api/v1/status", "", Duration::from_secs(2))?;
+    let mut answer = Vec::new();
+    Read::by_ref(&mut socket).take(MAX_STATUS).read_to_end(&mut answer).map_err(|e| e.to_string())?;
+    let split = answer.windows(4).position(|w| w == b"\r\n\r\n").ok_or("riars-server sent no answer")?;
+    if !answer.starts_with(b"HTTP/1.1 200 ") {
+        return Err("riars-server refused".to_string());
+    }
+    serde_json::from_slice(&answer[split + 4..]).map_err(|e| e.to_string())
+}
+
 /// `POST /api/v1/library/scan` on `media` after an upload (docs/riarscast-1g.md): makes
 /// it a library folder if it is not one yet, and adds what is new. May take minutes.
 pub fn scan_media(port: u16, token: &str, media: &std::path::Path) -> Result<(), String> {
@@ -71,8 +85,7 @@ pub fn scan_media(port: u16, token: &str, media: &std::path::Path) -> Result<(),
     request(port, token, "POST", "/api/v1/library/scan", &body, SCAN_TIMEOUT)
 }
 
-/// One request to the station on 127.0.0.1; `Ok` on a 2xx answer.
-fn request(port: u16, token: &str, method: &str, path: &str, body: &str, timeout: Duration) -> Result<(), String> {
+fn send(port: u16, token: &str, method: &str, path: &str, body: &str, timeout: Duration) -> Result<TcpStream, String> {
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let mut socket = TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT).map_err(|e| e.to_string())?;
     socket.set_read_timeout(Some(timeout)).map_err(|e| e.to_string())?;
@@ -83,6 +96,12 @@ fn request(port: u16, token: &str, method: &str, path: &str, body: &str, timeout
         body.len()
     );
     socket.write_all(request.as_bytes()).map_err(|e| e.to_string())?;
+    Ok(socket)
+}
+
+/// One request to the station on 127.0.0.1; `Ok` on a 2xx answer.
+fn request(port: u16, token: &str, method: &str, path: &str, body: &str, timeout: Duration) -> Result<(), String> {
+    let mut socket = send(port, token, method, path, body, timeout)?;
     let status = read_status_line(&mut socket)?;
     let code = status.split(' ').nth(1).unwrap_or("");
     if code.len() == 3 && code.starts_with('2') {

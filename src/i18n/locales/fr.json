@@ -1051,6 +1051,22 @@
     "stdioHelp": "Ajoutez ceci à la configuration MCP de l'agent. RIARS doit être ouvert, avec le serveur activé."
   },
   "cast": {
+    "page": {
+      "title": "Page et widgets",
+      "logo": "Logo",
+      "choose": "Choisir une image",
+      "theme": "Thème",
+      "dark": "Sombre",
+      "light": "Clair",
+      "accent": "Couleur",
+      "text": "Texte",
+      "widgets": "Copiez ce code pour mettre le lecteur sur un autre site",
+      "card": "Lecteur",
+      "bar": "Barre",
+      "now": "À l'antenne",
+      "autoplay": "Démarrer tout seul",
+      "badImage": "Impossible de lire cette image"
+    },
     "listen": "Écouter",
     "stopListening": "Arrêter l'écoute",
     "connecting": "Connexion…",

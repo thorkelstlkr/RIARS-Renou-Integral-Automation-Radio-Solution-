@@ -1113,6 +1113,22 @@
     "stdioHelp": "Pridėkite tai prie agento MCP nustatymų. RIARS turi būti atidaryta, o serveris įjungtas."
   },
   "cast": {
+    "page": {
+      "title": "Puslapis ir valdikliai",
+      "logo": "Logotipas",
+      "choose": "Pasirinkti paveikslėlį",
+      "theme": "Tema",
+      "dark": "Tamsi",
+      "light": "Šviesi",
+      "accent": "Spalva",
+      "text": "Tekstas",
+      "widgets": "Nukopijuokite šį kodą, kad įdėtumėte grotuvą kitoje svetainėje",
+      "card": "Grotuvas",
+      "bar": "Juosta",
+      "now": "Dabar groja",
+      "autoplay": "Paleisti automatiškai",
+      "badImage": "Šio paveikslėlio nepavyksta perskaityti"
+    },
     "listen": "Klausytis",
     "stopListening": "Nebesiklausyti",
     "connecting": "Jungiamasi…",

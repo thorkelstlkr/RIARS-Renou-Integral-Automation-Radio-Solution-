@@ -1041,6 +1041,22 @@
     "stdioHelp": "Tambahkan ini ke pengaturan MCP agen. RIARS harus terbuka, dengan server aktif."
   },
   "cast": {
+    "page": {
+      "title": "Halaman dan widget",
+      "logo": "Logo",
+      "choose": "Pilih gambar",
+      "theme": "Tema",
+      "dark": "Gelap",
+      "light": "Terang",
+      "accent": "Warna",
+      "text": "Teks",
+      "widgets": "Salin kode ini untuk memasang pemutar di situs web lain",
+      "card": "Pemutar",
+      "bar": "Bilah",
+      "now": "Sedang diputar",
+      "autoplay": "Mulai sendiri",
+      "badImage": "Gambar ini tidak dapat dibaca"
+    },
     "listen": "Dengarkan",
     "stopListening": "Berhenti mendengarkan",
     "connecting": "Menghubungkan…",

@@ -29,20 +29,23 @@ pub struct Panel {
     index: Bytes,
     js: Bytes,
     css: Bytes,
+    /// The listeners' page, built with the panel.
+    pub(crate) player: super::listen::Player,
+}
+
+pub(crate) fn read(path: &Path) -> Result<Bytes, String> {
+    let meta = std::fs::metadata(path).map_err(|e| format!("Cannot read {}: {e}", path.display()))?;
+    if !meta.is_file() || meta.len() > MAX_FILE {
+        return Err(format!("{} is not a file of at most 8 MiB", path.display()));
+    }
+    std::fs::read(path).map(Bytes::from).map_err(|e| format!("Cannot read {}: {e}", path.display()))
 }
 
 impl Panel {
-    /// Read the three files of `dir`; an error names what is missing.
+    /// Read the files of `dir`; an error names what is missing.
     pub fn load(dir: &Path) -> Result<Panel, String> {
-        let read = |name: &str| -> Result<Bytes, String> {
-            let path = dir.join(name);
-            let meta = std::fs::metadata(&path).map_err(|e| format!("Cannot read {}: {e}", path.display()))?;
-            if !meta.is_file() || meta.len() > MAX_FILE {
-                return Err(format!("{} is not a file of at most 8 MiB", path.display()));
-            }
-            std::fs::read(&path).map(Bytes::from).map_err(|e| format!("Cannot read {}: {e}", path.display()))
-        };
-        Ok(Panel { index: read("index.html")?, js: read("app.js")?, css: read("app.css")? })
+        let read = |name: &str| read(&dir.join(name));
+        Ok(Panel { index: read("index.html")?, js: read("app.js")?, css: read("app.css")?, player: super::listen::Player::load(dir)? })
     }
 
     pub(crate) fn router<S: Clone + Send + Sync + 'static>(self, origin: &str) -> Router<S> {

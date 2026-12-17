@@ -80,6 +80,7 @@ La lista es cerrada: una prueba comprueba que `Action::ALL` y `as_str`/`parse` c
 | `user.admin` | dar o quitar administrador | `{"username", "admin": bool}` |
 | `role.set`, `role.remove` | `api.rs` | `{"username", "role"}` |
 | `station.create`, `station.enable`, `station.disable`, `station.restart` | `api.rs` | |
+| `station.page` | `listen.rs`, el aspecto o el logotipo de la página para oyentes | `{"theme", "accent", "text"}` o `{"logo": bytes}` |
 | `upload` | `uploads.rs`, guardada o rechazada por la comprobación. Los rechazos anteriores (sin tamaño, demasiado grande, emisora ocupada) no se apuntan: no llega a haber archivo | `{"name", "size", "error"?}` |
 | `proxy.change` | `proxy.rs`: toda petición que no es `GET` y llega a la emisora | `{"method", "path", "status"}`, la ruta sin la cadena de consulta y el estado que recibe el navegador (un 502 si la respuesta de la emisora no se deja pasar) |
 | `proxy.denied` | `proxy.rs`: toda petición rechazada por permisos, también `GET` | `{"method", "path"}` |

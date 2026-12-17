@@ -244,7 +244,7 @@ export default function Station({ slug, hasConsole, onBack, onOpenUsers, onOpenA
             <button type="button" className="btn" aria-pressed={listening.state === "on"} onClick={listening.toggle}>
               {t(`station.${LISTEN[listening.state]}`)}
             </button>
-            <a href={streamUrl} target="_blank" rel="noreferrer">
+            <a href={`/listen/${slug}`} target="_blank" rel="noreferrer">
               {t("station.open_stream")}
             </a>
           </span>

@@ -16,6 +16,7 @@ pub mod backups;
 pub mod console;
 pub mod djs;
 pub mod keys;
+pub mod listen;
 pub mod login;
 pub mod panel;
 pub mod uploads;
@@ -84,6 +85,8 @@ pub(crate) struct WebInner {
     pub role_changes: Mutex<limits::Window>,
     /// The panel's files, when they were found.
     pub panel: Option<panel::Panel>,
+    /// What each station plays, for its listeners' page.
+    pub on_air: listen::OnAirCache,
     /// The stations' console (docs/riarscast-console.md), when its files were found.
     pub console: Option<console::Console>,
     /// Music uploads (docs/riarscast-1g.md), when turned on.
@@ -121,6 +124,7 @@ impl WebState {
             wrong_keys: Mutex::new(limits::Window::new(10, 60, 65_536)),
             role_changes: Mutex::new(limits::Window::new(30, 60, 65_536)),
             panel,
+            on_air: listen::OnAirCache::default(),
             console: None,
             uploads: None,
             backups: None,
@@ -194,6 +198,7 @@ pub fn router(state: WebState) -> Router {
     let console = state.0.console.clone().map(|c| c.router(&state.0.origin)).unwrap_or_default();
     Router::new()
         .merge(files)
+        .merge(listen::router(state.clone()))
         .merge(console)
         .merge(api::router(state.clone()))
         .merge(crate::proxy::router(state.0.proxy.clone()))
@@ -312,10 +317,13 @@ async fn session_layer(State(state): State<WebState>, mut req: Request, next: Ne
 
 /// The headers every answer carries.
 fn finish(mut response: Response, api: bool) -> Response {
+    let framed = listen::framed(&response);
     let headers = response.headers_mut();
     headers.insert(header::X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
     headers.insert(header::REFERRER_POLICY, HeaderValue::from_static("no-referrer"));
-    headers.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
+    if !framed {
+        headers.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
+    }
     if api {
         headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
     }

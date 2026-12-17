@@ -1041,6 +1041,22 @@
     "stdioHelp": "Thêm đoạn này vào cài đặt MCP của tác tử. RIARS phải đang mở và máy chủ đang bật."
   },
   "cast": {
+    "page": {
+      "title": "Trang và tiện ích",
+      "logo": "Logo",
+      "choose": "Chọn hình ảnh",
+      "theme": "Giao diện",
+      "dark": "Tối",
+      "light": "Sáng",
+      "accent": "Màu",
+      "text": "Văn bản",
+      "widgets": "Sao chép mã này để đặt trình phát trên trang web khác",
+      "card": "Trình phát",
+      "bar": "Thanh",
+      "now": "Đang phát",
+      "autoplay": "Tự bắt đầu",
+      "badImage": "Không thể đọc hình ảnh này"
+    },
     "listen": "Nghe",
     "stopListening": "Ngừng nghe",
     "connecting": "Đang kết nối…",

@@ -90,10 +90,15 @@ fn world_with(name: &str, permits: usize, trusted_proxy: Option<IpAddr>, max_fil
     let options = WebOptions { now: clock, argon2_permits: permits, ..WebOptions::default() };
     let files = std::env::temp_dir().join(format!("riarscast-panel-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&files).unwrap();
-    for (file, text) in [("index.html", "<!doctype html><title>RIARSCast</title>"), ("app.js", "console.log(1)"), ("app.css", "body{}")] {
+    for (file, text) in [("index.html", "<!doctype html><title>RIARSCast</title>"), ("app.js", "console.log(1)"), ("app.css", "body{}"),
+        ("player.html", "<!doctype html><title>Radio</title>"), ("player.js", "play()"), ("player.css", "p{}")] {
         std::fs::write(files.join(file), text).unwrap();
     }
     let panel = panel::Panel::load(&files).unwrap();
+    // The console has a folder of its own, without these.
+    for file in ["player.html", "player.js", "player.css"] {
+        std::fs::remove_file(files.join(file)).unwrap();
+    }
     std::fs::create_dir(files.join("assets")).unwrap();
     for (file, text) in [("index.html", "<!doctype html><title>RIARS</title>"), ("logo-64.png", "png"), ("notes.txt", "no"),
         ("assets/index-Ab_1.js", "console.log(2)"), ("assets/.hidden.js", "no"), ("assets/index-Ab_1.js.map", "no")] {
@@ -1145,4 +1150,43 @@ async fn keys_end_with_the_password_and_wrong_ones_are_limited() {
     assert_eq!(w.call("GET", path, "", &with_key(&good)).await.status, StatusCode::OK);
     advance(30 * 86_400);
     assert_eq!(w.call("GET", path, "", &with_key(&good)).await.status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn anyone_sees_the_listeners_page_and_only_managers_change_it() {
+    let w = world("listen", 2, None);
+    let guest = Call::default();
+    let page = w.call("GET", "/listen/uno", "", &guest).await;
+    assert_eq!((page.status, page.headers["x-frame-options"].to_str().unwrap()), (StatusCode::OK, "DENY"));
+    assert!(page.headers["content-security-policy"].to_str().unwrap().contains("frame-ancestors 'none'"));
+    let embed = w.call("GET", "/embed/uno", "", &guest).await;
+    assert!(!embed.headers.contains_key("x-frame-options"));
+    assert!(embed.headers["content-security-policy"].to_str().unwrap().contains("frame-ancestors *"));
+    // Only that page: a refusal and every other answer stay out of frames.
+    for path in ["/embed/Bad_Name", "/", "/listen/uno/now", "/player.js", "/api/session"] {
+        assert!(w.call("GET", path, "", &guest).await.headers.contains_key("x-frame-options"), "{path}");
+    }
+    // A station that is not running is silent; one that does not exist or is off is not found.
+    let now = w.call("GET", "/listen/uno/now", "", &guest).await;
+    assert_eq!((now.body["name"].as_str(), now.body["playing"].as_bool()), (Some("Uno"), Some(false)));
+    w.store.lock().unwrap().set_enabled("dos", false).unwrap();
+    for path in ["/listen/dos/now", "/listen/nope/now", "/listen/uno/logo"] {
+        assert_eq!(w.call("GET", path, "", &guest).await.status, StatusCode::NOT_FOUND, "{path}");
+    }
+
+    let look = r##"{"theme":"light","accent":"#112233","text":"Hola"}"##;
+    let (boss, _) = w.sign_in("boss", &guest).await;
+    let (ana, _) = w.sign_in("ana", &guest).await;
+    assert_eq!(w.call("PUT", "/api/stations/uno/page", look, &guest).await.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(w.call("PUT", "/api/stations/uno/page", look, &ana).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(w.call("DELETE", "/api/stations/uno/logo", "", &ana).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(w.call("PUT", "/api/stations/dos/page", look, &boss).await.status, StatusCode::NOT_FOUND);
+    assert_eq!(w.call("PUT", "/api/stations/uno/page", look, &boss).await.status, StatusCode::NO_CONTENT);
+    let bad = look.replace("#112233", "url(x)");
+    assert_eq!(w.call("PUT", "/api/stations/uno/page", &bad, &boss).await.status, StatusCode::BAD_REQUEST);
+    assert_eq!(w.call("PUT", "/api/stations/uno/logo", "<svg/>", &boss).await.status, StatusCode::UNPROCESSABLE_ENTITY);
+    let large = "x".repeat(crate::store::pages::LOGO_MAX + 1);
+    assert_eq!(w.call("PUT", "/api/stations/uno/logo", &large, &boss).await.status, StatusCode::PAYLOAD_TOO_LARGE);
+    let now = w.call("GET", "/listen/uno/now", "", &guest).await;
+    assert_eq!(now.body["look"], serde_json::json!({ "theme": "light", "accent": "#112233", "text": "Hola", "logo": null }));
 }

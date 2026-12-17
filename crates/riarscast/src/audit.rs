@@ -76,6 +76,7 @@ actions! {
     StationEnable => "station.enable",
     StationDisable => "station.disable",
     StationRestart => "station.restart",
+    StationPage => "station.page",
     Upload => "upload",
     ProxyChange => "proxy.change",
     ProxyDenied => "proxy.denied",

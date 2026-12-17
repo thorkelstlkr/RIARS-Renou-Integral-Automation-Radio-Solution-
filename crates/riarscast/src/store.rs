@@ -1,5 +1,7 @@
 //! The list of stations, in RIARSCast's own SQLite database (`riarscast.db`).
 
+pub mod pages;
+
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 
 use crate::station::{NewStation, Station};
@@ -9,7 +11,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 11;
+pub const SCHEMA_VERSION: i64 = 12;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -188,6 +190,17 @@ CREATE INDEX api_key_stations_station ON api_key_stations(station_id);";
 /// `role_permissions` still names it, which does no harm: `Permission` does not.
 const SCHEMA_11: &str = "DELETE FROM role_permissions WHERE permission = 'carts';";
 
+/// The stations' pages for listeners (docs/riarscast-listen.md).
+const SCHEMA_12: &str = "\
+CREATE TABLE station_pages (
+  station_id INTEGER PRIMARY KEY REFERENCES stations(id) ON DELETE CASCADE,
+  theme TEXT NOT NULL,
+  accent TEXT NOT NULL,
+  text TEXT NOT NULL,
+  logo BLOB,
+  logo_at INTEGER
+);";
+
 const SCHEMA: &str = "\
 CREATE TABLE stations (
   id INTEGER PRIMARY KEY,
@@ -281,6 +294,10 @@ impl Store {
             if version == 10 {
                 tx.execute_batch(SCHEMA_11).map_err(|e| format!("Cannot drop an old permission from {path}: {e}"))?;
                 version = 11;
+            }
+            if version == 11 {
+                tx.execute_batch(SCHEMA_12).map_err(|e| format!("Cannot add the listeners' pages to {path}: {e}"))?;
+                version = 12;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))

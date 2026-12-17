@@ -1061,6 +1061,22 @@
     "stdioHelp": "Adăugați acest text în setările MCP ale agentului. RIARS trebuie să fie deschis, cu serverul activ."
   },
   "cast": {
+    "page": {
+      "title": "Pagină și widgeturi",
+      "logo": "Siglă",
+      "choose": "Alege o imagine",
+      "theme": "Temă",
+      "dark": "Întunecată",
+      "light": "Luminoasă",
+      "accent": "Culoare",
+      "text": "Text",
+      "widgets": "Copiază acest cod pentru a pune playerul pe alt site",
+      "card": "Player",
+      "bar": "Bară",
+      "now": "Acum se aude",
+      "autoplay": "Pornește singur",
+      "badImage": "Această imagine nu poate fi citită"
+    },
     "listen": "Ascultă",
     "stopListening": "Oprește ascultarea",
     "connecting": "Se conectează…",

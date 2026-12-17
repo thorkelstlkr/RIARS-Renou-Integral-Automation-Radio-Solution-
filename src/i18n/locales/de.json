@@ -1051,6 +1051,22 @@
     "stdioHelp": "Tragen Sie dies in die MCP-Einstellungen des Agenten ein. RIARS muss geöffnet und der Server an sein."
   },
   "cast": {
+    "page": {
+      "title": "Seite und Widgets",
+      "logo": "Logo",
+      "choose": "Bild auswählen",
+      "theme": "Design",
+      "dark": "Dunkel",
+      "light": "Hell",
+      "accent": "Farbe",
+      "text": "Text",
+      "widgets": "Diesen Code kopieren, um den Player auf einer anderen Website einzubinden",
+      "card": "Player",
+      "bar": "Leiste",
+      "now": "Läuft gerade",
+      "autoplay": "Automatisch starten",
+      "badImage": "Dieses Bild kann nicht gelesen werden"
+    },
     "listen": "Anhören",
     "stopListening": "Anhören beenden",
     "connecting": "Verbinden…",

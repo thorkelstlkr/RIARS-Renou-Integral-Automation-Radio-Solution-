@@ -13,9 +13,9 @@ async function insideMedia(folder: string): Promise<string> {
   return root ? folder.slice(root.path.length).split(/[\\/]/).filter(Boolean).join("/") : "";
 }
 
-async function ask<T>(method: "GET" | "POST" | "DELETE", path: string): Promise<T> {
+async function ask<T>(method: "GET" | "POST" | "PUT" | "DELETE", path: string, body?: BodyInit): Promise<T> {
   const headers: Record<string, string> = method === "GET" ? {} : { "X-CSRF-Token": csrf() };
-  const res = await checked(fetch(path, { method, headers }));
+  const res = await checked(fetch(path, { method, headers, body }));
   const text = await res.text();
   return (text ? JSON.parse(text) : null) as T;
 }
@@ -51,6 +51,10 @@ export const castCommands: Record<string, (args: Args) => Promise<unknown>> = {
   cast_dj_login: () => ask("GET", "/api/account/dj"),
   cast_dj_new: () => ask("POST", "/api/account/dj"),
   cast_dj_remove: () => ask("DELETE", "/api/account/dj"),
+  cast_page: () => ask("GET", `/listen/${slug}/now`),
+  cast_page_save: (args) => ask("PUT", `/api/stations/${slug}/page`, JSON.stringify(args)),
+  cast_logo: (args) => ask("PUT", `/api/stations/${slug}/logo`, args.png as Blob),
+  cast_logo_remove: () => ask("DELETE", `/api/stations/${slug}/logo`),
   library_upload: async (args) => {
     const folder = [await insideMedia(args.folder as string), args.inside as string].filter(Boolean).join("/");
     return upload(folder, args.file as File, args.progress as (fraction: number) => void);
