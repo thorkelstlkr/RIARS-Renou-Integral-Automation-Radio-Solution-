@@ -147,6 +147,7 @@
     "choose": "選擇檔案",
     "folder": "選擇資料夾",
     "no_audio": "資料夾中沒有音訊檔案",
+    "destination": "目的地資料夾",
     "sending": "正在上傳… {{percent}}%",
     "done": "已上傳",
     "not_scanned": "已上傳，尚未加入媒體庫",

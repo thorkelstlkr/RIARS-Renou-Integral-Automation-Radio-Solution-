@@ -91,6 +91,12 @@ pub(crate) fn upload(mut ctx: Ctx) -> BoxResponse {
             Ok(name) => name,
             Err(e) => return json_error(StatusCode::BAD_REQUEST, &e),
         };
+        let header = ctx.headers.get("x-folder").and_then(|v| v.to_str().ok()).unwrap_or("");
+        let folders = match crate::upload::clean_folders(header) {
+            Ok(folders) => folders,
+            Err(e) => return json_error(StatusCode::BAD_REQUEST, &e),
+        };
+        let folder = folders.join("/");
         let slug = ctx.params.get("slug").cloned().unwrap_or_default();
         let Some(addr) = state.0.running.get(&slug) else {
             return json_error(StatusCode::CONFLICT, "The station is not running");
@@ -125,8 +131,9 @@ pub(crate) fn upload(mut ctx: Ctx) -> BoxResponse {
             .arg("check-upload")
             .arg("--media")
             .arg(dir.media())
-            .arg("--name")
-            .arg(&name)
+            // With "=", so a name that starts with "-" is not read as an option.
+            .arg(format!("--name={name}"))
+            .args(folders.iter().map(|f| format!("--folder={f}")))
             .arg("--size")
             .arg(size.to_string())
             .arg("--quota")
@@ -202,7 +209,7 @@ pub(crate) fn upload(mut ctx: Ctx) -> BoxResponse {
             log::info!("Upload: {username} -> {slug}: {name:?} ({size} bytes) refused: {error:?} ({status})");
             let outcome = if error == "io" { Outcome::Failed } else { Outcome::Denied };
             let shown = if error.is_empty() { "not_audio" } else { error };
-            let detail = serde_json::json!({ "name": name, "size": size, "error": shown, "key": caller.key() });
+            let detail = serde_json::json!({ "name": name, "folder": folder, "size": size, "error": shown, "key": caller.key() });
             ctx.state.audit(audit_entry(&ctx, Action::Upload, outcome).station(&slug).detail(detail)).await;
             return match error {
                 "quota" => json_error(StatusCode::INSUFFICIENT_STORAGE, "The station's music space is full"),
@@ -213,8 +220,8 @@ pub(crate) fn upload(mut ctx: Ctx) -> BoxResponse {
                 _ => json_error(StatusCode::UNPROCESSABLE_ENTITY, "Not an audio file the station can play"),
             };
         };
-        log::info!("Upload: {username} -> {slug}: {kept:?} ({size} bytes)");
-        let detail = serde_json::json!({ "name": kept, "size": size, "key": caller.key() });
+        log::info!("Upload: {username} -> {slug}: {folder:?} {kept:?} ({size} bytes)");
+        let detail = serde_json::json!({ "name": kept, "folder": folder, "size": size, "key": caller.key() });
         ctx.state.audit(audit_entry(&ctx, Action::Upload, Outcome::Ok).station(&slug).detail(detail)).await;
 
         let added = match dir.read_token() {

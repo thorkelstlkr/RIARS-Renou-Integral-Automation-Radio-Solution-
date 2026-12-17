@@ -147,6 +147,7 @@
     "choose": "Vybrať súbory",
     "folder": "Vybrať priečinok",
     "no_audio": "V priečinku nie je žiadny zvuk",
+    "destination": "Cieľový priečinok",
     "sending": "Nahráva sa… {{percent}} %",
     "done": "Nahrané",
     "not_scanned": "Nahrané, zatiaľ nie je v knižnici",

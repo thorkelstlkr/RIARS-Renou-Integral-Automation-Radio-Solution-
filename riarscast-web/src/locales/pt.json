@@ -147,6 +147,7 @@
     "choose": "Escolher ficheiros",
     "folder": "Escolher pasta",
     "no_audio": "Não há áudio na pasta",
+    "destination": "Pasta de destino",
     "sending": "A carregar… {{percent}}%",
     "done": "Carregado",
     "not_scanned": "Carregado, ainda não está na biblioteca",

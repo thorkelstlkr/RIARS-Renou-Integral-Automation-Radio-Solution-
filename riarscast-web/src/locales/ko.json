@@ -147,6 +147,7 @@
     "choose": "파일 선택",
     "folder": "폴더 선택",
     "no_audio": "폴더에 오디오 파일이 없습니다",
+    "destination": "대상 폴더",
     "sending": "업로드 중… {{percent}}%",
     "done": "업로드됨",
     "not_scanned": "업로드됨, 아직 라이브러리에 없음",

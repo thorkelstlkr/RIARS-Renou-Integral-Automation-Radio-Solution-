@@ -147,6 +147,7 @@
     "choose": "Valitse tiedostot",
     "folder": "Valitse kansio",
     "no_audio": "Kansiossa ei ole äänitiedostoja",
+    "destination": "Kohdekansio",
     "sending": "Ladataan… {{percent}} %",
     "done": "Ladattu",
     "not_scanned": "Ladattu, ei vielä kirjastossa",

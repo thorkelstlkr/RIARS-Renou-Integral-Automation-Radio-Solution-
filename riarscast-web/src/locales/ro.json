@@ -147,6 +147,7 @@
     "choose": "Alege fișiere",
     "folder": "Alege un folder",
     "no_audio": "Nu există fișiere audio în folder",
+    "destination": "Folder de destinație",
     "sending": "Se încarcă… {{percent}}%",
     "done": "Încărcat",
     "not_scanned": "Încărcat, încă nu e în bibliotecă",

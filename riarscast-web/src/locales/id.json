@@ -147,6 +147,7 @@
     "choose": "Pilih file",
     "folder": "Pilih folder",
     "no_audio": "Tidak ada audio di folder ini",
+    "destination": "Folder tujuan",
     "sending": "Mengunggah… {{percent}}%",
     "done": "Terunggah",
     "not_scanned": "Terunggah, belum ada di pustaka",

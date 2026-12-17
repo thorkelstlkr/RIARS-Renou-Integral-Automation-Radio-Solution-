@@ -7,8 +7,8 @@ pub mod roles;
 pub mod routes;
 
 /// Station permissions, stored by name (`as_str`) in `role_permissions`. `Upload` is
-/// for the own API's upload route (1g), `Dj` for going live on the station's mount (2c):
-/// no route of the station's API needs it.
+/// for the own API's upload route (1g) and for making folders in the station; `Dj` for
+/// going live on the station's mount (2c): no route of the station's API needs it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Permission {
     View,

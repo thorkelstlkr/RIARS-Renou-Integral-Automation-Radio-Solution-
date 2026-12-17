@@ -147,6 +147,7 @@
     "choose": "Choose files",
     "folder": "Choose folder",
     "no_audio": "No audio in the folder",
+    "destination": "Destination folder",
     "sending": "Uploading… {{percent}}%",
     "done": "Uploaded",
     "not_scanned": "Uploaded, not in the library yet",

@@ -24,7 +24,8 @@ Todas con token. Las rutas de archivo pasan por `MediaLibrary::check_media_path`
 |---|---|
 | `GET /fs/roots` | Las carpetas que se pueden ver: las de la biblioteca y los `--media-root`. Nunca la raíz del disco |
 | `GET /fs/list?path=` | Subcarpetas y archivos de audio de una carpeta permitida |
-| `POST /library/upload?folder=` | Sube un archivo de audio a una carpeta permitida |
+| `POST /library/upload?folder=` | Sube un archivo de audio a una carpeta permitida; con `X-Folder`, a una carpeta dentro de ella, que crea si falta |
+| `POST /fs/folder` | Crea una carpeta (`path`, `name`) dentro de una permitida |
 | `POST /library/tracks/remove` | Quita pistas de la biblioteca, no del disco |
 | `POST /playlist/drop` | Añade archivos y carpetas en una posición de la lista |
 | `/ws/events?console=1` | Además, los niveles del vúmetro y la revisión de la lista |

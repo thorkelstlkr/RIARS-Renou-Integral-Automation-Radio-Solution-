@@ -106,6 +106,9 @@ enum Command {
         media: PathBuf,
         #[arg(long)]
         name: String,
+        /// A folder inside media, from the outside in; made if it is missing
+        #[arg(long = "folder")]
+        folders: Vec<String>,
         #[arg(long)]
         size: u64,
         #[arg(long)]
@@ -220,8 +223,14 @@ fn main() {
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
     let cli = Cli::parse();
     // Before the data folder is opened: this runs as the station's user, who cannot.
-    if let Command::CheckUpload { media, name, size, quota } = &cli.command {
-        let job = riarscast::upload::Job { media: media.clone(), name: name.clone(), size: *size, quota: *quota };
+    if let Command::CheckUpload { media, name, folders, size, quota } = &cli.command {
+        let job = riarscast::upload::Job {
+            media: media.clone(),
+            name: name.clone(),
+            folders: folders.clone(),
+            size: *size,
+            quota: *quota,
+        };
         std::process::exit(riarscast::upload::run_check(&job));
     }
     match &cli.command {

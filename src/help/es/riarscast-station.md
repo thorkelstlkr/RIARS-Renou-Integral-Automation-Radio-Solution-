@@ -26,13 +26,25 @@ Es la misma interfaz que la de la app y la de [RIARS Server](topic:web-panel): [
 
 ## Subir música
 
-En la consola, pulsa **Subir música** en la **Biblioteca** o suelta los archivos sobre la ventana. En la vista sencilla, suéltalos en **Subir música** o pulsa **Elegir archivos**. Para subir una carpeta entera, con las que tenga dentro, suéltala igual o pulsa **Elegir carpeta**: solo se suben las canciones, todas juntas y sin las carpetas. Si un nombre se repite, se añade un número. No cierres la página hasta que termine. Se admiten MP3, FLAC, WAV, OGG, AAC y M4A, de hasta 500 MB cada uno y 20 GB en total por emisora. La emisora tiene que estar en marcha. Cuando aparece **Subido**, la canción ya está en su biblioteca.
+En la consola, pulsa **Subir música** en la **Biblioteca** o suelta los archivos sobre la ventana. En la vista sencilla, suéltalos en **Subir música** o pulsa **Elegir archivos**. Para subir una carpeta entera, con las que tenga dentro, suéltala igual o pulsa **Elegir carpeta**: solo se suben las canciones, cada una en su carpeta. Si un nombre se repite dentro de una carpeta, se añade un número. No cierres la página hasta que termine. Se admiten MP3, FLAC, WAV, OGG, AAC y M4A, de hasta 500 MB cada uno y 20 GB en total por emisora. La emisora tiene que estar en marcha. Cuando aparece **Subido**, la canción ya está en su biblioteca.
+
+### Ordenar el contenido en carpetas
+
+Usa carpetas para no mezclar la música con los programas o los jingles:
+
+1. En la consola, pulsa **Subir música** y después la **Carpeta de destino**.
+2. Pulsa **Carpeta nueva**, escribe el nombre, por ejemplo `Jingles`, y pulsa **Crear**.
+3. Pulsa **Elegir carpeta** y sube los archivos: van a esa carpeta.
+
+En la vista sencilla eliges el destino entre las carpetas que ya hay. Todas se ven en la **Biblioteca**, pestaña **Carpetas**.
+
+Para que la automatización use solo una, elígela en **La carpeta empieza por** al crear una [categoría inteligente](topic:categories). Así una categoría **Música** no incluye los programas.
 
 ## Que suene sin parar
 
 En la consola, la emisora puede elegir ella sola entre toda la música que hayas subido:
 
-1. En **Categorías**, pulsa **Nueva**, escribe un nombre, marca **Categoría inteligente** y pulsa **Guardar**. Sin ningún filtro entra toda la música, también la que subas después.
+1. En **Categorías**, pulsa **Nueva**, escribe un nombre, marca **Categoría inteligente** y pulsa **Guardar**. Sin ningún filtro entra todo lo que haya en la emisora, también los jingles y los programas. Para limitarla, indica una carpeta.
 2. Abre **Ajustes de la emisora**, elige esa categoría en **Categoría de reserva**, marca **Automatización activada** y pulsa **Guardar ajustes**.
 3. Pulsa **Reproducir**.
 

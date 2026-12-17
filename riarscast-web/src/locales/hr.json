@@ -147,6 +147,7 @@
     "choose": "Odaberi datoteke",
     "folder": "Odaberi mapu",
     "no_audio": "U mapi nema zvučnih datoteka",
+    "destination": "Odredišna mapa",
     "sending": "Prijenos… {{percent}} %",
     "done": "Preneseno",
     "not_scanned": "Preneseno, još nije u knjižnici",

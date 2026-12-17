@@ -3,7 +3,15 @@
 import i18n from "i18next";
 import type { Args } from "./commands";
 import { csrf, slug } from "./hosted";
-import { checked } from "./http";
+import { checked, http } from "./http";
+import { folderHeader } from "../../src/web/uploadFiles";
+
+/** `folder` as RIARSCast wants it: inside the station's music, with no more of the disk. */
+async function insideMedia(folder: string): Promise<string> {
+  const roots = await http.get<{ path: string }[]>("/fs/roots");
+  const root = roots.find((r) => folder === r.path || /^[\\/]/.test(folder.slice(r.path.length)) && folder.startsWith(r.path));
+  return root ? folder.slice(root.path.length).split(/[\\/]/).filter(Boolean).join("/") : "";
+}
 
 async function ask<T>(method: "GET" | "POST" | "DELETE", path: string): Promise<T> {
   const headers: Record<string, string> = method === "GET" ? {} : { "X-CSRF-Token": csrf() };
@@ -13,12 +21,13 @@ async function ask<T>(method: "GET" | "POST" | "DELETE", path: string): Promise<
 }
 
 /** Whether the station added it to its library. XMLHttpRequest, for the progress. */
-function upload(file: File, onProgress: (fraction: number) => void): Promise<boolean> {
+function upload(folder: string, file: File, onProgress: (fraction: number) => void): Promise<boolean> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `/api/stations/${slug}/upload`);
     xhr.setRequestHeader("X-CSRF-Token", csrf());
     xhr.setRequestHeader("X-File-Name", encodeURIComponent(file.name));
+    xhr.setRequestHeader("X-Folder", folderHeader(folder));
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
     xhr.onload = () => {
@@ -42,5 +51,8 @@ export const castCommands: Record<string, (args: Args) => Promise<unknown>> = {
   cast_dj_login: () => ask("GET", "/api/account/dj"),
   cast_dj_new: () => ask("POST", "/api/account/dj"),
   cast_dj_remove: () => ask("DELETE", "/api/account/dj"),
-  library_upload: (args) => upload(args.file as File, args.progress as (fraction: number) => void),
+  library_upload: async (args) => {
+    const folder = [await insideMedia(args.folder as string), args.inside as string].filter(Boolean).join("/");
+    return upload(folder, args.file as File, args.progress as (fraction: number) => void);
+  },
 };

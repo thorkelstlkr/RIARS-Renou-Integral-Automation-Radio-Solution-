@@ -147,6 +147,7 @@
     "choose": "Fájlok kiválasztása",
     "folder": "Mappa kiválasztása",
     "no_audio": "Nincs hangfájl a mappában",
+    "destination": "Célmappa",
     "sending": "Feltöltés… {{percent}}%",
     "done": "Feltöltve",
     "not_scanned": "Feltöltve, még nincs a zenetárban",

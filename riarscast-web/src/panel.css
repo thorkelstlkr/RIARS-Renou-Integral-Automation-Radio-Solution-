@@ -505,6 +505,10 @@ body {
   list-style: none;
   font-family: var(--font-mono);
 }
+.upload-into {
+  max-width: 320px;
+  margin-bottom: 12px;
+}
 .upload-drop {
   display: flex;
   align-items: center;

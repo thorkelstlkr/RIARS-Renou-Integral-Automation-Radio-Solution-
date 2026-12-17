@@ -147,6 +147,7 @@
     "choose": "Izberi datoteke",
     "folder": "Izberi mapo",
     "no_audio": "V mapi ni zvočnih datotek",
+    "destination": "Ciljna mapa",
     "sending": "Nalaganje… {{percent}} %",
     "done": "Naloženo",
     "not_scanned": "Naloženo, še ni v knjižnici",

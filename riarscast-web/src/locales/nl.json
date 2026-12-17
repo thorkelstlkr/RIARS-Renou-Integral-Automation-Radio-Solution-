@@ -147,6 +147,7 @@
     "choose": "Bestanden kiezen",
     "folder": "Map kiezen",
     "no_audio": "Geen audio in de map",
+    "destination": "Doelmap",
     "sending": "Uploaden… {{percent}}%",
     "done": "Geüpload",
     "not_scanned": "Geüpload, nog niet in de bibliotheek",

@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { open } from "@tauri-apps/plugin-dialog";
+import { Folder } from "lucide-react";
 import { useCommand } from "../commands";
 import { automation, fmtDuration, ITEM_KINDS, KIND_COLORS, today } from "./api";
 import type {
@@ -119,6 +121,7 @@ const S: Record<string, React.CSSProperties> = {
   grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 8 },
   field: { display: "flex", flexDirection: "column", gap: 3, fontSize: 11, color: "var(--text-secondary)" },
   input: { fontSize: 13 },
+  withButton: { display: "flex", gap: 4 },
   check: { display: "flex", alignItems: "center", gap: 6, fontSize: 12, margin: "6px 0" },
   hint: { fontSize: 11, color: "var(--text-muted)" },
   notice: { fontSize: 12, color: "var(--green)" },
@@ -152,6 +155,14 @@ const S: Record<string, React.CSSProperties> = {
   pager: { display: "flex", alignItems: "center", gap: 8, marginTop: 8, flexWrap: "wrap" as const },
   pagerInfo: { flex: 1, fontSize: 11, color: "var(--text-muted)", fontFamily: "var(--font-mono)" },
 };
+
+/** A folder for a filter or a rule. They compare the start of the path: with the separator at
+ *  the end, `Music` does not take `Music old` too. */
+function chooseFolder(use: (folder: string) => void) {
+  open({ directory: true })
+    .then((path) => { if (typeof path === "string") use(/[\\/]$/.test(path) ? path : path + (path.includes("\\") ? "\\" : "/")); })
+    .catch(() => {});
+}
 
 export default function CategoriesPanel() {
   const { t } = useTranslation();
@@ -538,8 +549,12 @@ export default function CategoriesPanel() {
                         onChange={(e) => patchFilter({ artist: e.target.value || null })} />
                     </label>
                     <label style={S.field}>{t("automation.categories.folder")}
-                      <input style={S.input} value={draft.filter.folder ?? ""}
-                        onChange={(e) => patchFilter({ folder: e.target.value || null })} />
+                      <span style={S.withButton}>
+                        <input style={{ ...S.input, flex: 1, minWidth: 0 }} value={draft.filter.folder ?? ""}
+                          onChange={(e) => patchFilter({ folder: e.target.value || null })} />
+                        <button type="button" style={S.btn} title={t("schedule.chooseFolder")} aria-label={t("schedule.chooseFolder")}
+                          onClick={() => chooseFolder((folder) => patchFilter({ folder }))}><Folder size={14} strokeWidth={1.5} aria-hidden /></button>
+                      </span>
                     </label>
                     <label style={S.field}>{t("automation.categories.yearFrom")}
                       <input style={S.input} type="number" value={draft.filter.year_from ?? ""}
@@ -766,8 +781,12 @@ export default function CategoriesPanel() {
                         </select>
                       </label>
                       <label style={{ ...S.field, flex: 1 }}>{t("automation.categories.rulePattern")}
-                        <input style={S.input} value={rulePattern}
-                          onChange={(e) => setRulePattern(e.target.value)} />
+                        <span style={S.withButton}>
+                          <input style={{ ...S.input, flex: 1, minWidth: 0 }} value={rulePattern}
+                            onChange={(e) => setRulePattern(e.target.value)} />
+                          {ruleField === "Folder" && <button type="button" style={S.btn} title={t("schedule.chooseFolder")} aria-label={t("schedule.chooseFolder")}
+                            onClick={() => chooseFolder(setRulePattern)}><Folder size={14} strokeWidth={1.5} aria-hidden /></button>}
+                        </span>
                       </label>
                       <button style={S.btn} onClick={addRule} disabled={rulePattern.trim() === ""}>
                         {t("automation.categories.addRule")}

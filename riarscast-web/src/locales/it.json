@@ -147,6 +147,7 @@
     "choose": "Scegli file",
     "folder": "Scegli cartella",
     "no_audio": "Nessun audio nella cartella",
+    "destination": "Cartella di destinazione",
     "sending": "Caricamento… {{percent}}%",
     "done": "Caricato",
     "not_scanned": "Caricato, non ancora nella libreria",

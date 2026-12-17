@@ -147,6 +147,7 @@
     "choose": "Izvēlēties failus",
     "folder": "Izvēlēties mapi",
     "no_audio": "Mapē nav audio failu",
+    "destination": "Mērķa mape",
     "sending": "Augšupielādē… {{percent}}%",
     "done": "Augšupielādēts",
     "not_scanned": "Augšupielādēts, vēl nav bibliotēkā",

@@ -1,5 +1,6 @@
 /** Requests to riars-server's API (`/api/v1`), with the token of this browser; in RIARSCast,
  *  to the station's (`/api/stations/<short-name>/v1`), with the session's cookie. */
+import { folderHeader } from "../../src/web/uploadFiles";
 import { csrf, readSession, slug } from "./hosted";
 
 type Query = Record<string, string | number | boolean | null | undefined>;
@@ -127,12 +128,13 @@ export async function download(path: string, query: Query, name: string): Promis
 }
 
 /** Upload one file; XMLHttpRequest, because fetch does not report upload progress. */
-export function upload(folder: string, file: File, onProgress: (fraction: number) => void): Promise<unknown> {
+export function upload(folder: string, inside: string, file: File, onProgress: (fraction: number) => void): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", url("/library/upload", { folder }));
     xhr.setRequestHeader("Authorization", `Bearer ${token ?? ""}`);
     xhr.setRequestHeader("X-File-Name", encodeURIComponent(file.name));
+    xhr.setRequestHeader("X-Folder", folderHeader(inside));
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
     xhr.onload = () => {
       if (xhr.status === 201) { resolve(null); return; }

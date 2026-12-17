@@ -147,6 +147,7 @@
     "choose": "Pasirinkti failus",
     "folder": "Pasirinkti aplanką",
     "no_audio": "Aplanke nėra garso failų",
+    "destination": "Paskirties aplankas",
     "sending": "Įkeliama… {{percent}} %",
     "done": "Įkelta",
     "not_scanned": "Įkelta, dar ne bibliotekoje",

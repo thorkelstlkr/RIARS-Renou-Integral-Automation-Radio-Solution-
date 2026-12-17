@@ -147,6 +147,7 @@
     "choose": "Vybrat soubory",
     "folder": "Vybrat složku",
     "no_audio": "Ve složce není žádný zvuk",
+    "destination": "Cílová složka",
     "sending": "Nahrávání… {{percent}} %",
     "done": "Nahráno",
     "not_scanned": "Nahráno, zatím není v knihovně",

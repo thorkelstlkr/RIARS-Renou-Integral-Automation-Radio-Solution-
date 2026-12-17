@@ -147,6 +147,7 @@
     "choose": "Izaberi datoteke",
     "folder": "Izaberi fasciklu",
     "no_audio": "U fascikli nema audio datoteka",
+    "destination": "Odredišna fascikla",
     "sending": "Otpremanje… {{percent}} %",
     "done": "Otpremljeno",
     "not_scanned": "Otpremljeno, još nije u biblioteci",

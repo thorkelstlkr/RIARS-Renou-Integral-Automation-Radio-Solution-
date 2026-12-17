@@ -147,6 +147,7 @@
     "choose": "Tria fitxers",
     "folder": "Tria carpeta",
     "no_audio": "No hi ha àudio a la carpeta",
+    "destination": "Carpeta de destinació",
     "sending": "Pujant… {{percent}} %",
     "done": "Pujat",
     "not_scanned": "Pujat, encara no és a la biblioteca",

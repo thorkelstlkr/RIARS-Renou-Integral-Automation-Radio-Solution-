@@ -147,6 +147,7 @@
     "choose": "Vælg filer",
     "folder": "Vælg mappe",
     "no_audio": "Der er ingen lyd i mappen",
+    "destination": "Destinationsmappe",
     "sending": "Uploader… {{percent}} %",
     "done": "Uploadet",
     "not_scanned": "Uploadet, endnu ikke i biblioteket",

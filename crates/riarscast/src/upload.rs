@@ -17,6 +17,10 @@ pub const AUDIO_EXTENSIONS: [&str; 6] = ["mp3", "flac", "wav", "ogg", "aac", "m4
 pub const TEMP_NAME: &str = ".riarscast-upload.part";
 /// The longest name before the extension, in characters.
 const MAX_STEM: usize = 150;
+/// The longest folder name, in bytes: file systems allow 255.
+const MAX_FOLDER_BYTES: usize = 200;
+/// How many folders inside one another; well under `MAX_DEPTH`, so all of it is counted.
+const MAX_FOLDERS: usize = 8;
 /// How far down `media` is walked to add up its size.
 const MAX_DEPTH: usize = 16;
 /// How much audio the check decodes.
@@ -98,11 +102,45 @@ pub fn sanitize(name: &str) -> Result<String, String> {
     Ok(format!("{stem}.{ext}"))
 }
 
+/// The folders of the `X-Folder` header (`encodeURIComponent` of `Programs/Night show`),
+/// cleaned. Empty: `media` itself.
+pub fn clean_folders(header: &str) -> Result<Vec<String>, String> {
+    let path = percent_decode(header)?;
+    let names: Vec<String> = path.split('/').filter(|n| !n.is_empty()).map(sanitize_folder).collect::<Result<_, _>>()?;
+    if names.len() > MAX_FOLDERS {
+        return Err(format!("At most {MAX_FOLDERS} folders inside one another"));
+    }
+    Ok(names)
+}
+
+/// A safe name for one folder: never a path, never hidden, not `..`.
+/// `sanitize_folder(sanitize_folder(x)) == sanitize_folder(x)`.
+pub fn sanitize_folder(name: &str) -> Result<String, String> {
+    let cleaned: String = name
+        .nfc()
+        .filter(|c| !c.is_control())
+        .map(|c| if matches!(c, '/' | '\\' | '<' | '>' | ':' | '"' | '|' | '?' | '*') { '_' } else { c })
+        .collect();
+    let edge = |c: char| c == '.' || c.is_whitespace();
+    let name = cleaned.trim_matches(edge);
+    let mut end = name.len().min(MAX_FOLDER_BYTES);
+    while !name.is_char_boundary(end) {
+        end -= 1;
+    }
+    let name = name[..end].trim_end_matches(edge);
+    if name.is_empty() {
+        return Err("Bad folder name".to_string());
+    }
+    Ok(name.to_string())
+}
+
 /// What `check-upload` gets on its command line.
 #[derive(Debug, Clone)]
 pub struct Job {
     pub media: PathBuf,
     pub name: String,
+    /// The folder inside `media`, one name each; made if it is missing.
+    pub folders: Vec<String>,
     pub size: u64,
     pub quota: u64,
 }
@@ -112,6 +150,9 @@ pub struct Job {
 pub fn receive(input: &mut impl Read, job: &Job) -> Result<String, Refusal> {
     if sanitize(&job.name).as_deref() != Ok(job.name.as_str()) {
         return Err(Refusal::Io("bad name".to_string()));
+    }
+    if job.folders.len() > MAX_FOLDERS || job.folders.iter().any(|f| sanitize_folder(f).as_ref() != Ok(f)) {
+        return Err(Refusal::Io("bad folder".to_string()));
     }
     let media = plain_folder(&job.media)?;
     let temp = media.join(TEMP_NAME);
@@ -124,7 +165,9 @@ pub fn receive(input: &mut impl Read, job: &Job) -> Result<String, Refusal> {
     if used.checked_add(job.size).is_none_or(|total| total > job.quota) {
         return Err(Refusal::Quota);
     }
-    let result = write_and_check(input, job, &temp).and_then(|()| keep(&media, &temp, &job.name));
+    let result = write_and_check(input, job, &temp)
+        .and_then(|()| make_folders(&media, &job.folders))
+        .and_then(|folder| keep(&folder, &temp, &job.name));
     if result.is_err() {
         let _ = std::fs::remove_file(&temp);
     }
@@ -138,6 +181,23 @@ fn plain_folder(media: &Path) -> Result<PathBuf, Refusal> {
         return Err(Refusal::Io("media is not a plain folder".to_string()));
     }
     Ok(media.to_path_buf())
+}
+
+/// The folder `names` inside `media`, made where it is missing. Links are refused: they
+/// could lead out of `media`.
+fn make_folders(media: &Path, names: &[String]) -> Result<PathBuf, Refusal> {
+    let mut folder = media.to_path_buf();
+    for name in names {
+        folder.push(name);
+        match std::fs::create_dir(&folder) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                plain_folder(&folder)?;
+            }
+            Err(e) => return Err(io(e)),
+        }
+    }
+    Ok(folder)
 }
 
 /// Bytes in the regular files under `dir`, links not followed.
@@ -237,11 +297,11 @@ pub fn check_audio(path: &Path, ext: &str) -> Result<(), String> {
 
 /// Give the checked file its name, never over another file: `hard_link` fails on an
 /// existing name, link or not.
-fn keep(media: &Path, temp: &Path, name: &str) -> Result<String, Refusal> {
+fn keep(folder: &Path, temp: &Path, name: &str) -> Result<String, Refusal> {
     let (stem, ext) = name.rsplit_once('.').unwrap_or((name, ""));
     for n in 1..=MAX_COPIES {
         let candidate = if n == 1 { name.to_string() } else { format!("{stem} ({n}).{ext}") };
-        match std::fs::hard_link(temp, media.join(&candidate)) {
+        match std::fs::hard_link(temp, folder.join(&candidate)) {
             Ok(()) => {
                 std::fs::remove_file(temp).map_err(io)?;
                 return Ok(candidate);
@@ -277,6 +337,43 @@ mod tests {
     #[test]
     fn extensions_match_the_library() {
         assert_eq!(AUDIO_EXTENSIONS, riars_core::library::folders::AUDIO_EXTENSIONS);
+    }
+
+    #[test]
+    fn folders_stay_inside_media() {
+        assert_eq!(clean_folders("Programas%2FNoche%20larga").unwrap(), ["Programas", "Noche larga"]);
+        assert_eq!(clean_folders("").unwrap(), Vec::<String>::new());
+        assert_eq!(clean_folders("%2Fcafe%CC%81%2F.x%2F-y%5Cz").unwrap(), ["caf\u{e9}", "x", "-y_z"]);
+        for bad in ["..", "a%2F..%2Fb", ".", "%zz", "1/2/3/4/5/6/7/8/9"] {
+            assert!(clean_folders(bad).is_err(), "{bad:?}");
+        }
+        let long = sanitize_folder(&"\u{e9}".repeat(300)).unwrap();
+        assert!(long.len() <= MAX_FOLDER_BYTES && sanitize_folder(&long).as_ref() == Ok(&long));
+
+        let dir = media("folders");
+        let body = wav();
+        let mut job = job(&dir.0, "tone.wav", body.len());
+        job.folders = vec!["Jingles".into(), "Noche".into()];
+        assert_eq!(receive(&mut body.as_slice(), &job), Ok("tone.wav".into()));
+        assert_eq!(receive(&mut body.as_slice(), &job), Ok("tone (2).wav".into()));
+        assert!(dir.0.join("Jingles").join("Noche").join("tone.wav").is_file());
+        assert_eq!(files(&dir.0), ["Jingles"]);
+        // Not audio: no folder is left behind either.
+        job.folders = vec!["Otra".into()];
+        job.size = 4;
+        assert_eq!(receive(&mut &[0u8; 4][..], &job), Err(Refusal::NotAudio));
+        assert_eq!(files(&dir.0), ["Jingles"]);
+        job.size = body.len() as u64;
+        for bad in ["..", "a/b", ""] {
+            job.folders = vec![bad.into()];
+            assert!(matches!(receive(&mut body.as_slice(), &job), Err(Refusal::Io(_))), "{bad:?}");
+        }
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink("/tmp", dir.0.join("link")).unwrap();
+            job.folders = vec!["link".into()];
+            assert!(matches!(receive(&mut body.as_slice(), &job), Err(Refusal::Io(_))));
+        }
     }
 
     #[test]
@@ -337,7 +434,7 @@ mod tests {
     }
 
     fn job(dir: &Path, name: &str, size: usize) -> Job {
-        Job { media: dir.to_path_buf(), name: name.into(), size: size as u64, quota: 1 << 20 }
+        Job { media: dir.to_path_buf(), name: name.into(), folders: Vec::new(), size: size as u64, quota: 1 << 20 }
     }
 
     fn files(dir: &Path) -> Vec<String> {

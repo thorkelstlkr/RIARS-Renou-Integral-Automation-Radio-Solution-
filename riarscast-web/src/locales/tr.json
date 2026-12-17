@@ -147,6 +147,7 @@
     "choose": "Dosya seç",
     "folder": "Klasör seç",
     "no_audio": "Klasörde ses dosyası yok",
+    "destination": "Hedef klasör",
     "sending": "Yükleniyor… %{{percent}}",
     "done": "Yüklendi",
     "not_scanned": "Yüklendi, henüz kitaplıkta değil",
