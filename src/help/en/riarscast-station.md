@@ -8,7 +8,14 @@ keywords: riarscast, station, upload music, play, non-stop, automation, console,
 
 # RIARSCast: using a station
 
-In **Stations**, press the name of one to open it. If you have only one, it opens when you sign in. What you see depends on [your permissions](topic:riarscast-users) in it.
+The front page shows your stations at a glance: which are on air and since when, what is playing, the listeners, the hours on air and, for administrators, the users online and the recent activity.
+
+- Choose the period of the charts: **24 hours**, **7 days** or **30 days**. Move the mouse over them to see each value. The history is kept for 90 days.
+- **Silence on air** warns of a station that is connected but plays nothing, for example because its list is over. That time does not count as hours on air.
+- Each station has buttons to open the console, listen to it and open its listeners' page. The rest is in **More**.
+- **Customise** arranges the page as you like: drag the cards or move them with the arrows, change their width, hide them and add them again. It is saved in your account and only changes for you.
+
+Listeners include whoever listens from the console. In **Stations**, press the name of one to open it. If you have only one, it opens when you sign in. What you see depends on [your permissions](topic:riarscast-users) in it.
 
 - On a computer the **console** opens, with the full RIARS interface.
 - On a phone, or when the station is stopped, the **simple view** opens: what is playing, the remote DJ, the playlist and the area to upload music.

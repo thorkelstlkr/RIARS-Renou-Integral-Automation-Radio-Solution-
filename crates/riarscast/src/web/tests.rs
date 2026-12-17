@@ -1190,3 +1190,34 @@ async fn anyone_sees_the_listeners_page_and_only_managers_change_it() {
     let now = w.call("GET", "/listen/uno/now", "", &guest).await;
     assert_eq!(now.body["look"], serde_json::json!({ "theme": "light", "accent": "#112233", "text": "Hola", "logo": null }));
 }
+
+#[tokio::test]
+async fn the_front_page_shows_ones_own_stations_and_keeps_ones_own_layout() {
+    let w = world("dashboard", 2, None);
+    let guest = Call::default();
+    let path = format!("/api/dashboard?from={}&step=1", T0 / 3600 - 23);
+    assert_eq!(w.call("GET", &path, "", &guest).await.status, StatusCode::UNAUTHORIZED);
+    w.store.lock().unwrap().record_minute(&[("uno".into(), 3), ("dos".into(), 5)], T0).unwrap();
+    let (root, _) = w.sign_in("root", &guest).await;
+    let (ana, _) = w.sign_in("ana", &guest).await;
+
+    let mine = w.call("GET", &path, "", &ana).await.body;
+    let slugs = |body: &serde_json::Value| body["stations"].as_array().unwrap().iter().map(|s| s["slug"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    assert_eq!(slugs(&mine), ["uno"]);
+    assert_eq!((&mine["online"], &mine["layout"], &mine["measured"]), (&serde_json::Value::Null, &serde_json::Value::Null, &false.into()));
+    assert_eq!(mine["stations"][0]["history"]["minutes"].as_array().unwrap().len(), 24);
+    assert_eq!((&mine["stations"][0]["history"]["minutes"][23], &mine["stations"][0]["history"]["peak"]), (&1.into(), &3.into()));
+    let all = w.call("GET", &path, "", &root).await.body;
+    assert_eq!(slugs(&all), ["dos", "uno"]);
+    assert_eq!(all["online"].as_array().unwrap().len(), 2);
+
+    assert_eq!(w.call("PUT", "/api/dashboard/layout", r#"{"days":7}"#, &ana).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(w.call("GET", &path, "", &ana).await.body["layout"]["days"], 7);
+    assert!(w.call("GET", &path, "", &root).await.body["layout"].is_null());
+    assert_eq!(w.call("PUT", "/api/dashboard/layout", "[1]", &ana).await.status, StatusCode::BAD_REQUEST);
+    let long = format!(r#"{{"a":"{}"}}"#, "x".repeat(5000));
+    assert_eq!(w.call("PUT", "/api/dashboard/layout", &long, &ana).await.status, StatusCode::PAYLOAD_TOO_LARGE);
+    for bad in ["/api/dashboard", "/api/dashboard?from=0&step=1", "/api/dashboard?from=x&step=24"] {
+        assert_eq!(w.call("GET", bad, "", &ana).await.status, StatusCode::BAD_REQUEST, "{bad}");
+    }
+}

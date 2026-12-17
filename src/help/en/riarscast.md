@@ -55,7 +55,7 @@ Open `https://radio.example.com/` and sign in with the user name, the password a
 
 ## Creating the first station
 
-1. In **Stations ▸ New station**, type the **short name**. It is also the address for the listeners.
+1. On the front page, press **New station** and type the **short name**. It is also the address for the listeners.
 2. Type the **name**, choose the **language of its messages** and press **Create station**.
 
 Listeners hear it at `https://radio.example.com/<short-name>.mp3`. At first it is silent: you still have to [upload music and play it](topic:riarscast-station).

@@ -5,7 +5,7 @@ import { api, Session, setCsrf, setUnauthorizedHandler } from "./api";
 import type { Station as StationInfo } from "./api";
 import { LANGUAGES, setLanguage } from "./i18n";
 import Login from "./screens/Login";
-import Stations from "./screens/Stations";
+import Dashboard from "./screens/Dashboard";
 import Station from "./screens/Station";
 import StationUsers from "./screens/StationUsers";
 import Account from "./screens/Account";
@@ -268,7 +268,7 @@ export default function App() {
       </header>
       <main className="page">
         {route.kind === "stations" && (
-          <Stations session={session} onOpen={(station) => openStation(station, session.console)} />
+          <Dashboard session={session} onOpen={(station) => openStation(station, session.console)} />
         )}
         {route.kind === "station" && (
           <Station

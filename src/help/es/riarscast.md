@@ -55,7 +55,7 @@ Abre `https://radio.ejemplo.com/` y entra con el usuario, la contraseña y un c�
 
 ## Crear la primera emisora
 
-1. En **Emisoras ▸ Emisora nueva**, escribe el **nombre corto**. Es también la dirección de los oyentes.
+1. En la página de entrada, pulsa **Emisora nueva** y escribe el **nombre corto**. Es también la dirección de los oyentes.
 2. Escribe el **nombre**, elige el **idioma de sus mensajes** y pulsa **Crear la emisora**.
 
 Los oyentes la oyen en `https://radio.ejemplo.com/<nombre-corto>.mp3`. Al principio no suena nada: falta [subir música y ponerla a sonar](topic:riarscast-station).

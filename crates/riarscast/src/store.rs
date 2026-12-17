@@ -1,5 +1,6 @@
 //! The list of stations, in RIARSCast's own SQLite database (`riarscast.db`).
 
+pub mod dashboard;
 pub mod pages;
 
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
@@ -11,7 +12,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 12;
+pub const SCHEMA_VERSION: i64 = 13;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -201,6 +202,22 @@ CREATE TABLE station_pages (
   logo_at INTEGER
 );";
 
+/// The panel's front page (docs/riarscast-dashboard.md). `listeners` is the sum of what
+/// each minute on air had.
+const SCHEMA_13: &str = "\
+CREATE TABLE station_hours (
+  station_id INTEGER NOT NULL REFERENCES stations(id) ON DELETE CASCADE,
+  hour INTEGER NOT NULL,
+  minutes INTEGER NOT NULL,
+  listeners INTEGER NOT NULL,
+  peak INTEGER NOT NULL,
+  PRIMARY KEY (station_id, hour)
+) WITHOUT ROWID;
+CREATE TABLE dashboards (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  layout TEXT NOT NULL
+);";
+
 const SCHEMA: &str = "\
 CREATE TABLE stations (
   id INTEGER PRIMARY KEY,
@@ -298,6 +315,10 @@ impl Store {
             if version == 11 {
                 tx.execute_batch(SCHEMA_12).map_err(|e| format!("Cannot add the listeners' pages to {path}: {e}"))?;
                 version = 12;
+            }
+            if version == 12 {
+                tx.execute_batch(SCHEMA_13).map_err(|e| format!("Cannot add the dashboards to {path}: {e}"))?;
+                version = 13;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))

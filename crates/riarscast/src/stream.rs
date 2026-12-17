@@ -4,7 +4,7 @@
 //! user `<slug>` and the station's source password.
 
 use std::io::{Read, Write};
-use std::net::{SocketAddr, TcpStream};
+use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::time::Duration;
 
 use crate::station::Station;
@@ -14,8 +14,8 @@ pub const BITRATE: u32 = 128;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(1);
 const IO_TIMEOUT: Duration = Duration::from_secs(5);
 const SCAN_TIMEOUT: Duration = Duration::from_secs(300);
-/// The most read of an answer to `status`.
-const MAX_STATUS: u64 = 64 * 1024;
+/// The most read of an answer in JSON.
+const MAX_STATUS: u64 = 512 * 1024;
 
 /// Split `host:port` (as given to `--stream-host`).
 pub fn split_host(stream_host: &str) -> Result<(String, u16), String> {
@@ -69,11 +69,28 @@ pub fn probe(port: u16, token: &str) -> Result<(), String> {
 /// The answer of `GET /api/v1/status`, for the listeners' page: what is on air.
 pub fn status(port: u16, token: &str) -> Result<serde_json::Value, String> {
     let mut socket = send(port, token, "GET", "/api/v1/status", "", Duration::from_secs(2))?;
+    read_json(&mut socket)
+}
+
+/// Icecast's own list of its streams, for the panel's front page. It asks for no password
+/// and is not among the paths the proxy lets in from outside.
+pub fn icecast_status(host: &str) -> Result<serde_json::Value, String> {
+    let addr = host.to_socket_addrs().map_err(|e| e.to_string())?.next().ok_or("no address")?;
+    let mut socket = TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT).map_err(|e| e.to_string())?;
+    socket.set_read_timeout(Some(IO_TIMEOUT)).map_err(|e| e.to_string())?;
+    socket.set_write_timeout(Some(IO_TIMEOUT)).map_err(|e| e.to_string())?;
+    let request = format!("GET /status-json.xsl HTTP/1.0\r\nHost: {host}\r\nConnection: close\r\n\r\n");
+    socket.write_all(request.as_bytes()).map_err(|e| e.to_string())?;
+    read_json(&mut socket)
+}
+
+/// The JSON of a 200 answer sent whole on a connection that then closes.
+fn read_json(socket: &mut TcpStream) -> Result<serde_json::Value, String> {
     let mut answer = Vec::new();
-    Read::by_ref(&mut socket).take(MAX_STATUS).read_to_end(&mut answer).map_err(|e| e.to_string())?;
-    let split = answer.windows(4).position(|w| w == b"\r\n\r\n").ok_or("riars-server sent no answer")?;
-    if !answer.starts_with(b"HTTP/1.1 200 ") {
-        return Err("riars-server refused".to_string());
+    socket.take(MAX_STATUS).read_to_end(&mut answer).map_err(|e| e.to_string())?;
+    let split = answer.windows(4).position(|w| w == b"\r\n\r\n").ok_or("no answer")?;
+    if answer.get(..7) != Some(b"HTTP/1.") || answer.get(8..13) != Some(b" 200 ") {
+        return Err("it refused".to_string());
     }
     serde_json::from_slice(&answer[split + 4..]).map_err(|e| e.to_string())
 }

@@ -113,6 +113,8 @@ pub(crate) fn api_routes() -> Vec<ApiRoute> {
         route!(POST, "/api/invite", Need::Anyone, open_invitation),
         route!(POST, "/api/invite/accept", Need::Anyone, accept_invitation),
         route!(GET, "/api/stations", Need::Session, stations),
+        route!(GET, "/api/dashboard", Need::Session, super::dashboard::dashboard),
+        route!(PUT, "/api/dashboard/layout", Need::Session, super::dashboard::set_layout),
         route!(POST, "/api/stations", Need::Admin, create_station),
         route!(POST, "/api/stations/{slug}/enable", Need::Admin, enable),
         route!(POST, "/api/stations/{slug}/disable", Need::Admin, disable),
