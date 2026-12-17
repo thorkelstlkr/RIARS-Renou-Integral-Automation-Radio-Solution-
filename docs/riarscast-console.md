@@ -33,7 +33,6 @@ Quien manda es el servidor, como ahora: la tabla de `authz/routes.rs` decide cad
 | Programación | Programación | Pestaña oculta |
 | Relojes, parrilla, categorías, ajustes | Automatización | Pestañas ocultas |
 | Publicidad | Publicidad | Pestaña oculta |
-| Botones de sonidos | Cartuchos | Pestaña oculta |
 | Registro de emisión | Ver | — |
 | RadioText | RDS | Opción oculta |
 | Subir música | Subir música | Botón oculto |
@@ -48,7 +47,7 @@ Al cambiar un permiso se cierran las sesiones, así que la interfaz nunca se que
 | Recibir a un DJ remoto | La ventana de RIARSCast: estado y contraseña de DJ de cada usuario |
 | Subir música | La subida de RIARSCast, con su límite por emisora |
 | Micrófono, tarjeta de sonido, silenciar altavoces | No existen: el servidor no tiene tarjeta |
-| Pestaña **En directo** | No existe. Sus botones de sonidos y el modo de reproducción pasan a una pestaña **Botones de sonidos** |
+| Pestaña **En directo** | No existe, tampoco el banco de sonidos: sin micrófono no tiene sentido. El modo de reproducción sigue en el menú **Automatización** |
 | Conexión con codificadores RDS y MPX | No, hasta la subfase 2g |
 | Detector externo de puntos | No: ejecuta un programa del servidor |
 
@@ -62,7 +61,7 @@ Hechos encontrados al revisar el código; sin ellos la consola no iría bien:
 - **Registro de actividad.** El reenvío apunta toda petición que no sea `GET`. La consola usa `POST` para buscar y para leer puntos, y llenaría el registro. Las rutas que solo piden **Ver** dejan de apuntarse si salen bien; los rechazos se siguen apuntando. El volumen se envía 0,3 segundos después del último cambio.
 - **Avisos en directo.** El reenvío del WebSocket descarta la consulta entera. Pasará solo `console=1`, escrito por RIARSCast y no copiado del navegador, para tener vúmetro y cambios de la lista.
 - **Archivos del panel.** Hoy se sirven tres nombres fijos. La consola tiene un archivo por idioma y los logotipos. Se leen al arrancar, de una carpeta propia y con una lista cerrada de extensiones, y se sirven desde memoria. Ninguna petición llega a tocar el disco.
-- **Política de seguridad de la página.** Sigue siendo la estricta: sin código ni estilos incrustados. La única etiqueta `<style>` de la interfaz (`LivePanel.tsx`) pasa a la hoja de estilos.
+- **Política de seguridad de la página.** Sigue siendo la estricta: sin código ni estilos incrustados. La única etiqueta `<style>` de la interfaz (`LivePanel.tsx`) está en **En directo**, que aquí no existe.
 - **Sesión.** La consola pide `GET /api/session` cada 5 minutos, como el panel, y vuelve a la entrada cuando caduca. El límite de 12 horas no cambia.
 - **Docker.** La imagen compila también la consola.
 
@@ -70,7 +69,7 @@ Hechos encontrados al revisar el código; sin ellos la consola no iría bien:
 
 Un PR cada una, y RIARSCast sigue funcionando entre una y otra.
 
-1. **La consola dentro de RIARSCast.** Transporte, permisos, archivos, registro y avisos. Con ella ya se puede montar la lista, los relojes, la parrilla, las categorías, los eventos y la publicidad. Se abre desde un botón **Abrir consola**; la página actual de la emisora no cambia. Incluye la pestaña **Carpetas** y la del **Banco de sonidos**, que iban en las siguientes.
+1. **La consola dentro de RIARSCast.** Transporte, permisos, archivos, registro y avisos. Con ella ya se puede montar la lista, los relojes, la parrilla, las categorías, los eventos y la publicidad. Se abre desde un botón **Abrir consola**; la página actual de la emisora no cambia. Incluye la pestaña **Carpetas**, que iba en la siguiente.
 2. **Todo en su sitio.** Menú **RIARSCast**, subida, DJ remoto, y dirección de los oyentes. La consola pasa a ser la página de la emisora, y la actual queda como **vista sencilla** para el móvil, como `/simple` en `riars-server`. Usuarios, roles, copias y cuenta toman el aspecto de RIARS.
 3. Manual completo y 39 idiomas repasados, e instalación en mediaserver.
 
@@ -85,5 +84,5 @@ Un PR cada una, y RIARSCast sigue funcionando entre una y otra.
 
 ## Decidido
 
-1. **Botones de sonidos.** Se acordó ocultar **En directo** en RIARSCast, pero ahí están también los bancos de sonidos, que sí funcionan en un servidor. Se conservan en su propia pestaña, sin nada del micrófono.
+1. **Botones de sonidos.** Se acordó ocultar **En directo** en RIARSCast, y con ella los bancos de sonidos: el usuario decidió el 2026-12-17 que sin directo no tienen sentido. Sus rutas siguen en la API, con el permiso de cartuchos.
 2. **Móvil.** La consola no cabe bien en una pantalla estrecha. Se conserva la página actual como vista sencilla.

@@ -23,15 +23,14 @@ export const TAB_LABEL: Record<Tab, string> = {
   categories: "automation.tabs.categories",
   ads: "automation.tabs.ads",
   log: "automation.tabs.log",
-  // Without a sound card the tab has no microphone: what is left is the sound bank.
-  live: isHosted ? "live.bank" : "live.title",
+  live: "live.title",
 };
 const TAB_NEEDS: Partial<Record<Tab, Permission>> = {
-  schedule: "schedule", clocks: "automation", grid: "automation", categories: "automation", ads: "ads", live: "carts",
+  schedule: "schedule", clocks: "automation", grid: "automation", categories: "automation", ads: "ads",
 };
-/** The tabs of this mode that the user may use. */
+/** The tabs of this mode that the user may use. RIARSCast has no microphone, so no On air tab. */
 export const tabsOf = (isDj: boolean): readonly Tab[] =>
-  (isDj ? DJ_TABS : TABS).filter((id) => can(TAB_NEEDS[id] ?? "view"));
+  (isDj ? DJ_TABS : TABS).filter((id) => !(isHosted && id === "live") && can(TAB_NEEDS[id] ?? "view"));
 
 /** Menu entries without the ones left out, and without separators that separate nothing. */
 const entries = (...items: (MenuEntry | false)[]): MenuEntry[] =>

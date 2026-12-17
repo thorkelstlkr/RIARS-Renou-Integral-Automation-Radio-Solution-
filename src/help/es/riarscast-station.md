@@ -19,7 +19,7 @@ En **Emisoras**, pulsa el nombre de una para abrirla. Lo que ves depende de [tus
 Es la misma interfaz que la de la app y la de [RIARS Server](topic:web-panel): [biblioteca](topic:library), [lista de reproducción](topic:playlist), [eventos](topic:events), [relojes](topic:clocks), [parrilla](topic:grid), [categorías](topic:categories), [publicidad](topic:advertisers-campaigns), registro y medidor de nivel.
 
 - Solo muestra las pestañas y los menús que permite tu rol.
-- El **Banco de sonidos** tiene su propia pestaña, sin micrófono: un servidor no tiene tarjeta de sonido.
+- No tiene la pestaña **En directo**, con el micrófono y el banco de sonidos: un servidor no tiene tarjeta de sonido. Para hablar en directo, usa el [DJ remoto](topic:remote-dj).
 - La música se sube desde la página de la emisora, no desde la consola.
 - Los datos de la emisión los fija RIARSCast, y tampoco están aquí.
 - **Archivo ▸ Emisoras** vuelve al panel.

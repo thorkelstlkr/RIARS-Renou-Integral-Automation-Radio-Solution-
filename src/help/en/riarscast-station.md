@@ -19,7 +19,7 @@ In **Stations**, press the name of one to open it. What you see depends on [your
 It is the same interface as in the app and in [RIARS Server](topic:web-panel): [library](topic:library), [playlist](topic:playlist), [events](topic:events), [clocks](topic:clocks), [grid](topic:grid), [categories](topic:categories), [advertising](topic:advertisers-campaigns), log and level meter.
 
 - It shows only the tabs and menus your role allows.
-- The **Sound bank** has a tab of its own, without the microphone: a server has no sound card.
+- It has no **On air** tab, with the microphone and the sound bank: a server has no sound card. To speak live, use the [remote DJ](topic:remote-dj).
 - Music is uploaded from the station's page, not from the console.
 - RIARSCast sets the streaming details, so they are not here either.
 - **File ▸ Stations** goes back to the panel.
