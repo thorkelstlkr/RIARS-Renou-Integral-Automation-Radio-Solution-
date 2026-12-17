@@ -40,6 +40,19 @@ En la vista sencilla eliges el destino entre las carpetas que ya hay. Todas se v
 
 Para que la automatización use solo una, elígela en **La carpeta empieza por** al crear una [categoría inteligente](topic:categories). Así una categoría **Música** no incluye los programas.
 
+### Mover, renombrar y borrar archivos
+
+Abre la **Biblioteca**, pestaña **Carpetas**, y haz clic derecho en una carpeta o en un archivo. Las carpetas también tienen el botón **⋯** al elegirlas.
+
+- **Carpeta nueva** crea una dentro de la que has elegido.
+- **Cambiar el nombre** lo cambia en el disco. Un archivo conserva su extensión.
+- **Mover a…** lo lleva a otra carpeta. Puedes elegir varios archivos con **Ctrl** o **Mayús**. Si allí ya hay algo con ese nombre, no se mueve.
+- **Borrar del disco** elimina el archivo, o la carpeta con todo lo que contiene. Antes dice cuántos archivos son. **No se puede deshacer.**
+
+Al mover o renombrar no se rompe nada: las listas, las pestañas, los botones, las categorías, los relojes y los eventos pasan a la ruta nueva. Al borrar, las listas que tengan ese archivo lo saltan.
+
+Hace falta permiso para gestionar la biblioteca. La carpeta principal no se puede mover ni borrar.
+
 ## Que suene sin parar
 
 En la consola, la emisora puede elegir ella sola entre toda la música que hayas subido:

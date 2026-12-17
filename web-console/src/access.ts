@@ -25,6 +25,7 @@ const NEEDS: Record<Exclude<Permission, "users" | "dj"> | "none", string> = {
     playlist_remove_played playlist_set_stop_after playlist_drop_files playlists_save playlists_delete
     playlist_tab_new playlist_tab_close playlist_tab_rename playlist_tab_start playlist_tab_copy`,
   library: `
+    fs_rename fs_move fs_count fs_delete
     library_add_folders library_rescan library_remove_tracks library_remove_folder library_track_for_file
     analysis_set_track_cues analysis_clear_track_cues analysis_analyze_track analysis_batch_start
     analysis_batch_cancel metadata_lookup_start metadata_lookup_cancel metadata_apply

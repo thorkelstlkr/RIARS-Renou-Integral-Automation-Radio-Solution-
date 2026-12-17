@@ -217,6 +217,12 @@ impl Scheduler {
         count
     }
 
+    /// Follow a file or folder that moved; whether an event named it.
+    pub fn follow(&mut self, moved: &crate::library::manage::Moved) -> Result<bool, String> {
+        self.last_pick.values_mut().for_each(|p| *p = moved.follow(p).unwrap_or_else(|| p.clone()));
+        moved.follow_in(&mut self.events)
+    }
+
     pub fn events(&self) -> &[ScheduledEvent] {
         &self.events
     }

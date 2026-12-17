@@ -7,6 +7,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use futures_util::StreamExt;
 use riars_core::library::folders::{list_dir, rescan_all, track_for_file};
+use riars_core::library::manage::{count_media, delete_media, Moved};
 use riars_core::library::{folders::scan_into, upload};
 use riars_core::{DirEntry, DirListing, LibraryFolder, Track};
 use serde::{Deserialize, Serialize};
@@ -26,8 +27,14 @@ pub fn router() -> Router<Arc<AppState>> {
         .route("/fs/roots", get(fs_roots))
         .route("/fs/list", get(fs_list))
         .route("/fs/folder", post(fs_new_folder))
+        .route("/fs/rename", post(fs_rename))
+        .route("/fs/move", post(fs_move))
+        .route("/fs/count", post(fs_count))
+        .route("/fs/delete", post(fs_delete))
 }
 
+/// How many files and folders one request moves or deletes.
+const MANAGE_MAX: usize = 1000;
 /// The largest file an upload takes.
 const UPLOAD_MAX: u64 = 1024 * 1024 * 1024;
 /// The longest wait for the next piece of an upload.
@@ -35,16 +42,36 @@ const UPLOAD_IDLE: std::time::Duration = std::time::Duration::from_secs(60);
 /// One upload at a time: they share the name of the temporary file.
 static UPLOADING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-#[derive(Deserialize)]
+#[derive(Serialize, Deserialize)]
 struct PathQuery {
     path: String,
 }
 
 #[derive(Deserialize)]
 struct NewFolderRequest {
-    /// The folder it goes in.
+    /// The folder it goes in; for `/fs/rename`, what gets the name.
     path: String,
     name: String,
+}
+
+#[derive(Deserialize)]
+struct MoveRequest {
+    paths: Vec<String>,
+    /// The folder they go in.
+    folder: String,
+}
+
+#[derive(Deserialize)]
+struct PathsRequest {
+    paths: Vec<String>,
+}
+
+/// What a request over several paths did: one that fails does not stop the rest.
+#[derive(Debug, Serialize, PartialEq)]
+struct Managed {
+    /// Paths moved or deleted; for `/fs/count`, the files that a deletion would take.
+    done: usize,
+    errors: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -96,6 +123,96 @@ async fn fs_new_folder(
     .await
     .map_err(ApiError::internal)??;
     Ok((StatusCode::CREATED, Json(DirEntry { name, path: made.to_string_lossy().into_owned() })))
+}
+
+/// Run `each` over the paths of a request, outside the async threads.
+async fn manage(
+    state: Arc<AppState>,
+    paths: Vec<String>,
+    each: impl Fn(&AppState, &str) -> Result<usize, String> + Send + 'static,
+) -> Result<Json<Managed>, ApiError> {
+    if paths.is_empty() || paths.len() > MANAGE_MAX {
+        return Err(format!("Between 1 and {MANAGE_MAX} paths at once").into());
+    }
+    tokio::task::spawn_blocking(move || {
+        let mut managed = Managed { done: 0, errors: Vec::new() };
+        for path in &paths {
+            match each(&state, path) {
+                Ok(n) => managed.done += n,
+                Err(e) => managed.errors.push(e),
+            }
+        }
+        Json(managed)
+    })
+    .await
+    .map_err(ApiError::internal)
+}
+
+/// The list on air and the schedule follow what moved; the library already did.
+fn follow(state: &AppState, moved: &Moved) -> Result<(), String> {
+    {
+        let mut engine = state.engine.lock().map_err(|e| e.to_string())?;
+        if engine.playlist().items.iter().any(|i| moved.follow(&i.track_path).is_some()) {
+            for item in &mut engine.playlist_mut().items {
+                if let Some(path) = moved.follow(&item.track_path) {
+                    item.track_path = path;
+                }
+            }
+        }
+    }
+    let mut scheduler = state.scheduler.lock().map_err(|e| e.to_string())?;
+    if scheduler.follow(moved)? {
+        scheduler.save(&state.schedule_path)?;
+    }
+    log::info!("{} is now {}", moved.from, moved.to);
+    Ok(())
+}
+
+/// Give a file or folder another name; a file keeps its extension.
+async fn fs_rename(
+    State(state): State<Arc<AppState>>,
+    Json(req): Json<NewFolderRequest>,
+) -> Result<Json<PathQuery>, ApiError> {
+    tokio::task::spawn_blocking(move || {
+        let moved = state.library.lock().map_err(ApiError::internal)?.rename_media(&req.path, &req.name)?;
+        follow(&state, &moved)?;
+        Ok(Json(PathQuery { path: moved.to }))
+    })
+    .await
+    .map_err(ApiError::internal)?
+}
+
+/// Move files and folders into another folder, never over something there.
+async fn fs_move(
+    State(state): State<Arc<AppState>>,
+    Json(req): Json<MoveRequest>,
+) -> Result<Json<Managed>, ApiError> {
+    manage(state, req.paths, move |state, path| {
+        let moved = state.library.lock().map_err(|e| e.to_string())?.move_media(path, &req.folder)?;
+        follow(state, &moved).map(|()| 1)
+    })
+    .await
+}
+
+/// How many files `/fs/delete` would take, to ask before.
+async fn fs_count(
+    State(state): State<Arc<AppState>>,
+    Json(req): Json<PathsRequest>,
+) -> Result<Json<Managed>, ApiError> {
+    manage(state, req.paths, |state, path| count_media(&state.library, path)).await
+}
+
+/// Delete files, and folders with everything inside, from the disk. For good.
+async fn fs_delete(
+    State(state): State<Arc<AppState>>,
+    Json(req): Json<PathsRequest>,
+) -> Result<Json<Managed>, ApiError> {
+    manage(state, req.paths, |state, path| {
+        delete_media(&state.library, path)?;
+        log::info!("{path} deleted");
+        Ok(1)
+    })
+    .await
 }
 
 /// Take tracks out of the library; their files stay on the disk.
@@ -383,6 +500,41 @@ mod tests {
             Ok(_) => panic!("expected an error"),
             Err(error) => error,
         }
+    }
+
+    #[tokio::test]
+    async fn the_list_on_air_and_the_schedule_follow_a_move() {
+        use riars_core::playlist::scheduler::{EventAction, EventTrigger, ScheduledEvent};
+        let (state, path) = test_state("manage");
+        let dir = music_dir("manage");
+        let text = |p: PathBuf| p.to_string_lossy().into_owned();
+        let (music, two) = (text(dir.join("music")), text(dir.join("music").join("sub").join("two.mp3")));
+        state.library.lock().unwrap().set_media_roots(&[text(dir.clone())]).unwrap();
+        state.engine.lock().unwrap().playlist_mut().add_item(two.clone(), "t".into(), String::new(), 1);
+        let event = EventAction::PlayTrack { track_path: two.clone() };
+        state.scheduler.lock().unwrap().add_event(ScheduledEvent::new("e".into(), EventTrigger::Interval { minutes: 10 }, event));
+
+        let Json(new) = must(
+            fs_rename(State(Arc::clone(&state)), Json(NewFolderRequest { path: music.clone(), name: "Shows".into() })).await,
+        );
+        assert_eq!(new.path, text(dir.join("Shows")));
+        let after = text(dir.join("Shows").join("sub").join("two.mp3"));
+        assert_eq!(state.engine.lock().unwrap().playlist().items[0].track_path, after);
+        assert_eq!(state.scheduler.lock().unwrap().events()[0].action.media_paths(), [after.as_str()]);
+        assert!(std::fs::read_to_string(&state.schedule_path).unwrap().contains("Shows"));
+
+        let folder = text(dir.clone());
+        let request = MoveRequest { paths: vec![after, two], folder };
+        let Json(moved) = must(fs_move(State(Arc::clone(&state)), Json(request)).await);
+        assert_eq!((moved.done, moved.errors.len()), (1, 1));
+        let shows = || Json(PathsRequest { paths: vec![new.path.clone()] });
+        assert_eq!(must(fs_count(State(Arc::clone(&state)), shows()).await).0.done, 1);
+        assert_eq!(must(fs_delete(State(Arc::clone(&state)), shows()).await).0, Managed { done: 1, errors: vec![] });
+        assert!(!FsPath::new(&new.path).exists() && dir.join("two.mp3").is_file());
+        must_err(fs_delete(State(Arc::clone(&state)), Json(PathsRequest { paths: vec![] })).await);
+        let _ = std::fs::remove_file(&state.schedule_path);
+        cleanup(state, &path);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[tokio::test]

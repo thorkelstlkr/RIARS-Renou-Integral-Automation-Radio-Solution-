@@ -26,6 +26,10 @@ Todas con token. Las rutas de archivo pasan por `MediaLibrary::check_media_path`
 | `GET /fs/list?path=` | Subcarpetas y archivos de audio de una carpeta permitida |
 | `POST /library/upload?folder=` | Sube un archivo de audio a una carpeta permitida; con `X-Folder`, a una carpeta dentro de ella, que crea si falta |
 | `POST /fs/folder` | Crea una carpeta (`path`, `name`) dentro de una permitida |
+| `POST /fs/rename` | Cambia el nombre (`path`, `name`) de una carpeta o un archivo de audio |
+| `POST /fs/move` | Mueve `paths` a la carpeta `folder`, nunca sobre algo que ya exista |
+| `POST /fs/count` | Cuántos archivos borraría `/fs/delete` |
+| `POST /fs/delete` | Borra `paths` del disco, las carpetas con todo su contenido |
 | `POST /library/tracks/remove` | Quita pistas de la biblioteca, no del disco |
 | `POST /playlist/drop` | Añade archivos y carpetas en una posición de la lista |
 | `/ws/events?console=1` | Además, los niveles del vúmetro y la revisión de la lista |

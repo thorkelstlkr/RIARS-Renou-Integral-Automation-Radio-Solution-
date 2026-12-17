@@ -65,6 +65,8 @@ Añadido el 2026-12-17: sin ellas, la música, los programas y los jingles queda
 - **Quién la crea:** el proceso `check-upload`, como el usuario de la emisora y solo cuando el archivo ya se ha aceptado. Si en ese sitio hay un enlace o un archivo, se niega.
 - **Carpeta vacía:** `POST /api/v1/fs/folder` de la emisora, con `{"path", "name"}`, a través del reenvío y con el permiso `upload`. Comprueba que `path` esté en una carpeta permitida.
 
+**Mover, renombrar y borrar** (2026-12-17): `POST /api/v1/fs/rename`, `/fs/move`, `/fs/count` y `/fs/delete` de la emisora (`riars-core/src/library/manage.rs`), con el permiso `library`. Solo carpetas y archivos de audio que estén dentro de una carpeta permitida; nunca la propia carpeta permitida, un enlace ni una ruta con `..`. El cambio en el disco y en la base de datos se hacen juntos o no se hacen. Las listas, pestañas, botones, categorías, relojes y eventos siguen a la ruta nueva; el registro de emisión conserva la que tenía.
+
 `riars-server` usa la misma cabecera en `POST /api/v1/library/upload`, dentro de su carpeta de destino.
 
 ## El nombre

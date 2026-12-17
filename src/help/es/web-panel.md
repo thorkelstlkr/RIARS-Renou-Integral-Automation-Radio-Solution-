@@ -21,7 +21,7 @@ El servidor sin pantalla (`riars-server`) se maneja desde el navegador con **la 
 
 1. En la biblioteca, pulsa **Subir música**, o arrastra los archivos desde tu ordenador a cualquier parte de la página.
 2. Comprueba la carpeta de destino. Púlsala para elegir otra o crear una con **Carpeta nueva**.
-3. Pulsa **Elegir archivos**, o **Elegir carpeta** para subir una carpeta entera con las que tenga dentro. De una carpeta solo se suben las canciones, y se conservan sus subcarpetas. También puedes arrastrarla.
+3. Pulsa **Elegir archivos**, o **Elegir carpeta** para subir una carpeta entera con las que tenga dentro. De una carpeta solo se suben las canciones, y se conservan sus subcarpetas. En la pestaña **Carpetas**, el clic derecho permite renombrar, mover y borrar archivos y carpetas del servidor: ver [Tu emisora en RIARSCast](topic:riarscast-station). También puedes arrastrarla.
 
 Se aceptan MP3, FLAC, WAV, OGG, AAC y M4A de hasta 1 GB cada uno. El servidor comprueba que cada archivo es audio, nunca sobrescribe otro (añade un número al nombre) y lo mete en la biblioteca. Puedes cerrar la ventana: la subida sigue mientras no cierres la página.
 

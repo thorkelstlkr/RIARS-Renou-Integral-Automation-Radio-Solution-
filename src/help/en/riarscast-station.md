@@ -40,6 +40,19 @@ In the simple view you choose the destination among the folders that exist. They
 
 For the automation to use only one, choose it in **Folder starts with** when you make a [smart category](topic:categories). That way a **Music** category does not include the programmes.
 
+### Moving, renaming and deleting files
+
+Open the **Library**, tab **Folders**, and right-click a folder or a file. Folders also have the **⋯** button when they are chosen.
+
+- **New folder** makes one inside the one you chose.
+- **Rename** changes the name on the disk. A file keeps its extension.
+- **Move to…** takes it to another folder. You can choose several files with **Ctrl** or **Shift**. If there is already something with that name there, it does not move.
+- **Delete from disk** removes the file, or the folder with everything in it. It says first how many files there are. **This cannot be undone.**
+
+Moving or renaming breaks nothing: playlists, tabs, carts, categories, clocks and events change to the new path. After a deletion, the playlists that have that file skip it.
+
+It needs the permission to manage the library. The main folder cannot be moved or deleted.
+
 ## Playing without stopping
 
 In the console, the station can choose by itself among all the music you have uploaded:
