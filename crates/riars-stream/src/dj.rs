@@ -33,6 +33,45 @@ pub struct DjConnection {
     pub code: String,
 }
 
+/// What the DJ types in the window, in the desktop and in the Android app.
+#[derive(Deserialize)]
+pub struct DjForm {
+    server: DjServer,
+    host: String,
+    port: u16,
+    tls: bool,
+    mount: String,
+    username: String,
+    /// Empty keeps the saved one (same server and account only).
+    password: String,
+    bitrate: u32,
+    /// The connection code of a RIARS Server; empty keeps the saved one.
+    #[serde(default)]
+    code: String,
+}
+
+impl From<DjForm> for DjConnection {
+    /// As typed: `checked` comes next.
+    fn from(form: DjForm) -> Self {
+        Self {
+            server: form.server,
+            code: form.code,
+            config: IcecastConfig {
+                host: form.host,
+                port: form.port,
+                tls: form.tls,
+                mount: form.mount,
+                // Servers that show a name get the DJ's.
+                station_name: form.username.trim().to_string(),
+                username: form.username,
+                password: form.password,
+                bitrate: form.bitrate,
+                ..IcecastConfig::default()
+            },
+        }
+    }
+}
+
 impl DjConnection {
     /// The saved connection, with its password: never send it to the window as it is.
     pub fn load(path: &Path) -> Result<Option<Self>, String> {

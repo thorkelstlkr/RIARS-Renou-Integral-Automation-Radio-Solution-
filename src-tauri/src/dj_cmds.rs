@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use riars_stream::dj::{DjConnection, DjServer, DJ_FILE};
+use riars_stream::dj::{DjConnection, DjForm, DJ_FILE};
 use riars_stream::receive::{DjInputConfig, DjInputInfo};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State};
@@ -93,22 +93,6 @@ pub fn dj_connection_get(state: State<ModeState>) -> Result<Option<DjConnection>
     Ok(DjConnection::load(&state.connection_path())?.map(DjConnection::without_password))
 }
 
-#[derive(Deserialize)]
-pub struct DjForm {
-    server: DjServer,
-    host: String,
-    port: u16,
-    tls: bool,
-    mount: String,
-    username: String,
-    /// Empty keeps the saved one (same server and account only).
-    password: String,
-    bitrate: u32,
-    /// The connection code of a RIARS Server; empty keeps the saved one.
-    #[serde(default)]
-    code: String,
-}
-
 #[tauri::command]
 pub fn dj_connection_save(form: DjForm, state: State<ModeState>) -> Result<DjConnection, String> {
     let path = state.connection_path();
@@ -117,23 +101,7 @@ pub fn dj_connection_save(form: DjForm, state: State<ModeState>) -> Result<DjCon
         log::warn!("{e}");
         None
     });
-    let typed = DjConnection {
-        server: form.server,
-        code: form.code,
-        config: riars_core::IcecastConfig {
-            host: form.host,
-            port: form.port,
-            tls: form.tls,
-            mount: form.mount,
-            // Servers that show a name get the DJ's.
-            station_name: form.username.trim().to_string(),
-            username: form.username,
-            password: form.password,
-            bitrate: form.bitrate,
-            ..Default::default()
-        },
-    };
-    let connection = typed.checked(saved.as_ref())?;
+    let connection = DjConnection::from(form).checked(saved.as_ref())?;
     connection.save(&path)?;
     Ok(connection.without_password())
 }

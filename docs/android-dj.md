@@ -1,0 +1,37 @@
+# RIARS DJ para Android
+
+Estado: prueba. Solo micrófono y «Salir al aire». No está publicada ni en la web.
+
+## Para qué
+
+Un locutor sale al aire desde el móvil en una emisora que está en otro sitio. Es la versión «DJ remoto» del escritorio hecha app; una emisora completa en el móvil no está prevista.
+
+## Cómo está hecha
+
+- `crates/riars-android`: la parte nativa, en Rust. Usa `riars_stream` tal cual: las cuatro conexiones (RIARSCast, RIARS Server con código, AzuraCast e Icecast), el cifrado, el MP3 y los reintentos son los del escritorio. Se prueba en cualquier equipo con `cargo test -p riars-android`.
+- `android/`: la app, en Kotlin y sin librerías de terceros. Tiene dos pantallas y un servicio.
+- `.github/workflows/android.yml`: compila el APK. Se descarga de la ejecución, con el nombre `riars-dj-apk`.
+
+## Reglas
+
+- **Nunca sale al aire sola.** Hay que pulsar el botón. Si Android cierra la app, no vuelve a emitir al abrirse.
+- **Pantalla apagada:** graba un servicio en primer plano, con su aviso fijo y el móvil despierto.
+- **Cambio de red:** al pasar de wifi a datos conecta otra vez al momento. RIARS Server y RIARSCast dejan que la conexión nueva del mismo DJ sustituya a la vieja cuando esta lleva 3 s callada; el corte que se oye es de unos segundos. Sin cobertura, la conexión se da por perdida a los 10 s y se reintenta. Si el corte dura más que los «segundos sin señal» de la emisora, vuelve su música hasta que el DJ conecta.
+- **Llamadas:** Android le quita el micrófono a la app y la emisora recibe silencio; la llamada no sale al aire. La pantalla lo avisa.
+- **Contraseña:** en la carpeta privada de la app, fuera de las copias de seguridad. La pantalla de conexión no sale en capturas.
+
+## Probado
+
+En un móvil Xiaomi (Poco M8 Pro) contra RIARSCast: sale al aire, sigue con la pantalla bloqueada y vuelve tras pasar de wifi a datos. La calidad del sonido es buena. Hay unos 7 s de retraso hasta el oyente, así que sirve para crónicas con paso, no para conversar con el estudio: eso pediría un retorno y otra forma de enviar el sonido (Opus por UDP o WebRTC).
+
+## Falta comprobar en un móvil
+
+1. Una hora en el aire con la pantalla apagada.
+2. Un rato sin cobertura.
+3. Una llamada entrante en directo.
+
+## Antes de publicarla
+
+- Una clave de firma propia. El APK de prueba se firma con una distinta en cada compilación: para poner otro hay que desinstalar el anterior, y se pierde la conexión guardada.
+- Los textos de los errores de conexión llegan en inglés, como en el escritorio.
+- Sonidos y música, título, nivel del micrófono antes de salir, lector de código QR y grabación.

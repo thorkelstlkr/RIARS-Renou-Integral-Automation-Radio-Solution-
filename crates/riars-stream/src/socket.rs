@@ -100,11 +100,24 @@ fn connect(host: &str, port: u16) -> Result<TcpStream, String> {
     let mut error = format!("Cannot resolve {host}");
     for addr in addresses {
         match TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT) {
-            Ok(socket) => return Ok(socket),
+            Ok(socket) => {
+                #[cfg(target_os = "android")]
+                give_up_on_lost_network(&socket);
+                return Ok(socket);
+            }
             Err(e) => error = format!("Cannot connect to {addr}: {e}"),
         }
     }
     Err(error)
+}
+
+/// Out of coverage, what is sent waits in the system for minutes and nothing fails. End the
+/// connection when the server confirms nothing for a while, so the app connects again.
+#[cfg(target_os = "android")]
+fn give_up_on_lost_network(socket: &TcpStream) {
+    if let Err(e) = socket2::SockRef::from(socket).set_tcp_user_timeout(Some(Duration::from_secs(10))) {
+        log::warn!("Cannot limit the wait for a lost network: {e}");
+    }
 }
 
 fn client_config() -> Result<Arc<ClientConfig>, String> {

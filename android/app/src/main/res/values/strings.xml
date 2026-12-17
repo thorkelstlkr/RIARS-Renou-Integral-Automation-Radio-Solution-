@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RIARS DJ</string>
+    <string name="connection">Connection</string>
+    <string name="no_connection">No station yet. Open Connection and type the details it gave you.</string>
+    <string name="go_on_air">Go on air</string>
+    <string name="leave_air">Leave the air</string>
+    <string name="leave_question">Leave the air?</string>
+    <string name="leave_detail">The station goes back to its music.</string>
+    <string name="cancel">Cancel</string>
+    <string name="off_air">Off air</string>
+    <string name="connecting">Connecting…</string>
+    <string name="on_air">On air</string>
+    <string name="retrying">No connection. Trying again…</string>
+    <string name="level">Microphone level</string>
+    <string name="mic_silenced">Another app or a call is using the microphone: nothing is heard.</string>
+    <string name="mic_failed">The microphone does not work. Leave the air and try again.</string>
+    <string name="mic_denied">RIARS DJ needs the microphone to go on air. Allow it in the settings of the phone.</string>
+    <string name="on_air_notification">The microphone is open. Tap to open RIARS DJ.</string>
+
+    <string name="server">Type of server</string>
+    <string name="host">Server</string>
+    <string name="port">Port</string>
+    <string name="mount">Mount</string>
+    <string name="username">User name</string>
+    <string name="password">Password</string>
+    <string name="keep_saved">Leave it empty to keep the saved one</string>
+    <string name="code">Connection code</string>
+    <string name="tls">Encrypted connection (TLS)</string>
+    <string name="not_encrypted">Without encryption someone could read the password on the way. Do not use that password anywhere else.</string>
+    <string name="bitrate">Quality (kbps)</string>
+    <string name="save">Save</string>
+    <string name="bad_port">The port must be between 1 and 65535</string>
+</resources>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="24dp">
+
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/connection" android:textColor="@color/text" android:textSize="20sp" />
+
+        <TextView style="@style/Label" android:labelFor="@+id/server" android:text="@string/server" />
+        <Spinner android:id="@id/server" style="@style/Input" />
+
+        <LinearLayout
+            android:id="@+id/with_code"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView style="@style/Label" android:labelFor="@+id/code" android:text="@string/code" />
+            <EditText android:id="@id/code" style="@style/Input" android:inputType="textPassword" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/with_account"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView style="@style/Label" android:labelFor="@+id/host" android:text="@string/host" />
+            <EditText android:id="@id/host" style="@style/Input" android:inputType="textUri" />
+            <TextView style="@style/Label" android:labelFor="@+id/port" android:text="@string/port" />
+            <EditText android:id="@id/port" style="@style/Input" android:inputType="number" android:maxLength="5" />
+            <TextView style="@style/Label" android:labelFor="@+id/mount" android:text="@string/mount" />
+            <EditText android:id="@id/mount" style="@style/Input" android:inputType="textUri" />
+            <TextView style="@style/Label" android:labelFor="@+id/username" android:text="@string/username" />
+            <EditText android:id="@id/username" style="@style/Input" android:inputType="textNoSuggestions" />
+            <TextView style="@style/Label" android:labelFor="@+id/password" android:text="@string/password" />
+            <EditText android:id="@id/password" style="@style/Input" android:inputType="textPassword" />
+            <CheckBox android:id="@+id/tls" style="@style/Input" android:layout_marginTop="8dp" android:text="@string/tls" />
+            <TextView
+                android:id="@+id/not_encrypted"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/not_encrypted" android:textColor="@color/amber" android:textSize="14sp" />
+        </LinearLayout>
+
+        <TextView style="@style/Label" android:labelFor="@+id/bitrate" android:text="@string/bitrate" />
+        <Spinner android:id="@id/bitrate" style="@style/Input" />
+
+        <TextView
+            android:id="@+id/error" android:accessibilityLiveRegion="polite"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:textColor="@color/amber" android:textSize="14sp" />
+        <Button
+            android:id="@+id/save"
+            android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp"
+            android:text="@string/save" android:textAllCaps="false" android:textSize="16sp" />
+    </LinearLayout>
+</ScrollView>

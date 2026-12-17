@@ -9,6 +9,7 @@ members = [
     "crates/riars-meta",
     "crates/riars-source",
     "crates/riars-rds",
+    "crates/riars-android",
     "crates/riarscast",
     "src-tauri",
 ]
