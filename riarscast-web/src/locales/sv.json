@@ -145,6 +145,8 @@
     "title": "Ladda upp musik",
     "hint": "Släpp ljudfiler här (MP3, FLAC, WAV, OGG, AAC, M4A)",
     "choose": "Välj filer",
+    "folder": "Välj mapp",
+    "no_audio": "Det finns inget ljud i mappen",
     "sending": "Laddar upp… {{percent}} %",
     "done": "Uppladdad",
     "not_scanned": "Uppladdad, ännu inte i biblioteket",

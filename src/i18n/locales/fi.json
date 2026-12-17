@@ -1101,6 +1101,8 @@
       "title": "Lataa musiikkia",
       "hint": "Pudota äänitiedostot tähän (MP3, FLAC, WAV, OGG, AAC, M4A)",
       "choose": "Valitse tiedostot",
+      "folder": "Valitse kansio",
+      "no_audio": "Kansiossa ei ole äänitiedostoja",
       "sending": "Ladataan… {{percent}} %",
       "done": "Ladattu",
       "rejected": "Nimeä tai tiedostotyyppiä ei hyväksytä",

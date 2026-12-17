@@ -1101,6 +1101,8 @@
       "title": "Zene feltöltése",
       "hint": "Húzzon ide hangfájlokat (MP3, FLAC, WAV, OGG, AAC, M4A)",
       "choose": "Fájlok kiválasztása",
+      "folder": "Mappa kiválasztása",
+      "no_audio": "Nincs hangfájl a mappában",
       "sending": "Feltöltés… {{percent}}%",
       "done": "Feltöltve",
       "rejected": "A név vagy a fájltípus nem elfogadott",

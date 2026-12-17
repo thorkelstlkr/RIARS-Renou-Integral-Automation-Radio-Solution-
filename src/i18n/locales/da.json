@@ -1101,6 +1101,8 @@
       "title": "Upload musik",
       "hint": "Slip lydfiler her (MP3, FLAC, WAV, OGG, AAC, M4A)",
       "choose": "Vælg filer",
+      "folder": "Vælg mappe",
+      "no_audio": "Der er ingen lyd i mappen",
       "sending": "Uploader… {{percent}} %",
       "done": "Uploadet",
       "rejected": "Navn eller filtype ikke tilladt",

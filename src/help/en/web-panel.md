@@ -21,7 +21,7 @@ The headless server (`riars-server`) is run from the browser with **the same int
 
 1. In the library, press **Upload music**, or drag files from your computer to anywhere on the page.
 2. Check the destination folder. Click it to choose another one.
-3. Press **Choose files**.
+3. Press **Choose files**, or **Choose folder** to upload a whole folder with the ones inside it. From a folder only the songs are uploaded, all together in the destination. You can drag it too.
 
 MP3, FLAC, WAV, OGG, AAC and M4A files of up to 1 GB each are accepted. The server checks that each file is audio, never overwrites another one (it adds a number to the name) and puts it in the library. You can close the window: the upload goes on as long as the page stays open.
 

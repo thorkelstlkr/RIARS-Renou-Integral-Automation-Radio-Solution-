@@ -1097,6 +1097,8 @@
       "title": "Încarcă muzică",
       "hint": "Trage aici fișiere audio (MP3, FLAC, WAV, OGG, AAC, M4A)",
       "choose": "Alege fișiere",
+      "folder": "Alege un folder",
+      "no_audio": "Nu există fișiere audio în folder",
       "sending": "Se încarcă… {{percent}}%",
       "done": "Încărcat",
       "rejected": "Nume sau tip de fișier neacceptat",

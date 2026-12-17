@@ -1077,6 +1077,8 @@
       "title": "上传音乐",
       "hint": "将音频文件拖放到此处（MP3, FLAC, WAV, OGG, AAC, M4A）",
       "choose": "选择文件",
+      "folder": "选择文件夹",
+      "no_audio": "文件夹中没有音频文件",
       "sending": "正在上传… {{percent}}%",
       "done": "已上传",
       "rejected": "不接受该文件名或文件类型",

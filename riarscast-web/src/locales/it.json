@@ -145,6 +145,8 @@
     "title": "Carica musica",
     "hint": "Trascina qui i file audio (MP3, FLAC, WAV, OGG, AAC, M4A)",
     "choose": "Scegli file",
+    "folder": "Scegli cartella",
+    "no_audio": "Nessun audio nella cartella",
     "sending": "Caricamento… {{percent}}%",
     "done": "Caricato",
     "not_scanned": "Caricato, non ancora nella libreria",

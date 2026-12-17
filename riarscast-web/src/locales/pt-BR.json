@@ -145,6 +145,8 @@
     "title": "Enviar música",
     "hint": "Solte arquivos de áudio aqui (MP3, FLAC, WAV, OGG, AAC, M4A)",
     "choose": "Escolher arquivos",
+    "folder": "Escolher pasta",
+    "no_audio": "Não há áudio na pasta",
     "sending": "Enviando… {{percent}}%",
     "done": "Enviado",
     "not_scanned": "Enviado, ainda não está na biblioteca",

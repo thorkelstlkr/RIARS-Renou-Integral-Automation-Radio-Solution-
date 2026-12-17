@@ -1087,6 +1087,8 @@
       "title": "Envoyer de la musique",
       "hint": "Déposez des fichiers audio ici (MP3, FLAC, WAV, OGG, AAC, M4A)",
       "choose": "Choisir des fichiers",
+      "folder": "Choisir un dossier",
+      "no_audio": "Pas d'audio dans le dossier",
       "sending": "Envoi… {{percent}} %",
       "done": "Envoyé",
       "rejected": "Nom ou type de fichier refusé",

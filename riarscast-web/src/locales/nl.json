@@ -145,6 +145,8 @@
     "title": "Muziek uploaden",
     "hint": "Sleep audiobestanden hierheen (MP3, FLAC, WAV, OGG, AAC, M4A)",
     "choose": "Bestanden kiezen",
+    "folder": "Map kiezen",
+    "no_audio": "Geen audio in de map",
     "sending": "Uploaden… {{percent}}%",
     "done": "Geüpload",
     "not_scanned": "Geüpload, nog niet in de bibliotheek",

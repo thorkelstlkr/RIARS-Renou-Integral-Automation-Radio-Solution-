@@ -1149,6 +1149,8 @@
       "title": "Naloži glasbo",
       "hint": "Spustite zvočne datoteke sem (MP3, FLAC, WAV, OGG, AAC, M4A)",
       "choose": "Izberi datoteke",
+      "folder": "Izberi mapo",
+      "no_audio": "V mapi ni zvočnih datotek",
       "sending": "Nalaganje… {{percent}} %",
       "done": "Naloženo",
       "rejected": "Ime ali vrsta datoteke ni sprejeta",

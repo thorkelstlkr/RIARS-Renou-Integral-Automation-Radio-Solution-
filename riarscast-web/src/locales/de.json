@@ -145,6 +145,8 @@
     "title": "Musik hochladen",
     "hint": "Audiodateien hier ablegen (MP3, FLAC, WAV, OGG, AAC, M4A)",
     "choose": "Dateien auswählen",
+    "folder": "Ordner wählen",
+    "no_audio": "Keine Audiodateien im Ordner",
     "sending": "Wird hochgeladen… {{percent}} %",
     "done": "Hochgeladen",
     "not_scanned": "Hochgeladen, noch nicht in der Bibliothek",

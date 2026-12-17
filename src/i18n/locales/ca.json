@@ -1087,6 +1087,8 @@
       "title": "Pujar música",
       "hint": "Deixa anar aquí fitxers d'àudio (MP3, FLAC, WAV, OGG, AAC, M4A)",
       "choose": "Tria fitxers",
+      "folder": "Tria carpeta",
+      "no_audio": "No hi ha àudio a la carpeta",
       "sending": "Pujant… {{percent}} %",
       "done": "Pujat",
       "rejected": "Nom o tipus de fitxer no acceptat",

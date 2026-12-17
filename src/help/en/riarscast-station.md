@@ -26,7 +26,7 @@ It is the same interface as in the app and in [RIARS Server](topic:web-panel): [
 
 ## Uploading music
 
-In the console, press **Upload music** in the **Library** or drop the files on the window. In the simple view, drop them on **Upload music** or press **Choose files**. MP3, FLAC, WAV, OGG, AAC and M4A are accepted, up to 500 MB each and 20 GB in all per station. The station must be running. When **Uploaded** appears, the song is already in its library.
+In the console, press **Upload music** in the **Library** or drop the files on the window. In the simple view, drop them on **Upload music** or press **Choose files**. To upload a whole folder, with the ones inside it, drop it too or press **Choose folder**: only the songs are uploaded, all together and without the folders. A repeated name gets a number. Do not close the page until it ends. MP3, FLAC, WAV, OGG, AAC and M4A are accepted, up to 500 MB each and 20 GB in all per station. The station must be running. When **Uploaded** appears, the song is already in its library.
 
 ## Playing without stopping
 

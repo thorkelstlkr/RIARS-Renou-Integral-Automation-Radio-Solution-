@@ -1087,6 +1087,8 @@
       "title": "Carregar música",
       "hint": "Largue aqui ficheiros de áudio (MP3, FLAC, WAV, OGG, AAC, M4A)",
       "choose": "Escolher ficheiros",
+      "folder": "Escolher pasta",
+      "no_audio": "Não há áudio na pasta",
       "sending": "A carregar… {{percent}}%",
       "done": "Carregado",
       "rejected": "Nome ou tipo de ficheiro não aceite",

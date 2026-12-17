@@ -1,9 +1,7 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { csrfToken } from "../api";
-
-// The station's library formats (docs/riarscast-1g.md).
-const ACCEPT = ".mp3,.flac,.wav,.ogg,.aac,.m4a";
+import { ACCEPT, askBeforeLeaving, canChooseFolder, droppedFiles, FOLDER_INPUT, pickedFolder, type Picked } from "../../../src/web/uploadFiles";
 
 type Status =
   | { kind: "waiting" }
@@ -13,9 +11,16 @@ type Status =
 
 interface Item {
   id: number;
-  file: File;
+  name: string;
   status: Status;
 }
+
+/** A whole folder can be thousands: first what is being sent and what failed. */
+const ORDER = { sending: 0, failed: 1, waiting: 2, done: 3 };
+const shownItems = (items: Item[]): Item[] =>
+  items.length <= 20
+    ? items
+    : [...items].sort((a, b) => ORDER[a.status.kind] - ORDER[b.status.kind] || a.id - b.id).slice(0, 200);
 
 interface Answer {
   status: number;
@@ -53,9 +58,10 @@ export default function Upload({ slug }: { slug: string }) {
   const [items, setItems] = useState<Item[]>([]);
   const [over, setOver] = useState(false);
   const running = useRef(false);
-  const queue = useRef<Item[]>([]);
+  const queue = useRef<{ id: number; file: File }[]>([]);
   const nextId = useRef(1);
   const input = useRef<HTMLInputElement>(null);
+  const folderInput = useRef<HTMLInputElement>(null);
 
   const update = (id: number, status: Status) =>
     setItems((list) => list.map((item) => (item.id === id ? { ...item, status } : item)));
@@ -82,6 +88,7 @@ export default function Upload({ slug }: { slug: string }) {
   const work = async () => {
     if (running.current) return;
     running.current = true;
+    window.addEventListener("beforeunload", askBeforeLeaving);
     while (queue.current.length > 0) {
       const item = queue.current.shift()!;
       update(item.id, { kind: "sending", percent: 0 });
@@ -93,13 +100,23 @@ export default function Upload({ slug }: { slug: string }) {
       }
     }
     running.current = false;
+    window.removeEventListener("beforeunload", askBeforeLeaving);
   };
 
-  const add = (files: FileList | null) => {
-    if (!files || files.length === 0) return;
-    const added = Array.from(files).map((file) => ({ id: nextId.current++, file, status: { kind: "waiting" } as Status }));
-    queue.current.push(...added);
-    setItems((list) => [...list, ...added]);
+  const add = ({ files, empty }: Picked) => {
+    if (files.length + empty.length === 0) return;
+    const none = empty.map((name) => ({
+      id: nextId.current++,
+      name,
+      status: { kind: "failed", message: t("upload.no_audio") } as Status,
+    }));
+    const fresh = files.map((file) => ({ id: nextId.current++, file }));
+    queue.current.push(...fresh);
+    setItems((list) => [
+      ...list,
+      ...none,
+      ...fresh.map(({ id, file }) => ({ id, name: file.name, status: { kind: "waiting" } as Status })),
+    ]);
     void work();
   };
 
@@ -129,13 +146,18 @@ export default function Upload({ slug }: { slug: string }) {
         onDrop={(event) => {
           event.preventDefault();
           setOver(false);
-          add(event.dataTransfer.files);
+          void droppedFiles(event.dataTransfer).then(add);
         }}
       >
         <p className="muted">{t("upload.hint")}</p>
         <button type="button" className="btn" onClick={() => input.current?.click()}>
           {t("upload.choose")}
         </button>
+        {canChooseFolder && (
+          <button type="button" className="btn" onClick={() => folderInput.current?.click()}>
+            {t("upload.folder")}
+          </button>
+        )}
         <input
           ref={input}
           type="file"
@@ -143,17 +165,32 @@ export default function Upload({ slug }: { slug: string }) {
           accept={ACCEPT}
           hidden
           onChange={(event) => {
-            add(event.target.files);
+            add({ files: Array.from(event.target.files ?? []), empty: [] });
+            event.target.value = "";
+          }}
+        />
+        <input
+          ref={folderInput}
+          type="file"
+          {...FOLDER_INPUT}
+          hidden
+          onChange={(event) => {
+            add(pickedFolder(event.target.files));
             event.target.value = "";
           }}
         />
       </div>
+      {items.length > 1 && (
+        <p className="muted" role="status">
+          {items.filter((item) => item.status.kind === "done").length} / {items.length}
+        </p>
+      )}
       {items.length > 0 && (
         <ul className="playlist upload-list">
-          {items.map((item) => (
+          {shownItems(items).map((item) => (
             <li className="playlist-item" key={item.id}>
               <span className="playlist-name">
-                {item.status.kind === "done" ? item.status.name : item.file.name}
+                {item.status.kind === "done" ? item.status.name : item.name}
               </span>
               <span className={item.status.kind === "failed" ? "warn" : "playlist-time"}>{label(item.status)}</span>
             </li>

@@ -1125,6 +1125,8 @@
       "title": "Otpremi muziku",
       "hint": "Prevucite audio datoteke ovde (MP3, FLAC, WAV, OGG, AAC, M4A)",
       "choose": "Izaberi datoteke",
+      "folder": "Izaberi fasciklu",
+      "no_audio": "U fascikli nema audio datoteka",
       "sending": "Otpremanje… {{percent}} %",
       "done": "Otpremljeno",
       "rejected": "Naziv ili tip datoteke nije prihvaćen",

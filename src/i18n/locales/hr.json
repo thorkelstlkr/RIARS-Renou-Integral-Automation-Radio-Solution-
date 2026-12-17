@@ -1125,6 +1125,8 @@
       "title": "Prenesi glazbu",
       "hint": "Ispustite zvučne datoteke ovdje (MP3, FLAC, WAV, OGG, AAC, M4A)",
       "choose": "Odaberi datoteke",
+      "folder": "Odaberi mapu",
+      "no_audio": "U mapi nema zvučnih datoteka",
       "sending": "Prijenos… {{percent}} %",
       "done": "Preneseno",
       "rejected": "Naziv ili vrsta datoteke nisu prihvaćeni",

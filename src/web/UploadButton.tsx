@@ -5,8 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Folder } from "lucide-react";
 import Dialog from "../menu/Dialog";
 import { isHosted } from "../platform";
-
-const EXTENSIONS = ["mp3", "flac", "wav", "ogg", "aac", "m4a"];
+import { ACCEPT, askBeforeLeaving, canChooseFolder, droppedFiles, FOLDER_INPUT, isAudio, pickedFolder, type Picked } from "./uploadFiles";
 
 interface Item {
   id: number;
@@ -25,12 +24,19 @@ const S: Record<string, React.CSSProperties> = {
     display: "flex", flexDirection: "column", alignItems: "center", gap: 12, padding: 24, color: "var(--text-secondary)",
     border: "1px dashed var(--border-strong)", borderRadius: "var(--radius-card)", textAlign: "center",
   },
+  buttons: { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8 },
+  count: { marginTop: 12, fontFamily: "var(--font-mono)", fontSize: 13, color: "var(--text-secondary)" },
   list: { listStyle: "none", maxHeight: 240, overflowY: "auto", marginTop: 12 },
   row: { display: "flex", gap: 12, padding: "4px 0", fontSize: 13 },
   name: { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
 };
 
 let nextId = 1;
+
+/** A whole folder can be thousands: first what is being sent and what failed. */
+const ORDER = { sending: 0, error: 1, waiting: 2, done: 3 };
+const shownItems = (items: Item[]): Item[] =>
+  items.length <= 20 ? items : [...items].sort((a, b) => ORDER[a.state] - ORDER[b.state] || a.id - b.id).slice(0, 200);
 
 /**
  * Web console only: upload music from this browser to a folder of the server. Files
@@ -45,6 +51,7 @@ export default function UploadButton({ style }: { style: React.CSSProperties }) 
   const queue = useRef<{ id: number; file: File }[]>([]);
   const busy = useRef(false);
   const input = useRef<HTMLInputElement>(null);
+  const folderInput = useRef<HTMLInputElement>(null);
 
   const update = useCallback((id: number, change: Partial<Item>) => {
     setItems((all) => all.map((item) => (item.id === id ? { ...item, ...change } : item)));
@@ -60,11 +67,11 @@ export default function UploadButton({ style }: { style: React.CSSProperties }) 
   const work = useCallback(async () => {
     if (busy.current || (folder === null && !isHosted)) return;
     busy.current = true;
+    window.addEventListener("beforeunload", askBeforeLeaving);
     let added = false;
     for (let next = queue.current.shift(); next; next = queue.current.shift()) {
       const { id, file } = next;
-      const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-      if (!EXTENSIONS.includes(ext)) { update(id, { state: "error", text: t("web.upload.rejected") }); continue; }
+      if (!isAudio(file.name)) { update(id, { state: "error", text: t("web.upload.rejected") }); continue; }
       const progress = (part: number) => update(id, { state: "sending", text: t("web.upload.sending", { percent: Math.round(part * 100) }) });
       progress(0);
       try {
@@ -80,19 +87,24 @@ export default function UploadButton({ style }: { style: React.CSSProperties }) 
       }
     }
     busy.current = false;
+    window.removeEventListener("beforeunload", askBeforeLeaving);
     if (added) window.dispatchEvent(new Event("library-changed"));
   }, [folder, t, update]);
 
   const newest = items[items.length - 1]?.id;
   useEffect(() => { void work(); }, [work, newest]);
 
-  const add = useCallback((files: FileList | null) => {
-    const fresh = [...(files ?? [])].map((file) => ({ id: nextId++, file }));
-    if (fresh.length === 0) return;
+  const add = useCallback(({ files, empty }: Picked) => {
+    const fresh = files.map((file) => ({ id: nextId++, file }));
+    const none = empty.map((name) => ({ id: nextId++, name, state: "error" as const, text: t("web.upload.no_audio") }));
+    if (fresh.length + none.length === 0) return;
+    // Those already uploaded leave the list once there is nothing else to count them with.
+    const going = busy.current;
     queue.current.push(...fresh);
-    setItems((all) => [...all.filter((item) => item.state !== "done"), ...fresh.map(({ id, file }) => ({ id, name: file.name, state: "waiting" as const }))]);
+    setItems((all) => [...(going ? all : all.filter((item) => item.state !== "done")), ...none,
+      ...fresh.map(({ id, file }) => ({ id, name: file.name, state: "waiting" as const }))]);
     setShown(true);
-  }, []);
+  }, [t]);
 
   // Files dropped on the page; without this the browser would leave the console to open them.
   useEffect(() => {
@@ -101,7 +113,7 @@ export default function UploadButton({ style }: { style: React.CSSProperties }) 
     const drop = (e: DragEvent) => {
       if (!isFiles(e)) return;
       e.preventDefault();
-      add(e.dataTransfer?.files ?? null);
+      void droppedFiles(e.dataTransfer).then(add);
     };
     window.addEventListener("dragover", over);
     window.addEventListener("drop", drop);
@@ -113,6 +125,8 @@ export default function UploadButton({ style }: { style: React.CSSProperties }) 
     if (typeof path === "string") setFolder(path);
   };
 
+  const done = items.filter((item) => item.state === "done").length;
+
   return (
     <>
       <button type="button" style={style} onClick={() => setShown(true)}>{t("web.upload.title")}</button>
@@ -123,12 +137,18 @@ export default function UploadButton({ style }: { style: React.CSSProperties }) 
           </button>}
           <div style={S.drop}>
             {t("web.upload.hint")}
-            <button type="button" style={S.btn} disabled={folder === null && !isHosted} onClick={() => input.current?.click()}>{t("web.upload.choose")}</button>
-            <input ref={input} type="file" hidden multiple accept={EXTENSIONS.map((e) => `.${e}`).join(",")}
-              onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+            <div style={S.buttons}>
+              <button type="button" style={S.btn} disabled={folder === null && !isHosted} onClick={() => input.current?.click()}>{t("web.upload.choose")}</button>
+              {canChooseFolder && <button type="button" style={S.btn} disabled={folder === null && !isHosted} onClick={() => folderInput.current?.click()}>{t("web.upload.folder")}</button>}
+            </div>
+            <input ref={input} type="file" hidden multiple accept={ACCEPT}
+              onChange={(e) => { add({ files: Array.from(e.target.files ?? []), empty: [] }); e.target.value = ""; }} />
+            <input ref={folderInput} type="file" hidden {...FOLDER_INPUT}
+              onChange={(e) => { add(pickedFolder(e.target.files)); e.target.value = ""; }} />
           </div>
+          {items.length > 1 && <p style={S.count} role="status">{done} / {items.length}</p>}
           <ul style={S.list}>
-            {items.map((item) => (
+            {shownItems(items).map((item) => (
               <li key={item.id} style={S.row}>
                 <span style={S.name} title={item.name}>{item.name}</span>
                 <span style={{ color: item.state === "error" ? "var(--red)" : item.state === "done" ? "var(--green)" : "var(--text-secondary)" }}>{item.text ?? "…"}</span>

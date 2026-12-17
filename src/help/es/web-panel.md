@@ -21,7 +21,7 @@ El servidor sin pantalla (`riars-server`) se maneja desde el navegador con **la 
 
 1. En la biblioteca, pulsa **Subir música**, o arrastra los archivos desde tu ordenador a cualquier parte de la página.
 2. Comprueba la carpeta de destino. Púlsala para elegir otra.
-3. Pulsa **Elegir archivos**.
+3. Pulsa **Elegir archivos**, o **Elegir carpeta** para subir una carpeta entera con las que tenga dentro. De una carpeta solo se suben las canciones, todas juntas en el destino. También puedes arrastrarla.
 
 Se aceptan MP3, FLAC, WAV, OGG, AAC y M4A de hasta 1 GB cada uno. El servidor comprueba que cada archivo es audio, nunca sobrescribe otro (añade un número al nombre) y lo mete en la biblioteca. Puedes cerrar la ventana: la subida sigue mientras no cierres la página.
 

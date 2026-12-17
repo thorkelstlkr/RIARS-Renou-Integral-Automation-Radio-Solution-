@@ -26,7 +26,7 @@ Es la misma interfaz que la de la app y la de [RIARS Server](topic:web-panel): [
 
 ## Subir música
 
-En la consola, pulsa **Subir música** en la **Biblioteca** o suelta los archivos sobre la ventana. En la vista sencilla, suéltalos en **Subir música** o pulsa **Elegir archivos**. Se admiten MP3, FLAC, WAV, OGG, AAC y M4A, de hasta 500 MB cada uno y 20 GB en total por emisora. La emisora tiene que estar en marcha. Cuando aparece **Subido**, la canción ya está en su biblioteca.
+En la consola, pulsa **Subir música** en la **Biblioteca** o suelta los archivos sobre la ventana. En la vista sencilla, suéltalos en **Subir música** o pulsa **Elegir archivos**. Para subir una carpeta entera, con las que tenga dentro, suéltala igual o pulsa **Elegir carpeta**: solo se suben las canciones, todas juntas y sin las carpetas. Si un nombre se repite, se añade un número. No cierres la página hasta que termine. Se admiten MP3, FLAC, WAV, OGG, AAC y M4A, de hasta 500 MB cada uno y 20 GB en total por emisora. La emisora tiene que estar en marcha. Cuando aparece **Subido**, la canción ya está en su biblioteca.
 
 ## Que suene sin parar
 

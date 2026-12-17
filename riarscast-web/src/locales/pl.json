@@ -145,6 +145,8 @@
     "title": "Prześlij muzykę",
     "hint": "Upuść tutaj pliki audio (MP3, FLAC, WAV, OGG, AAC, M4A)",
     "choose": "Wybierz pliki",
+    "folder": "Wybierz folder",
+    "no_audio": "W folderze nie ma plików audio",
     "sending": "Przesyłanie… {{percent}}%",
     "done": "Przesłano",
     "not_scanned": "Przesłano, jeszcze nie ma w bibliotece",

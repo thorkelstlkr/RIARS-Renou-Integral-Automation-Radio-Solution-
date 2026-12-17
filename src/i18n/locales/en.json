@@ -1087,6 +1087,8 @@
       "title": "Upload music",
       "hint": "Drop audio files here (MP3, FLAC, WAV, OGG, AAC, M4A)",
       "choose": "Choose files",
+      "folder": "Choose folder",
+      "no_audio": "No audio in the folder",
       "sending": "Uploading… {{percent}}%",
       "done": "Uploaded",
       "rejected": "Name or file type not accepted",

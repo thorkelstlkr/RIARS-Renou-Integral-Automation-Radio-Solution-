@@ -145,6 +145,8 @@
     "title": "Last opp musikk",
     "hint": "Slipp lydfiler her (MP3, FLAC, WAV, OGG, AAC, M4A)",
     "choose": "Velg filer",
+    "folder": "Velg mappe",
+    "no_audio": "Det er ingen lyd i mappen",
     "sending": "Laster opp… {{percent}} %",
     "done": "Lastet opp",
     "not_scanned": "Lastet opp, ennå ikke i biblioteket",

@@ -145,6 +145,8 @@
     "title": "Tải nhạc lên",
     "hint": "Thả tệp âm thanh vào đây (MP3, FLAC, WAV, OGG, AAC, M4A)",
     "choose": "Chọn tệp",
+    "folder": "Chọn thư mục",
+    "no_audio": "Không có tệp âm thanh trong thư mục",
     "sending": "Đang tải lên… {{percent}}%",
     "done": "Đã tải lên",
     "not_scanned": "Đã tải lên, chưa có trong thư viện",
