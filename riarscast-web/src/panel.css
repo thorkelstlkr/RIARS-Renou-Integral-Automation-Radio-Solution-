@@ -508,9 +508,12 @@ body {
 .upload-drop {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
   border-style: dashed;
+}
+.upload-drop p {
+  margin-inline-end: auto;
 }
 .upload-over {
   border-color: var(--accent);
