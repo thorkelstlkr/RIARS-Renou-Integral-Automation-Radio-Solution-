@@ -36,7 +36,7 @@ Con **RIARS Server** solo tienes que pegar el **código de conexión** que te d�
 Dónde están estos datos:
 
 - **AzuraCast**: en la página **Streamers/DJ Accounts** de la emisora.
-- **RIARSCast**: en el panel, en el apartado **DJ remoto** de la página de la emisora. Allí creas también tu contraseña de DJ, que es distinta de la del panel y solo se enseña una vez.
+- **RIARSCast**: en la consola de la emisora, en **Emisión ▸ DJ remoto**, o en su vista sencilla. Allí creas también tu contraseña de DJ, que es distinta de la de tu cuenta y solo se enseña una vez.
 - **RIARS Server**: en su consola web, en **Emisión ▸ [Recibir a un DJ remoto](topic:receive-dj)…**.
 
 Con RIARSCast y con RIARS Server la conexión siempre va cifrada. Con los demás, marca **Conexión cifrada (TLS)** si el servidor la admite: pregunta a la emisora qué puerto usar. RIARS comprueba el certificado del servidor y, si no es válido, no envía nada.
