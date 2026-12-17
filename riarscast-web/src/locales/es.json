@@ -29,6 +29,7 @@
     "busy": "El servidor está ocupado. Prueba de nuevo en un momento"
   },
   "stations": {
+    "simple": "Vista sencilla",
     "open_console": "Abrir consola",
     "title": "Emisoras",
     "none": "Aún no tienes emisoras",
@@ -183,7 +184,6 @@
     "automation": "Automatización",
     "schedule": "Programación",
     "ads": "Publicidad",
-    "carts": "Cartuchos",
     "rds": "RDS",
     "upload": "Subir música",
     "users": "Usuarios",
@@ -197,7 +197,6 @@
     "automation": "Categorías, relojes y el generador de listas",
     "schedule": "Eventos programados",
     "ads": "Anunciantes, campañas e informes de emisión",
-    "carts": "Bancos de cartuchos y dispararlos",
     "rds": "Ver el RDS y enviar un RadioText",
     "upload": "Subir música desde el navegador",
     "users": "Dar y quitar roles en la emisora, y ver su registro",

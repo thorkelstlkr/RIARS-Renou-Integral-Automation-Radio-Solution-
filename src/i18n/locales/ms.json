@@ -1036,6 +1036,34 @@
     "stdioTitle": "Ejen yang melancarkan program (Claude Desktop…)",
     "stdioHelp": "Tambah ini ke tetapan MCP ejen. RIARS mesti dibuka dan pelayan dihidupkan."
   },
+  "cast": {
+    "simple": "Paparan ringkas",
+    "address": "Alamat untuk pendengar",
+    "users": "Pengguna",
+    "audit": "Log aktiviti",
+    "account": "Akaun saya",
+    "quota": "Stesen tiada ruang lagi untuk muzik",
+    "notScanned": "Dimuat naik, belum ada dalam pustaka",
+    "newPassword": "Kata laluan baharu",
+    "delete": "Padam",
+    "copy": "Salin",
+    "copied": "Disalin",
+    "dj": {
+      "title": "DJ jauh",
+      "waiting": "Menunggu DJ",
+      "held": "DJ bersambung, tidak di udara",
+      "back": "Kembali ke stesen",
+      "give": "Letakkan DJ ke udara",
+      "server": "Pelayan",
+      "port": "Port",
+      "mount": "Titik lekap",
+      "username": "Pengguna",
+      "password": "Kata laluan",
+      "hint": "Sambung dengan RIARS (DJ jauh) atau mana-mana program sumber Icecast, dengan TLS, dalam MP3 atau Ogg Vorbis.",
+      "once": "Salin kata laluan sekarang: ia tidak akan dipaparkan lagi. Yang sebelumnya tidak lagi sah.",
+      "onAir": "DJ jarak jauh di udara"
+    }
+  },
   "web": {
     "stations": "Stesen",
     "notAllowed": "Anda tidak mempunyai kebenaran untuk ini",

@@ -1056,6 +1056,34 @@
     "stdioTitle": "Aģenti, kas palaiž programmu (Claude Desktop…)",
     "stdioHelp": "Pievienojiet šo aģenta MCP iestatījumiem. RIARS jābūt atvērtam, ar ieslēgtu serveri."
   },
+  "cast": {
+    "simple": "Vienkāršs skats",
+    "address": "Adrese klausītājiem",
+    "users": "Lietotāji",
+    "audit": "Darbību žurnāls",
+    "account": "Mans konts",
+    "quota": "Stacijai vairs nav vietas mūzikai",
+    "notScanned": "Augšupielādēts, vēl nav bibliotēkā",
+    "newPassword": "Jaunā parole",
+    "delete": "Dzēst",
+    "copy": "Kopēt",
+    "copied": "Nokopēts",
+    "dj": {
+      "title": "Attālais DJ",
+      "waiting": "Gaida DJ",
+      "held": "DJ pieslēdzies, nav ēterā",
+      "back": "Atpakaļ uz staciju",
+      "give": "Palaist DJ ēterā",
+      "server": "Serveris",
+      "port": "Ports",
+      "mount": "Montēšanas punkts",
+      "username": "Lietotājs",
+      "password": "Parole",
+      "hint": "Pieslēdzieties ar RIARS (attālais DJ) vai jebkuru Icecast avota programmu, ar TLS, MP3 vai Ogg Vorbis formātā.",
+      "once": "Nokopējiet paroli tagad: tā vairs netiks rādīta. Iepriekšējā vairs neder.",
+      "onAir": "Attālais DJ ēterā"
+    }
+  },
   "web": {
     "stations": "Stacijas",
     "notAllowed": "Jums nav atļaujas to darīt",

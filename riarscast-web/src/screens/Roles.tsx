@@ -10,7 +10,6 @@ const PERMISSIONS = [
   "automation",
   "schedule",
   "ads",
-  "carts",
   "rds",
   "upload",
   "users",

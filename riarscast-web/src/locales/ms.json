@@ -29,6 +29,7 @@
     "busy": "Pelayan sedang sibuk. Cuba lagi sebentar"
   },
   "stations": {
+    "simple": "Paparan ringkas",
     "open_console": "Buka konsol",
     "title": "Stesen",
     "none": "Anda belum mempunyai stesen",
@@ -183,7 +184,6 @@
     "automation": "Automasi",
     "schedule": "Jadual",
     "ads": "Iklan",
-    "carts": "Jingle",
     "rds": "RDS",
     "upload": "Muat naik muzik",
     "users": "Pengguna",
@@ -197,7 +197,6 @@
     "automation": "Kategori, jam format dan penjana senarai main",
     "schedule": "Acara berjadual",
     "ads": "Pengiklan, kempen dan laporan siaran",
-    "carts": "Bank jingle dan memainkannya",
     "rds": "Melihat RDS dan menghantar RadioText",
     "upload": "Memuat naik muzik dari pelayar",
     "users": "Memberi dan menarik balik peranan di stesen, dan melihat lognya",

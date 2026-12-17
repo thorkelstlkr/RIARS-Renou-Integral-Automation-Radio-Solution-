@@ -29,6 +29,7 @@
     "busy": "A szerver foglalt. Próbálja újra egy pillanat múlva"
   },
   "stations": {
+    "simple": "Egyszerű nézet",
     "open_console": "Konzol megnyitása",
     "title": "Állomások",
     "none": "Még nincs állomása",
@@ -183,7 +184,6 @@
     "automation": "Automatizálás",
     "schedule": "Ütemezés",
     "ads": "Reklámok",
-    "carts": "Jinglék",
     "rds": "RDS",
     "upload": "Zenefeltöltés",
     "users": "Felhasználók",
@@ -197,7 +197,6 @@
     "automation": "Kategóriák, órák és a listagenerátor",
     "schedule": "Ütemezett események",
     "ads": "Hirdetők, kampányok és sugárzási jelentések",
-    "carts": "Jinglebankok és indításuk",
     "rds": "Az RDS megtekintése és RadioText küldése",
     "upload": "Zene feltöltése a böngészőből",
     "users": "Szerepkörök kiosztása és visszavonása az állomáson, a napló megtekintése",

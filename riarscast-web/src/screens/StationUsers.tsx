@@ -89,7 +89,7 @@ export default function StationUsers({ slug, onBack }: StationUsersProps) {
     <section className="screen">
       <div className="screen-head">
         <button type="button" className="link-button" onClick={onBack}>
-          {t("station.back")}
+          {t("audit.back")}
         </button>
       </div>
       <h1 className="screen-title">{t("users.title")}</h1>

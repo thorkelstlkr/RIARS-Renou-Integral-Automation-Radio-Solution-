@@ -1060,6 +1060,34 @@
     "stdioTitle": "Agenter, der starter et program (Claude Desktop…)",
     "stdioHelp": "Føj dette til agentens MCP-indstillinger. RIARS skal være åben, og serveren slået til."
   },
+  "cast": {
+    "simple": "Enkel visning",
+    "address": "Adresse til lytterne",
+    "users": "Brugere",
+    "audit": "Aktivitetslog",
+    "account": "Min konto",
+    "quota": "Stationen har ikke mere plads til musik",
+    "notScanned": "Uploadet, endnu ikke i biblioteket",
+    "newPassword": "Ny adgangskode",
+    "delete": "Slet",
+    "copy": "Kopiér",
+    "copied": "Kopieret",
+    "dj": {
+      "title": "Fjern-DJ",
+      "waiting": "Venter på DJ'en",
+      "held": "DJ forbundet, ikke i luften",
+      "back": "Tilbage til stationen",
+      "give": "Sæt DJ'en i luften",
+      "server": "Server",
+      "port": "Port",
+      "mount": "Mountpoint",
+      "username": "Bruger",
+      "password": "Adgangskode",
+      "hint": "Opret forbindelse med RIARS (ekstern DJ) eller et andet kildeprogram til Icecast, med TLS, i MP3 eller Ogg Vorbis.",
+      "once": "Kopiér adgangskoden nu: den vises ikke igen. Den tidligere virker ikke længere.",
+      "onAir": "Fjern-DJ i luften"
+    }
+  },
   "web": {
     "stations": "Stationer",
     "notAllowed": "Du har ikke tilladelse til dette",

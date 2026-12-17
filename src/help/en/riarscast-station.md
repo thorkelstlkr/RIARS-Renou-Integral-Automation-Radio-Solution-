@@ -8,11 +8,11 @@ keywords: riarscast, station, upload music, play, non-stop, automation, console,
 
 # RIARSCast: using a station
 
-In **Stations**, press the name of one to open it. What you see depends on [your permissions](topic:riarscast-users) in it.
+In **Stations**, press the name of one to open it. If you have only one, it opens when you sign in. What you see depends on [your permissions](topic:riarscast-users) in it.
 
-- At the top is what is playing now, with **Play**, **Pause**, **Stop** and **Next**.
-- Below are the remote DJ, the playlist with what comes next, and the area to upload music.
-- **Open console** opens the station with the full RIARS interface.
+- On a computer the **console** opens, with the full RIARS interface.
+- On a phone, or when the station is stopped, the **simple view** opens: what is playing, the remote DJ, the playlist and the area to upload music.
+- **Stations** has a button for each: **Open console** and **Simple view**.
 
 ## The console
 
@@ -20,13 +20,13 @@ It is the same interface as in the app and in [RIARS Server](topic:web-panel): [
 
 - It shows only the tabs and menus your role allows.
 - It has no **On air** tab, with the microphone and the sound bank: a server has no sound card. To speak live, use the [remote DJ](topic:remote-dj).
-- Music is uploaded from the station's page, not from the console.
 - RIARSCast sets the streaming details, so they are not here either.
-- **File ▸ Stations** goes back to the panel.
+- **Broadcast ▸ Address for listeners** shows the link to listen to the station.
+- The **RIARSCast** menu leads to your other stations, to the users and the audit log, to the simple view and to your account, and signs you out.
 
 ## Uploading music
 
-Drop the files on **Upload music**, or press **Choose files**. MP3, FLAC, WAV, OGG, AAC and M4A are accepted, up to 500 MB each and 20 GB in all per station. The station must be running. When **Uploaded** appears, the song is already in its library.
+In the console, press **Upload music** in the **Library** or drop the files on the window. In the simple view, drop them on **Upload music** or press **Choose files**. MP3, FLAC, WAV, OGG, AAC and M4A are accepted, up to 500 MB each and 20 GB in all per station. The station must be running. When **Uploaded** appears, the song is already in its library.
 
 ## Playing without stopping
 
@@ -58,8 +58,8 @@ A key lets a program use the stations you choose, with your permissions and with
 
 A DJ can broadcast from home with the permission **Go live**:
 
-1. Sign in to the panel and open the station.
-2. Under **Remote DJ**, press **New password**. It is shown only once and is not the panel's.
+1. Sign in to RIARSCast and open the station.
+2. In the console, open **Broadcast ▸ Remote DJ**; in the simple view it is in sight. Press **New password**. It is shown only once and is not the panel's.
 3. In RIARS, in its [remote DJ version](topic:remote-dj), choose the type **RIARSCast** and copy the server, port, mount point, user name and password.
 
 Any program that streams to Icecast with TLS, in MP3 or Ogg Vorbis, works too.

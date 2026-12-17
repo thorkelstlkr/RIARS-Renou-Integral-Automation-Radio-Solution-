@@ -29,6 +29,7 @@
     "busy": "The server is busy. Try again in a moment"
   },
   "stations": {
+    "simple": "Simple view",
     "open_console": "Open console",
     "title": "Stations",
     "none": "You have no stations yet",
@@ -183,7 +184,6 @@
     "automation": "Automation",
     "schedule": "Schedule",
     "ads": "Ads",
-    "carts": "Carts",
     "rds": "RDS",
     "upload": "Upload music",
     "users": "Users",
@@ -197,7 +197,6 @@
     "automation": "Categories, format clocks and the playlist generator",
     "schedule": "Scheduled events",
     "ads": "Advertisers, campaigns and delivery reports",
-    "carts": "Cart banks and firing carts",
     "rds": "See the RDS and send a RadioText",
     "upload": "Upload music from the browser",
     "users": "Give and take roles in the station, and see its log",

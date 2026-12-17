@@ -29,6 +29,7 @@
     "busy": "De server is bezet. Probeer het zo meteen opnieuw"
   },
   "stations": {
+    "simple": "Eenvoudige weergave",
     "open_console": "Console openen",
     "title": "Zenders",
     "none": "U hebt nog geen zenders",
@@ -183,7 +184,6 @@
     "automation": "Automatisering",
     "schedule": "Planning",
     "ads": "Reclame",
-    "carts": "Jingles",
     "rds": "RDS",
     "upload": "Muziek uploaden",
     "users": "Gebruikers",
@@ -197,7 +197,6 @@
     "automation": "Categorieën, klokken en de playlistgenerator",
     "schedule": "Geplande gebeurtenissen",
     "ads": "Adverteerders, campagnes en uitzendrapporten",
-    "carts": "Jinglebanken en jingles afspelen",
     "rds": "De RDS zien en een RadioText sturen",
     "upload": "Muziek uploaden vanuit de browser",
     "users": "Rollen in de zender geven en afnemen, en het logboek zien",

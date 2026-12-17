@@ -9,7 +9,7 @@ import { runCommand, type CommandId } from "../commands";
 import type { Menu, MenuEntry } from "./MenuBar";
 import { setLanguage } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
-import { can, isHosted, isWeb, type Permission } from "../platform";
+import { can, hostedStation, isHosted, isWeb, type HostedStation, type Permission } from "../platform";
 
 export const TABS = ["playlist", "schedule", "clocks", "grid", "categories", "ads", "log", "live"] as const;
 export type Tab = (typeof TABS)[number];
@@ -37,7 +37,7 @@ const entries = (...items: (MenuEntry | false)[]): MenuEntry[] =>
   items.filter((item) => item !== false)
     .filter((item, i, all) => item !== "separator" || (i > 0 && i < all.length - 1 && all[i - 1] !== "separator"));
 
-export type DialogId = "crossfade" | "deadAir" | "normalization" | "audio" | "preview" | "about" | "mic" | "rds" | "update" | "mcp" | "mode" | "djInput";
+export type DialogId = "crossfade" | "deadAir" | "normalization" | "audio" | "preview" | "about" | "mic" | "rds" | "update" | "mcp" | "mode" | "djInput" | "castDj" | "castAddress";
 
 interface Options {
   /** Remote DJ mode: no schedule, automation, RDS or agents. */
@@ -54,6 +54,17 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
   const { t, i18n } = useTranslation();
   const [autoOn, setAutoOn] = useState(false);
   const [mode, setMode] = useState<PlayMode>("Automatic");
+
+  // The other stations of this user, in RIARSCast.
+  const [stations, setStations] = useState<HostedStation[]>([]);
+  const [takesDjs, setTakesDjs] = useState(false);
+  const refreshStations = useCallback(() => {
+    if (isHosted) invoke<HostedStation[]>("cast_stations").then(setStations).catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (isHosted) invoke<{ enabled: boolean }>("cast_dj").then((dj) => setTakesDjs(dj.enabled)).catch(() => {});
+  }, []);
+  useEffect(refreshStations, [refreshStations]);
 
   const refreshAuto = useCallback(() => {
     automation.status().then((s) => setAutoOn(s.enabled)).catch(() => {});
@@ -111,6 +122,21 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
     const tabItems: MenuEntry[] = tabs.map((id, i) => ({
       label: t(TAB_LABEL[id]), shortcut: `Ctrl+${i + 1}`, checked: tab === id, action: () => setTab(id),
     }));
+    // Each of these leaves this page: another station starts from nothing.
+    const go = (address: string) => () => location.assign(address);
+    const here = hostedStation()?.slug ?? "";
+    const castItems = entries(
+      { label: t("web.stations"), action: go("/") },
+      ...stations.filter((s) => s.running || s.slug === here).slice(0, 12)
+        .map((s) => ({ label: s.name, checked: s.slug === here, action: s.slug === here ? () => {} : go(`/station/${s.slug}`) })),
+      "separator",
+      can("users") && { label: t("cast.users"), action: go(`/#/s/${here}/users`) },
+      can("users") && { label: t("cast.audit"), action: go(`/#/s/${here}/audit`) },
+      { label: t("cast.simple"), action: go(`/#/s/${here}`) },
+      "separator",
+      { label: t("cast.account"), action: go("/#/account") },
+      { label: t("web.signOut"), action: quit },
+    );
     const all: Menu[] = [
       { id: "file", label: t("menu.file"), items: entries(
         can("library") && { label: t("menu.addFolder"), shortcut: "Ctrl+Shift+A", action: () => runCommand("library.addFolder") },
@@ -120,8 +146,7 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
         "separator",
         ...(isDj ? [] : [{ label: t("menu.exportLog"), action: exportLog }, "separator" as const]),
         ...(isWeb ? [] : [{ label: t("dj.modeMenu"), action: () => openDialog("mode") }, "separator" as const]),
-        isHosted && { label: t("web.stations"), action: () => location.assign("/") },
-        isWeb ? { label: t("web.signOut"), action: quit } : { label: t("menu.quit"), shortcut: "Ctrl+Q", action: quit },
+        !isHosted && (isWeb ? { label: t("web.signOut"), action: quit } : { label: t("menu.quit"), shortcut: "Ctrl+Q", action: quit }),
       ) },
       { id: "edit", label: t("menu.edit"), items: entries(
         { label: t("menu.searchLibrary"), shortcut: "Ctrl+L", action: () => runCommand("library.search") },
@@ -163,7 +188,11 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
         can("automation") && { label: t("menu.stationSettings"), action: () => onTab("categories", "categories.settings") },
         ...(isWeb ? [] : ["separator" as const, { label: t("menu.mcp"), action: () => openDialog("mcp") }]),
       ) },
-      { id: "broadcast", label: t("menu.broadcast"), items: isHosted ? [{ label: t("menu.rds"), action: () => openDialog("rds") }] : [
+      { id: "broadcast", label: t("menu.broadcast"), items: isHosted ? entries(
+        { label: `${t("cast.address")}…`, action: () => openDialog("castAddress") },
+        takesDjs && { label: `${t("cast.dj.title")}…`, action: () => openDialog("castDj") },
+        can("rds") && { label: t("menu.rds"), action: () => openDialog("rds") },
+      ) : [
         { label: isDj ? t("dj.connectionMenu") : t("menu.streamSettings"), action: () => runCommand("stream.settings") },
         { label: t(isDj ? "dj.goLive" : "menu.streamStart"), action: () => runCommand("stream.start") },
         { label: t(isDj ? "dj.leave" : "menu.streamStop"), action: () => runCommand("stream.stop") },
@@ -171,6 +200,7 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
           { label: t("djInput.menu"), action: () => openDialog("djInput") },
           { label: t("menu.rds"), action: () => openDialog("rds") }]),
       ] },
+      ...(isHosted ? [{ id: "cast", label: "RIARSCast", items: castItems }] : []),
       { id: "help", label: t("menu.help"), items: [
         { label: t("menu.manual"), shortcut: "F1", action: () => openHelp() },
         { label: t("menu.shortcuts"), action: () => openHelp("shortcuts") },
@@ -182,11 +212,10 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
     ];
     return all.filter((menu) => !(
       (menu.id === "automation" && isDj) ||
-      (menu.id === "playback" && !can("playback")) ||
-      (menu.id === "broadcast" && !can("rds"))));
+      (menu.id === "playback" && !can("playback"))));
     // `call` is rebuilt every render but only closes over setNotice.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t, i18n.language, isDj, tab, autoOn, mode, setTab, onTab, exportLog, quit, openDialog, toggleAutomation, setPlayMode, openHelp]);
+  }, [t, i18n.language, isDj, tab, autoOn, mode, stations, takesDjs, setTab, onTab, exportLog, quit, openDialog, toggleAutomation, setPlayMode, openHelp]);
 
   // Global shortcuts. F-keys and Ctrl combinations work even inside text fields.
   useEffect(() => {
@@ -237,6 +266,7 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
   return {
     menus,
     onMenuOpen: (id: string) => {
+      if (id === "cast") refreshStations();
       if (id === "automation") { refreshAuto(); refreshMode(); }
     },
   };

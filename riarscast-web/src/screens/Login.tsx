@@ -1,3 +1,4 @@
+import logo from "../../../public/logo-horizontal-120.png?inline";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError, Session } from "../api";
@@ -107,7 +108,7 @@ export default function Login({ notice, onSignedIn }: LoginProps) {
   return (
     <div className="login-page">
       <div className="login-card">
-        <span className="brand">RIARSCast</span>
+        <span className="brand"><img src={logo} alt="RIARSCast" height={48} /></span>
         <h1 className="login-title">{t("login.title")}</h1>
         {notice && <p className="notice">{notice}</p>}
         {wait > 0 && <p className="alert">{t("login.wait", { seconds: wait })}</p>}

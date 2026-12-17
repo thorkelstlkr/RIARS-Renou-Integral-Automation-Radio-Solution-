@@ -29,6 +29,7 @@
     "busy": "Poslužitelj je zauzet. Pokušajte ponovno za trenutak"
   },
   "stations": {
+    "simple": "Jednostavan prikaz",
     "open_console": "Otvori konzolu",
     "title": "Postaje",
     "none": "Još nemate nijednu postaju",
@@ -183,7 +184,6 @@
     "automation": "Automatizacija",
     "schedule": "Raspored",
     "ads": "Oglasi",
-    "carts": "Džinglovi",
     "rds": "RDS",
     "upload": "Učitavanje glazbe",
     "users": "Korisnici",
@@ -197,7 +197,6 @@
     "automation": "Kategorije, satovi i generator popisa",
     "schedule": "Zakazani događaji",
     "ads": "Oglašivači, kampanje i izvješća o emitiranju",
-    "carts": "Banke džinglova i njihovo pokretanje",
     "rds": "Vidjeti RDS i poslati RadioText",
     "upload": "Učitavati glazbu iz preglednika",
     "users": "Davati i oduzimati uloge na postaji te vidjeti njezin zapisnik",

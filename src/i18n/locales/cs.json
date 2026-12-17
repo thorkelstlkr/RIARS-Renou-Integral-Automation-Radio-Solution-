@@ -1108,6 +1108,34 @@
     "stdioTitle": "Agenti spouštějící program (Claude Desktop…)",
     "stdioHelp": "Přidejte toto do nastavení MCP agenta. RIARS musí být otevřený a server zapnutý."
   },
+  "cast": {
+    "simple": "Jednoduché zobrazení",
+    "address": "Adresa pro posluchače",
+    "users": "Uživatelé",
+    "audit": "Záznam činnosti",
+    "account": "Můj účet",
+    "quota": "Stanice už nemá místo na hudbu",
+    "notScanned": "Nahráno, zatím není v knihovně",
+    "newPassword": "Nové heslo",
+    "delete": "Smazat",
+    "copy": "Kopírovat",
+    "copied": "Zkopírováno",
+    "dj": {
+      "title": "Vzdálený DJ",
+      "waiting": "Čeká se na DJ",
+      "held": "DJ připojen, mimo vysílání",
+      "back": "Zpět ke stanici",
+      "give": "Pustit DJ do vysílání",
+      "server": "Server",
+      "port": "Port",
+      "mount": "Přípojný bod",
+      "username": "Uživatel",
+      "password": "Heslo",
+      "hint": "Připojte se přes RIARS (vzdálený DJ) nebo jakýkoli zdrojový program pro Icecast, s TLS, v MP3 nebo Ogg Vorbis.",
+      "once": "Zkopírujte heslo teď: znovu se nezobrazí. Předchozí už neplatí.",
+      "onAir": "Vzdálený DJ ve vysílání"
+    }
+  },
   "web": {
     "stations": "Stanice",
     "notAllowed": "K tomu nemáte oprávnění",

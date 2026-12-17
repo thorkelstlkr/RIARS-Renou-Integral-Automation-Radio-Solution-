@@ -1060,6 +1060,34 @@
     "stdioTitle": "Programot indító ügynökök (Claude Desktop…)",
     "stdioHelp": "Adja hozzá ezt az ügynök MCP-beállításaihoz. A RIARS legyen megnyitva, a szerver bekapcsolva."
   },
+  "cast": {
+    "simple": "Egyszerű nézet",
+    "address": "Cím a hallgatóknak",
+    "users": "Felhasználók",
+    "audit": "Tevékenységnapló",
+    "account": "Fiókom",
+    "quota": "Az állomáson nincs több hely zenének",
+    "notScanned": "Feltöltve, még nincs a zenetárban",
+    "newPassword": "Új jelszó",
+    "delete": "Törlés",
+    "copy": "Másolás",
+    "copied": "Kimásolva",
+    "dj": {
+      "title": "Távoli DJ",
+      "waiting": "Várakozás a DJ-re",
+      "held": "DJ csatlakozva, nincs adásban",
+      "back": "Vissza az állomáshoz",
+      "give": "DJ adásba tétele",
+      "server": "Szerver",
+      "port": "Port",
+      "mount": "Csatolási pont",
+      "username": "Felhasználó",
+      "password": "Jelszó",
+      "hint": "Csatlakozz a RIARS-szal (távoli DJ) vagy bármely Icecast-forrásprogrammal, TLS-sel, MP3 vagy Ogg Vorbis formátumban.",
+      "once": "Másold ki most a jelszót: többé nem jelenik meg. A korábbi már nem érvényes.",
+      "onAir": "Távoli DJ adásban"
+    }
+  },
   "web": {
     "stations": "Állomások",
     "notAllowed": "Ehhez nincs jogosultsága",

@@ -29,6 +29,7 @@
     "busy": "Serwer jest zajęty. Spróbuj ponownie za chwilę"
   },
   "stations": {
+    "simple": "Widok uproszczony",
     "open_console": "Otwórz konsolę",
     "title": "Stacje",
     "none": "Nie masz jeszcze żadnych stacji",
@@ -183,7 +184,6 @@
     "automation": "Automatyzacja",
     "schedule": "Harmonogram",
     "ads": "Reklamy",
-    "carts": "Dżingle",
     "rds": "RDS",
     "upload": "Wysyłanie muzyki",
     "users": "Użytkownicy",
@@ -197,7 +197,6 @@
     "automation": "Kategorie, zegary i generator playlist",
     "schedule": "Zaplanowane zdarzenia",
     "ads": "Reklamodawcy, kampanie i raporty emisji",
-    "carts": "Banki dżingli i ich odpalanie",
     "rds": "Widzieć RDS i wysyłać RadioText",
     "upload": "Wysyłać muzykę z przeglądarki",
     "users": "Nadawać i odbierać role w stacji oraz widzieć jej dziennik",

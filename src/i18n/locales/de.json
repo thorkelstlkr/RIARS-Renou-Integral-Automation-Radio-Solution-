@@ -1046,6 +1046,34 @@
     "stdioTitle": "Agenten, die ein Programm starten (Claude Desktop…)",
     "stdioHelp": "Tragen Sie dies in die MCP-Einstellungen des Agenten ein. RIARS muss geöffnet und der Server an sein."
   },
+  "cast": {
+    "simple": "Einfache Ansicht",
+    "address": "Adresse für die Hörer",
+    "users": "Benutzer",
+    "audit": "Aktivitätsprotokoll",
+    "account": "Mein Konto",
+    "quota": "Der Sender hat keinen Platz mehr für Musik",
+    "notScanned": "Hochgeladen, noch nicht in der Bibliothek",
+    "newPassword": "Neues Passwort",
+    "delete": "Löschen",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "dj": {
+      "title": "Remote-DJ",
+      "waiting": "Warten auf den DJ",
+      "held": "DJ verbunden, nicht auf Sendung",
+      "back": "Zurück zum Sender",
+      "give": "DJ auf Sendung schalten",
+      "server": "Server",
+      "port": "Port",
+      "mount": "Mountpoint",
+      "username": "Benutzer",
+      "password": "Passwort",
+      "hint": "Verbinde dich mit RIARS (Remote-DJ) oder einem beliebigen Icecast-Quellprogramm, mit TLS, in MP3 oder Ogg Vorbis.",
+      "once": "Kopiere das Passwort jetzt: Es wird nicht noch einmal angezeigt. Das vorherige gilt nicht mehr.",
+      "onAir": "Remote-DJ auf Sendung"
+    }
+  },
   "web": {
     "stations": "Sender",
     "notAllowed": "Dafür hast du keine Berechtigung",

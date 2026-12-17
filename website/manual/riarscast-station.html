@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RIARSCast: usar una emisora — Manual de RIARS</title>
-  <meta name="description" content="En Emisoras, pulsa el nombre de una para abrirla. Lo que ves depende de tus permisos en ella.">
+  <meta name="description" content="En Emisoras, pulsa el nombre de una para abrirla. Si solo tienes una, se abre al entrar. Lo que ves depende de tus permisos en ella.">
   <meta name="theme-color" content="#0d1117">
   <meta property="og:type" content="article">
   <meta property="og:title" content="RIARSCast: usar una emisora — Manual de RIARS">
-  <meta property="og:description" content="En Emisoras, pulsa el nombre de una para abrirla. Lo que ves depende de tus permisos en ella.">
+  <meta property="og:description" content="En Emisoras, pulsa el nombre de una para abrirla. Si solo tienes una, se abre al entrar. Lo que ves depende de tus permisos en ella.">
   <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-station.html">
   <meta property="og:site_name" content="RIARS">
   <meta property="og:locale" content="es_ES">
@@ -42,23 +42,23 @@
       <article class="manual-body">
         <p class="kicker"><a href="./">Manual</a> · Control remoto y servidores<a class="to-toc" href="#manual-toc">Índice</a></p>
         <h1 id="riarscast-usar-una-emisora">RIARSCast: usar una emisora</h1>
-<p>En <strong>Emisoras</strong>, pulsa el nombre de una para abrirla. Lo que ves depende de <a href="riarscast-users.html">tus permisos</a> en ella.</p>
+<p>En <strong>Emisoras</strong>, pulsa el nombre de una para abrirla. Si solo tienes una, se abre al entrar. Lo que ves depende de <a href="riarscast-users.html">tus permisos</a> en ella.</p>
 <ul>
-<li>Arriba está lo que suena ahora, con <strong>Reproducir</strong>, <strong>Pausa</strong>, <strong>Parar</strong> y <strong>Siguiente</strong>.</li>
-<li>Debajo, el DJ remoto, la lista con lo que viene después y la zona para subir música.</li>
-<li><strong>Abrir consola</strong> abre la emisora con la interfaz completa de RIARS.</li>
+<li>En un ordenador se abre la <strong>consola</strong>, con la interfaz completa de RIARS.</li>
+<li>En un móvil, o con la emisora parada, se abre la <strong>vista sencilla</strong>: lo que suena, el DJ remoto, la lista y la zona para subir música.</li>
+<li>En <strong>Emisoras</strong> hay un botón para cada una: <strong>Abrir consola</strong> y <strong>Vista sencilla</strong>.</li>
 </ul>
 <h2 id="la-consola">La consola</h2>
 <p>Es la misma interfaz que la de la app y la de <a href="web-panel.html">RIARS Server</a>: <a href="library.html">biblioteca</a>, <a href="playlist.html">lista de reproducción</a>, <a href="events.html">eventos</a>, <a href="clocks.html">relojes</a>, <a href="grid.html">parrilla</a>, <a href="categories.html">categorías</a>, <a href="advertisers-campaigns.html">publicidad</a>, registro y medidor de nivel.</p>
 <ul>
 <li>Solo muestra las pestañas y los menús que permite tu rol.</li>
 <li>No tiene la pestaña <strong>En directo</strong>, con el micrófono y el banco de sonidos: un servidor no tiene tarjeta de sonido. Para hablar en directo, usa el <a href="remote-dj.html">DJ remoto</a>.</li>
-<li>La música se sube desde la página de la emisora, no desde la consola.</li>
 <li>Los datos de la emisión los fija RIARSCast, y tampoco están aquí.</li>
-<li><strong>Archivo ▸ Emisoras</strong> vuelve al panel.</li>
+<li><strong>Emisión ▸ Dirección para los oyentes</strong> enseña el enlace para escuchar la emisora.</li>
+<li>El menú <strong>RIARSCast</strong> lleva a tus otras emisoras, a los usuarios y al registro de actividad, a la vista sencilla y a tu cuenta, y cierra la sesión.</li>
 </ul>
 <h2 id="subir-musica">Subir música</h2>
-<p>Suelta los archivos en <strong>Subir música</strong>, o pulsa <strong>Elegir archivos</strong>. Se admiten MP3, FLAC, WAV, OGG, AAC y M4A, de hasta 500 MB cada uno y 20 GB en total por emisora. La emisora tiene que estar en marcha. Cuando aparece <strong>Subido</strong>, la canción ya está en su biblioteca.</p>
+<p>En la consola, pulsa <strong>Subir música</strong> en la <strong>Biblioteca</strong> o suelta los archivos sobre la ventana. En la vista sencilla, suéltalos en <strong>Subir música</strong> o pulsa <strong>Elegir archivos</strong>. Se admiten MP3, FLAC, WAV, OGG, AAC y M4A, de hasta 500 MB cada uno y 20 GB en total por emisora. La emisora tiene que estar en marcha. Cuando aparece <strong>Subido</strong>, la canción ya está en su biblioteca.</p>
 <h2 id="que-suene-sin-parar">Que suene sin parar</h2>
 <p>En la consola, la emisora puede elegir ella sola entre toda la música que hayas subido:</p>
 <ol>
@@ -87,8 +87,8 @@
 <h2 id="dj-remoto">DJ remoto</h2>
 <p>Un DJ puede emitir desde su casa si tiene el permiso <strong>Emitir en directo</strong>:</p>
 <ol>
-<li>Entra en el panel y abre la emisora.</li>
-<li>En <strong>DJ remoto</strong>, pulsa <strong>Contraseña nueva</strong>. Se enseña una sola vez y no es la del panel.</li>
+<li>Entra en RIARSCast y abre la emisora.</li>
+<li>En la consola, abre <strong>Emisión ▸ DJ remoto</strong>; en la vista sencilla está a la vista. Pulsa <strong>Contraseña nueva</strong>. Se enseña una sola vez y no es la del panel.</li>
 <li>En RIARS, con la <a href="remote-dj.html">versión de DJ remoto</a>, elige el tipo <strong>RIARSCast</strong> y copia el servidor, el puerto, el punto de montaje, el usuario y la contraseña.</li>
 </ol>
 <p>También sirve cualquier programa que emita a Icecast con TLS, en MP3 u Ogg Vorbis.</p>

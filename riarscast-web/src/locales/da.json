@@ -29,6 +29,7 @@
     "busy": "Serveren er optaget. Prøv igen om lidt"
   },
   "stations": {
+    "simple": "Enkel visning",
     "open_console": "Åbn konsollen",
     "title": "Stationer",
     "none": "Du har ingen stationer endnu",
@@ -183,7 +184,6 @@
     "automation": "Automatisering",
     "schedule": "Planlægning",
     "ads": "Reklamer",
-    "carts": "Jingler",
     "rds": "RDS",
     "upload": "Upload musik",
     "users": "Brugere",
@@ -197,7 +197,6 @@
     "automation": "Kategorier, ure og playlistgeneratoren",
     "schedule": "Planlagte begivenheder",
     "ads": "Annoncører, kampagner og udsendelsesrapporter",
-    "carts": "Jinglebanker og afspilning af jingler",
     "rds": "Se RDS og send en RadioText",
     "upload": "Upload musik fra browseren",
     "users": "Giv og fjern roller på stationen, og se dens log",

@@ -29,6 +29,7 @@
     "busy": "Le serveur est occupé. Réessayez dans un instant"
   },
   "stations": {
+    "simple": "Vue simple",
     "open_console": "Ouvrir la console",
     "title": "Stations",
     "none": "Vous n'avez encore aucune station",
@@ -183,7 +184,6 @@
     "automation": "Automatisation",
     "schedule": "Programmation",
     "ads": "Publicité",
-    "carts": "Cartouches",
     "rds": "RDS",
     "upload": "Envoyer de la musique",
     "users": "Utilisateurs",
@@ -197,7 +197,6 @@
     "automation": "Catégories, horloges et générateur de listes",
     "schedule": "Événements programmés",
     "ads": "Annonceurs, campagnes et rapports de diffusion",
-    "carts": "Banques de cartouches et leur déclenchement",
     "rds": "Voir le RDS et envoyer un RadioText",
     "upload": "Envoyer de la musique depuis le navigateur",
     "users": "Donner et retirer des rôles dans la station, et voir son journal",

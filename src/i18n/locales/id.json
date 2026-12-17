@@ -1036,6 +1036,34 @@
     "stdioTitle": "Agen yang menjalankan program (Claude Desktop…)",
     "stdioHelp": "Tambahkan ini ke pengaturan MCP agen. RIARS harus terbuka, dengan server aktif."
   },
+  "cast": {
+    "simple": "Tampilan sederhana",
+    "address": "Alamat untuk pendengar",
+    "users": "Pengguna",
+    "audit": "Log aktivitas",
+    "account": "Akun saya",
+    "quota": "Stasiun tidak punya ruang lagi untuk musik",
+    "notScanned": "Terunggah, belum ada di pustaka",
+    "newPassword": "Kata sandi baru",
+    "delete": "Hapus",
+    "copy": "Salin",
+    "copied": "Disalin",
+    "dj": {
+      "title": "DJ jarak jauh",
+      "waiting": "Menunggu DJ",
+      "held": "DJ terhubung, tidak mengudara",
+      "back": "Kembali ke stasiun",
+      "give": "Udarakan DJ",
+      "server": "Server",
+      "port": "Port",
+      "mount": "Mount point",
+      "username": "Pengguna",
+      "password": "Kata sandi",
+      "hint": "Sambungkan dengan RIARS (DJ jarak jauh) atau program sumber Icecast apa pun, dengan TLS, dalam MP3 atau Ogg Vorbis.",
+      "once": "Salin kata sandi sekarang: tidak akan ditampilkan lagi. Yang sebelumnya tidak berlaku lagi.",
+      "onAir": "DJ jarak jauh mengudara"
+    }
+  },
   "web": {
     "stations": "Stasiun",
     "notAllowed": "Anda tidak memiliki izin untuk ini",

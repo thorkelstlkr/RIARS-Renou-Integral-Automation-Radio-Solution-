@@ -29,6 +29,7 @@
     "busy": "El servidor està ocupat. Prova de nou d'ací a un moment"
   },
   "stations": {
+    "simple": "Vista senzilla",
     "open_console": "Obre la consola",
     "title": "Emissores",
     "none": "Encara no tens emissores",
@@ -183,7 +184,6 @@
     "automation": "Automatització",
     "schedule": "Programació",
     "ads": "Publicitat",
-    "carts": "Cartutxos",
     "rds": "RDS",
     "upload": "Pujar música",
     "users": "Usuaris",
@@ -197,7 +197,6 @@
     "automation": "Categories, rellotges i el generador de llistes",
     "schedule": "Esdeveniments programats",
     "ads": "Anunciants, campanyes i informes d'emissió",
-    "carts": "Bancs de cartutxos i disparar-los",
     "rds": "Veure l'RDS i enviar un RadioText",
     "upload": "Pujar música des del navegador",
     "users": "Donar i treure rols a l'emissora, i veure'n el registre",

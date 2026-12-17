@@ -14,7 +14,6 @@ const LIBRARY: Rule = Rule::Perm(Permission::Library);
 const AUTOMATION: Rule = Rule::Perm(Permission::Automation);
 const SCHEDULE: Rule = Rule::Perm(Permission::Schedule);
 const ADS: Rule = Rule::Perm(Permission::Ads);
-const CARTS: Rule = Rule::Perm(Permission::Carts);
 const RDS: Rule = Rule::Perm(Permission::Rds);
 const HIDDEN: Rule = Rule::Hidden;
 
@@ -41,7 +40,6 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("POST", "/api/v1/tracks/metadata/by-path", VIEW),
     ("GET", "/api/v1/library/metadata/missing", VIEW),
     ("GET", "/api/v1/playlist/changes", VIEW),
-    ("GET", "/api/v1/live/active-bank", VIEW),
     ("GET", "/api/v1/automation/categories/{id}/tracks", VIEW),
     ("POST", "/api/v1/automation/tracks/list", VIEW),
     ("GET", "/api/v1/tracks/{id}/cues", VIEW),
@@ -51,8 +49,6 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("GET", "/api/v1/analysis/review", VIEW),
     ("GET", "/api/v1/schedule", VIEW),
     ("GET", "/api/v1/live/status", VIEW),
-    ("GET", "/api/v1/live/banks", VIEW),
-    ("GET", "/api/v1/live/banks/{id}", VIEW),
     ("GET", "/api/v1/automation/status", VIEW),
     ("GET", "/api/v1/automation/config", VIEW),
     ("GET", "/api/v1/automation/categories", VIEW),
@@ -151,14 +147,6 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("POST", "/api/v1/automation/advertisers/delete", ADS),
     ("POST", "/api/v1/automation/campaigns", ADS),
     ("POST", "/api/v1/automation/campaigns/delete", ADS),
-    // Carts.
-    ("POST", "/api/v1/live/banks", CARTS),
-    ("DELETE", "/api/v1/live/banks/{id}", CARTS),
-    ("POST", "/api/v1/live/banks/{id}/active", CARTS),
-    ("PUT", "/api/v1/live/banks/{id}/buttons", CARTS),
-    ("DELETE", "/api/v1/live/banks/{id}/buttons/{page}/{slot}", CARTS),
-    ("POST", "/api/v1/live/fire", CARTS),
-    ("POST", "/api/v1/live/stop", CARTS),
     // RDS.
     ("GET", "/api/v1/rds", RDS),
     ("POST", "/api/v1/rds/text", RDS),
@@ -173,7 +161,17 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("GET", "/api/v1/rds/mpx/devices", HIDDEN),
     // RIARSCast has uploads of its own, with a quota per station.
     ("POST", "/api/v1/library/upload", HIDDEN),
-    // Loading carts in memory ahead of time: in a shared server they play from disk.
+    // The sound bank goes with a microphone: here that is the remote DJ's, in their own RIARS.
+    ("GET", "/api/v1/live/active-bank", HIDDEN),
+    ("GET", "/api/v1/live/banks", HIDDEN),
+    ("GET", "/api/v1/live/banks/{id}", HIDDEN),
+    ("POST", "/api/v1/live/banks", HIDDEN),
+    ("DELETE", "/api/v1/live/banks/{id}", HIDDEN),
+    ("POST", "/api/v1/live/banks/{id}/active", HIDDEN),
+    ("PUT", "/api/v1/live/banks/{id}/buttons", HIDDEN),
+    ("DELETE", "/api/v1/live/banks/{id}/buttons/{page}/{slot}", HIDDEN),
+    ("POST", "/api/v1/live/fire", HIDDEN),
+    ("POST", "/api/v1/live/stop", HIDDEN),
     ("POST", "/api/v1/live/preload", HIDDEN),
     // Hidden: RIARSCast owns the stream.
     ("GET", "/api/v1/stream", HIDDEN),
@@ -292,7 +290,7 @@ mod tests {
         );
         assert_eq!(
             match_route("DELETE", "/api/v1/live/banks/abc/buttons/2/7"),
-            Some(("/api/v1/live/banks/{id}/buttons/{page}/{slot}", CARTS))
+            Some(("/api/v1/live/banks/{id}/buttons/{page}/{slot}", HIDDEN))
         );
         assert_eq!(
             match_route("GET", "/api/v1/"),

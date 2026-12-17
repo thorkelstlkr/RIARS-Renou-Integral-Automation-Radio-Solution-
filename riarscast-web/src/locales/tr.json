@@ -29,6 +29,7 @@
     "busy": "Sunucu meşgul. Biraz sonra yeniden deneyin"
   },
   "stations": {
+    "simple": "Basit görünüm",
     "open_console": "Konsolu aç",
     "title": "İstasyonlar",
     "none": "Henüz istasyonunuz yok",
@@ -183,7 +184,6 @@
     "automation": "Otomasyon",
     "schedule": "Zamanlama",
     "ads": "Reklamlar",
-    "carts": "Jingle'lar",
     "rds": "RDS",
     "upload": "Müzik yükleme",
     "users": "Kullanıcılar",
@@ -197,7 +197,6 @@
     "automation": "Kategoriler, saatler ve liste oluşturucu",
     "schedule": "Zamanlanmış olaylar",
     "ads": "Reklam verenler, kampanyalar ve yayın raporları",
-    "carts": "Jingle bankaları ve çalınmaları",
     "rds": "RDS'yi görmek ve RadioText göndermek",
     "upload": "Tarayıcıdan müzik yüklemek",
     "users": "İstasyonda rol vermek ve almak, kaydını görmek",

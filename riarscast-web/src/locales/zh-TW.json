@@ -29,6 +29,7 @@
     "busy": "伺服器忙碌中。請稍後再試"
   },
   "stations": {
+    "simple": "簡易檢視",
     "open_console": "開啟主控台",
     "title": "電台",
     "none": "您還沒有電台",
@@ -183,7 +184,6 @@
     "automation": "自動化",
     "schedule": "排程",
     "ads": "廣告",
-    "carts": "片頭音樂",
     "rds": "RDS",
     "upload": "上傳音樂",
     "users": "使用者",
@@ -197,7 +197,6 @@
     "automation": "分類、時鐘和播放清單產生器",
     "schedule": "排定的事件",
     "ads": "廣告主、廣告活動和播出報告",
-    "carts": "片頭音樂庫及其播放",
     "rds": "檢視 RDS 並傳送 RadioText",
     "upload": "從瀏覽器上傳音樂",
     "users": "在電台中授予和收回角色，並檢視其日誌",

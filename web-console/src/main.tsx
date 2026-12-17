@@ -5,9 +5,9 @@ import App from "../../src/App";
 import LanguageSelector from "../../src/components/LanguageSelector";
 import { i18nReady } from "../../src/i18n";
 import "../../src/styles/global.css";
-import { setStation as setHostedStation } from "../../src/platform";
+import { setStation as setHostedStation, type HostedStation } from "../../src/platform";
 import { connect, CONNECTION, disconnect, on } from "./events";
-import { openStation, slug, type Station } from "./hosted";
+import { openStation, slug } from "./hosted";
 import { getToken, http, setToken, SIGNED_OUT, touchSession } from "./http";
 
 const S: Record<string, React.CSSProperties> = {
@@ -75,7 +75,7 @@ if (!navigator.clipboard) {
 /** A station of RIARSCast: the session and the permissions come before the interface. */
 function HostedConsole() {
   const { t } = useTranslation();
-  const [station, setStation] = useState<Station | null>(null);
+  const [station, setStation] = useState<HostedStation | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {

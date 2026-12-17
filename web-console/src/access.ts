@@ -5,14 +5,14 @@
  */
 import type { Permission } from "../../src/platform";
 
-const NEEDS: Record<Permission | "none", string> = {
+const NEEDS: Record<Exclude<Permission, "upload" | "users" | "dj"> | "none", string> = {
   view: `
     set_locale engine_get_state dead_air_get crossfade_get normalization_get
     playlist_changes playlist_tabs playlist_tab_get playlists_list schedule_get
     library_query library_folders fs_roots fs_list_dir
     analysis_track_cues analysis_tracks_cues analysis_paths_cues analysis_batch_status analysis_stats
     metadata_missing_count metadata_for_paths metadata_lookup_status
-    live_status live_mic_open live_mic_close live_banks live_bank live_active_bank
+    live_status live_mic_open live_mic_close
     automation_status automation_get_config automation_categories automation_track_categories
     automation_category_members automation_tracks automation_codes automation_rules automation_clocks
     automation_grid automation_preview automation_log`,
@@ -37,13 +37,13 @@ const NEEDS: Record<Permission | "none", string> = {
   ads: `
     automation_advertisers automation_save_advertiser automation_delete_advertiser automation_campaigns
     automation_save_campaign automation_delete_campaign automation_delivery`,
-  carts: `
-    live_save_bank live_delete_bank live_set_active_bank live_set_button live_clear_button live_fire live_stop`,
   rds: "rds_get rds_set_text",
   // The sound card, the microphone, the stream, the DJ's connection, RDS encoders, a program
   // of the server and uploads without a quota.
   none: `
     engine_set_monitor_muted library_upload analysis_get_detector analysis_set_detector live_set_mic
+    live_banks live_bank live_active_bank
+    live_save_bank live_delete_bank live_set_active_bank live_set_button live_clear_button live_fire live_stop
     live_mic_config live_set_mic_config live_input_devices live_preload stream_get stream_start stream_stop
     dj_input_get dj_input_set dj_input_code rds_mpx_devices rds_set_config`,
 };

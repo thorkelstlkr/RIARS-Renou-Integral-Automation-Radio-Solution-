@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import logo from "../../public/logo-horizontal-120.png?inline";
 import { api, Session, setCsrf, setUnauthorizedHandler } from "./api";
+import type { Station as StationInfo } from "./api";
 import { LANGUAGES, setLanguage } from "./i18n";
 import Login from "./screens/Login";
 import Stations from "./screens/Stations";
@@ -71,6 +73,25 @@ function takeInviteToken(): string | null {
   }
 }
 
+function openSimple(slug: string): void {
+  location.hash = `#/s/${encodeURIComponent(slug)}`;
+}
+
+/** A station's page: the console, or the simple view where the console cannot be. */
+function openStation(station: StationInfo, hasConsole: boolean): void {
+  if (hasConsole && station.running && !narrow()) location.assign(`/station/${station.slug}`);
+  else openSimple(station.slug);
+}
+
+/** Back from a station's users or its log, which the console opens too. */
+function backToStation(slug: string, hasConsole: boolean): void {
+  if (hasConsole && !narrow()) location.assign(`/station/${slug}`);
+  else openSimple(slug);
+}
+
+/** The console needs width: on a phone, the simple view. */
+const narrow = () => window.matchMedia("(max-width: 800px)").matches;
+
 export default function App() {
   const { t, i18n } = useTranslation();
   const [inviteToken, setInviteToken] = useState(takeInviteToken);
@@ -126,6 +147,13 @@ export default function App() {
     setSession(current);
     setNotice(null);
     setUnauthorizedHandler(goToLogin);
+    // Whoever has only one station goes straight to it. Only now: later, the list is asked for.
+    if (current.is_admin || location.hash.replace(/^#\/?/, "") !== "") return;
+    api<StationInfo[]>("GET", "/api/stations")
+      .then((list) => {
+        if (list?.length === 1 && location.hash.replace(/^#\/?/, "") === "") openStation(list[0], current.console);
+      })
+      .catch(() => undefined);
   }, [goToLogin]);
 
   const handleSignedOut = useCallback(
@@ -146,9 +174,6 @@ export default function App() {
     handleSignedOut();
   }, [handleSignedOut]);
 
-  const openStation = (slug: string) => {
-    location.hash = `#/s/${encodeURIComponent(slug)}`;
-  };
   const openUsers = (slug: string) => {
     location.hash = `#/s/${encodeURIComponent(slug)}/users`;
   };
@@ -193,7 +218,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <span className="brand">RIARSCast</span>
+        <a className="brand" href="#/"><img src={logo} alt="RIARSCast" height={32} /></a>
         <nav className="nav">
           <a className={`nav-link${stationsActive ? " is-active" : ""}`} href="#/">
             {t("nav.stations")}
@@ -243,7 +268,7 @@ export default function App() {
       </header>
       <main className="page">
         {route.kind === "stations" && (
-          <Stations session={session} onOpen={openStation} />
+          <Stations session={session} onOpen={(station) => openStation(station, session.console)} />
         )}
         {route.kind === "station" && (
           <Station
@@ -262,7 +287,7 @@ export default function App() {
             key={route.slug}
             slug={route.slug}
             onBack={() => {
-              location.hash = `#/s/${encodeURIComponent(route.slug)}`;
+              backToStation(route.slug, session.console);
             }}
           />
         )}
@@ -271,7 +296,7 @@ export default function App() {
             key={`audit-${route.slug}`}
             slug={route.slug}
             onBack={() => {
-              location.hash = `#/s/${encodeURIComponent(route.slug)}`;
+              backToStation(route.slug, session.console);
             }}
           />
         )}

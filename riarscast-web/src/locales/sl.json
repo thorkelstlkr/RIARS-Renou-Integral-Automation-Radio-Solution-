@@ -29,6 +29,7 @@
     "busy": "Strežnik je zaseden. Poskusite znova čez trenutek"
   },
   "stations": {
+    "simple": "Preprost pogled",
     "open_console": "Odpri konzolo",
     "title": "Postaje",
     "none": "Nimate še nobene postaje",
@@ -183,7 +184,6 @@
     "automation": "Avtomatizacija",
     "schedule": "Razpored",
     "ads": "Oglasi",
-    "carts": "Džingli",
     "rds": "RDS",
     "upload": "Nalaganje glasbe",
     "users": "Uporabniki",
@@ -197,7 +197,6 @@
     "automation": "Kategorije, ure in generator seznamov",
     "schedule": "Načrtovani dogodki",
     "ads": "Oglaševalci, kampanje in poročila o predvajanju",
-    "carts": "Banke džinglov in njihovo predvajanje",
     "rds": "Videti RDS in poslati RadioText",
     "upload": "Nalagati glasbo iz brskalnika",
     "users": "Dodeljevati in odvzemati vloge na postaji ter videti njen dnevnik",

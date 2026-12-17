@@ -29,6 +29,7 @@
     "busy": "Der Server ist ausgelastet. Bitte gleich noch einmal versuchen"
   },
   "stations": {
+    "simple": "Einfache Ansicht",
     "open_console": "Konsole öffnen",
     "title": "Sender",
     "none": "Sie haben noch keine Sender",
@@ -183,7 +184,6 @@
     "automation": "Automatisierung",
     "schedule": "Zeitplan",
     "ads": "Werbung",
-    "carts": "Jingles",
     "rds": "RDS",
     "upload": "Musik hochladen",
     "users": "Benutzer",
@@ -197,7 +197,6 @@
     "automation": "Kategorien, Sendeuhren und der Playlist-Generator",
     "schedule": "Geplante Ereignisse",
     "ads": "Werbekunden, Kampagnen und Ausstrahlungsberichte",
-    "carts": "Jingle-Bänke und das Abspielen von Jingles",
     "rds": "RDS sehen und einen RadioText senden",
     "upload": "Musik im Browser hochladen",
     "users": "Rollen im Sender vergeben und entziehen und sein Protokoll sehen",

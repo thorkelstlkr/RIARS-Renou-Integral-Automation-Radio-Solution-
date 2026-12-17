@@ -1056,6 +1056,34 @@
     "stdioTitle": "Agenți care lansează un program (Claude Desktop…)",
     "stdioHelp": "Adăugați acest text în setările MCP ale agentului. RIARS trebuie să fie deschis, cu serverul activ."
   },
+  "cast": {
+    "simple": "Vizualizare simplă",
+    "address": "Adresa pentru ascultători",
+    "users": "Utilizatori",
+    "audit": "Jurnal de activitate",
+    "account": "Contul meu",
+    "quota": "Postul nu mai are spațiu pentru muzică",
+    "notScanned": "Încărcat, încă nu e în bibliotecă",
+    "newPassword": "Parola nouă",
+    "delete": "Șterge",
+    "copy": "Copiați",
+    "copied": "Copiat",
+    "dj": {
+      "title": "DJ la distanță",
+      "waiting": "Se așteaptă DJ-ul",
+      "held": "DJ conectat, nu în emisie",
+      "back": "Înapoi la post",
+      "give": "Pune DJ-ul în emisie",
+      "server": "Server",
+      "port": "Port",
+      "mount": "Punct de montare",
+      "username": "Utilizator",
+      "password": "Parolă",
+      "hint": "Conectează-te cu RIARS (DJ la distanță) sau cu orice program care transmite către Icecast, cu TLS, în MP3 sau Ogg Vorbis.",
+      "once": "Copiază parola acum: nu va mai fi afișată. Cea anterioară nu mai este valabilă.",
+      "onAir": "DJ la distanță în emisie"
+    }
+  },
   "web": {
     "stations": "Posturi",
     "notAllowed": "Nu aveți permisiunea pentru asta",
