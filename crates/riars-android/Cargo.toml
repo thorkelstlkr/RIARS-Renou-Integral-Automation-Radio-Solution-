@@ -1,0 +1,20 @@
+[package]
+name = "riars-android"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native part of the Android app for remote DJs: takes the microphone to the station"
+
+[lib]
+name = "riars_dj"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+riars-core = { path = "../riars-core" }
+riars-stream = { path = "../riars-stream" }
+rtrb = "0.4"
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RIARS DJ</string>
+    <string name="connection">Conexión</string>
+    <string name="no_connection">Aún no hay ninguna emisora. Abre Conexión y pon los datos que te haya dado.</string>
+    <string name="go_on_air">Salir al aire</string>
+    <string name="leave_air">Dejar el aire</string>
+    <string name="leave_question">¿Dejar el aire?</string>
+    <string name="leave_detail">La emisora vuelve a su música.</string>
+    <string name="cancel">Cancelar</string>
+    <string name="off_air">Fuera del aire</string>
+    <string name="connecting">Conectando…</string>
+    <string name="on_air">En el aire</string>
+    <string name="retrying">Sin conexión. Volviendo a intentarlo…</string>
+    <string name="level">Nivel del micrófono</string>
+    <string name="mic_silenced">Otra app o una llamada está usando el micrófono: no se te oye.</string>
+    <string name="mic_failed">El micrófono no funciona. Deja el aire y vuelve a probar.</string>
+    <string name="mic_denied">RIARS DJ necesita el micrófono para salir al aire. Permítelo en los ajustes del móvil.</string>
+    <string name="on_air_notification">El micrófono está abierto. Toca para abrir RIARS DJ.</string>
+
+    <string name="server">Tipo de servidor</string>
+    <string name="host">Servidor</string>
+    <string name="port">Puerto</string>
+    <string name="mount">Punto de montaje</string>
+    <string name="username">Usuario</string>
+    <string name="password">Contraseña</string>
+    <string name="keep_saved">Déjalo vacío para usar lo guardado</string>
+    <string name="code">Código de conexión</string>
+    <string name="tls">Conexión cifrada (TLS)</string>
+    <string name="not_encrypted">Sin cifrar, alguien podría leer la contraseña por el camino. No uses esa contraseña en ningún otro sitio.</string>
+    <string name="bitrate">Calidad (kbps)</string>
+    <string name="save">Guardar</string>
+    <string name="bad_port">El puerto debe estar entre 1 y 65535</string>
+</resources>

@@ -21,3 +21,7 @@ rcgen = { version = "0.14", default-features = false, features = ["ring", "crypt
 sha2 = "0.10"
 getrandom = "0.2"
 data-encoding = "2"
+
+# A phone loses its network without the connection ending (`socket.rs`).
+[target.'cfg(target_os = "android")'.dependencies]
+socket2 = { version = "0.6", features = ["all"] }
