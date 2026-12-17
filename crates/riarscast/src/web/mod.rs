@@ -14,6 +14,7 @@ pub mod accounts;
 pub mod api;
 pub mod backups;
 pub mod console;
+pub mod dashboard;
 pub mod djs;
 pub mod keys;
 pub mod listen;
@@ -85,6 +86,9 @@ pub(crate) struct WebInner {
     pub role_changes: Mutex<limits::Window>,
     /// The panel's files, when they were found.
     pub panel: Option<panel::Panel>,
+    /// Icecast's `host:port`, asked for the listeners; tests have none.
+    pub icecast: Option<String>,
+    pub streams: dashboard::Streams,
     /// What each station plays, for its listeners' page.
     pub on_air: listen::OnAirCache,
     /// The stations' console (docs/riarscast-console.md), when its files were found.
@@ -124,6 +128,8 @@ impl WebState {
             wrong_keys: Mutex::new(limits::Window::new(10, 60, 65_536)),
             role_changes: Mutex::new(limits::Window::new(30, 60, 65_536)),
             panel,
+            icecast: None,
+            streams: dashboard::Streams::default(),
             on_air: listen::OnAirCache::default(),
             console: None,
             uploads: None,
@@ -136,6 +142,12 @@ impl WebState {
     /// state is shared.
     pub fn with_uploads(mut self, uploads: uploads::Uploads) -> Self {
         Arc::get_mut(&mut self.0).expect("with_uploads is called right after new").uploads = Some(uploads);
+        self
+    }
+
+    /// Ask this Icecast for the listeners. Only right after `new`, as `with_uploads`.
+    pub fn with_icecast(mut self, host: String) -> Self {
+        Arc::get_mut(&mut self.0).expect("with_icecast is called right after new").icecast = Some(host);
         self
     }
 
@@ -227,6 +239,9 @@ pub async fn serve(listener: tokio::net::TcpListener, state: WebState, mut shutd
                         Err(e) => log::warn!("{e}"),
                     }
                 }
+                if let Err(e) = state.with_store(move |store| store.prune_hours(now)).await {
+                    log::warn!("{e}");
+                }
                 match state.with_store(move |store| store.delete_expired(now)).await {
                     Ok(n) if n > 0 => log::debug!("Removed {n} ran-out sessions and delays"),
                     Ok(_) => {}
@@ -235,6 +250,7 @@ pub async fn serve(listener: tokio::net::TcpListener, state: WebState, mut shutd
             }
         })
     };
+    let watcher = tokio::spawn(dashboard::watch(state.clone()));
     let app = router(state).into_make_service_with_connect_info::<SocketAddr>();
     let result = axum::serve(listener, app)
         .with_graceful_shutdown(async move {
@@ -247,6 +263,7 @@ pub async fn serve(listener: tokio::net::TcpListener, state: WebState, mut shutd
         .await
         .map_err(|e| format!("The panel server failed: {e}"));
     cleaner.abort();
+    watcher.abort();
     result
 }
 

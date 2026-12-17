@@ -102,6 +102,16 @@ async fn ask_station(state: &WebState, slug: &str) -> serde_json::Value {
     }
 }
 
+/// What the station plays, at most `FRESH` old.
+pub(crate) async fn now_on_air(state: &WebState, slug: &str) -> serde_json::Value {
+    let (mut answer, ask) = state.0.on_air.take(slug, Instant::now());
+    if ask {
+        answer = ask_station(state, slug).await;
+        state.0.on_air.put(slug, answer.clone());
+    }
+    answer
+}
+
 fn not_found() -> Response {
     json_error(StatusCode::NOT_FOUND, "Not found")
 }
@@ -123,11 +133,7 @@ async fn now(State(state): State<WebState>, UrlPath(slug): UrlPath<String>) -> R
         Ok(None) => return not_found(),
         Err(e) => return internal(e),
     };
-    let (mut answer, ask) = state.0.on_air.take(&slug, Instant::now());
-    if ask {
-        answer = ask_station(&state, &slug).await;
-        state.0.on_air.put(&slug, answer.clone());
-    }
+    let mut answer = now_on_air(&state, &slug).await;
     answer["name"] = station.name.into();
     answer["lang"] = station.lang.into();
     answer["look"] = serde_json::json!(look);

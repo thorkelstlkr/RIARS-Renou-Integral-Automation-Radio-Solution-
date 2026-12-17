@@ -8,7 +8,14 @@ keywords: riarscast, emisora, subir música, reproducir, sonar sin parar, automa
 
 # RIARSCast: usar una emisora
 
-En **Emisoras**, pulsa el nombre de una para abrirla. Si solo tienes una, se abre al entrar. Lo que ves depende de [tus permisos](topic:riarscast-users) en ella.
+La página de entrada enseña de un vistazo tus emisoras: cuáles están en el aire y desde cuándo, qué suena, los oyentes, las horas emitiendo y, si eres administrador, los usuarios conectados y la actividad reciente.
+
+- Elige el periodo de las gráficas: **24 horas**, **7 días** o **30 días**. Pasa el ratón por encima para ver cada valor. El historial se guarda 90 días.
+- **Silencio en antena** avisa de una emisora conectada en la que no suena nada, por ejemplo porque se acabó la lista. Ese tiempo no cuenta como horas emitiendo.
+- Cada emisora tiene botones para abrir la consola, escucharla y abrir su página para oyentes. En **Más** está el resto.
+- **Personalizar** cambia la página a tu gusto: arrastra las tarjetas o muévelas con las flechas, cambia su ancho, ocúltalas y vuelve a añadirlas. Se guarda en tu cuenta y solo cambia para ti.
+
+Los oyentes incluyen a quien escucha desde la consola. En **Emisoras**, pulsa el nombre de una para abrirla. Si solo tienes una, se abre al entrar. Lo que ves depende de [tus permisos](topic:riarscast-users) en ella.
 
 - En un ordenador se abre la **consola**, con la interfaz completa de RIARS.
 - En un móvil, o con la emisora parada, se abre la **vista sencilla**: lo que suena, el DJ remoto, la lista y la zona para subir música.

@@ -621,6 +621,7 @@ fn serve(
         helper: own_binary()?,
         data: config.data.clone(),
     });
+    web_state = web_state.with_icecast(config.stream_host.clone());
     if let Some(console) = panel.console {
         web_state = web_state.with_console(console);
     }
