@@ -41,8 +41,9 @@ struct PasswordBody {
 }
 
 /// What `GET /api/session` and a finished sign-in answer.
-pub(crate) fn session_json(session: &Session) -> serde_json::Value {
-    serde_json::json!({ "username": session.username, "is_admin": session.is_admin, "csrf": session.csrf_token })
+/// `console`: whether the stations' console is served here (`--console-dir`).
+pub(crate) fn session_json(session: &Session, console: bool) -> serde_json::Value {
+    serde_json::json!({ "username": session.username, "is_admin": session.is_admin, "csrf": session.csrf_token, "console": console })
 }
 
 /// Count an attempt of this client; `Err` is the 429 to answer.
@@ -275,7 +276,7 @@ pub(crate) fn login_totp(ctx: Ctx) -> BoxResponse {
                 let actor = Actor::User { id: session.user_id, name: session.username.clone() };
                 let entry = Entry::new(actor, Action::LoginCode, Outcome::Ok).ip(ctx.ip);
                 state.audit(entry.detail(serde_json::json!({ "recovery": recovery }))).await;
-                let mut response = json(StatusCode::OK, &session_json(&session));
+                let mut response = json(StatusCode::OK, &session_json(&session, ctx.state.0.console.is_some()));
                 let headers = response.headers_mut();
                 headers.append(header::SET_COOKIE, set_cookie(SESSION_COOKIE, Some(&cookie), None));
                 if let Some(device) = device {

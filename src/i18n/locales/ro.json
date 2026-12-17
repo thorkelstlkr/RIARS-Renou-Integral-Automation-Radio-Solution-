@@ -1057,6 +1057,8 @@
     "stdioHelp": "Adăugați acest text în setările MCP ale agentului. RIARS trebuie să fie deschis, cu serverul activ."
   },
   "web": {
+    "stations": "Posturi",
+    "notAllowed": "Nu aveți permisiunea pentru asta",
     "tokenHelp": "Introduceți tokenul API (riars-server --api-token sau cel afișat la pornire).",
     "enter": "Intrare",
     "badToken": "Token greșit",

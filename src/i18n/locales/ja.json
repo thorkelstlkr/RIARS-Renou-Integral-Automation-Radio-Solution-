@@ -1037,6 +1037,8 @@
     "stdioHelp": "これをエージェントの MCP 設定に追加してください。RIARS を開き、サーバーをオンにしておく必要があります。"
   },
   "web": {
+    "stations": "局",
+    "notAllowed": "この操作を行う権限がありません",
     "tokenHelp": "API トークンを入力してください（riars-server --api-token、または起動時に表示されたもの）。",
     "enter": "ログイン",
     "badToken": "トークンが正しくありません",

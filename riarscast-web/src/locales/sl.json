@@ -29,6 +29,7 @@
     "busy": "Strežnik je zaseden. Poskusite znova čez trenutek"
   },
   "stations": {
+    "open_console": "Odpri konzolo",
     "title": "Postaje",
     "none": "Nimate še nobene postaje",
     "running": "Deluje",

@@ -94,8 +94,14 @@ fn world_with(name: &str, permits: usize, trusted_proxy: Option<IpAddr>, max_fil
         std::fs::write(files.join(file), text).unwrap();
     }
     let panel = panel::Panel::load(&files).unwrap();
+    std::fs::create_dir(files.join("assets")).unwrap();
+    for (file, text) in [("index.html", "<!doctype html><title>RIARS</title>"), ("logo-64.png", "png"), ("notes.txt", "no"),
+        ("assets/index-Ab_1.js", "console.log(2)"), ("assets/.hidden.js", "no"), ("assets/index-Ab_1.js.map", "no")] {
+        std::fs::write(files.join(file), text).unwrap();
+    }
+    let console = console::Console::load(&files).unwrap();
     let _ = std::fs::remove_dir_all(&files);
-    let mut state = WebState::new(Arc::clone(&store), running, proxy, ORIGIN.into(), trusted_proxy, [3; 32], options, Some(panel));
+    let mut state = WebState::new(Arc::clone(&store), running, proxy, ORIGIN.into(), trusted_proxy, [3; 32], options, Some(panel)).with_console(console);
     if let Some(max_file) = max_file {
         let data = crate::paths::DataDir::open(&root).unwrap();
         state = state.with_uploads(uploads::Uploads::new(root.join("no-such-program"), data, None, max_file, 1 << 30));
@@ -526,6 +532,31 @@ async fn the_panel_files_come_with_a_strict_policy_and_nothing_else_does() {
         assert_eq!(w.call("GET", path, "", &Call::default()).await.status, StatusCode::NOT_FOUND, "{path}");
     }
     assert!(panel::Panel::load(std::path::Path::new("no-such-folder")).is_err());
+}
+
+#[tokio::test]
+async fn the_console_comes_with_the_same_policy_and_only_its_own_files() {
+    let w = world("console", 2, None);
+    for (path, kind, cache) in [
+        ("/station/uno", "text/html", "no-cache"),
+        ("/station/not-there", "text/html", "no-cache"),
+        ("/logo-64.png", "image/png", "no-cache"),
+        ("/assets/index-Ab_1.js", "text/javascript", "public, max-age=31536000, immutable"),
+    ] {
+        let answer = w.call("GET", path, "", &Call::default()).await;
+        assert_eq!(answer.status, StatusCode::OK, "{path}");
+        assert!(answer.headers["content-type"].to_str().unwrap().starts_with(kind), "{path}");
+        assert_eq!(answer.headers["cache-control"], cache, "{path}");
+        assert_eq!(answer.headers["content-security-policy"].to_str().unwrap(), panel::csp(ORIGIN));
+        assert_eq!((&answer.headers["x-frame-options"], &answer.headers["x-content-type-options"]), (&"DENY".parse().unwrap(), &"nosniff".parse().unwrap()));
+    }
+    assert!(w.call("GET", "/", "", &Call::default()).await.raw.contains("RIARSCast"), "the panel keeps its page");
+    for path in ["/notes.txt", "/assets/.hidden.js", "/assets/index-Ab_1.js.map", "/assets/", "/assets/..%2findex.html", "/station/", "/station/UNO", "/station/uno/x", "/station/..%2f"] {
+        assert_eq!(w.call("GET", path, "", &Call::default()).await.status, StatusCode::NOT_FOUND, "{path}");
+    }
+    let (signed, _) = w.sign_in("ana", &Call::default()).await;
+    assert_eq!(w.call("GET", "/api/session", "", &signed).await.body["console"], true);
+    assert!(console::Console::load(std::path::Path::new("no-such-folder")).is_err());
 }
 
 #[test]

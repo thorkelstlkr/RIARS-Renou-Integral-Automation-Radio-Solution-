@@ -1,4 +1,6 @@
-/** Requests to riars-server's API (`/api/v1`), with the token of this browser. */
+/** Requests to riars-server's API (`/api/v1`), with the token of this browser; in RIARSCast,
+ *  to the station's (`/api/stations/<short-name>/v1`), with the session's cookie. */
+import { csrf, readSession, slug } from "./hosted";
 
 type Query = Record<string, string | number | boolean | null | undefined>;
 
@@ -10,7 +12,7 @@ export interface Http {
 // The simple panel (/simple) uses the same key: signing in to one signs in to both.
 const KEY = "riars.token";
 let token: string | null = null;
-try { token = localStorage.getItem(KEY); } catch { /* private window: asked on every visit */ }
+try { if (!slug) token = localStorage.getItem(KEY); } catch { /* private window: asked on every visit */ }
 
 export const getToken = (): string | null => token;
 
@@ -31,7 +33,7 @@ function url(path: string, query?: Query): string {
     if (value !== null && value !== undefined) params.set(key, String(value));
   }
   const text = params.toString();
-  return `/api/v1${path}${text ? `?${text}` : ""}`;
+  return `${slug ? `/api/stations/${slug}/v1` : "/api/v1"}${path}${text ? `?${text}` : ""}`;
 }
 
 /** The text of an error answer. The interface shows errors with String(e), so they are
@@ -49,9 +51,43 @@ function refused(status: number): void {
 }
 
 function ask(method: string, path: string, query?: Query, body?: unknown): Promise<Response> {
-  const headers: Record<string, string> = { Authorization: `Bearer ${token ?? ""}` };
+  const headers: Record<string, string> = slug ? {} : { Authorization: `Bearer ${token ?? ""}` };
   if (body !== undefined) headers["Content-Type"] = "application/json";
-  return fetch(url(path, query), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (!slug) return fetch(url(path, query), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (method !== "GET") headers["X-CSRF-Token"] = csrf();
+  return inTurn(() => fetch(url(path, query), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }));
+}
+
+// RIARSCast answers four requests of a user at a time (proxy.rs, `Limits`) and the console
+// makes a dozen when it opens: they wait here for their turn, and one stays free for
+// another page of the same user.
+const AT_ONCE = 3;
+const RETRIES = 5;
+let running = 0;
+const waiting: (() => void)[] = [];
+
+async function inTurn(send: () => Promise<Response>): Promise<Response> {
+  if (running >= AT_ONCE) await new Promise<void>((go) => waiting.push(go));
+  else running += 1;
+  try {
+    for (let attempt = 1; ; attempt += 1) {
+      const res = await send();
+      // Refused before it reached the station, so it can be sent again.
+      const busy = res.status === 503 && (await res.clone().text()).includes("Too many requests");
+      if (!busy || attempt === RETRIES) return res;
+      await new Promise((done) => setTimeout(done, 250 * attempt));
+    }
+  } finally {
+    // The place goes to the next one waiting, or is given back.
+    const next = waiting.shift();
+    if (next) next();
+    else running -= 1;
+  }
+}
+
+/** Keep the session alive, and find out when it has ended (the console may only listen). */
+export async function touchSession(): Promise<void> {
+  if (await readSession() === null) window.dispatchEvent(new Event(SIGNED_OUT));
 }
 
 async function checked(answer: Promise<Response>): Promise<Response> {

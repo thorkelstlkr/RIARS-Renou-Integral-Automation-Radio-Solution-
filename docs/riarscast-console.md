@@ -1,6 +1,6 @@
 # La consola de RIARS en RIARSCast
 
-Estado: diseño, sin empezar. Es la entrega 3 de `docs/web-console.md`. La pidió el usuario el 2026-12-17: RIARSCast debe tener la misma interfaz que `riars-server`, con la continuidad de RIARS en todas las opciones disponibles.
+Estado: aprobado el 2026-12-17, con las dos propuestas del final. Entrega 1, hecha; faltan la 2 y la 3. Es la entrega 3 de `docs/web-console.md`. La pidió el usuario el 2026-12-17: RIARSCast debe tener la misma interfaz que `riars-server`, con la continuidad de RIARS en todas las opciones disponibles.
 
 ## Qué cambia para quien lo usa
 
@@ -52,14 +52,14 @@ Al cambiar un permiso se cierran las sesiones, así que la interfaz nunca se que
 | Conexión con codificadores RDS y MPX | No, hasta la subfase 2g |
 | Detector externo de puntos | No: ejecuta un programa del servidor |
 
-La pestaña **Carpetas** y arrastrar archivos a la lista usan `fs/roots`, `fs/list`, `playlist/drop` y `library/tracks/for-file`, hoy ocultas. `riars-server` ya limita esas rutas a las carpetas de la emisora, y cada emisora corre como su propio usuario del sistema. Se abren en la entrega 3, con las rutas mostradas a partir de la carpeta de la emisora y no las del servidor.
+La pestaña **Carpetas** y arrastrar archivos a la lista usan `fs/roots`, `fs/list`, `playlist/drop` y `library/tracks/for-file`, hoy ocultas. `riars-server` ya limita esas rutas a las carpetas de la emisora, y cada emisora corre como su propio usuario del sistema. Se abrieron en la entrega 1: ver las carpetas pide **Ver**; arrastrar archivos, **Listas**; y buscar la pista de un archivo, **Biblioteca**. Las rutas se enseñan enteras, como en el resto de la interfaz.
 
 ## Cambios en RIARSCast
 
 Hechos encontrados al revisar el código; sin ellos la consola no iría bien:
 
 - **Límite de peticiones.** Un usuario puede tener 4 peticiones a la vez, y la consola hace más al abrirse. El límite no se toca: el transporte pone en cola las suyas, 3 a la vez, y repite las que reciben 503 cuando la emisora sí está en marcha.
-- **Registro de actividad.** El reenvío apunta toda petición que no sea `GET`. La consola usa `POST` para buscar y para leer puntos, y llenaría el registro. Las rutas que solo piden **Ver** dejan de apuntarse si salen bien; los rechazos se siguen apuntando. El volumen se envía al soltar el control.
+- **Registro de actividad.** El reenvío apunta toda petición que no sea `GET`. La consola usa `POST` para buscar y para leer puntos, y llenaría el registro. Las rutas que solo piden **Ver** dejan de apuntarse si salen bien; los rechazos se siguen apuntando. El volumen se envía 0,3 segundos después del último cambio.
 - **Avisos en directo.** El reenvío del WebSocket descarta la consulta entera. Pasará solo `console=1`, escrito por RIARSCast y no copiado del navegador, para tener vúmetro y cambios de la lista.
 - **Archivos del panel.** Hoy se sirven tres nombres fijos. La consola tiene un archivo por idioma y los logotipos. Se leen al arrancar, de una carpeta propia y con una lista cerrada de extensiones, y se sirven desde memoria. Ninguna petición llega a tocar el disco.
 - **Política de seguridad de la página.** Sigue siendo la estricta: sin código ni estilos incrustados. La única etiqueta `<style>` de la interfaz (`LivePanel.tsx`) pasa a la hoja de estilos.
@@ -70,20 +70,20 @@ Hechos encontrados al revisar el código; sin ellos la consola no iría bien:
 
 Un PR cada una, y RIARSCast sigue funcionando entre una y otra.
 
-1. **La consola dentro de RIARSCast.** Transporte, permisos, archivos, registro y avisos. Con ella ya se puede montar la lista, los relojes, la parrilla, las categorías, los eventos y la publicidad. Se abre desde un botón **Abrir consola**; la página actual de la emisora no cambia.
-2. **Todo en su sitio.** Menú **RIARSCast**, subida, DJ remoto, dirección de los oyentes y botones de sonidos. La consola pasa a ser la página de la emisora, y la actual queda como **vista sencilla** para el móvil, como `/simple` en `riars-server`. Usuarios, roles, copias y cuenta toman el aspecto de RIARS.
-3. **Carpetas**, manual y 39 idiomas repasados, e instalación en mediaserver.
+1. **La consola dentro de RIARSCast.** Transporte, permisos, archivos, registro y avisos. Con ella ya se puede montar la lista, los relojes, la parrilla, las categorías, los eventos y la publicidad. Se abre desde un botón **Abrir consola**; la página actual de la emisora no cambia. Incluye la pestaña **Carpetas** y la del **Banco de sonidos**, que iban en las siguientes.
+2. **Todo en su sitio.** Menú **RIARSCast**, subida, DJ remoto, y dirección de los oyentes. La consola pasa a ser la página de la emisora, y la actual queda como **vista sencilla** para el móvil, como `/simple` en `riars-server`. Usuarios, roles, copias y cuenta toman el aspecto de RIARS.
+3. Manual completo y 39 idiomas repasados, e instalación en mediaserver.
 
 ## Pruebas
 
-- Una por cada orden de la consola: su ruta está en la tabla de permisos, o la orden está en la lista de las que no existen en RIARSCast. Si alguien añade una orden y se olvida, la prueba falla.
+- Una por cada orden de la consola (`npm run console:check`, en la CI): su ruta está en la tabla de permisos y pide el mismo permiso que `web-console/src/access.ts`, o la orden está entre las que no existen en RIARSCast. Si alguien añade una orden y se olvida, la prueba falla.
 - Cada rol de serie y uno a medida: lo que se ve coincide con lo que el servidor permite.
 - Una emisora nunca muestra datos de otra, también al cambiar de emisora con la consola abierta.
 - Peticiones sin CSRF, con la sesión caducada y con el permiso retirado a mitad.
 - La prueba de extremo a extremo de Docker abre la consola y pone a sonar una emisora solo con sus rutas.
 - `riars-server` y la app, igual que antes.
 
-## Por decidir
+## Decidido
 
-1. **Botones de sonidos.** Se acordó ocultar **En directo** en RIARSCast, pero ahí están también los bancos de sonidos, que sí funcionan en un servidor. Propuesta: conservarlos en su propia pestaña, sin nada del micrófono.
-2. **Móvil.** La consola no cabe bien en una pantalla estrecha. Propuesta: conservar la página actual como vista sencilla.
+1. **Botones de sonidos.** Se acordó ocultar **En directo** en RIARSCast, pero ahí están también los bancos de sonidos, que sí funcionan en un servidor. Se conservan en su propia pestaña, sin nada del micrófono.
+2. **Móvil.** La consola no cabe bien en una pantalla estrecha. Se conserva la página actual como vista sencilla.

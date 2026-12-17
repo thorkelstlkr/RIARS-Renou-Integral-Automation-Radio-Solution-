@@ -44,4 +44,4 @@ Volver a escanear quita de la biblioteca las pistas cuyo archivo ya no está, si
 
 1. Base, reproducción, lista, biblioteca, carpetas y subida. Las demás pestañas que ya tengan su ruta funcionan desde el principio.
 2. Repaso de relojes, parrilla, categorías, publicidad, RDS y directo en el navegador; pantallas estrechas.
-3. La misma consola en cada emisora de RIARSCast, con sus permisos.
+3. La misma consola en cada emisora de RIARSCast, con sus permisos: `docs/riarscast-console.md`.

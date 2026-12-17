@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import Dialog from "./Dialog";
+import { isHosted } from "../platform";
 
 // Types mirror crates/riars-core/src/rds/mod.rs and crates/riars-rds/src/lib.rs.
 type Transport =
@@ -138,7 +139,7 @@ export default function RdsDialog({ onClose }: { onClose: () => void }) {
   }, [refresh]);
 
   useEffect(() => {
-    void loadDevices();
+    if (!isHosted) void loadDevices();
   }, [loadDevices]);
 
   const edit = (change: Partial<RdsConfig>) => {
@@ -221,6 +222,8 @@ export default function RdsDialog({ onClose }: { onClose: () => void }) {
             )}
           </div>
 
+          {/* In RIARSCast the station's data and its encoders are not the users' to change. */}
+          {!isHosted && <>
           <div style={S.section}>
             <div style={S.title}>{t("rds.station")}</div>
             <label style={{ ...S.check, marginBottom: 8 }}>
@@ -421,13 +424,14 @@ export default function RdsDialog({ onClose }: { onClose: () => void }) {
             })}
             <button style={S.btn} onClick={addOutput} disabled={config.outputs.length >= 8}>{t("rds.addOutput")}</button>
           </div>
+          </>}
         </>
       )}
 
       {error && <div style={S.error}>{error}</div>}
 
       <div style={S.actions}>
-        <button style={S.btn} onClick={save} disabled={!dirty}>{t("rds.save")}</button>
+        {!isHosted && <button style={S.btn} onClick={save} disabled={!dirty}>{t("rds.save")}</button>}
         <button style={S.btn} onClick={onClose}>{t("menu.close")}</button>
       </div>
     </Dialog>

@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: usar una emisora
 section: remote
 order: 5
-keywords: riarscast, emisora, subir música, reproducir, sonar sin parar, automatización, clave de api, api, curl, dj remoto, contraseña de dj
+keywords: riarscast, emisora, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, dj remoto, contraseña de dj
 ---
 
 # RIARSCast: usar una emisora
@@ -12,6 +12,17 @@ En **Emisoras**, pulsa el nombre de una para abrirla. Lo que ves depende de [tus
 
 - Arriba está lo que suena ahora, con **Reproducir**, **Pausa**, **Parar** y **Siguiente**.
 - Debajo, el DJ remoto, la lista con lo que viene después y la zona para subir música.
+- **Abrir consola** abre la emisora con la interfaz completa de RIARS.
+
+## La consola
+
+Es la misma interfaz que la de la app y la de [RIARS Server](topic:web-panel): [biblioteca](topic:library), [lista de reproducción](topic:playlist), [eventos](topic:events), [relojes](topic:clocks), [parrilla](topic:grid), [categorías](topic:categories), [publicidad](topic:advertisers-campaigns), registro y medidor de nivel.
+
+- Solo muestra las pestañas y los menús que permite tu rol.
+- El **Banco de sonidos** tiene su propia pestaña, sin micrófono: un servidor no tiene tarjeta de sonido.
+- La música se sube desde la página de la emisora, no desde la consola.
+- Los datos de la emisión los fija RIARSCast, y tampoco están aquí.
+- **Archivo ▸ Emisoras** vuelve al panel.
 
 ## Subir música
 
@@ -19,34 +30,13 @@ Suelta los archivos en **Subir música**, o pulsa **Elegir archivos**. Se admite
 
 ## Que suene sin parar
 
-El panel de RIARSCast todavía no permite montar la lista ni la programación. De momento se hace con una **clave de API** y unas pocas órdenes. Con estas, la emisora elige ella sola entre toda la música que hayas subido.
+En la consola, la emisora puede elegir ella sola entre toda la música que hayas subido:
 
-Crea una clave para la emisora, como se explica más abajo. En un terminal de Linux o macOS, escribe tus datos:
+1. En **Categorías**, pulsa **Nueva**, escribe un nombre, marca **Categoría inteligente** y pulsa **Guardar**. Sin ningún filtro entra toda la música, también la que subas después.
+2. Abre **Ajustes de la emisora**, elige esa categoría en **Categoría de reserva**, marca **Automatización activada** y pulsa **Guardar ajustes**.
+3. Pulsa **Reproducir**.
 
-```
-KEY='rcst_...'
-API='https://radio.ejemplo.com/api/stations/<nombre-corto>/v1'
-```
-
-Crea una [categoría](topic:categories) con toda la música. La respuesta empieza por su número, por ejemplo `{"id":1`:
-
-```
-curl -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
-  -d '{"id":0,"name":"Todo","kind":"Music","filter":{}}' "$API/automation/categories"
-```
-
-Dile a la automatización que use esa categoría. Cambia el `1` si te ha salido otro número:
-
-```
-curl -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
-  -d '{"enabled":true,"fallback_category":1}' "$API/automation/config"
-```
-
-Por último, pulsa **Reproducir** en el panel. La música que subas después entra sola en la categoría.
-
-> Advertencia: la última orden deja el resto de los ajustes de la automatización como vienen de serie. Úsala solo en una emisora nueva.
-
-Con la misma clave puedes montar también [relojes](topic:clocks), [parrilla](topic:grid), [eventos](topic:events) y [publicidad](topic:advertisers-campaigns). Las rutas están en `docs/automation.md`, dentro del proyecto.
+Para algo más elaborado, monta [relojes](topic:clocks) y una [parrilla](topic:grid).
 
 ## Claves de API
 
@@ -59,6 +49,7 @@ Una clave deja que un programa use las emisoras que elijas, con tus permisos y s
 
 - La clave se envía en la cabecera `Authorization: Bearer …`, nunca en la dirección.
 - No sirve para usuarios, roles ni ajustes del servidor, tampoco si es de un administrador.
+- Las rutas están en `docs/automation.md`, dentro del proyecto. Por ejemplo, `https://radio.ejemplo.com/api/stations/<nombre-corto>/v1/automation/categories`.
 - **Revocar** la anula al momento. Cambiar la contraseña o la app de autenticación revoca todas.
 
 > Advertencia: quien tenga la clave puede hacer en esas emisoras lo mismo que tú. Guárdala como una contraseña.

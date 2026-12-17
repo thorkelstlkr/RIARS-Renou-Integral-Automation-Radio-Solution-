@@ -29,6 +29,7 @@
     "busy": "Le serveur est occupé. Réessayez dans un instant"
   },
   "stations": {
+    "open_console": "Ouvrir la console",
     "title": "Stations",
     "none": "Vous n'avez encore aucune station",
     "running": "En marche",

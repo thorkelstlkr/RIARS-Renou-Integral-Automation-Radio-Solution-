@@ -1047,6 +1047,8 @@
     "stdioHelp": "Ajoutez ceci à la configuration MCP de l'agent. RIARS doit être ouvert, avec le serveur activé."
   },
   "web": {
+    "stations": "Stations",
+    "notAllowed": "Vous n'avez pas l'autorisation de faire cela",
     "tokenHelp": "Saisissez le jeton de l'API (riars-server --api-token, ou celui affiché au démarrage).",
     "enter": "Entrer",
     "badToken": "Jeton incorrect",

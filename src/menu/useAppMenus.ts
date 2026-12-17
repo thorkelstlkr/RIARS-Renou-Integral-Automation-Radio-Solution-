@@ -9,7 +9,7 @@ import { runCommand, type CommandId } from "../commands";
 import type { Menu, MenuEntry } from "./MenuBar";
 import { setLanguage } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
-import { isWeb } from "../platform";
+import { can, isHosted, isWeb, type Permission } from "../platform";
 
 export const TABS = ["playlist", "schedule", "clocks", "grid", "categories", "ads", "log", "live"] as const;
 export type Tab = (typeof TABS)[number];
@@ -23,8 +23,20 @@ export const TAB_LABEL: Record<Tab, string> = {
   categories: "automation.tabs.categories",
   ads: "automation.tabs.ads",
   log: "automation.tabs.log",
-  live: "live.title",
+  // Without a sound card the tab has no microphone: what is left is the sound bank.
+  live: isHosted ? "live.bank" : "live.title",
 };
+const TAB_NEEDS: Partial<Record<Tab, Permission>> = {
+  schedule: "schedule", clocks: "automation", grid: "automation", categories: "automation", ads: "ads", live: "carts",
+};
+/** The tabs of this mode that the user may use. */
+export const tabsOf = (isDj: boolean): readonly Tab[] =>
+  (isDj ? DJ_TABS : TABS).filter((id) => can(TAB_NEEDS[id] ?? "view"));
+
+/** Menu entries without the ones left out, and without separators that separate nothing. */
+const entries = (...items: (MenuEntry | false)[]): MenuEntry[] =>
+  items.filter((item) => item !== false)
+    .filter((item, i, all) => item !== "separator" || (i > 0 && i < all.length - 1 && all[i - 1] !== "separator"));
 
 export type DialogId = "crossfade" | "deadAir" | "normalization" | "audio" | "preview" | "about" | "mic" | "rds" | "update" | "mcp" | "mode" | "djInput";
 
@@ -96,26 +108,27 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
   const call = (cmd: string) => () => { invoke(cmd).catch((e) => setNotice(String(e))); };
 
   const menus: Menu[] = useMemo(() => {
-    const tabs = isDj ? DJ_TABS : TABS;
+    const tabs = tabsOf(isDj);
     const tabItems: MenuEntry[] = tabs.map((id, i) => ({
       label: t(TAB_LABEL[id]), shortcut: `Ctrl+${i + 1}`, checked: tab === id, action: () => setTab(id),
     }));
     const all: Menu[] = [
-      { id: "file", label: t("menu.file"), items: [
-        { label: t("menu.addFolder"), shortcut: "Ctrl+Shift+A", action: () => runCommand("library.addFolder") },
+      { id: "file", label: t("menu.file"), items: entries(
+        can("library") && { label: t("menu.addFolder"), shortcut: "Ctrl+Shift+A", action: () => runCommand("library.addFolder") },
         "separator",
-        { label: t("menu.openPlaylist"), shortcut: "Ctrl+O", action: () => onTab("playlist", "playlist.open") },
-        { label: t("menu.savePlaylist"), shortcut: "Ctrl+S", action: () => onTab("playlist", "playlist.save") },
+        can("playlists") && { label: t("menu.openPlaylist"), shortcut: "Ctrl+O", action: () => onTab("playlist", "playlist.open") },
+        can("playlists") && { label: t("menu.savePlaylist"), shortcut: "Ctrl+S", action: () => onTab("playlist", "playlist.save") },
         "separator",
         ...(isDj ? [] : [{ label: t("menu.exportLog"), action: exportLog }, "separator" as const]),
         ...(isWeb ? [] : [{ label: t("dj.modeMenu"), action: () => openDialog("mode") }, "separator" as const]),
+        isHosted && { label: t("web.stations"), action: () => location.assign("/") },
         isWeb ? { label: t("web.signOut"), action: quit } : { label: t("menu.quit"), shortcut: "Ctrl+Q", action: quit },
-      ] },
-      { id: "edit", label: t("menu.edit"), items: [
+      ) },
+      { id: "edit", label: t("menu.edit"), items: entries(
         { label: t("menu.searchLibrary"), shortcut: "Ctrl+L", action: () => runCommand("library.search") },
-        { label: t("menu.completeMetadata"), action: () => runCommand("library.completeMetadata") },
-        { label: t("menu.clearPlaylist"), action: () => onTab("playlist", "playlist.clear") },
-      ] },
+        can("library") && { label: t("menu.completeMetadata"), action: () => runCommand("library.completeMetadata") },
+        can("playlists") && { label: t("menu.clearPlaylist"), action: () => onTab("playlist", "playlist.clear") },
+      ) },
       { id: "view", label: t("menu.view"), items: [
         ...tabItems,
         "separator",
@@ -123,7 +136,7 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
           label: lng.name, checked: i18n.language === lng.code, action: () => void setLanguage(lng.code),
         })) },
       ] },
-      { id: "playback", label: t("menu.playback"), items: [
+      { id: "playback", label: t("menu.playback"), items: entries(
         { label: t("transport.play"), shortcut: isWeb ? undefined : "F5", action: call("engine_play") },
         { label: t("transport.pause"), shortcut: "F6", action: call("engine_pause") },
         { label: t("transport.stop"), shortcut: "F7", action: call("engine_stop") },
@@ -135,26 +148,23 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
         "separator",
         // The sound card of a server is chosen when it starts (--device).
         ...(isWeb ? [] : [{ label: t("menu.soundCards"), action: () => openDialog("audio") }]),
-        { label: t("menu.microphone"), action: () => openDialog("mic") },
-      ] },
-      { id: "automation", label: t("menu.automation"), items: [
-        { label: t("menu.automationOn"), shortcut: "Ctrl+E", checked: autoOn, action: toggleAutomation },
+        !isHosted && { label: t("menu.microphone"), action: () => openDialog("mic") },
+      ) },
+      { id: "automation", label: t("menu.automation"), items: entries(
+        can("automation") && { label: t("menu.automationOn"), shortcut: "Ctrl+E", checked: autoOn, action: toggleAutomation },
         { label: t("menu.preview"), action: () => openDialog("preview") },
         "separator",
-        { label: t("live.mode.Automatic"), checked: mode === "Automatic", action: () => { void setPlayMode("Automatic"); } },
+        ...(!can("playback") ? [] : [{ label: t("live.mode.Automatic"), checked: mode === "Automatic", action: () => { void setPlayMode("Automatic"); } },
         { label: t("live.mode.Assisted"), checked: mode === "Assisted", action: () => { void setPlayMode("Assisted"); } },
-        { label: t("live.mode.Manual"), checked: mode === "Manual", action: () => { void setPlayMode("Manual"); } },
+        { label: t("live.mode.Manual"), checked: mode === "Manual", action: () => { void setPlayMode("Manual"); } }]),
         "separator",
-        { label: t("automation.tabs.clocks"), action: () => setTab("clocks") },
-        { label: t("automation.tabs.grid"), action: () => setTab("grid") },
-        { label: t("automation.tabs.categories"), action: () => setTab("categories") },
-        { label: t("automation.tabs.ads"), action: () => setTab("ads") },
-        { label: t("automation.tabs.log"), action: () => setTab("log") },
+        ...tabs.filter((id) => ["clocks", "grid", "categories", "ads", "log"].includes(id))
+          .map((id) => ({ label: t(TAB_LABEL[id]), action: () => setTab(id) })),
         "separator",
-        { label: t("menu.stationSettings"), action: () => onTab("categories", "categories.settings") },
+        can("automation") && { label: t("menu.stationSettings"), action: () => onTab("categories", "categories.settings") },
         ...(isWeb ? [] : ["separator" as const, { label: t("menu.mcp"), action: () => openDialog("mcp") }]),
-      ] },
-      { id: "broadcast", label: t("menu.broadcast"), items: [
+      ) },
+      { id: "broadcast", label: t("menu.broadcast"), items: isHosted ? [{ label: t("menu.rds"), action: () => openDialog("rds") }] : [
         { label: isDj ? t("dj.connectionMenu") : t("menu.streamSettings"), action: () => runCommand("stream.settings") },
         { label: t(isDj ? "dj.goLive" : "menu.streamStart"), action: () => runCommand("stream.start") },
         { label: t(isDj ? "dj.leave" : "menu.streamStop"), action: () => runCommand("stream.stop") },
@@ -171,7 +181,10 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
         { label: t("menu.about"), action: () => openDialog("about") },
       ] },
     ];
-    return isDj ? all.filter((menu) => menu.id !== "automation") : all;
+    return all.filter((menu) => !(
+      (menu.id === "automation" && isDj) ||
+      (menu.id === "playback" && !can("playback")) ||
+      (menu.id === "broadcast" && !can("rds"))));
     // `call` is rebuilt every render but only closes over setNotice.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t, i18n.language, isDj, tab, autoOn, mode, setTab, onTab, exportLog, quit, openDialog, toggleAutomation, setPlayMode, openHelp]);
@@ -186,27 +199,28 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
         if (!ctrl && !e.altKey) {
           // In a browser F5 reloads the page: it must not put music on air.
           if (isWeb && e.key === "F5") return undefined;
+          if (/^F[5-8]$/.test(e.key) && !can("playback")) return undefined;
           switch (e.key) {
             case "F1": return () => openHelp();
             case "F5": return call("engine_play");
             case "F6": return call("engine_pause");
             case "F7": return call("engine_stop");
             case "F8": return call("engine_next");
-            case "F9": return () => { void toggleMic(); };
+            case "F9": return isHosted ? undefined : () => { void toggleMic(); };
           }
           return undefined;
         }
         if (!ctrl) return undefined;
         const key = e.key.toLowerCase();
-        if (e.shiftKey && key === "a") return () => runCommand("library.addFolder");
+        if (e.shiftKey && key === "a" && can("library")) return () => runCommand("library.addFolder");
         if (e.shiftKey) return undefined;
-        const target = (isDj ? DJ_TABS : TABS)[Number(key) - 1];
+        const target = tabsOf(isDj)[Number(key) - 1];
         if (target) return () => setTab(target);
         switch (key) {
-          case "o": return () => onTab("playlist", "playlist.open");
-          case "s": return () => onTab("playlist", "playlist.save");
+          case "o": return can("playlists") ? () => onTab("playlist", "playlist.open") : undefined;
+          case "s": return can("playlists") ? () => onTab("playlist", "playlist.save") : undefined;
           case "l": return () => runCommand("library.search");
-          case "e": return isDj ? undefined : toggleAutomation;
+          case "e": return isDj || !can("automation") ? undefined : toggleAutomation;
           case "q": return isWeb ? undefined : quit;
         }
         return undefined;

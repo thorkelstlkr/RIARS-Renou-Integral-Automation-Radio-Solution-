@@ -4,6 +4,7 @@ import {
   analysis,
   type AnalysisStats, type BatchScope, type BatchStatus, type CueDetector,
 } from "./api";
+import { can, isHosted } from "../platform";
 
 const S: Record<string, React.CSSProperties> = {
   panel: { padding: "10px 16px 16px", display: "flex", flexDirection: "column", gap: 8 },
@@ -74,7 +75,8 @@ export default function AnalysisPanel({ categoryId }: { categoryId?: number }) {
     analysis.batchStatus().then((value) => {
       if (alive) { setBatch(value); setRunning(value.running); }
     }).catch(() => {});
-    analysis.getDetector().then((value) => {
+    // An external detector is a program of the server: not offered in RIARSCast.
+    if (!isHosted) analysis.getDetector().then((value) => {
       if (alive) applyDetector(value);
     }).catch((e) => { if (alive) setError(String(e)); });
     return () => { alive = false; };
@@ -168,17 +170,17 @@ export default function AnalysisPanel({ categoryId }: { categoryId?: number }) {
       </div>
 
       <div style={S.buttons}>
-        <button style={S.btn} disabled={running} onClick={() => start("Library", false)}>
+        <button style={S.btn} disabled={running || !can("library")} onClick={() => start("Library", false)}>
           {t("analysis.panel.analyseLibrary")}
         </button>
-        <button style={S.btn} disabled={running} onClick={reanalyzeAll}>
+        <button style={S.btn} disabled={running || !can("library")} onClick={reanalyzeAll}>
           {t("analysis.panel.reanalyseAll")}
         </button>
-        <button style={S.btn} disabled={running || categoryId == null}
+        <button style={S.btn} disabled={running || categoryId == null || !can("library")}
           onClick={() => categoryId != null && start({ Category: { category_id: categoryId } }, false)}>
           {t("analysis.panel.analyseCategory")}
         </button>
-        <button style={S.btn} disabled={!running} onClick={cancel}>
+        <button style={S.btn} disabled={!running || !can("library")} onClick={cancel}>
           {t("menu.cancel")}
         </button>
       </div>
@@ -205,7 +207,7 @@ export default function AnalysisPanel({ categoryId }: { categoryId?: number }) {
       {error && <div style={S.error}>{error}</div>}
       {notice && <div style={S.notice}>{notice}</div>}
 
-      <div style={S.detector}>
+      {!isHosted && <div style={S.detector}>
         <div style={S.radios}>
           <span style={S.hint}>{t("analysis.panel.detector")}</span>
           <label style={S.radio}>
@@ -235,7 +237,7 @@ export default function AnalysisPanel({ categoryId }: { categoryId?: number }) {
         )}
 
         <div style={S.hint}>{t("analysis.panel.agentNote")}</div>
-      </div>
+      </div>}
     </div>
   );
 }

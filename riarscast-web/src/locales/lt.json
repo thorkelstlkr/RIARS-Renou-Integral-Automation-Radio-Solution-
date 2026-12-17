@@ -29,6 +29,7 @@
     "busy": "Serveris užimtas. Bandykite vėl netrukus"
   },
   "stations": {
+    "open_console": "Atidaryti konsolę",
     "title": "Stotys",
     "none": "Stočių dar neturite",
     "running": "Veikia",

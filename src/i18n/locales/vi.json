@@ -1037,6 +1037,8 @@
     "stdioHelp": "Thêm đoạn này vào cài đặt MCP của tác tử. RIARS phải đang mở và máy chủ đang bật."
   },
   "web": {
+    "stations": "Đài",
+    "notAllowed": "Bạn không có quyền làm việc này",
     "tokenHelp": "Nhập token API (riars-server --api-token, hoặc token được in ra khi khởi động).",
     "enter": "Vào",
     "badToken": "Token không đúng",

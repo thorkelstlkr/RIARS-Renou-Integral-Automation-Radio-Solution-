@@ -1109,6 +1109,8 @@
     "stdioHelp": "Přidejte toto do nastavení MCP agenta. RIARS musí být otevřený a server zapnutý."
   },
   "web": {
+    "stations": "Stanice",
+    "notAllowed": "K tomu nemáte oprávnění",
     "tokenHelp": "Zadejte token API (riars-server --api-token, nebo ten vypsaný při spuštění).",
     "enter": "Vstoupit",
     "badToken": "Nesprávný token",

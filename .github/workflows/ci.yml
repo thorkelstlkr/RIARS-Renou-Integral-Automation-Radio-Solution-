@@ -73,6 +73,8 @@ jobs:
       - run: test "$(ls riarscast-web/dist | sort | xargs)" = "app.css app.js index.html"
       # The web console of riars-server: the desktop interface built for the browser.
       - run: npm run console:build
+      # What each of its commands needs in RIARSCast, against RIARSCast's own route table.
+      - run: npm run console:check
 
   raspberry-pi:
     name: Server for Raspberry Pi (${{ matrix.target }})

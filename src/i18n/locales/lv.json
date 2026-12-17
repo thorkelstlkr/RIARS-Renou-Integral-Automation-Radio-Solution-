@@ -1057,6 +1057,8 @@
     "stdioHelp": "Pievienojiet šo aģenta MCP iestatījumiem. RIARS jābūt atvērtam, ar ieslēgtu serveri."
   },
   "web": {
+    "stations": "Stacijas",
+    "notAllowed": "Jums nav atļaujas to darīt",
     "tokenHelp": "Ievadiet API marķieri (riars-server --api-token vai to, kas parādīts startējot).",
     "enter": "Ieiet",
     "badToken": "Nepareizs marķieris",

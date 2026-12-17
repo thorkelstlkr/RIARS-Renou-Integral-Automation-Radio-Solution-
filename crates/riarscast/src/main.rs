@@ -66,6 +66,10 @@ enum Command {
         /// next to riarscast. Without it the API still works
         #[arg(long)]
         panel_dir: Option<PathBuf>,
+        /// The built console (web-console/dist), shown at /station/<short-name>; by default
+        /// web-console/dist next to riarscast. Without it the panel works as before
+        #[arg(long)]
+        console_dir: Option<PathBuf>,
         /// The most stations an administrator can create from the panel
         #[arg(long, default_value_t = 20)]
         max_stations: usize,
@@ -313,6 +317,7 @@ fn run(cli: Cli) -> Result<(), String> {
             origin,
             trusted_proxy,
             panel_dir,
+            console_dir,
             max_stations,
             station_users,
             upload_max_mb,
@@ -328,6 +333,7 @@ fn run(cli: Cli) -> Result<(), String> {
             };
             let mut panel = panel_options(listen, origin, trusted_proxy)?;
             panel.files = load_panel(panel_dir);
+            panel.console = load_console(console_dir);
             panel.max_stations = max_stations;
             panel.upload_max = upload_max_mb * 1024 * 1024;
             panel.quota = station_quota_gb * 1024 * 1024 * 1024;
@@ -466,6 +472,7 @@ struct PanelOptions {
     origin: String,
     trusted_proxy: Option<std::net::IpAddr>,
     files: Option<riarscast::web::panel::Panel>,
+    console: Option<riarscast::web::console::Console>,
     max_stations: usize,
     /// `--upload-max-mb` and `--station-quota-gb`, in bytes.
     upload_max: u64,
@@ -497,6 +504,17 @@ impl DjOptions {
         }
         Ok(Self { listen, public_port, hub: riarscast::dj::Hub::new(feed)? })
     }
+}
+
+/// The console's files, or `None` with a warning: the panel works without them.
+fn load_console(dir: Option<PathBuf>) -> Option<riarscast::web::console::Console> {
+    let dir = match dir {
+        Some(dir) => dir,
+        None => std::env::current_exe().ok()?.with_file_name("web-console").join("dist"),
+    };
+    riarscast::web::console::Console::load(&dir)
+        .map_err(|e| log::warn!("No console at {} ({e}); the panel works without it (see --console-dir)", dir.display()))
+        .ok()
 }
 
 /// The panel's files, or `None` with a warning: the API works without them.
@@ -543,7 +561,7 @@ fn panel_options(
             );
         }
     }
-    Ok(PanelOptions { listen, origin, trusted_proxy, files: None, max_stations: 20, upload_max: 0, quota: 0, audit_keep_days: 365 })
+    Ok(PanelOptions { listen, origin, trusted_proxy, files: None, console: None, max_stations: 20, upload_max: 0, quota: 0, audit_keep_days: 365 })
 }
 
 /// The supervisor on its own thread; this one serves the panel and Icecast's auth route
@@ -594,6 +612,9 @@ fn serve(
         helper: own_binary()?,
         data: config.data.clone(),
     });
+    if let Some(console) = panel.console {
+        web_state = web_state.with_console(console);
+    }
     if let Some(dj) = &dj {
         web_state = web_state.with_dj(riarscast::web::djs::DjPanel {
             hub: dj.hub.clone(),

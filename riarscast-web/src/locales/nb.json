@@ -29,6 +29,7 @@
     "busy": "Serveren er opptatt. Prøv igjen om litt"
   },
   "stations": {
+    "open_console": "Åpne konsollen",
     "title": "Stasjoner",
     "none": "Du har ingen stasjoner ennå",
     "running": "Kjører",

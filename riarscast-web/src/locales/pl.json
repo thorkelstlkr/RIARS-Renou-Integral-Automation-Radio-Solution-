@@ -29,6 +29,7 @@
     "busy": "Serwer jest zajęty. Spróbuj ponownie za chwilę"
   },
   "stations": {
+    "open_console": "Otwórz konsolę",
     "title": "Stacje",
     "none": "Nie masz jeszcze żadnych stacji",
     "running": "Działa",

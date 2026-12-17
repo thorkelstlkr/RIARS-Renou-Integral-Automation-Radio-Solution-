@@ -249,6 +249,7 @@ export default function App() {
           <Station
             key={route.slug}
             slug={route.slug}
+            hasConsole={session.console}
             onBack={() => {
               location.hash = "#/";
             }}

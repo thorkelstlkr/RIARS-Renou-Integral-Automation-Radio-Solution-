@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Dialog from "../menu/Dialog";
 import Waveform, { type WaveformMark, type WaveformMarkId } from "./Waveform";
-import { isWeb } from "../platform";
+import { can, isWeb } from "../platform";
 import {
   analysis, audio, preview,
   type AudioDevices, type CueAnalysis, type CueSource, type NormalizationConfig, type TrackCues,
@@ -199,6 +199,12 @@ export default function CueEditor({ trackId, title, onClose }: {
           setMeta(metaFromAnalysis(analysisRef.current));
         }
       });
+
+    // Detecting needs the permission on the library; without it, only the saved marks.
+    if (!can("library")) {
+      setAnalysing(false);
+      return () => { alive = false; };
+    }
 
     analysis.analyzeTrack(trackId, false)
       .then((result) => {
@@ -516,15 +522,15 @@ export default function CueEditor({ trackId, title, onClose }: {
       {notice && <div style={S.notice}>{notice}</div>}
 
       <div style={S.actions}>
-        <button style={S.btn} onClick={detect} disabled={analysing}>
+        <button style={S.btn} onClick={detect} disabled={analysing || !can("library")}>
           {t("analysis.cueEditor.detectAgain")}
         </button>
-        <button style={S.btn} onClick={clear} disabled={cues == null}>
+        <button style={S.btn} onClick={clear} disabled={cues == null || !can("library")}>
           {t("analysis.cueEditor.clearMarks")}
         </button>
         <span style={S.spacer} />
         <button style={S.btn} onClick={close}>{t("menu.close")}</button>
-        <button style={S.btnPrimary} onClick={save} disabled={!draft || analysing}>
+        <button style={S.btnPrimary} onClick={save} disabled={!draft || analysing || !can("library")}>
           {t("menu.save")}
         </button>
       </div>

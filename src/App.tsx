@@ -21,7 +21,7 @@ import AdsPanel from "./automation/AdsPanel";
 import LogPanel from "./automation/LogPanel";
 import LivePanel from "./live/LivePanel";
 import MenuBar from "./menu/MenuBar";
-import { DJ_TABS, TABS, TAB_LABEL, useAppMenus, type DialogId, type Tab } from "./menu/useAppMenus";
+import { TAB_LABEL, tabsOf, useAppMenus, type DialogId, type Tab } from "./menu/useAppMenus";
 import PlaybackSettingsDialog from "./menu/PlaybackSettingsDialog";
 import AudioSettingsDialog from "./menu/AudioSettingsDialog";
 import PreviewDialog from "./menu/PreviewDialog";
@@ -32,7 +32,7 @@ import UpdateDialog, { skippedVersion, type UpdateInfo } from "./menu/UpdateDial
 import McpDialog from "./menu/McpDialog";
 import MicSettingsDialog from "./live/MicSettingsDialog";
 import HelpDialog from "./help/HelpDialog";
-import { isWeb } from "./platform";
+import { isHosted, isWeb, stationName } from "./platform";
 import { dj, type AppMode } from "./dj/api";
 import ModeDialog from "./dj/ModeDialog";
 import OnAirControl from "./dj/OnAirControl";
@@ -43,6 +43,7 @@ const APP_STYLES: Record<string, React.CSSProperties> = {
     display: "flex", alignItems: "center", gap: 24, padding: "8px 16px",
     background: "var(--bg-secondary)", borderBottom: "1px solid var(--border)", minHeight: 56,
   },
+  station: { marginInlineStart: "auto", minWidth: 0, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
   main: { display: "flex", flex: 1, overflow: "hidden" },
   sidebar: {
     width: 280, minWidth: 200, borderInlineEnd: "1px solid var(--border)",
@@ -174,7 +175,7 @@ function Station({ mode, askMode }: { mode: AppMode; askMode: boolean }) {
         <img src="/logo-horizontal-120.png" alt="RIARS" title={t("app.subtitle")} height={32}
           style={{ display: "block", width: "auto", flexShrink: 0 }} />
         <TransportControls volume={volume} onVolumeChange={setVolume} />
-        {isDj ? <OnAirControl /> : <StreamStatus />}
+        {isDj ? <OnAirControl /> : isHosted ? <div style={APP_STYLES.station} title={stationName()}>{stationName()}</div> : <StreamStatus />}
         <LanguageSelector />
       </header>
       <OnAirBar isDj={isDj} />
@@ -185,7 +186,7 @@ function Station({ mode, askMode }: { mode: AppMode; askMode: boolean }) {
         </aside>
         <section style={APP_STYLES.center}>
           <nav style={APP_STYLES.tabs} role="tablist">
-            {(isDj ? DJ_TABS : TABS).map((id) => (
+            {tabsOf(isDj).map((id) => (
               <span key={id} style={{ display: "flex" }}>
                 {id === "clocks" && <span style={APP_STYLES.separator} aria-hidden />}
                 <button role="tab" aria-selected={tab === id} onClick={() => setTab(id)}

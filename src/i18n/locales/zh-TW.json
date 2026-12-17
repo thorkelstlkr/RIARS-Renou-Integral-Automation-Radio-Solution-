@@ -1037,6 +1037,8 @@
     "stdioHelp": "將此內容加入代理的 MCP 設定。RIARS 必須保持開啟，且伺服器已啟用。"
   },
   "web": {
+    "stations": "電台",
+    "notAllowed": "您沒有執行此操作的權限",
     "tokenHelp": "請輸入 API 權杖（riars-server --api-token，或啟動時顯示的權杖）。",
     "enter": "進入",
     "badToken": "權杖錯誤",

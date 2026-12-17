@@ -29,6 +29,7 @@
     "busy": "Pelayan sedang sibuk. Cuba lagi sebentar"
   },
   "stations": {
+    "open_console": "Buka konsol",
     "title": "Stesen",
     "none": "Anda belum mempunyai stesen",
     "running": "Berjalan",

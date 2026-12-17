@@ -4,6 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { useTrackDrop } from "./trackDrag";
+import { can } from "../platform";
 
 interface DropProgress {
   job: number;
@@ -161,6 +162,7 @@ export function usePlaylistDrop(
   // Tracks dragged from the library or the Folders tab (pointer drag, see trackDrag.ts).
   useTrackDrop((e) => {
     if (e.phase === "end") { setDropAt(null); return; }
+    if (!can("playlists")) return;
     const at = indexAt(e.x, e.y);
     if (e.phase === "drop") {
       setDropAt(null);

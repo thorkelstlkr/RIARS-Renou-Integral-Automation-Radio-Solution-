@@ -46,25 +46,27 @@
 <ul>
 <li>At the top is what is playing now, with <strong>Play</strong>, <strong>Pause</strong>, <strong>Stop</strong> and <strong>Next</strong>.</li>
 <li>Below are the remote DJ, the playlist with what comes next, and the area to upload music.</li>
+<li><strong>Open console</strong> opens the station with the full RIARS interface.</li>
+</ul>
+<h2 id="the-console">The console</h2>
+<p>It is the same interface as in the app and in <a href="web-panel.html">RIARS Server</a>: <a href="library.html">library</a>, <a href="playlist.html">playlist</a>, <a href="events.html">events</a>, <a href="clocks.html">clocks</a>, <a href="grid.html">grid</a>, <a href="categories.html">categories</a>, <a href="advertisers-campaigns.html">advertising</a>, log and level meter.</p>
+<ul>
+<li>It shows only the tabs and menus your role allows.</li>
+<li>The <strong>Sound bank</strong> has a tab of its own, without the microphone: a server has no sound card.</li>
+<li>Music is uploaded from the station's page, not from the console.</li>
+<li>RIARSCast sets the streaming details, so they are not here either.</li>
+<li><strong>File ▸ Stations</strong> goes back to the panel.</li>
 </ul>
 <h2 id="uploading-music">Uploading music</h2>
 <p>Drop the files on <strong>Upload music</strong>, or press <strong>Choose files</strong>. MP3, FLAC, WAV, OGG, AAC and M4A are accepted, up to 500 MB each and 20 GB in all per station. The station must be running. When <strong>Uploaded</strong> appears, the song is already in its library.</p>
 <h2 id="playing-without-stopping">Playing without stopping</h2>
-<p>The RIARSCast panel cannot build the playlist or the schedule yet. For now that is done with an <strong>API key</strong> and a few commands. With these, the station chooses by itself among all the music you have uploaded.</p>
-<p>Create a key for the station, as explained below. In a Linux or macOS terminal, type your details:</p>
-<pre><code>KEY='rcst_...'
-API='https://radio.example.com/api/stations/&lt;short-name&gt;/v1'</code></pre>
-<p>Create a <a href="categories.html">category</a> with all the music. The answer begins with its number, for example <code>{&quot;id&quot;:1</code>:</p>
-<pre><code>curl -H &quot;Authorization: Bearer $KEY&quot; -H 'Content-Type: application/json' \
-  -d '{&quot;id&quot;:0,&quot;name&quot;:&quot;All&quot;,&quot;kind&quot;:&quot;Music&quot;,&quot;filter&quot;:{}}' &quot;$API/automation/categories&quot;</code></pre>
-<p>Tell the automation to use that category. Change the <code>1</code> if you got another number:</p>
-<pre><code>curl -H &quot;Authorization: Bearer $KEY&quot; -H 'Content-Type: application/json' \
-  -d '{&quot;enabled&quot;:true,&quot;fallback_category&quot;:1}' &quot;$API/automation/config&quot;</code></pre>
-<p>Finally, press <strong>Play</strong> in the panel. Music you upload later joins the category by itself.</p>
-<div class="callout callout-warning">
-<p><strong>Warning:</strong> the last command puts every other automation setting back to its default. Use it only on a new station.</p>
-</div>
-<p>With the same key you can also set up <a href="clocks.html">clocks</a>, the <a href="grid.html">grid</a>, <a href="events.html">events</a> and <a href="advertisers-campaigns.html">advertising</a>. The routes are in <code>docs/automation.md</code>, inside the project.</p>
+<p>In the console, the station can choose by itself among all the music you have uploaded:</p>
+<ol>
+<li>In <strong>Categories</strong>, press <strong>New</strong>, type a name, tick <strong>Smart category</strong> and press <strong>Save</strong>. With no filter it takes all the music, also what you upload later.</li>
+<li>Open <strong>Station settings</strong>, choose that category in <strong>Fallback category</strong>, tick <strong>Automation enabled</strong> and press <strong>Save settings</strong>.</li>
+<li>Press <strong>Play</strong>.</li>
+</ol>
+<p>For something more elaborate, set up <a href="clocks.html">clocks</a> and a <a href="grid.html">grid</a>.</p>
 <h2 id="api-keys">API keys</h2>
 <p>A key lets a program use the stations you choose, with your permissions and without your password. In <strong>My account ▸ API keys</strong>:</p>
 <ol>
@@ -76,6 +78,7 @@ API='https://radio.example.com/api/stations/&lt;short-name&gt;/v1'</code></pre>
 <ul>
 <li>The key goes in the <code>Authorization: Bearer …</code> header, never in the address.</li>
 <li>It does not work for users, roles or server settings, not even an administrator's.</li>
+<li>The routes are in <code>docs/automation.md</code>, inside the project. For example, <code>https://radio.example.com/api/stations/&lt;short-name&gt;/v1/automation/categories</code>.</li>
 <li><strong>Revoke</strong> cancels it at once. Changing the password or the authenticator app revokes them all.</li>
 </ul>
 <div class="callout callout-warning">

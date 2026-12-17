@@ -29,6 +29,7 @@
     "busy": "Server sedang sibuk. Coba lagi sebentar lagi"
   },
   "stations": {
+    "open_console": "Buka konsol",
     "title": "Stasiun",
     "none": "Anda belum memiliki stasiun",
     "running": "Berjalan",

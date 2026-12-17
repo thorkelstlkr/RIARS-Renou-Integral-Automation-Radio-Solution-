@@ -12,7 +12,7 @@ import { startTrackDrag } from "./trackDrag";
 import { shownTab } from "./playlistTabs";
 import { useLibraryScan } from "./useLibraryScan";
 import { IconEdit } from "./icons";
-import { isWeb } from "../platform";
+import { can, isHosted, isWeb } from "../platform";
 import UploadButton from "../web/UploadButton";
 
 interface Track {
@@ -176,7 +176,7 @@ export default function MediaLibrary() {
   }, [tab]);
 
   const insertTracks = useCallback(async (list: Track[], position: "End" | "Next") => {
-    if (list.length === 0) return;
+    if (list.length === 0 || !can("playlists")) return;
     try {
       await invoke("playlist_insert", {
         tracks: list.map((track) => ({
@@ -220,6 +220,7 @@ export default function MediaLibrary() {
     setAnchor((prev) => (prev !== null && tracks.some((tr) => tr.id === prev) ? prev : null));
   }, [tracks]);
 
+  const edits = can("library");
   const selectedTracks = () => tracks.filter((tr) => selected.has(tr.id));
   const selectedIndexes = () => tracks.map((tr, i) => (selected.has(tr.id) ? i : -1)).filter((i) => i >= 0);
 
@@ -292,7 +293,7 @@ export default function MediaLibrary() {
 
   const removeFromLibrary = async () => {
     const list = selectedTracks();
-    if (list.length === 0) return;
+    if (list.length === 0 || !edits) return;
     if (!window.confirm(t("contextMenu.confirmRemoveTracks", { count: list.length }))) return;
     try {
       const removed = await invoke<number>("library_remove_tracks", { ids: list.map((tr) => tr.id) });
@@ -381,11 +382,11 @@ export default function MediaLibrary() {
 
   const libraryMenu = (): ContextEntry[] => [
     {
-      label: t("contextMenu.addToPlaylist"), shortcut: t("contextMenu.keyEnter"), disabled: menuTracks.length === 0,
+      label: t("contextMenu.addToPlaylist"), shortcut: t("contextMenu.keyEnter"), disabled: menuTracks.length === 0 || !can("playlists"),
       action: () => { void insertTracks(menuTracks, "End"); },
     },
     {
-      label: t("contextMenu.playNext"), disabled: menuTracks.length === 0,
+      label: t("contextMenu.playNext"), disabled: menuTracks.length === 0 || !can("playlists"),
       action: () => { void insertTracks(menuTracks, "Next"); },
     },
     ...(isWeb ? [] : [{
@@ -397,11 +398,11 @@ export default function MediaLibrary() {
       action: () => { if (menuTrack) setCueTrack(menuTrack); },
     },
     {
-      label: t("contextMenu.detectMarks"), disabled: menuTracks.length === 0,
+      label: t("contextMenu.detectMarks"), disabled: menuTracks.length === 0 || !edits,
       action: () => { void detectMarks(); },
     },
     {
-      label: t("contextMenu.completeMetadata"), disabled: menuTracks.length === 0,
+      label: t("contextMenu.completeMetadata"), disabled: menuTracks.length === 0 || !edits,
       action: () => setMetadataIds(menuTracks.map((tr) => tr.id)),
     },
     "separator",
@@ -418,7 +419,7 @@ export default function MediaLibrary() {
     "separator",
     {
       label: t("contextMenu.removeFromLibrary"), shortcut: t("contextMenu.keyDelete"), danger: true,
-      disabled: menuTracks.length === 0,
+      disabled: menuTracks.length === 0 || !edits,
       action: () => { void removeFromLibrary(); },
     },
   ];
@@ -428,8 +429,8 @@ export default function MediaLibrary() {
       <div style={S.toolbar}>
         <h2 style={S.title}>{t("library.title")}</h2>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-          {isWeb && <UploadButton style={S.btn} />}
-          <button style={S.btn} onClick={addFolder}>{t("library.addFolder")}</button>
+          {isWeb && !isHosted && <UploadButton style={S.btn} />}
+          {edits && <button style={S.btn} onClick={addFolder}>{t("library.addFolder")}</button>}
           {tab === "library" && <button style={S.btn} onClick={loadTracks}>{t("library.load")}</button>}
         </div>
       </div>

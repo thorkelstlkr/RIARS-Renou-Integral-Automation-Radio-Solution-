@@ -1061,6 +1061,8 @@
     "stdioHelp": "Voeg dit toe aan de MCP-instellingen van de agent. RIARS moet open zijn, met de server aan."
   },
   "web": {
+    "stations": "Zenders",
+    "notAllowed": "Je hebt hier geen toestemming voor",
     "tokenHelp": "Voer het API-token in (riars-server --api-token, of het token dat bij het starten wordt getoond).",
     "enter": "Openen",
     "badToken": "Onjuist token",

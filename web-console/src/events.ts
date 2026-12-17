@@ -1,4 +1,5 @@
 /** The events the interface listens to, from the WebSocket (`/ws/events?console=1`). */
+import { slug } from "./hosted";
 import { getToken, http } from "./http";
 
 type Handler = (payload: unknown) => void;
@@ -33,9 +34,9 @@ let poll: ReturnType<typeof setInterval> | undefined;
 
 export function connect(): void {
   disconnect();
-  const address = new URL("/ws/events", location.href);
+  const address = new URL(slug ? `/api/stations/${slug}/ws/events` : "/ws/events", location.href);
   address.protocol = location.protocol === "https:" ? "wss:" : "ws:";
-  address.search = `?console=1&token=${encodeURIComponent(getToken() ?? "")}`;
+  address.search = slug ? "?console=1" : `?console=1&token=${encodeURIComponent(getToken() ?? "")}`;
   const ws = new WebSocket(address);
   socket = ws;
   ws.onopen = () => emit(CONNECTION, true);

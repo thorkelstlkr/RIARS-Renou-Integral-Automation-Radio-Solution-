@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
 import { automation, AUTOMATION_EVENT, timeOf, type AutomationEvent, type AutomationStatus } from "./api";
 import { IconWarn } from "../components/icons";
+import { can } from "../platform";
 
 const S: Record<string, React.CSSProperties> = {
   wrap: { padding: "12px", borderBottom: "1px solid var(--border)", fontSize: 12 },
@@ -60,7 +61,7 @@ export default function AutomationCard() {
     <div style={S.wrap}>
       <div style={S.head}>
         <span style={S.title}>{t("automation.card.title")}</span>
-        <button onClick={toggle} aria-pressed={on}
+        <button onClick={toggle} aria-pressed={on} disabled={!can("automation")}
           style={{ ...S.toggle, background: on ? "var(--green)" : "transparent", color: on ? "var(--on-primary)" : "var(--text-secondary)", boxShadow: on ? "none" : "inset 0 0 0 1px var(--border-strong)" }}>
           {on ? t("automation.card.on") : t("automation.card.off")}
         </button>

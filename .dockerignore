@@ -3,6 +3,7 @@ target
 node_modules
 dist
 riarscast-web/dist
+web-console/dist
 src-tauri/target
 src-tauri/gen
 graphify-out

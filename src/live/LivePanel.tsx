@@ -7,6 +7,7 @@ import CartGrid from "./CartGrid";
 import MicSettingsDialog from "./MicSettingsDialog";
 import { live, type LiveStatus, type PlayMode } from "./api";
 import { IconSettings } from "../components/icons";
+import { can, isHosted } from "../platform";
 
 const S: Record<string, React.CSSProperties> = {
   panel: { display: "flex", flexDirection: "column" as const, gap: 16, height: "100%", padding: 16, overflowY: "auto" as const },
@@ -88,11 +89,11 @@ export default function LivePanel({ isDj }: { isDj: boolean }) {
       } catch (e) {
         if (alive) setStatusError(String(e));
       } finally {
-        if (alive) timer = window.setTimeout(tick, 150);
+        if (alive) timer = window.setTimeout(tick, isHosted ? 1000 : 150);
       }
     };
     void tick();
-    live.micOpen().catch((e) => { if (alive) setNotice(String(e)); });
+    if (!isHosted) live.micOpen().catch((e) => { if (alive) setNotice(String(e)); });
     return () => {
       alive = false;
       if (timer !== undefined) clearTimeout(timer);
@@ -164,9 +165,7 @@ export default function LivePanel({ isDj }: { isDj: boolean }) {
 
   return (
     <div style={S.panel}>
-      <style>{`@keyframes riars-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }`}</style>
-
-      <div style={S.micStrip}>
+      {!isHosted && <div style={S.micStrip}>
         <button style={{ ...S.mic, ...(micOn ? S.micOn : {}) }} onClick={() => { void toggleMic(); }}
           aria-pressed={micOn} title={`${t("live.mic")} (F9)`}>
           {t("live.mic")}
@@ -198,14 +197,15 @@ export default function LivePanel({ isDj }: { isDj: boolean }) {
 
         <button style={S.gear} onClick={() => setSettings(true)}
           title={t("live.micSettings")} aria-label={t("live.micSettings")}><IconSettings /></button>
-      </div>
+      </div>}
+      {isHosted && (notice || statusError) && <div style={S.error}>{notice ?? statusError}</div>}
 
       <div style={S.section}>
         <span style={S.sectionTitle}>{t("live.playMode")}</span>
         <div style={S.segment} role="group" aria-label={t("live.playMode")}>
           {MODES.map((item) => (
             <button key={item} style={{ ...S.segmentBtn, ...(mode === item ? S.segmentOn : {}) }}
-              aria-pressed={mode === item} onClick={() => { void setMode(item); }}>
+              aria-pressed={mode === item} disabled={!can("playback")} onClick={() => { void setMode(item); }}>
               {t(`live.mode.${item}`)}
             </button>
           ))}

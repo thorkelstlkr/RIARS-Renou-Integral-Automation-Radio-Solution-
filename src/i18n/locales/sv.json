@@ -1061,6 +1061,8 @@
     "stdioHelp": "Lägg till detta i agentens MCP-inställningar. RIARS måste vara öppet, med servern på."
   },
   "web": {
+    "stations": "Stationer",
+    "notAllowed": "Du har inte behörighet till detta",
     "tokenHelp": "Ange API-token (riars-server --api-token, eller den som skrivs ut vid start).",
     "enter": "Gå in",
     "badToken": "Fel token",

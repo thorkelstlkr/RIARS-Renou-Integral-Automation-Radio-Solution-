@@ -1061,6 +1061,8 @@
     "stdioHelp": "Bunu ajanın MCP ayarlarına ekleyin. RIARS açık ve sunucu açık olmalı."
   },
   "web": {
+    "stations": "İstasyonlar",
+    "notAllowed": "Bunun için izniniz yok",
     "tokenHelp": "API belirtecini girin (riars-server --api-token ya da başlangıçta gösterilen).",
     "enter": "Gir",
     "badToken": "Yanlış belirteç",

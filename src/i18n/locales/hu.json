@@ -1061,6 +1061,8 @@
     "stdioHelp": "Adja hozzá ezt az ügynök MCP-beállításaihoz. A RIARS legyen megnyitva, a szerver bekapcsolva."
   },
   "web": {
+    "stations": "Állomások",
+    "notAllowed": "Ehhez nincs jogosultsága",
     "tokenHelp": "Adja meg az API-tokent (riars-server --api-token, vagy az indításkor kiírt token).",
     "enter": "Belépés",
     "badToken": "Hibás token",

@@ -124,3 +124,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 [dir="rtl"] .rtl-flip {
   transform: scaleX(-1);
 }
+
+/* The "on air" lamp of the microphone. */
+@keyframes riars-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }

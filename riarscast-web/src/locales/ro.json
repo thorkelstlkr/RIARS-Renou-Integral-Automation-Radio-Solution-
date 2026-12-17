@@ -29,6 +29,7 @@
     "busy": "Serverul este ocupat. Încercați din nou peste câteva momente"
   },
   "stations": {
+    "open_console": "Deschide consola",
     "title": "Posturi",
     "none": "Încă nu aveți posturi",
     "running": "Rulează",

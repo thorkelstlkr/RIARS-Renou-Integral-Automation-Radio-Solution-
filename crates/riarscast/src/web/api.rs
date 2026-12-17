@@ -307,7 +307,7 @@ fn slug(ctx: &Ctx) -> String {
 }
 
 fn session(ctx: Ctx) -> BoxResponse {
-    Box::pin(async move { json(StatusCode::OK, &super::login::session_json(me(&ctx))) })
+    Box::pin(async move { json(StatusCode::OK, &super::login::session_json(me(&ctx), ctx.state.0.console.is_some())) })
 }
 
 fn stations(ctx: Ctx) -> BoxResponse {

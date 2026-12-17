@@ -5,8 +5,10 @@ import App from "../../src/App";
 import LanguageSelector from "../../src/components/LanguageSelector";
 import { i18nReady } from "../../src/i18n";
 import "../../src/styles/global.css";
+import { setStation as setHostedStation } from "../../src/platform";
 import { connect, CONNECTION, disconnect, on } from "./events";
-import { getToken, http, setToken, SIGNED_OUT } from "./http";
+import { openStation, slug, type Station } from "./hosted";
+import { getToken, http, setToken, SIGNED_OUT, touchSession } from "./http";
 
 const S: Record<string, React.CSSProperties> = {
   page: { height: "100%", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 },
@@ -70,33 +72,69 @@ if (!navigator.clipboard) {
   Object.defineProperty(navigator, "clipboard", { value: { writeText } });
 }
 
-function Console() {
+/** A station of RIARSCast: the session and the permissions come before the interface. */
+function HostedConsole() {
   const { t } = useTranslation();
-  const [signedIn, setSignedIn] = useState(getToken() !== null);
+  const [station, setStation] = useState<Station | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let alive = true;
+    const open = async () => {
+      try {
+        const found = await openStation();
+        // Not signed in, or a station this user does not have: the panel says it.
+        if (!found) { location.replace("/"); return; }
+        setHostedStation(found);
+        await http.get("/status");
+        if (!alive) return;
+        document.title = `${found.name} · RIARS`;
+        setStation(found);
+      } catch (e) {
+        // Starting, or turned off: look again in a while.
+        if (!alive) return;
+        setError(String(e));
+        timer = setTimeout(() => { void open(); }, 5000);
+      }
+    };
+    void open();
+    const out = () => location.replace("/");
+    window.addEventListener(SIGNED_OUT, out);
+    const keep = setInterval(() => { void touchSession(); }, 5 * 60_000);
+    return () => { alive = false; clearTimeout(timer); clearInterval(keep); window.removeEventListener(SIGNED_OUT, out); };
+  }, []);
+
+  if (station) return <Connected />;
+  return (
+    <main style={S.page}>
+      <div style={S.form}>
+        <img src="/logo-horizontal-240.png" alt="RIARS" height={84} style={{ width: "auto", alignSelf: "flex-start" }} />
+        {error && <div role="alert" style={S.error}>{error}</div>}
+        <a href="/">{t("web.stations")}</a>
+      </div>
+    </main>
+  );
+}
+
+/** The interface while the events flow. */
+function Connected() {
+  const { t } = useTranslation();
   const [online, setOnline] = useState(true);
   // Remounts the interface after a lost connection: what it missed is read again.
   const [session, setSession] = useState(0);
 
   useEffect(() => {
-    const out = () => { setToken(null); setSignedIn(false); };
-    window.addEventListener(SIGNED_OUT, out);
     let lost = false;
     const off = on(CONNECTION, (ok) => {
       setOnline(ok === true);
       if (ok === true && lost) setSession((n) => n + 1);
       lost = ok !== true;
     });
-    return () => { window.removeEventListener(SIGNED_OUT, out); off(); };
+    connect();
+    return () => { off(); disconnect(); };
   }, []);
 
-  useEffect(() => {
-    if (!signedIn) return;
-    connect();
-    return () => { disconnect(); setOnline(true); };
-  }, [signedIn]);
-
-  const enter = useCallback(() => setSignedIn(true), []);
-  if (!signedIn) return <SignIn onDone={enter} />;
   return (
     <>
       {!online && <div role="status" style={S.lost}>{t("web.lost")}</div>}
@@ -105,8 +143,19 @@ function Console() {
   );
 }
 
+function Console() {
+  const [signedIn, setSignedIn] = useState(getToken() !== null);
+  useEffect(() => {
+    const out = () => { setToken(null); setSignedIn(false); };
+    window.addEventListener(SIGNED_OUT, out);
+    return () => window.removeEventListener(SIGNED_OUT, out);
+  }, []);
+  const enter = useCallback(() => setSignedIn(true), []);
+  return signedIn ? <Connected /> : <SignIn onDone={enter} />;
+}
+
 void i18nReady.finally(() => {
   ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-    <React.StrictMode><Console /></React.StrictMode>,
+    <React.StrictMode>{slug ? <HostedConsole /> : <Console />}</React.StrictMode>,
   );
 });
