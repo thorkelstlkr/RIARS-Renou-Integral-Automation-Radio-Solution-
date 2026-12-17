@@ -29,6 +29,7 @@
     "busy": "Palvelin on varattu. Yritä hetken kuluttua uudelleen"
   },
   "stations": {
+    "simple": "Yksinkertainen näkymä",
     "open_console": "Avaa konsoli",
     "title": "Asemat",
     "none": "Sinulla ei ole vielä asemia",
@@ -183,7 +184,6 @@
     "automation": "Automaatio",
     "schedule": "Ajastus",
     "ads": "Mainokset",
-    "carts": "Jinglet",
     "rds": "RDS",
     "upload": "Musiikin lataus",
     "users": "Käyttäjät",
@@ -197,7 +197,6 @@
     "automation": "Kategoriat, kellot ja soittolistageneraattori",
     "schedule": "Ajastetut tapahtumat",
     "ads": "Mainostajat, kampanjat ja lähetysraportit",
-    "carts": "Jinglepankit ja jinglejen soitto",
     "rds": "Nähdä RDS ja lähettää RadioText",
     "upload": "Ladata musiikkia selaimesta",
     "users": "Antaa ja poistaa rooleja asemalla ja nähdä sen loki",

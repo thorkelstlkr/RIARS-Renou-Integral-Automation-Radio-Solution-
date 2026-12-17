@@ -2,6 +2,7 @@
 import i18n from "i18next";
 import { can, isHosted } from "../../src/platform";
 import { needs } from "../src/access";
+import { castCommands } from "../src/cast";
 import { commands, type Args } from "../src/commands";
 import { http } from "../src/http";
 
@@ -15,6 +16,8 @@ const inOrder = (command: string) =>
 let last: Promise<unknown> = Promise.resolve();
 
 export async function invoke<T = unknown>(command: string, args: Args = {}): Promise<T> {
+  // RIARSCast's own: its server checks what the user may do.
+  if (isHosted && castCommands[command]) return (await castCommands[command](args)) as T;
   const run = commands[command];
   const need = needs(command);
   if (!run || (isHosted && need === "none")) throw `Not available in the web console (${command})`;

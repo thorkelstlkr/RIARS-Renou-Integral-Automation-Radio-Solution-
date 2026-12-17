@@ -5,7 +5,7 @@ import { LANGUAGES } from "../i18n";
 
 interface StationsProps {
   session: Session;
-  onOpen: (slug: string) => void;
+  onOpen: (station: Station) => void;
 }
 
 export default function Stations({ session, onOpen }: StationsProps) {
@@ -99,7 +99,7 @@ export default function Stations({ session, onOpen }: StationsProps) {
             return (
               <li className="station-card" key={station.slug}>
                 <div className="station-info">
-                  <button type="button" className="station-name" onClick={() => onOpen(station.slug)}>
+                  <button type="button" className="station-name" onClick={() => onOpen(station)}>
                     {station.name}
                   </button>
                   <span className="station-slug">{station.slug}</span>
@@ -110,9 +110,14 @@ export default function Stations({ session, onOpen }: StationsProps) {
                 <div className="station-side">
                   <span className={badge.className}>{badge.label}</span>
                   {session.console && station.running && (
-                    <a className="btn" href={`/station/${station.slug}`}>
-                      {t("stations.open_console")}
-                    </a>
+                    <>
+                      <a className="btn" href={`#/s/${station.slug}`}>
+                        {t("stations.simple")}
+                      </a>
+                      <a className="btn btn-primary" href={`/station/${station.slug}`}>
+                        {t("stations.open_console")}
+                      </a>
+                    </>
                   )}
                   {session.is_admin && (
                     <div className="actions">

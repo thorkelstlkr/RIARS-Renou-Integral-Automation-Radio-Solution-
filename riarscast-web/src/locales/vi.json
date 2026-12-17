@@ -29,6 +29,7 @@
     "busy": "Máy chủ đang bận. Hãy thử lại sau giây lát"
   },
   "stations": {
+    "simple": "Chế độ xem đơn giản",
     "open_console": "Mở bảng điều khiển",
     "title": "Đài",
     "none": "Bạn chưa có đài nào",
@@ -183,7 +184,6 @@
     "automation": "Tự động hóa",
     "schedule": "Lịch",
     "ads": "Quảng cáo",
-    "carts": "Jingle",
     "rds": "RDS",
     "upload": "Tải nhạc lên",
     "users": "Người dùng",
@@ -197,7 +197,6 @@
     "automation": "Danh mục, đồng hồ và bộ tạo danh sách",
     "schedule": "Sự kiện đã lên lịch",
     "ads": "Nhà quảng cáo, chiến dịch và báo cáo phát sóng",
-    "carts": "Ngân hàng jingle và phát chúng",
     "rds": "Xem RDS và gửi RadioText",
     "upload": "Tải nhạc lên từ trình duyệt",
     "users": "Cấp và thu hồi vai trò trong đài, và xem nhật ký của đài",

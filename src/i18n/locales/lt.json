@@ -1108,6 +1108,34 @@
     "stdioTitle": "Agentai, paleidžiantys programą (Claude Desktop…)",
     "stdioHelp": "Pridėkite tai prie agento MCP nustatymų. RIARS turi būti atidaryta, o serveris įjungtas."
   },
+  "cast": {
+    "simple": "Paprastas rodinys",
+    "address": "Adresas klausytojams",
+    "users": "Naudotojai",
+    "audit": "Veiklos žurnalas",
+    "account": "Mano paskyra",
+    "quota": "Stotyje nebėra vietos muzikai",
+    "notScanned": "Įkelta, dar ne bibliotekoje",
+    "newPassword": "Naujas slaptažodis",
+    "delete": "Ištrinti",
+    "copy": "Kopijuoti",
+    "copied": "Nukopijuota",
+    "dj": {
+      "title": "Nuotolinis DJ",
+      "waiting": "Laukiama DJ",
+      "held": "DJ prisijungęs, ne eteryje",
+      "back": "Grįžti į stotį",
+      "give": "Paleisti DJ į eterį",
+      "server": "Serveris",
+      "port": "Prievadas",
+      "mount": "Prijungimo taškas",
+      "username": "Naudotojas",
+      "password": "Slaptažodis",
+      "hint": "Prisijunkite su RIARS (nuotolinis DJ) arba bet kuria „Icecast“ šaltinio programa, su TLS, MP3 arba Ogg Vorbis formatu.",
+      "once": "Nukopijuokite slaptažodį dabar: jis daugiau nebus rodomas. Ankstesnis nebegalioja.",
+      "onAir": "Nuotolinis DJ eteryje"
+    }
+  },
   "web": {
     "stations": "Stotys",
     "notAllowed": "Neturite tam leidimo",

@@ -12,7 +12,7 @@ import { startTrackDrag } from "./trackDrag";
 import { shownTab } from "./playlistTabs";
 import { useLibraryScan } from "./useLibraryScan";
 import { IconEdit } from "./icons";
-import { can, isHosted, isWeb } from "../platform";
+import { can, isWeb } from "../platform";
 import UploadButton from "../web/UploadButton";
 
 interface Track {
@@ -429,7 +429,7 @@ export default function MediaLibrary() {
       <div style={S.toolbar}>
         <h2 style={S.title}>{t("library.title")}</h2>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-          {isWeb && !isHosted && <UploadButton style={S.btn} />}
+          {isWeb && can("upload") && <UploadButton style={S.btn} />}
           {edits && <button style={S.btn} onClick={addFolder}>{t("library.addFolder")}</button>}
           {tab === "library" && <button style={S.btn} onClick={loadTracks}>{t("library.load")}</button>}
         </div>

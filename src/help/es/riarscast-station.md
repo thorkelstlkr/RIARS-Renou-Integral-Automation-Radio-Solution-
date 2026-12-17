@@ -8,11 +8,11 @@ keywords: riarscast, emisora, subir música, reproducir, sonar sin parar, automa
 
 # RIARSCast: usar una emisora
 
-En **Emisoras**, pulsa el nombre de una para abrirla. Lo que ves depende de [tus permisos](topic:riarscast-users) en ella.
+En **Emisoras**, pulsa el nombre de una para abrirla. Si solo tienes una, se abre al entrar. Lo que ves depende de [tus permisos](topic:riarscast-users) en ella.
 
-- Arriba está lo que suena ahora, con **Reproducir**, **Pausa**, **Parar** y **Siguiente**.
-- Debajo, el DJ remoto, la lista con lo que viene después y la zona para subir música.
-- **Abrir consola** abre la emisora con la interfaz completa de RIARS.
+- En un ordenador se abre la **consola**, con la interfaz completa de RIARS.
+- En un móvil, o con la emisora parada, se abre la **vista sencilla**: lo que suena, el DJ remoto, la lista y la zona para subir música.
+- En **Emisoras** hay un botón para cada una: **Abrir consola** y **Vista sencilla**.
 
 ## La consola
 
@@ -20,13 +20,13 @@ Es la misma interfaz que la de la app y la de [RIARS Server](topic:web-panel): [
 
 - Solo muestra las pestañas y los menús que permite tu rol.
 - No tiene la pestaña **En directo**, con el micrófono y el banco de sonidos: un servidor no tiene tarjeta de sonido. Para hablar en directo, usa el [DJ remoto](topic:remote-dj).
-- La música se sube desde la página de la emisora, no desde la consola.
 - Los datos de la emisión los fija RIARSCast, y tampoco están aquí.
-- **Archivo ▸ Emisoras** vuelve al panel.
+- **Emisión ▸ Dirección para los oyentes** enseña el enlace para escuchar la emisora.
+- El menú **RIARSCast** lleva a tus otras emisoras, a los usuarios y al registro de actividad, a la vista sencilla y a tu cuenta, y cierra la sesión.
 
 ## Subir música
 
-Suelta los archivos en **Subir música**, o pulsa **Elegir archivos**. Se admiten MP3, FLAC, WAV, OGG, AAC y M4A, de hasta 500 MB cada uno y 20 GB en total por emisora. La emisora tiene que estar en marcha. Cuando aparece **Subido**, la canción ya está en su biblioteca.
+En la consola, pulsa **Subir música** en la **Biblioteca** o suelta los archivos sobre la ventana. En la vista sencilla, suéltalos en **Subir música** o pulsa **Elegir archivos**. Se admiten MP3, FLAC, WAV, OGG, AAC y M4A, de hasta 500 MB cada uno y 20 GB en total por emisora. La emisora tiene que estar en marcha. Cuando aparece **Subido**, la canción ya está en su biblioteca.
 
 ## Que suene sin parar
 
@@ -58,8 +58,8 @@ Una clave deja que un programa use las emisoras que elijas, con tus permisos y s
 
 Un DJ puede emitir desde su casa si tiene el permiso **Emitir en directo**:
 
-1. Entra en el panel y abre la emisora.
-2. En **DJ remoto**, pulsa **Contraseña nueva**. Se enseña una sola vez y no es la del panel.
+1. Entra en RIARSCast y abre la emisora.
+2. En la consola, abre **Emisión ▸ DJ remoto**; en la vista sencilla está a la vista. Pulsa **Contraseña nueva**. Se enseña una sola vez y no es la del panel.
 3. En RIARS, con la [versión de DJ remoto](topic:remote-dj), elige el tipo **RIARSCast** y copia el servidor, el puerto, el punto de montaje, el usuario y la contraseña.
 
 También sirve cualquier programa que emita a Icecast con TLS, en MP3 u Ogg Vorbis.

@@ -1060,6 +1060,34 @@
     "stdioTitle": "Program başlatan ajanlar (Claude Desktop…)",
     "stdioHelp": "Bunu ajanın MCP ayarlarına ekleyin. RIARS açık ve sunucu açık olmalı."
   },
+  "cast": {
+    "simple": "Basit görünüm",
+    "address": "Dinleyiciler için adres",
+    "users": "Kullanıcılar",
+    "audit": "Etkinlik kaydı",
+    "account": "Hesabım",
+    "quota": "İstasyonda müzik için yer kalmadı",
+    "notScanned": "Yüklendi, henüz kitaplıkta değil",
+    "newPassword": "Yeni parola",
+    "delete": "Sil",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "dj": {
+      "title": "Uzak DJ",
+      "waiting": "DJ bekleniyor",
+      "held": "DJ bağlı, yayında değil",
+      "back": "İstasyona dön",
+      "give": "DJ'yi yayına al",
+      "server": "Sunucu",
+      "port": "Bağlantı noktası",
+      "mount": "Bağlama noktası",
+      "username": "Kullanıcı",
+      "password": "Parola",
+      "hint": "RIARS (uzak DJ) veya herhangi bir Icecast kaynak programıyla, TLS kullanarak, MP3 ya da Ogg Vorbis ile bağlanın.",
+      "once": "Parolayı şimdi kopyalayın: bir daha gösterilmez. Önceki artık geçerli değil.",
+      "onAir": "Uzaktaki DJ yayında"
+    }
+  },
   "web": {
     "stations": "İstasyonlar",
     "notAllowed": "Bunun için izniniz yok",

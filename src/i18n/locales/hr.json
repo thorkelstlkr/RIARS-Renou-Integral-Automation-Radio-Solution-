@@ -1084,6 +1084,34 @@
     "stdioTitle": "Agenti koji pokreću program (Claude Desktop…)",
     "stdioHelp": "Dodajte ovo u MCP postavke agenta. RIARS mora biti otvoren, a poslužitelj uključen."
   },
+  "cast": {
+    "simple": "Jednostavan prikaz",
+    "address": "Adresa za slušatelje",
+    "users": "Korisnici",
+    "audit": "Zapisnik aktivnosti",
+    "account": "Moj račun",
+    "quota": "Postaja nema više mjesta za glazbu",
+    "notScanned": "Preneseno, još nije u knjižnici",
+    "newPassword": "Nova lozinka",
+    "delete": "Izbriši",
+    "copy": "Kopiraj",
+    "copied": "Kopirano",
+    "dj": {
+      "title": "Udaljeni DJ",
+      "waiting": "Čeka se DJ",
+      "held": "DJ spojen, nije u eteru",
+      "back": "Natrag na postaju",
+      "give": "Pusti DJ-a u eter",
+      "server": "Poslužitelj",
+      "port": "Port",
+      "mount": "Točka montiranja",
+      "username": "Korisnik",
+      "password": "Lozinka",
+      "hint": "Povežite se s RIARS-om (udaljeni DJ) ili bilo kojim programom za emitiranje na Icecast, s TLS-om, u MP3 ili Ogg Vorbis formatu.",
+      "once": "Kopirajte lozinku sada: neće se ponovno prikazati. Prethodna više ne vrijedi.",
+      "onAir": "Udaljeni DJ u eteru"
+    }
+  },
   "web": {
     "stations": "Postaje",
     "notAllowed": "Nemate dopuštenje za ovo",

@@ -90,7 +90,8 @@ export async function touchSession(): Promise<void> {
   if (await readSession() === null) window.dispatchEvent(new Event(SIGNED_OUT));
 }
 
-async function checked(answer: Promise<Response>): Promise<Response> {
+/** The answer, or its error thrown as text; a 401 ends the session. */
+export async function checked(answer: Promise<Response>): Promise<Response> {
   const res = await answer;
   if (res.ok) return res;
   refused(res.status);

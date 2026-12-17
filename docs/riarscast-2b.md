@@ -8,7 +8,7 @@ Una sola PR: el esquema, la autorización, la API, la consola y el panel.
 
 Doce, con estos nombres en la base de datos y en la API:
 
-`view`, `playback`, `playlists`, `library`, `automation`, `schedule`, `ads`, `carts`, `rds`, `upload`, `users` y `dj` (nuevo).
+`view`, `playback`, `playlists`, `library`, `automation`, `schedule`, `ads`, `rds`, `upload`, `users` y `dj` (nuevo). Había otro, `carts`, para el banco de sonidos; se quitó el 2026-12-17 (esquema 11).
 
 - `dj` es emitir en directo en el montaje de la emisora (2c). Ninguna ruta de la API de la emisora lo pide, así que por sí solo no abre nada de la API.
 - `Permission` gana `as_str` y `parse`, y la lista `ALL` pasa a ser pública.

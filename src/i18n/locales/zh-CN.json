@@ -1036,6 +1036,34 @@
     "stdioTitle": "启动程序的智能体（Claude Desktop…）",
     "stdioHelp": "将此内容添加到智能体的 MCP 设置中。RIARS 必须处于打开状态，且服务器已开启。"
   },
+  "cast": {
+    "simple": "简洁视图",
+    "address": "听众收听地址",
+    "users": "用户",
+    "audit": "操作日志",
+    "account": "我的账户",
+    "quota": "电台已没有存放音乐的空间",
+    "notScanned": "已上传，尚未加入媒体库",
+    "newPassword": "新密码",
+    "delete": "删除",
+    "copy": "复制",
+    "copied": "已复制",
+    "dj": {
+      "title": "远程 DJ",
+      "waiting": "正在等待 DJ",
+      "held": "DJ 已连接，未播出",
+      "back": "切回电台",
+      "give": "让 DJ 播出",
+      "server": "服务器",
+      "port": "端口",
+      "mount": "挂载点",
+      "username": "用户",
+      "password": "密码",
+      "hint": "使用 RIARS（远程 DJ）或任何 Icecast 源客户端连接，启用 TLS，格式为 MP3 或 Ogg Vorbis。",
+      "once": "请立即复制密码：不会再次显示。之前的密码已失效。",
+      "onAir": "远程 DJ 播出中"
+    }
+  },
   "web": {
     "stations": "电台",
     "notAllowed": "您没有执行此操作的权限",

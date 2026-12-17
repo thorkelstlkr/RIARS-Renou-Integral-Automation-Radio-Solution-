@@ -29,6 +29,7 @@
     "busy": "Server je zaneprázdnený. Skúste to znova o chvíľu"
   },
   "stations": {
+    "simple": "Jednoduché zobrazenie",
     "open_console": "Otvoriť konzolu",
     "title": "Stanice",
     "none": "Zatiaľ nemáte žiadne stanice",
@@ -183,7 +184,6 @@
     "automation": "Automatizácia",
     "schedule": "Plánovanie",
     "ads": "Reklama",
-    "carts": "Zvučky",
     "rds": "RDS",
     "upload": "Nahrávanie hudby",
     "users": "Používatelia",
@@ -197,7 +197,6 @@
     "automation": "Kategórie, hodiny a generátor playlistov",
     "schedule": "Naplánované udalosti",
     "ads": "Inzerenti, kampane a správy o vysielaní",
-    "carts": "Banky zvučiek a ich spúšťanie",
     "rds": "Vidieť RDS a poslať RadioText",
     "upload": "Nahrávať hudbu z prehliadača",
     "users": "Dávať a odoberať roly v stanici a vidieť jej záznam",

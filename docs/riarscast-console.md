@@ -43,7 +43,7 @@ Al cambiar un permiso se cierran las sesiones, así que la interfaz nunca se que
 
 | En `riars-server` | En RIARSCast |
 |---|---|
-| Ajustes de emisión (servidor, contraseña, punto de montaje) | Los fija RIARSCast. La cabecera muestra si emite y la dirección de los oyentes |
+| Ajustes de emisión (servidor, contraseña, punto de montaje) | Los fija RIARSCast. La dirección de los oyentes está en el menú **Emisión** |
 | Recibir a un DJ remoto | La ventana de RIARSCast: estado y contraseña de DJ de cada usuario |
 | Subir música | La subida de RIARSCast, con su límite por emisora |
 | Micrófono, tarjeta de sonido, silenciar altavoces | No existen: el servidor no tiene tarjeta |
@@ -70,7 +70,7 @@ Hechos encontrados al revisar el código; sin ellos la consola no iría bien:
 Un PR cada una, y RIARSCast sigue funcionando entre una y otra.
 
 1. **La consola dentro de RIARSCast.** Transporte, permisos, archivos, registro y avisos. Con ella ya se puede montar la lista, los relojes, la parrilla, las categorías, los eventos y la publicidad. Se abre desde un botón **Abrir consola**; la página actual de la emisora no cambia. Incluye la pestaña **Carpetas**, que iba en la siguiente.
-2. **Todo en su sitio.** Menú **RIARSCast**, subida, DJ remoto, y dirección de los oyentes. La consola pasa a ser la página de la emisora, y la actual queda como **vista sencilla** para el móvil, como `/simple` en `riars-server`. Usuarios, roles, copias y cuenta toman el aspecto de RIARS.
+2. **Todo en su sitio.** Menú **RIARSCast**, subida, DJ remoto, y dirección de los oyentes. La consola pasa a ser la página de la emisora, y la actual queda como **vista sencilla** para el móvil, como `/simple` en `riars-server`. La dirección de los oyentes y el DJ remoto están en el menú **Emisión**. Usuarios, roles, copias y cuenta toman el aspecto de RIARS.
 3. Manual completo y 39 idiomas repasados, e instalación en mediaserver.
 
 ## Pruebas
@@ -84,5 +84,5 @@ Un PR cada una, y RIARSCast sigue funcionando entre una y otra.
 
 ## Decidido
 
-1. **Botones de sonidos.** Se acordó ocultar **En directo** en RIARSCast, y con ella los bancos de sonidos: el usuario decidió el 2026-12-17 que sin directo no tienen sentido. Sus rutas siguen en la API, con el permiso de cartuchos.
+1. **Botones de sonidos.** Se acordó ocultar **En directo** en RIARSCast, y con ella los bancos de sonidos: el usuario decidió el 2026-12-17 que sin directo no tienen sentido. Quien hable en directo lo hace con el DJ remoto, desde su RIARS, que tiene los suyos. El permiso de cartuchos ya no existe y sus rutas están ocultas.
 2. **Móvil.** La consola no cabe bien en una pantalla estrecha. Se conserva la página actual como vista sencilla.

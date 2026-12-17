@@ -29,6 +29,7 @@
     "busy": "Servern är upptagen. Försök igen om en stund"
   },
   "stations": {
+    "simple": "Enkel vy",
     "open_console": "Öppna konsolen",
     "title": "Stationer",
     "none": "Du har inga stationer ännu",
@@ -183,7 +184,6 @@
     "automation": "Automatisering",
     "schedule": "Schema",
     "ads": "Reklam",
-    "carts": "Jinglar",
     "rds": "RDS",
     "upload": "Ladda upp musik",
     "users": "Användare",
@@ -197,7 +197,6 @@
     "automation": "Kategorier, klockor och spellistegeneratorn",
     "schedule": "Schemalagda händelser",
     "ads": "Annonsörer, kampanjer och sändningsrapporter",
-    "carts": "Jinglebanker och att spela jinglar",
     "rds": "Se RDS och skicka en RadioText",
     "upload": "Ladda upp musik från webbläsaren",
     "users": "Ge och ta roller på stationen och se dess logg",

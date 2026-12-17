@@ -8,19 +8,25 @@ export const isHosted: boolean = isWeb && location.pathname.startsWith("/station
 
 /** The permissions of RIARSCast the interface looks at (`authz/mod.rs`). */
 export type Permission =
-  | "view" | "playback" | "playlists" | "library" | "automation" | "schedule" | "ads" | "carts" | "rds";
+  | "view" | "playback" | "playlists" | "library" | "automation" | "schedule" | "ads" | "rds"
+  | "upload" | "users" | "dj";
+
+export interface HostedStation { slug: string; name: string; running: boolean; permissions: string[] }
 
 let granted: ReadonlySet<string> | null = null;
-let name = "";
+let station: HostedStation | null = null;
 
 /** The station of RIARSCast on screen and what the user may do in it; set once, before
  *  the interface is drawn. */
-export function setStation(station: { name: string; permissions: readonly string[] }): void {
-  name = station.name;
-  granted = new Set(station.permissions);
+export function setStation(next: HostedStation): void {
+  station = next;
+  granted = new Set(next.permissions);
 }
 
-export const stationName = (): string => name;
+export const hostedStation = (): HostedStation | null => station;
+
+/** Where its listeners hear it: RIARSCast and the streams share the address (Caddy). */
+export const listenersUrl = (): string => `${location.origin}/${station?.slug ?? ""}.mp3`;
 
 /** Whether to offer what needs `permission`. The server decides in any case; everywhere
  *  but in RIARSCast the answer is yes. */

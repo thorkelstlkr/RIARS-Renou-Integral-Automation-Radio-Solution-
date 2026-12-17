@@ -29,6 +29,7 @@
     "busy": "Serveris ir aizņemts. Mēģiniet vēlreiz pēc brīža"
   },
   "stations": {
+    "simple": "Vienkāršs skats",
     "open_console": "Atvērt konsoli",
     "title": "Stacijas",
     "none": "Jums vēl nav staciju",
@@ -183,7 +184,6 @@
     "automation": "Automatizācija",
     "schedule": "Grafiks",
     "ads": "Reklāma",
-    "carts": "Džingli",
     "rds": "RDS",
     "upload": "Mūzikas augšupielāde",
     "users": "Lietotāji",
@@ -197,7 +197,6 @@
     "automation": "Kategorijas, pulksteņi un sarakstu ģenerators",
     "schedule": "Ieplānotie notikumi",
     "ads": "Reklāmdevēji, kampaņas un pārraides atskaites",
-    "carts": "Džinglu bankas un to palaišana",
     "rds": "Redzēt RDS un sūtīt RadioText",
     "upload": "Augšupielādēt mūziku no pārlūka",
     "users": "Piešķirt un atņemt lomas stacijā un redzēt tās žurnālu",

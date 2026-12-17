@@ -4,6 +4,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
 import { Folder } from "lucide-react";
 import Dialog from "../menu/Dialog";
+import { isHosted } from "../platform";
 
 const EXTENSIONS = ["mp3", "flac", "wav", "ogg", "aac", "m4a"];
 
@@ -50,13 +51,14 @@ export default function UploadButton({ style }: { style: React.CSSProperties }) 
   }, []);
 
   useEffect(() => {
-    if (!shown || folder !== null) return;
+    // RIARSCast has one folder for each station.
+    if (isHosted || !shown || folder !== null) return;
     invoke<{ path: string }[]>("fs_roots").then((roots) => setFolder(roots[0]?.path ?? null)).catch(() => {});
   }, [shown, folder]);
 
   // Send what is waiting once there is a folder for it.
   const work = useCallback(async () => {
-    if (busy.current || folder === null) return;
+    if (busy.current || (folder === null && !isHosted)) return;
     busy.current = true;
     let added = false;
     for (let next = queue.current.shift(); next; next = queue.current.shift()) {
@@ -66,8 +68,8 @@ export default function UploadButton({ style }: { style: React.CSSProperties }) 
       const progress = (part: number) => update(id, { state: "sending", text: t("web.upload.sending", { percent: Math.round(part * 100) }) });
       progress(0);
       try {
-        await invoke("library_upload", { folder, file, progress });
-        update(id, { state: "done", text: t("web.upload.done") });
+        const inLibrary = await invoke<boolean | null>("library_upload", { folder, file, progress });
+        update(id, { state: "done", text: inLibrary === false ? t("cast.notScanned") : t("web.upload.done") });
         added = true;
       } catch (e) {
         const text = String(e);
@@ -116,12 +118,12 @@ export default function UploadButton({ style }: { style: React.CSSProperties }) 
       <button type="button" style={style} onClick={() => setShown(true)}>{t("web.upload.title")}</button>
       {shown && (
         <Dialog title={t("web.upload.title")} onClose={() => setShown(false)}>
-          <button type="button" style={S.folder} title={t("schedule.chooseFolder")} onClick={() => { void chooseFolder(); }}>
+          {!isHosted && <button type="button" style={S.folder} title={t("schedule.chooseFolder")} onClick={() => { void chooseFolder(); }}>
             <Folder size={16} strokeWidth={1.5} aria-hidden /> {folder ?? t("web.noFolders")}
-          </button>
+          </button>}
           <div style={S.drop}>
             {t("web.upload.hint")}
-            <button type="button" style={S.btn} disabled={folder === null} onClick={() => input.current?.click()}>{t("web.upload.choose")}</button>
+            <button type="button" style={S.btn} disabled={folder === null && !isHosted} onClick={() => input.current?.click()}>{t("web.upload.choose")}</button>
             <input ref={input} type="file" hidden multiple accept={EXTENSIONS.map((e) => `.${e}`).join(",")}
               onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
           </div>

@@ -1036,6 +1036,34 @@
     "stdioTitle": "Tác tử khởi chạy chương trình (Claude Desktop…)",
     "stdioHelp": "Thêm đoạn này vào cài đặt MCP của tác tử. RIARS phải đang mở và máy chủ đang bật."
   },
+  "cast": {
+    "simple": "Chế độ xem đơn giản",
+    "address": "Địa chỉ cho người nghe",
+    "users": "Người dùng",
+    "audit": "Nhật ký hoạt động",
+    "account": "Tài khoản của tôi",
+    "quota": "Đài không còn chỗ cho nhạc",
+    "notScanned": "Đã tải lên, chưa có trong thư viện",
+    "newPassword": "Mật khẩu mới",
+    "delete": "Xóa",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "dj": {
+      "title": "DJ từ xa",
+      "waiting": "Đang chờ DJ",
+      "held": "DJ đã kết nối, chưa lên sóng",
+      "back": "Trở về đài",
+      "give": "Đưa DJ lên sóng",
+      "server": "Máy chủ",
+      "port": "Cổng",
+      "mount": "Điểm gắn",
+      "username": "Người dùng",
+      "password": "Mật khẩu",
+      "hint": "Kết nối bằng RIARS (DJ từ xa) hoặc bất kỳ phần mềm nguồn Icecast nào, có TLS, định dạng MP3 hoặc Ogg Vorbis.",
+      "once": "Hãy sao chép mật khẩu ngay: nó sẽ không hiện lại. Mật khẩu trước không còn dùng được.",
+      "onAir": "DJ từ xa đang lên sóng"
+    }
+  },
   "web": {
     "stations": "Đài",
     "notAllowed": "Bạn không có quyền làm việc này",

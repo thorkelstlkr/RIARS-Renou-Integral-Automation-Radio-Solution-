@@ -29,6 +29,7 @@
     "busy": "Server je zauzet. Pokušajte ponovo za trenutak"
   },
   "stations": {
+    "simple": "Jednostavan prikaz",
     "open_console": "Otvori konzolu",
     "title": "Stanice",
     "none": "Još nemate nijednu stanicu",
@@ -183,7 +184,6 @@
     "automation": "Аутоматизација",
     "schedule": "Распоред",
     "ads": "Рекламе",
-    "carts": "Џинглови",
     "rds": "RDS",
     "upload": "Отпремање музике",
     "users": "Корисници",
@@ -197,7 +197,6 @@
     "automation": "Категорије, сатови и генератор листа",
     "schedule": "Заказани догађаји",
     "ads": "Оглашивачи, кампање и извештаји о емитовању",
-    "carts": "Банке џинглова и њихово покретање",
     "rds": "Видети RDS и послати RadioText",
     "upload": "Отпремати музику из прегледача",
     "users": "Давати и одузимати улоге на станици и видети њен дневник",

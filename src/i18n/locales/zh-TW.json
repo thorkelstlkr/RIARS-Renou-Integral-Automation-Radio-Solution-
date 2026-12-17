@@ -1036,6 +1036,34 @@
     "stdioTitle": "啟動程式的代理（Claude Desktop…）",
     "stdioHelp": "將此內容加入代理的 MCP 設定。RIARS 必須保持開啟，且伺服器已啟用。"
   },
+  "cast": {
+    "simple": "簡易檢視",
+    "address": "聽眾收聽網址",
+    "users": "使用者",
+    "audit": "操作日誌",
+    "account": "我的帳號",
+    "quota": "電台已沒有存放音樂的空間",
+    "notScanned": "已上傳，尚未加入媒體庫",
+    "newPassword": "新密碼",
+    "delete": "刪除",
+    "copy": "複製",
+    "copied": "已複製",
+    "dj": {
+      "title": "遠端 DJ",
+      "waiting": "正在等待 DJ",
+      "held": "DJ 已連線，未播出",
+      "back": "切回電台",
+      "give": "讓 DJ 播出",
+      "server": "伺服器",
+      "port": "連接埠",
+      "mount": "掛載點",
+      "username": "使用者",
+      "password": "密碼",
+      "hint": "使用 RIARS（遠端 DJ）或任何 Icecast 來源程式連線，啟用 TLS，格式為 MP3 或 Ogg Vorbis。",
+      "once": "請立即複製密碼：不會再次顯示。先前的密碼已失效。",
+      "onAir": "遠端 DJ 播出中"
+    }
+  },
   "web": {
     "stations": "電台",
     "notAllowed": "您沒有執行此操作的權限",

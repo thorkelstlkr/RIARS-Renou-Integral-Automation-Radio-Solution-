@@ -1036,6 +1036,34 @@
     "stdioTitle": "프로그램을 실행하는 에이전트(Claude Desktop…)",
     "stdioHelp": "에이전트의 MCP 설정에 이것을 추가하세요. RIARS가 열려 있고 서버가 켜져 있어야 합니다."
   },
+  "cast": {
+    "simple": "간단히 보기",
+    "address": "청취자용 주소",
+    "users": "사용자",
+    "audit": "활동 기록",
+    "account": "내 계정",
+    "quota": "방송국에 음악을 둘 공간이 없습니다",
+    "notScanned": "업로드됨, 아직 라이브러리에 없음",
+    "newPassword": "새 비밀번호",
+    "delete": "삭제",
+    "copy": "복사",
+    "copied": "복사됨",
+    "dj": {
+      "title": "원격 DJ",
+      "waiting": "DJ 대기 중",
+      "held": "DJ 연결됨, 방송 안 함",
+      "back": "방송국으로 돌아가기",
+      "give": "DJ를 방송에 내보내기",
+      "server": "호스트",
+      "port": "포트",
+      "mount": "마운트 포인트",
+      "username": "사용자",
+      "password": "비밀번호",
+      "hint": "RIARS(원격 DJ)나 Icecast 소스 프로그램으로 TLS를 사용해 MP3 또는 Ogg Vorbis로 연결하세요.",
+      "once": "지금 비밀번호를 복사하세요. 다시 표시되지 않습니다. 이전 비밀번호는 더 이상 쓸 수 없습니다.",
+      "onAir": "원격 DJ 방송 중"
+    }
+  },
   "web": {
     "stations": "방송국",
     "notAllowed": "이 작업을 할 권한이 없습니다",

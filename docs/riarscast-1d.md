@@ -45,7 +45,7 @@ pub fn allows(access: Access, rule: Rule) -> bool
 | `Automation` | Categorías, relojes, parrilla, reglas, códigos y configuración de la automatización |
 | `Schedule` | Eventos programados |
 | `Ads` | Anunciantes, campañas e informes de emisión, también su lectura |
-| `Carts` | Bancos de cartas: editarlos y dispararlos |
+| ~~`Carts`~~ | Quitado el 2026-12-17: el banco de sonidos va con el micrófono, y en RIARSCast el micrófono está en el RIARS del DJ remoto. Sus rutas están ocultas |
 | `Rds` | Ver la configuración RDS y cambiar el texto dinámico |
 | `Users` | Dar y quitar los roles de esa emisora (lo usa la 1e) |
 
@@ -120,7 +120,7 @@ El borrado de sesiones de `set_password`, `set_totp` y estos dos métodos pasa a
 
 **`Ads`:** `GET …/automation/advertisers`, `GET …/automation/campaigns`, `GET …/automation/campaigns/{id}`, `GET …/automation/delivery`, `GET …/automation/delivery.csv`, `GET …/automation/campaign-log.csv`, `POST …/automation/advertisers`, `…/automation/advertisers/delete`, `…/automation/campaigns`, `…/automation/campaigns/delete`.
 
-**`Carts`:** `POST …/live/banks`, `DELETE …/live/banks/{id}`, `POST …/live/banks/{id}/active`, `PUT …/live/banks/{id}/buttons`, `DELETE …/live/banks/{id}/buttons/{page}/{slot}`, `POST …/live/fire`, `POST …/live/stop`.
+**Antes `Carts`, hoy ocultas:** `POST …/live/banks`, `DELETE …/live/banks/{id}`, `POST …/live/banks/{id}/active`, `PUT …/live/banks/{id}/buttons`, `DELETE …/live/banks/{id}/buttons/{page}/{slot}`, `POST …/live/fire`, `POST …/live/stop`.
 
 **`Rds`:** `GET …/rds` (lleva las direcciones de los codificadores), `POST …/rds/text`, `DELETE …/rds/text`.
 

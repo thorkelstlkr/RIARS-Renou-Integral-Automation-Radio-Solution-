@@ -28,7 +28,6 @@ export type Permission =
   | "automation"
   | "schedule"
   | "ads"
-  | "carts"
   | "rds"
   | "upload"
   | "users"

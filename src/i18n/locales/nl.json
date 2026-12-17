@@ -1060,6 +1060,34 @@
     "stdioTitle": "Agents die een programma starten (Claude Desktop…)",
     "stdioHelp": "Voeg dit toe aan de MCP-instellingen van de agent. RIARS moet open zijn, met de server aan."
   },
+  "cast": {
+    "simple": "Eenvoudige weergave",
+    "address": "Adres voor luisteraars",
+    "users": "Gebruikers",
+    "audit": "Activiteitenlogboek",
+    "account": "Mijn account",
+    "quota": "De zender heeft geen ruimte meer voor muziek",
+    "notScanned": "Geüpload, nog niet in de bibliotheek",
+    "newPassword": "Nieuw wachtwoord",
+    "delete": "Verwijderen",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "dj": {
+      "title": "Dj op afstand",
+      "waiting": "Wachten op de dj",
+      "held": "Dj verbonden, niet on air",
+      "back": "Terug naar het station",
+      "give": "Dj on air zetten",
+      "server": "Server",
+      "port": "Poort",
+      "mount": "Mountpoint",
+      "username": "Gebruiker",
+      "password": "Wachtwoord",
+      "hint": "Maak verbinding met RIARS (DJ op afstand) of een ander Icecast-bronprogramma, met TLS, in MP3 of Ogg Vorbis.",
+      "once": "Kopieer het wachtwoord nu: het wordt niet opnieuw getoond. Het vorige werkt niet meer.",
+      "onAir": "Externe dj on air"
+    }
+  },
   "web": {
     "stations": "Zenders",
     "notAllowed": "Je hebt hier geen toestemming voor",

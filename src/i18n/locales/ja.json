@@ -1036,6 +1036,34 @@
     "stdioTitle": "プログラムを起動するエージェント（Claude Desktop…）",
     "stdioHelp": "これをエージェントの MCP 設定に追加してください。RIARS を開き、サーバーをオンにしておく必要があります。"
   },
+  "cast": {
+    "simple": "シンプル表示",
+    "address": "リスナー用アドレス",
+    "users": "ユーザー",
+    "audit": "操作ログ",
+    "account": "マイアカウント",
+    "quota": "局に音楽用の空き容量がありません",
+    "notScanned": "アップロード済み（まだライブラリにありません）",
+    "newPassword": "新しいパスワード",
+    "delete": "削除",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "dj": {
+      "title": "リモート DJ",
+      "waiting": "DJを待機中",
+      "held": "DJ接続済み、放送外",
+      "back": "局の放送に戻す",
+      "give": "DJを放送に出す",
+      "server": "サーバー",
+      "port": "ポート",
+      "mount": "マウントポイント",
+      "username": "ユーザー",
+      "password": "パスワード",
+      "hint": "RIARS（リモートDJ）または Icecast 対応の配信ソフトで、TLS を使い、MP3 か Ogg Vorbis で接続してください。",
+      "once": "パスワードは今コピーしてください。再表示されません。以前のものは使えなくなりました。",
+      "onAir": "リモートDJが放送中"
+    }
+  },
   "web": {
     "stations": "局",
     "notAllowed": "この操作を行う権限がありません",

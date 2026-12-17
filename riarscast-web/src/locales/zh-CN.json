@@ -29,6 +29,7 @@
     "busy": "服务器繁忙。请稍后重试"
   },
   "stations": {
+    "simple": "简洁视图",
     "open_console": "打开控制台",
     "title": "电台",
     "none": "你还没有电台",
@@ -183,7 +184,6 @@
     "automation": "自动化",
     "schedule": "排程",
     "ads": "广告",
-    "carts": "垫乐",
     "rds": "RDS",
     "upload": "上传音乐",
     "users": "用户",
@@ -197,7 +197,6 @@
     "automation": "分类、时钟和播放列表生成器",
     "schedule": "定时事件",
     "ads": "广告主、广告活动和播出报告",
-    "carts": "垫乐库及其播放",
     "rds": "查看 RDS 并发送 RadioText",
     "upload": "从浏览器上传音乐",
     "users": "在电台中授予和收回角色，并查看其日志",

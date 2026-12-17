@@ -9,7 +9,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 10;
+pub const SCHEMA_VERSION: i64 = 11;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -184,6 +184,10 @@ CREATE TABLE api_key_stations (
 );
 CREATE INDEX api_key_stations_station ON api_key_stations(station_id);";
 
+/// The permission for the sound bank is gone: custom roles lose it. The CHECK of
+/// `role_permissions` still names it, which does no harm: `Permission` does not.
+const SCHEMA_11: &str = "DELETE FROM role_permissions WHERE permission = 'carts';";
+
 const SCHEMA: &str = "\
 CREATE TABLE stations (
   id INTEGER PRIMARY KEY,
@@ -273,6 +277,10 @@ impl Store {
             if version == 9 {
                 tx.execute_batch(SCHEMA_10).map_err(|e| format!("Cannot add the API keys to {path}: {e}"))?;
                 version = 10;
+            }
+            if version == 10 {
+                tx.execute_batch(SCHEMA_11).map_err(|e| format!("Cannot drop an old permission from {path}: {e}"))?;
+                version = 11;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))
@@ -725,6 +733,30 @@ mod tests {
         assert!(store.conn.execute("DELETE FROM roles WHERE name = 'viewer'", []).is_err());
         let fk: i64 = store.conn.query_row("SELECT COUNT(*) FROM pragma_foreign_key_check", [], |r| r.get(0)).unwrap();
         assert_eq!(fk, 0);
+        drop(store);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn custom_roles_lose_the_permission_that_no_longer_exists() {
+        let (dir, path) = temp_db("migrate10");
+        {
+            let conn = Connection::open(&path).unwrap();
+            for batch in [SCHEMA, SCHEMA_2, SCHEMA_3, SCHEMA_4, SCHEMA_5, SCHEMA_6, SCHEMA_7, SCHEMA_8, SCHEMA_9, SCHEMA_10] {
+                conn.execute_batch(batch).unwrap();
+            }
+            conn.execute_batch(
+                "PRAGMA user_version = 10;
+                 INSERT INTO roles (name, created_at) VALUES ('mixer', 1), ('only-carts', 1);
+                 INSERT INTO role_permissions (role, permission)
+                   VALUES ('mixer', 'view'), ('mixer', 'carts'), ('mixer', 'ads'), ('only-carts', 'carts');",
+            )
+            .unwrap();
+        }
+        let store = Store::open(&path).unwrap();
+        let perms = |name: &str| store.roles().unwrap().into_iter().find(|r| r.name == name).unwrap().permissions;
+        assert_eq!(perms("mixer"), ["view", "ads"]);
+        assert!(perms("only-carts").is_empty());
         drop(store);
         let _ = std::fs::remove_dir_all(dir);
     }

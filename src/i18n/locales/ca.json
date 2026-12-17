@@ -1046,6 +1046,34 @@
     "stdioTitle": "Agents que obren un programa (Claude Desktop…)",
     "stdioHelp": "Afegeix això a la configuració MCP de l'agent. RIARS ha d'estar obert i amb el servidor engegat."
   },
+  "cast": {
+    "simple": "Vista senzilla",
+    "address": "Adreça per als oients",
+    "users": "Usuaris",
+    "audit": "Registre d'activitat",
+    "account": "El meu compte",
+    "quota": "L'emissora no té més espai per a música",
+    "notScanned": "Pujat, encara no és a la biblioteca",
+    "newPassword": "Contrasenya nova",
+    "delete": "Esborrar",
+    "copy": "Copia",
+    "copied": "Copiat",
+    "dj": {
+      "title": "DJ remot",
+      "waiting": "Esperant el DJ",
+      "held": "DJ connectat, fora d'antena",
+      "back": "Tornar a l'emissora",
+      "give": "Donar l'aire al DJ",
+      "server": "Servidor",
+      "port": "Port",
+      "mount": "Punt de muntatge",
+      "username": "Usuari",
+      "password": "Contrasenya",
+      "hint": "Connecta amb RIARS (DJ remot) o amb qualsevol programa que emeti a Icecast, amb TLS, en MP3 o Ogg Vorbis.",
+      "once": "Copia la contrasenya ara: no es torna a mostrar. L'anterior ja no serveix.",
+      "onAir": "DJ remot en antena"
+    }
+  },
   "web": {
     "stations": "Emissores",
     "notAllowed": "No tens permís per fer això",

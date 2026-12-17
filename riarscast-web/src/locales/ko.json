@@ -29,6 +29,7 @@
     "busy": "서버가 사용 중입니다. 잠시 후 다시 시도하세요"
   },
   "stations": {
+    "simple": "간단히 보기",
     "open_console": "콘솔 열기",
     "title": "방송국",
     "none": "아직 방송국이 없습니다",
@@ -183,7 +184,6 @@
     "automation": "자동화",
     "schedule": "일정",
     "ads": "광고",
-    "carts": "징글",
     "rds": "RDS",
     "upload": "음악 업로드",
     "users": "사용자",
@@ -197,7 +197,6 @@
     "automation": "카테고리, 포맷 시계, 재생 목록 생성기",
     "schedule": "예약된 이벤트",
     "ads": "광고주, 캠페인, 송출 보고서",
-    "carts": "징글 뱅크와 징글 재생",
     "rds": "RDS 보기 및 RadioText 보내기",
     "upload": "브라우저에서 음악 업로드",
     "users": "방송국에서 역할을 주고 빼며 기록 보기",

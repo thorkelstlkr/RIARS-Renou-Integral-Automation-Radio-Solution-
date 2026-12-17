@@ -29,6 +29,7 @@
     "busy": "Server sedang sibuk. Coba lagi sebentar lagi"
   },
   "stations": {
+    "simple": "Tampilan sederhana",
     "open_console": "Buka konsol",
     "title": "Stasiun",
     "none": "Anda belum memiliki stasiun",
@@ -183,7 +184,6 @@
     "automation": "Otomasi",
     "schedule": "Jadwal",
     "ads": "Iklan",
-    "carts": "Jingle",
     "rds": "RDS",
     "upload": "Unggah musik",
     "users": "Pengguna",
@@ -197,7 +197,6 @@
     "automation": "Kategori, jam format, dan pembuat daftar putar",
     "schedule": "Acara terjadwal",
     "ads": "Pengiklan, kampanye, dan laporan penayangan",
-    "carts": "Bank jingle dan memutarnya",
     "rds": "Melihat RDS dan mengirim RadioText",
     "upload": "Mengunggah musik dari peramban",
     "users": "Memberi dan mencabut peran di stasiun, serta melihat lognya",

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RIARSCast: using a station — RIARS manual</title>
-  <meta name="description" content="In Stations, press the name of one to open it. What you see depends on your permissions in it.">
+  <meta name="description" content="In Stations, press the name of one to open it. If you have only one, it opens when you sign in. What you see depends on your permissions in it.">
   <meta name="theme-color" content="#0d1117">
   <meta property="og:type" content="article">
   <meta property="og:title" content="RIARSCast: using a station — RIARS manual">
-  <meta property="og:description" content="In Stations, press the name of one to open it. What you see depends on your permissions in it.">
+  <meta property="og:description" content="In Stations, press the name of one to open it. If you have only one, it opens when you sign in. What you see depends on your permissions in it.">
   <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast-station.html">
   <meta property="og:site_name" content="RIARS">
   <meta property="og:locale" content="en_GB">
@@ -42,23 +42,23 @@
       <article class="manual-body">
         <p class="kicker"><a href="./">Manual</a> · Remote control and servers<a class="to-toc" href="#manual-toc">Contents</a></p>
         <h1 id="riarscast-using-a-station">RIARSCast: using a station</h1>
-<p>In <strong>Stations</strong>, press the name of one to open it. What you see depends on <a href="riarscast-users.html">your permissions</a> in it.</p>
+<p>In <strong>Stations</strong>, press the name of one to open it. If you have only one, it opens when you sign in. What you see depends on <a href="riarscast-users.html">your permissions</a> in it.</p>
 <ul>
-<li>At the top is what is playing now, with <strong>Play</strong>, <strong>Pause</strong>, <strong>Stop</strong> and <strong>Next</strong>.</li>
-<li>Below are the remote DJ, the playlist with what comes next, and the area to upload music.</li>
-<li><strong>Open console</strong> opens the station with the full RIARS interface.</li>
+<li>On a computer the <strong>console</strong> opens, with the full RIARS interface.</li>
+<li>On a phone, or when the station is stopped, the <strong>simple view</strong> opens: what is playing, the remote DJ, the playlist and the area to upload music.</li>
+<li><strong>Stations</strong> has a button for each: <strong>Open console</strong> and <strong>Simple view</strong>.</li>
 </ul>
 <h2 id="the-console">The console</h2>
 <p>It is the same interface as in the app and in <a href="web-panel.html">RIARS Server</a>: <a href="library.html">library</a>, <a href="playlist.html">playlist</a>, <a href="events.html">events</a>, <a href="clocks.html">clocks</a>, <a href="grid.html">grid</a>, <a href="categories.html">categories</a>, <a href="advertisers-campaigns.html">advertising</a>, log and level meter.</p>
 <ul>
 <li>It shows only the tabs and menus your role allows.</li>
 <li>It has no <strong>On air</strong> tab, with the microphone and the sound bank: a server has no sound card. To speak live, use the <a href="remote-dj.html">remote DJ</a>.</li>
-<li>Music is uploaded from the station's page, not from the console.</li>
 <li>RIARSCast sets the streaming details, so they are not here either.</li>
-<li><strong>File ▸ Stations</strong> goes back to the panel.</li>
+<li><strong>Broadcast ▸ Address for listeners</strong> shows the link to listen to the station.</li>
+<li>The <strong>RIARSCast</strong> menu leads to your other stations, to the users and the audit log, to the simple view and to your account, and signs you out.</li>
 </ul>
 <h2 id="uploading-music">Uploading music</h2>
-<p>Drop the files on <strong>Upload music</strong>, or press <strong>Choose files</strong>. MP3, FLAC, WAV, OGG, AAC and M4A are accepted, up to 500 MB each and 20 GB in all per station. The station must be running. When <strong>Uploaded</strong> appears, the song is already in its library.</p>
+<p>In the console, press <strong>Upload music</strong> in the <strong>Library</strong> or drop the files on the window. In the simple view, drop them on <strong>Upload music</strong> or press <strong>Choose files</strong>. MP3, FLAC, WAV, OGG, AAC and M4A are accepted, up to 500 MB each and 20 GB in all per station. The station must be running. When <strong>Uploaded</strong> appears, the song is already in its library.</p>
 <h2 id="playing-without-stopping">Playing without stopping</h2>
 <p>In the console, the station can choose by itself among all the music you have uploaded:</p>
 <ol>
@@ -87,8 +87,8 @@
 <h2 id="remote-dj">Remote DJ</h2>
 <p>A DJ can broadcast from home with the permission <strong>Go live</strong>:</p>
 <ol>
-<li>Sign in to the panel and open the station.</li>
-<li>Under <strong>Remote DJ</strong>, press <strong>New password</strong>. It is shown only once and is not the panel's.</li>
+<li>Sign in to RIARSCast and open the station.</li>
+<li>In the console, open <strong>Broadcast ▸ Remote DJ</strong>; in the simple view it is in sight. Press <strong>New password</strong>. It is shown only once and is not the panel's.</li>
 <li>In RIARS, in its <a href="remote-dj.html">remote DJ version</a>, choose the type <strong>RIARSCast</strong> and copy the server, port, mount point, user name and password.</li>
 </ol>
 <p>Any program that streams to Icecast with TLS, in MP3 or Ogg Vorbis, works too.</p>
