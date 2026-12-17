@@ -24,7 +24,8 @@ The **Intro** and **Outro** columns of the [playlist](topic:playlist) show how m
 ## Detecting them
 
 - **One song**: the **✎** button in the library, or right-click ▸ **Marks…**. The editor opens with the waveform.
-- **The whole library or a category**: in **Categories**, the **Track analysis** box, button **Analyse library** or **Analyse this category**. It runs in the background, one song after another with pauses, so on-air playback keeps its CPU. Each song is analysed only once.
+- **The whole library**: the **Analyse library** button, above the list of the [library](topic:library). It measures the loudness (LUFS) too. It shows while any song is not analysed yet.
+- **A category, or everything again**: in **Categories**, at the bottom, the **Track analysis** box. It runs in the background, one song after another with pauses, so on-air playback keeps its CPU. Each song is analysed only once.
 
 Detection looks for the voice by its energy in the vocal band, the rhythm of syllables and its tone. **It is approximate**: it suggests, and you confirm or correct. Each automatic mark has a **confidence** value; below the minimum (0.35 by default) it is not used for talking over.
 
