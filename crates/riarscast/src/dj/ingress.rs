@@ -19,7 +19,7 @@ use tokio::task::JoinSet;
 use super::accounts::DjUser;
 use super::chunked::Chunked;
 use super::relay::{Kind, Writer};
-use super::{slug_of, Hub};
+use super::{slug_of, Hub, Place};
 use crate::audit::{self, Action, Actor, Entry, Outcome};
 use crate::paths::DataDir;
 use crate::store::Store;
@@ -429,10 +429,19 @@ impl State {
             Err(refusal) => Err(refusal),
         };
         let now = (self.ingress.now)();
-        let entered = wanted.and_then(|wanted| {
-            let place = self.ingress.hub.enter(&wanted.slug, user.id, &user.username, wanted.kind, now);
-            place.map(|place| (wanted, place)).ok_or((FORBIDDEN, "another DJ is live"))
-        });
+        let entered = match wanted {
+            Ok(wanted) => {
+                let hub = &self.ingress.hub;
+                let mut place = hub.enter(&wanted.slug, user.id, &user.username, wanted.kind, now);
+                // The same DJ again, after changing network: the old connection went quiet.
+                if place.is_none() && hub.replace(&wanted.slug, user.id).await {
+                    log::info!("DJ {} from {ip} replaces their own connection, which went quiet", user.username);
+                    place = hub.enter(&wanted.slug, user.id, &user.username, wanted.kind, now);
+                }
+                place.map(|place| (wanted, place)).ok_or((FORBIDDEN, "another DJ is live"))
+            }
+            Err(refusal) => Err(refusal),
+        };
         let (wanted, mut place) = match entered {
             Ok(entered) => entered,
             Err((status, why)) => {
@@ -456,7 +465,7 @@ impl State {
         self.audit(entry(Action::DjConnect, Outcome::Ok).station(&slug).detail(detail)).await;
 
         let why = match body.push(&rest, &mut place.writer) {
-            Ok(false) => self.carry(&mut socket, &mut body, &mut place.writer, &user, &slug, stop).await,
+            Ok(false) => self.carry(&mut socket, &mut body, &mut place, &user, &slug, stop).await,
             Ok(true) => "the DJ left",
             Err(why) => why,
         };
@@ -472,7 +481,7 @@ impl State {
         &self,
         socket: &mut TcpStream,
         body: &mut Body,
-        writer: &mut Writer,
+        place: &mut Place,
         user: &DjUser,
         slug: &str,
         mut stop: watch::Receiver<bool>,
@@ -488,7 +497,8 @@ impl State {
                     Ok(Err(_)) => return "connection lost",
                     Ok(Ok(n)) => {
                         heard = tokio::time::Instant::now();
-                        match body.push(&piece[..n], writer) {
+                        place.heard();
+                        match body.push(&piece[..n], &mut place.writer) {
                             Ok(false) => {}
                             Ok(true) => return "the DJ left",
                             Err(why) => return why,
@@ -502,6 +512,7 @@ impl State {
                     Err(e) => log::warn!("DJ: {e}"),
                 },
                 _ = stopped(&mut stop) => return "RIARSCast stopped",
+                _ = place.replaced() => return "replaced by a new connection of the same DJ",
             }
         }
     }

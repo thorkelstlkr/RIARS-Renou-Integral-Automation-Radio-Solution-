@@ -16,14 +16,18 @@ Un locutor sale al aire desde el móvil en una emisora que está en otro sitio. 
 
 - **Nunca sale al aire sola.** Hay que pulsar el botón. Si Android cierra la app, no vuelve a emitir al abrirse.
 - **Pantalla apagada:** graba un servicio en primer plano, con su aviso fijo y el móvil despierto.
-- **Cambio de red:** al pasar de wifi a datos conecta otra vez al momento. Sin cobertura, la conexión se da por perdida a los 10 s y se reintenta. Si el corte dura más que los «segundos sin señal» de la emisora, vuelve su música hasta que el DJ conecta.
+- **Cambio de red:** al pasar de wifi a datos conecta otra vez al momento. RIARS Server y RIARSCast dejan que la conexión nueva del mismo DJ sustituya a la vieja cuando esta lleva 3 s callada; el corte que se oye es de unos segundos. Sin cobertura, la conexión se da por perdida a los 10 s y se reintenta. Si el corte dura más que los «segundos sin señal» de la emisora, vuelve su música hasta que el DJ conecta.
 - **Llamadas:** Android le quita el micrófono a la app y la emisora recibe silencio; la llamada no sale al aire. La pantalla lo avisa.
 - **Contraseña:** en la carpeta privada de la app, fuera de las copias de seguridad. La pantalla de conexión no sale en capturas.
+
+## Probado
+
+En un móvil Xiaomi (Poco M8 Pro) contra RIARSCast: sale al aire, sigue con la pantalla bloqueada y vuelve tras pasar de wifi a datos. La calidad del sonido es buena. Hay unos 7 s de retraso hasta el oyente, así que sirve para crónicas con paso, no para conversar con el estudio: eso pediría un retorno y otra forma de enviar el sonido (Opus por UDP o WebRTC).
 
 ## Falta comprobar en un móvil
 
 1. Una hora en el aire con la pantalla apagada.
-2. Pasar de wifi a datos y volver, y un rato sin cobertura.
+2. Un rato sin cobertura.
 3. Una llamada entrante en directo.
 
 ## Antes de publicarla

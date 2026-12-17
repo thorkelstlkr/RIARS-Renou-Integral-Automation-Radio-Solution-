@@ -190,6 +190,35 @@ async fn one_dj_at_a_time_and_only_they_set_titles() {
 }
 
 #[tokio::test]
+async fn the_same_dj_takes_over_a_connection_that_went_quiet() {
+    let w = world("over", None).await;
+    w.store.lock().unwrap().set_station_role("bob", "uno", "dj").unwrap();
+    let bob = { let s = w.store.lock().unwrap(); s.new_dj_password(id(&s, "bob"), 0).unwrap() };
+    let (mut old, _) = w.live().await;
+    let (mut station, _) = w.station("uno").await;
+    // Still sending: the same DJ waits like anyone else.
+    let (_, answer) = w.live().await;
+    assert!(answer.starts_with("HTTP/1.0 403"), "{answer}");
+    old.write_all(b"before").await.unwrap();
+    assert_eq!(hear(&mut station, 300).await, b"before");
+
+    // The phone changed network: the old connection says nothing more.
+    tokio::time::sleep(Duration::from_millis(3_100)).await;
+    let bob_in = format!("PUT /uno-dj HTTP/1.1\r\n{}Content-Type: audio/mpeg\r\n\r\n", auth("dj-bob", &bob));
+    assert!(call(w.dj, &bob_in).await.1.starts_with("HTTP/1.0 403"), "nobody else takes it");
+    let (mut new, answer) = w.live().await;
+    assert_eq!(answer, "HTTP/1.1 100 Continue\r\n\r\n");
+    assert_eq!(hear(&mut old, 1_000).await, b"", "the old connection is closed");
+    assert_eq!(w.hub.info("uno").unwrap().username, "ana");
+    let (mut station, _) = w.station("uno").await;
+    new.write_all(b"after").await.unwrap();
+    assert_eq!(hear(&mut station, 300).await, b"after");
+    assert!(w.audited().iter().any(|l| l.2.contains("replaced by a new connection")));
+    drop(new);
+    w.gone().await;
+}
+
+#[tokio::test]
 async fn a_dj_who_may_no_longer_be_live_is_cut() {
     let w = world("cut", None).await;
     let (mut dj, _) = w.live().await;
