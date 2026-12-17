@@ -43,8 +43,9 @@ impl World {
         let engine = AudioEngine::new_headless().unwrap();
         let service = DjInputService::new(engine.dj_link(), None, None, &[], Some(LOCAL));
         let port = free_port();
+        // The code first: it makes a running entrance close its port for a moment.
+        let code = Code::parse(&service.new_code(&format!("127.0.0.1:{port}")).unwrap()).unwrap();
         service.set_config(config(port)).unwrap();
-        let code = Code::parse(&service.new_code("127.0.0.1").unwrap()).unwrap();
         let world = Self { engine, service, code };
         world.wait_for(ReceiveState::Waiting);
         world
@@ -181,7 +182,7 @@ fn a_new_code_cuts_the_dj_and_the_old_code() {
     assert_eq!(w.code.fingerprint, old.fingerprint, "the certificate stays");
     w.code.port = old.port;
     assert!(ends(&mut socket));
-    w.wait_for(ReceiveState::Waiting);
+    eventually("the port is open again", || Socket::open("127.0.0.1", old.port, true, Some(&old.fingerprint)).is_ok());
     assert!(w.put(&old.password, "").1.starts_with("HTTP/1.0 401"));
     w.dj();
     // Switched off, nobody listens.
