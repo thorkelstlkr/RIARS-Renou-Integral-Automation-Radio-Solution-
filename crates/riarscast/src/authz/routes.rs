@@ -104,6 +104,10 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     // Library.
     ("POST", "/api/v1/library/scan", LIBRARY),
     ("POST", "/api/v1/library/rescan", LIBRARY),
+    ("POST", "/api/v1/fs/rename", LIBRARY),
+    ("POST", "/api/v1/fs/move", LIBRARY),
+    ("POST", "/api/v1/fs/count", LIBRARY),
+    ("POST", "/api/v1/fs/delete", LIBRARY),
     ("POST", "/api/v1/library/folders", LIBRARY),
     ("DELETE", "/api/v1/library/folders", LIBRARY),
     ("POST", "/api/v1/library/metadata/lookup", LIBRARY),

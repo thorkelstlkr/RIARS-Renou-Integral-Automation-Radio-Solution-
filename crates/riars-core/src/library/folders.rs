@@ -89,7 +89,7 @@ pub fn normalize_folder(path: &str) -> Result<String, String> {
 }
 
 /// The string every path inside `folder` starts with (the folder plus a separator).
-fn prefix_of(folder: &str) -> String {
+pub(crate) fn prefix_of(folder: &str) -> String {
     if folder.ends_with(MAIN_SEPARATOR) || folder.ends_with('/') {
         folder.to_string()
     } else {
@@ -99,7 +99,7 @@ fn prefix_of(folder: &str) -> String {
 
 /// Bounds of the paths inside `folder`: `lo <= path < hi`. A range on `file_path`
 /// lets SQLite use the column's index, unlike `substr(file_path, ...) = prefix`.
-fn prefix_range(folder: &str) -> (String, String) {
+pub(crate) fn prefix_range(folder: &str) -> (String, String) {
     let lo = prefix_of(folder);
     // The separator is the last character; the next code point bounds the range
     // (backslash -> ']', slash -> '0').
@@ -540,6 +540,16 @@ impl MediaLibrary {
         Ok(removed)
     }
 
+    /// Take the tracks at `path` or inside it whose files are gone out of the library.
+    pub(crate) fn forget_gone(&mut self, path: &str) -> Result<usize, String> {
+        let mut gone = self.tracks_under(path)?;
+        if let Some(track) = self.track_by_path(path)? {
+            gone.push((track.id, track.file_path));
+        }
+        gone.retain(|(_, file)| !Path::new(file).exists());
+        self.delete_gone(&gone)
+    }
+
     /// Fill `FileEntry::track` for the files of `listing` that are in the library.
     /// One query per 500 files, not one per file.
     pub fn fill_tracks(&self, listing: &mut DirListing) -> Result<(), String> {
@@ -667,6 +677,18 @@ fn resolved(path: &str) -> Result<String, String> {
 pub struct MediaGuard(Option<Vec<String>>);
 
 impl MediaGuard {
+    /// Whether a remote client may move or delete `path`: inside the allowed folders, but
+    /// not one of them nor a folder that holds one. Nothing, without those limits.
+    pub(crate) fn check_change(&self, path: &str) -> Result<(), String> {
+        self.check(path)?;
+        let bases = self.0.as_ref().ok_or("Files are only managed on a server")?;
+        let real = resolved(path)?;
+        if bases.iter().any(|base| is_within(base, &real)) {
+            return Err(format!("{path} is a library folder of this server, or holds one"));
+        }
+        Ok(())
+    }
+
     /// Where a remote client's folder tree starts: the allowed folders that are not
     /// inside another one. `None` when anything goes (the desktop app).
     pub fn roots(&self) -> Option<Vec<DirEntry>> {

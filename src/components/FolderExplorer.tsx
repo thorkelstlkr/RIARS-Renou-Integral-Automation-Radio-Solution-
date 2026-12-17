@@ -3,11 +3,13 @@ import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import ContextMenu, { type ContextEntry } from "../menu/ContextMenu";
+import ManageFiles, { moveFiles, type Manage } from "./ManageFiles";
 import { preview } from "../analysis/api";
 import { useLibraryScan } from "./useLibraryScan";
 import { startTrackDrag } from "./trackDrag";
 import { shownTab } from "./playlistTabs";
 import { IconClose, IconCollapse, IconExpand } from "./icons";
+import { MoreHorizontal } from "lucide-react";
 import { can, isWeb } from "../platform";
 
 interface DirEntry {
@@ -165,6 +167,8 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
   const [selectedFiles, setSelectedFiles] = useState<Set<string>>(new Set());
   const [anchor, setAnchor] = useState<string | null>(null);
   const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null);
+  const [folderCtx, setFolderCtx] = useState<{ x: number; y: number; entry: DirEntry; root: boolean } | null>(null);
+  const [manage, setManage] = useState<Manage | null>(null);
   const [removeTarget, setRemoveTarget] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
   const filesRef = useRef<HTMLDivElement>(null);
@@ -255,6 +259,8 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [removeTarget]);
+
+  const closeManage = useCallback(() => setManage(null), []);
 
   const isLibraryFolder = (path: string) => folders.some((f) => f.path === path);
 
@@ -466,6 +472,56 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
   const menuFile = menuFiles.length === 1 ? menuFiles[0] : null;
   const menuTitle = menuFile ? fileTitle(menuFile) : t("contextMenu.selected", { count: selectedFiles.size });
 
+  // After a change of the server's files. A folder that went takes its branch of the tree.
+  const managed = (gone?: string, now?: string) => {
+    if (gone) {
+      const follow = (path: string) => {
+        if (path !== gone && !path.startsWith(gone + (gone.includes("\\") ? "\\" : "/"))) return path;
+        return now ? now + path.slice(gone.length) : null;
+      };
+      setExpanded((prev) => new Set([...prev].map(follow).filter((p) => p !== null)));
+      setSelected((prev) => prev && follow(prev));
+    }
+    setSelectedFiles(new Set());
+    window.dispatchEvent(new Event("library-changed"));
+    window.dispatchEvent(new Event("playlist-changed"));
+  };
+
+  const move = async (paths: string[], folder?: string) => {
+    try {
+      if (!await moveFiles(paths, folder ? parentPath(folder) : selected ?? "")) return;
+      setNotice(null);
+      managed(folder);
+    } catch (e) {
+      setNotice({ text: String(e), error: true });
+      managed();
+    }
+  };
+
+  const manageItems = (entries: { name: string; path: string }[], title: string, folder?: string): ContextEntry[] => {
+    const paths = entries.map((e) => e.path);
+    return [
+      {
+        label: t("playlist.tabs.rename"), disabled: entries.length !== 1,
+        action: () => setManage({ kind: "rename", path: paths[0], name: folder ? entries[0].name : nameWithoutExtension(entries[0].name) }),
+      },
+      { label: t("library.folders.move"), disabled: paths.length === 0, action: () => { void move(paths, folder); } },
+      {
+        label: t("library.folders.delete"), disabled: paths.length === 0, danger: true,
+        action: () => setManage({ kind: "delete", paths, title }),
+      },
+    ];
+  };
+
+  const folderMenu = ({ entry, root }: { entry: DirEntry; root: boolean }): ContextEntry[] => [
+    ...(can("upload") ? [{
+      label: t("web.upload.new_folder"),
+      action: () => setManage({ kind: "new_folder", path: entry.path, name: "" }),
+    }] : []),
+    // A library folder stays where it is.
+    ...(edits && !root && !isLibraryFolder(entry.path) ? manageItems([entry], entry.name, entry.path) : []),
+  ];
+
   const fileMenu = (): ContextEntry[] => [
     {
       label: t("contextMenu.addToPlaylist"), disabled: menuFiles.length === 0 || !can("playlists"),
@@ -490,6 +546,7 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
       label: t("contextMenu.copyPath"), disabled: menuFiles.length === 0,
       action: () => { void copyPaths(menuFiles); },
     },
+    ...(isWeb && edits ? ["separator" as const, ...manageItems(menuFiles, menuFile?.name ?? menuTitle)] : []),
   ];
 
   const renderNode = (entry: DirEntry, level: number): React.ReactNode => {
@@ -499,9 +556,18 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
     const ancestor = containingFolder(path);
     const checked = isLibraryFolder(path) || ancestor !== null;
     const indent = 8 + level * 14;
+    const root = level === 0;
+    const hasMenu = isWeb && (can("upload") || edits);
+    const showMenu = (e: React.MouseEvent) => {
+      e.preventDefault();
+      selectFolder(path);
+      // The button's place: a press from the keyboard has no pointer.
+      const at = e.type === "click" ? e.currentTarget.getBoundingClientRect() : { left: e.clientX, bottom: e.clientY };
+      setFolderCtx({ x: at.left, y: at.bottom, entry, root });
+    };
     return (
       <Fragment key={path}>
-        <div style={S.node} data-testid="folder-node" data-path={path}>
+        <div style={S.node} data-testid="folder-node" data-path={path} onContextMenu={hasMenu ? showMenu : undefined}>
           <span style={{ width: level * 14, flexShrink: 0 }} />
           <button type="button" style={S.expander} onClick={() => toggleExpand(path)}>
             {isExpanded ? <IconExpand /> : <IconCollapse />}
@@ -515,6 +581,10 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
             title={path} onClick={() => selectFolder(path)} onDoubleClick={() => toggleExpand(path)}>
             {entry.name}
           </span>
+          {hasMenu && selected === path && <button type="button" style={S.removeBtn} aria-label={entry.name}
+            aria-haspopup="menu" onClick={showMenu}>
+            <MoreHorizontal size={14} strokeWidth={1.5} aria-hidden />
+          </button>}
         </div>
         {isExpanded && loading.has(path) && !listing && (
           <div style={{ ...S.nodeInfo, paddingInlineStart: indent + 18 }}>{t("library.folders.loading")}</div>
@@ -615,6 +685,20 @@ export default function FolderExplorer({ onLibraryChanged }: { onLibraryChanged:
       {ctx && (
         <ContextMenu x={ctx.x} y={ctx.y} title={menuTitle} items={fileMenu()} onClose={() => setCtx(null)} />
       )}
+
+      {folderCtx && folderMenu(folderCtx).length > 0 && (
+        <ContextMenu x={folderCtx.x} y={folderCtx.y} title={folderCtx.entry.name} items={folderMenu(folderCtx)}
+          onClose={() => setFolderCtx(null)} />
+      )}
+
+      {manage && <ManageFiles task={manage} onClose={closeManage} onDone={(path) => {
+        if (manage.kind === "rename") managed(manage.path, path);
+        else if (manage.kind === "delete") managed(manage.paths.length === 1 ? manage.paths[0] : undefined);
+        else {
+          setExpanded((prev) => new Set(prev).add(manage.path));
+          managed();
+        }
+      }} />}
 
       {removeTarget && (
         <div style={S.overlay} onMouseDown={(e) => { if (e.target === e.currentTarget) setRemoveTarget(null); }}>

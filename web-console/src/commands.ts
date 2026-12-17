@@ -168,6 +168,10 @@ export const commands: Record<string, Command> = {
   fs_roots: (_args, http) => http.get("/fs/roots"),
   fs_list_dir: (args, http) => http.get("/fs/list", { path: args.path as string }),
   fs_new_folder: (args, http) => http.send("POST", "/fs/folder", { path: args.path, name: args.name }),
+  fs_rename: (args, http) => http.send("POST", "/fs/rename", { path: args.path, name: args.name }),
+  fs_move: (args, http) => http.send("POST", "/fs/move", { paths: args.paths, folder: args.folder }),
+  fs_count: (args, http) => http.send("POST", "/fs/count", { paths: args.paths }),
+  fs_delete: (args, http) => http.send("POST", "/fs/delete", { paths: args.paths }),
   // API returns { removed }, while Tauri returns the number directly; removeTracks maps to remove_tracks.
   library_remove_folder: (args, http) =>
     http
