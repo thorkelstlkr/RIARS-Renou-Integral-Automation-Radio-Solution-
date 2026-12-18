@@ -1,0 +1,12 @@
+[package]
+name = "riars-opus"
+version.workspace = true
+edition = "2021"
+description = "Opus for the low-latency DJ link of RIARS: libopus 1.5.2, built with cc, and a safe wrapper"
+links = "opus"
+# libopus is BSD-3-Clause (libopus/COPYING).
+
+[dependencies]
+
+[build-dependencies]
+cc = "1"

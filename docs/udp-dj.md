@@ -42,8 +42,8 @@ Los 18 bytes de cabecera son los datos asociados del AEAD. En el audio, los dato
 
 ## Por pasos
 
-1. **Paquetes cifrados, ventana y reordenar** (`riars-stream/src/link/`). Sin red y sin Opus; solo pruebas. *Este PR.*
-2. Opus: compilar libopus en todas las plataformas (Windows, macOS, Linux, Pi y Android).
+1. **Paquetes cifrados, ventana y reordenar** (`riars-stream/src/link/`). Sin red y sin Opus; solo pruebas. *Hecho.*
+2. **Opus** (`crates/riars-opus`): libopus 1.5.2 oficial, comprobada con el SHA-256 que publica xiph.org. Va solo lo que hace falta, sin la parte de redes neuronales. Se compila con `cc`, como LAME, así que ningún ordenador necesita CMake, y lleva un envoltorio seguro. CI lo compila y lo prueba en Windows, macOS, Linux y la Pi, y lo compila para Android. *Este PR.*
 3. Emisora: sesión por la entrada directa, puerto UDP y reserva corta en `DjFeed`.
 4. App de Android: enviar por UDP.
 5. Retorno: el programa sin la voz del DJ, y cancelación de eco en el móvil.

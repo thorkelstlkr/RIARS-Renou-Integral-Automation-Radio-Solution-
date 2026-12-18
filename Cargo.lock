@@ -4334,6 +4334,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "riars-opus"
+version = "0.9.0"
+dependencies = [
+ "cc",
+]
+
+[[package]]
 name = "riars-rds"
 version = "0.9.0"
 dependencies = [

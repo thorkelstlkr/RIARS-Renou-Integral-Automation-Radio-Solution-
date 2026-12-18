@@ -110,3 +110,54 @@ jobs:
           name: riars-server-${{ matrix.target }}
           path: riars/target/${{ matrix.target }}/release/riars-server
           if-no-files-found: error
+
+  # libopus is C built by cc (crates/riars-opus): it must build, and pass its tests, on
+  # every platform RIARS runs on. Linux x86_64 is in the tests above.
+  opus:
+    name: Opus (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            run: cargo test -p riars-opus
+          - name: macOS
+            os: macos-latest
+            # The app is universal: the Intel half is only built.
+            run: cargo test -p riars-opus && rustup target add x86_64-apple-darwin && cargo build -p riars-opus --target x86_64-apple-darwin
+          - name: Android
+            os: ubuntu-latest
+            run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android && cargo install cargo-ndk --locked && cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 26 build -p riars-opus
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: opus-${{ matrix.name }}
+      - run: ${{ matrix.run }}
+        shell: bash
+
+  opus-pi:
+    name: Opus (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [aarch64-unknown-linux-gnu, armv7-unknown-linux-gnueabihf]
+    defaults:
+      run:
+        working-directory: riars
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: riars
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cross
+      # The tests run under emulation: the decoder really works on ARM.
+      - run: cross test -p riars-opus --target ${{ matrix.target }}
