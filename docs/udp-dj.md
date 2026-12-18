@@ -75,7 +75,10 @@ Los 18 bytes de cabecera son los datos asociados del AEAD. En el audio, los dato
    - Con esa fuente la voz pasa por el procesado de llamada del teléfono, así que puede sonar algo distinta que con el micrófono normal.
    - Los cascos Bluetooth todavía no se eligen solos.
 
-   *Este PR.*
-6. RIARSCast: pasar los paquetes UDP a la emisora de cada DJ.
+   El retorno solo tiene sentido con alguien al otro lado, es decir, con RIARS de estudio y su micrófono. En una emisora sin micrófono, mientras el DJ habla, no hay nada más en antena: el DJ sustituye a la música, y el retorno solo trae las cuñas y la música cuando vuelve.
 
-Cada paso se prueba por separado. Mientras no esté el último, el DJ sigue teniendo el camino de siempre por TCP.
+   *Hecho.*
+
+**RIARSCast se queda fuera.** Sus emisoras corren en el mismo servidor, sin tarjeta de sonido ni micrófono, así que no hay nadie con quien conversar. A cambio habría que abrir un puerto UDP público para todas las emisoras, con su propia comprobación del permiso de DJ. Allí el DJ sigue entrando por TCP, como hasta ahora.
+
+Cada paso se probó por separado. El camino de siempre por TCP sigue igual: la casilla «Poco retraso» es opcional y solo se usa con una emisora RIARS (RIARS Server o RIARS de estudio).
