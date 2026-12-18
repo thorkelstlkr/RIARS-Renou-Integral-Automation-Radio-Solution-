@@ -36,6 +36,18 @@ Objetivo: que quien sale al aire desde el móvil tenga un **mini estudio**: su m
 - **Micrófono con botón propio** (abierto o cerrado), con un fundido de 20 ms. Hay medidores del micrófono y de la salida.
 - **Limitador siempre activo** a la salida al aire y a la escucha: no hace nada por debajo de −1 dBFS y nunca deja pasar de 0 dBFS. Lo que pase después en el códec (MP3 u Opus) no lo puede garantizar ningún limitador; la emisora ya tiene el suyo.
 
+### Primera vez que se abre la app
+
+- **Una pantalla de bienvenida,** antes de pedir la conexión, con lo que conviene hacer y lo que no:
+  - **Auriculares siempre.** Sin ellos, el micrófono recoge el retorno y los botones, y la emisora los recibe repetidos.
+  - **Un micrófono externo** (de cable o USB-C) suena mucho mejor que el del móvil y recoge menos ruido.
+  - **Cobertura:** mejor wifi o 4G/5G estable; en un sitio con mala señal, la voz llegará a trozos.
+  - **Batería y llamadas:** el móvil enchufado en retransmisiones largas, y en modo «no molestar», porque una llamada le quita el micrófono a la app.
+  - **No es una emisora completa.** Lo que tiene el escritorio y el móvil no: lista de reproducción, programación, automatización, base de datos de música, RDS, emisión directa a Icecast sin una emisora detrás. El móvil es para salir al aire en una emisora que está en otro sitio.
+  - **Límites de los botones:** 12 botones, 4 a la vez, 5 minutos por sonido y 20 en total. Los Bluetooth todavía no se eligen solos.
+- Se pasa con «Entendido» y no vuelve a salir. Se puede volver a ver desde el menú («Consejos»).
+- Textos en inglés y español, escritos a mano como el resto de la app.
+
 ### Tiempo real e hilos
 
 - **Hilo de audio** (el de `push`): es dueño de las voces, los fundidos y el limitador. No reserva memoria, no espera a nadie y no toca el disco.
@@ -48,7 +60,7 @@ Objetivo: que quien sale al aire desde el móvil tenga un **mini estudio**: su m
 1. **`decode_mono` en riars-core**, con sus topes y pruebas.
 2. **Mezcla en Rust** (`console.rs`), solo con pruebas: el micrófono sale intacto si no suena nada; el bucle no deja hueco; el fondo baja 12 dB al abrir el micrófono; el quinto sonido se rechaza; la salida nunca pasa de 0 dBFS; la escucha lleva los sonidos y nunca el micrófono; el silencio de `push` sigue sacando los botones. Además, una prueba de que `push` no reserva memoria.
 3. **Configuración, archivos y cargador:** el JSON de los 12 botones con su validación, la copia segura y el borrado de copias huérfanas.
-4. **App:** la pantalla «Consola» con la rejilla, el micrófono, los medidores, la edición de un botón (pulsación larga), el reproductor siempre en marcha, el aviso sin auriculares y el silencio cuando falla el micrófono.
+4. **App:** la bienvenida de la primera vez, la pantalla «Consola» con la rejilla, el micrófono, los medidores, la edición de un botón (pulsación larga), el reproductor siempre en marcha, el aviso sin auriculares y el silencio cuando falla el micrófono.
 5. **Pruebas en el emulador y en el móvil** con los dos caminos.
 
 Cada paso pasa por una revisión de DeepSeek antes de seguir.
