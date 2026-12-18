@@ -1,4 +1,5 @@
 pub mod crossfade;
+pub mod decode;
 pub mod dj;
 pub mod live;
 pub mod engine;
