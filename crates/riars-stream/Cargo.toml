@@ -21,6 +21,8 @@ rcgen = { version = "0.14", default-features = false, features = ["ring", "crypt
 sha2 = "0.10"
 getrandom = "0.2"
 data-encoding = "2"
+# The low-latency link of a DJ (docs/udp-dj.md): each UDP packet sealed.
+chacha20poly1305 = { version = "0.11", default-features = false }
 
 # A phone loses its network without the connection ending (`socket.rs`).
 [target.'cfg(target_os = "android")'.dependencies]

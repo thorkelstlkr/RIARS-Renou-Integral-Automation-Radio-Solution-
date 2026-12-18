@@ -1,0 +1,52 @@
+# DJ con poco retraso: Opus por UDP
+
+Objetivo: que un DJ o un corresponsal pueda **conversar con el estudio**. Hoy la voz va en MP3 por TCP hasta la emisora, que guarda 1,5 s de reserva. El oyente la recibe por Icecast con 2 s más. Para conversar no sirve ninguno de los dos caminos.
+
+Lo que buscamos son dos caminos directos de entre 0,2 y 0,4 s:
+
+- **Ida:** la voz del DJ a la emisora.
+- **Vuelta (retorno):** el programa sin la voz del DJ (mix-minus) al DJ.
+
+Lo que oye el oyente por Icecast no cambia.
+
+## Decisiones
+
+- **Control por la entrada directa, que ya existe.** La entrada directa (`docs/dj-direct.md`) va por TLS 1.3 con el certificado fijado por su huella y la contraseña del código de conexión. Por ella, la app pide una sesión. La emisora le responde por el mismo canal cifrado con:
+  - un identificador de sesión de 8 bytes al azar;
+  - dos claves de 32 bytes al azar, una por sentido;
+  - el puerto UDP.
+
+  Así no hace falta inventar un apretón de manos criptográfico: el que hay es TLS.
+- **Cada paquete UDP va cifrado y autenticado con ChaCha20-Poly1305.** Una clave por sentido, y el nonce es el número de paquete, que nunca se repite. La cabecera va en claro, pero está autenticada: un cambio en ella hace que el paquete se rechace.
+- **Ventana contra repeticiones:** un paquete repetido o demasiado viejo se descarta. La ventana solo avanza con paquetes que pasan la autenticación.
+- **La dirección del DJ la marca el paquete válido más nuevo.** Así, al pasar de wifi a datos, la sesión sigue sin volver a conectar, como en WireGuard. Un paquete que no se puede abrir, o uno válido pero más viejo que otro ya recibido, no la cambia. Un atacante en mitad del camino que adelante un paquete capturado podría desviar el retorno a otra dirección hasta el siguiente paquete del DJ. Para que no sirva para amplificar un ataque, la regla es esta: el DJ manda una trama cada 20 ms, también en silencio, y la emisora manda como mucho una trama de retorno por cada paquete válido del DJ, con el mismo bitrate o menos. Si en 1 s no llega nada, el retorno se calla. Y ese atacante, de todos modos, ya podía cortar la conexión.
+- **Claves nuevas en cada sesión, nunca reutilizadas.** El contador empieza en 0 con cada clave, así que una sesión no se reanuda nunca: al volver a conectar hay sesión y claves nuevas. La sesión termina:
+  - al instante, si se corta al DJ o cambia el código de conexión;
+  - si no, cuando se ha cerrado la conexión de control y llevan 10 s sin llegar paquetes válidos.
+- **Opus con libopus**, la librería oficial (BSD), en tramas de 20 ms a 48 kHz. Solo llega al decodificador lo que ya ha pasado la autenticación.
+- **Reordenar y tapar huecos:** los paquetes se ponen en orden, y uno que falta se espera unos 60 ms. Después se da por perdido y Opus lo disimula. El reloj lo sigue llevando `DjFeed`, con una reserva mucho menor en este modo.
+- **Paquetes de 1200 bytes como máximo,** para que nunca se fragmenten.
+
+## Paquete
+
+| Bytes | Campo |
+|---|---|
+| 0 | versión (1) |
+| 1 | tipo: 0 audio, 1 sigo aquí |
+| 2–9 | sesión |
+| 10–17 | número de paquete (u64, big endian); nonce = 4 ceros + este número |
+| 18… | datos cifrados |
+| últimos 16 | etiqueta Poly1305 |
+
+Los 18 bytes de cabecera son los datos asociados del AEAD. En el audio, los datos empiezan con el número de trama (u64), seguido de la trama Opus.
+
+## Por pasos
+
+1. **Paquetes cifrados, ventana y reordenar** (`riars-stream/src/link/`). Sin red y sin Opus; solo pruebas. *Este PR.*
+2. Opus: compilar libopus en todas las plataformas (Windows, macOS, Linux, Pi y Android).
+3. Emisora: sesión por la entrada directa, puerto UDP y reserva corta en `DjFeed`.
+4. App de Android: enviar por UDP.
+5. Retorno: el programa sin la voz del DJ, y cancelación de eco en el móvil.
+6. RIARSCast: pasar los paquetes UDP a la emisora de cada DJ.
+
+Cada paso se prueba por separado. Mientras no esté el último, el DJ sigue teniendo el camino de siempre por TCP.
