@@ -198,12 +198,11 @@ class AirService : Service() {
         // As a call: the phone takes the return out of what the microphone hears.
         val source = if (call) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.MIC
         val microphone = AudioRecord(source, SAMPLE_RATE, mono, encoding, buffer)
-        val echo = if (call && AcousticEchoCanceler.isAvailable()) {
-            AcousticEchoCanceler.create(microphone.audioSessionId)?.apply { enabled = true }
-        } else {
-            null
-        }
+        var echo: AcousticEchoCanceler? = null
         try {
+            if (call && AcousticEchoCanceler.isAvailable()) {
+                echo = AcousticEchoCanceler.create(microphone.audioSessionId)?.apply { enabled = true }
+            }
             microphone.startRecording()
             check(microphone.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "Cannot open the microphone" }
             val block = ShortArray(BLOCK)

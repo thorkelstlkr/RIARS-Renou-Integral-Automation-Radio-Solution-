@@ -652,7 +652,8 @@ impl Renderer {
                             let i = f * channels;
                             let side = if channels == 1 { 0 } else { 1 };
                             let mono = (sample(i) + sample(i + side)) * 0.5;
-                            mono - part.get(start + f).copied().unwrap_or(mono)
+                            // Past `dj_part` the DJ is not known: silence, never them.
+                            part.get(start + f).map_or(0.0, |dj| mono - dj)
                         });
                     }
                 }

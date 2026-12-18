@@ -65,8 +65,8 @@ Los 18 bytes de cabecera son los datos asociados del AEAD. En el audio, los dato
 
    En la emisora:
    - El callback de audio resta, muestra a muestra, lo que el DJ ha sumado y deja el resultado, en mono, en un anillo sin bloqueos (`dj_feed_with_return`).
-   - El hilo del enlace lo pasa a 48 kHz y lo codifica en Opus (música, 48 kbit/s, tramas de 20 ms). Lo manda con la clave de bajada.
-   - Por cada paquete auténtico del DJ, la emisora manda como mucho una trama de retorno, con 5 de margen. Nunca devuelve más de lo que le llega.
+   - El hilo del enlace lo pasa a 48 kHz y lo codifica en Opus (música, 32 kbit/s, tramas de 20 ms). Lo manda con la clave de bajada.
+   - La emisora nunca devuelve más bytes de los que le traen los paquetes de audio válidos del DJ, con un margen de 5 paquetes.
    - El retorno que se acumula esperando turno se tira, para que el DJ oiga siempre el momento actual.
 
    En la app:

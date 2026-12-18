@@ -60,6 +60,8 @@ struct Inner {
     status: Mutex<StreamStatus>,
     /// The network changed: send from a new socket, in the same session.
     renew: AtomicBool,
+    /// A session started: what waits for the speaker is from before.
+    fresh: AtomicBool,
 }
 
 impl Inner {
@@ -104,6 +106,7 @@ impl LinkService {
                 title: None,
             }),
             renew: AtomicBool::new(false),
+            fresh: AtomicBool::new(false),
         });
         let worker = Arc::clone(&inner);
         let (speaker, heard) = rtrb::RingBuffer::new(RETURN_RING);
@@ -119,11 +122,16 @@ impl LinkService {
     pub fn pull(&self, out: &mut [f32]) -> usize {
         let Ok(mut guard) = self.heard.lock() else { return 0 };
         let (heard, primed) = &mut *guard;
+        if self.inner.fresh.swap(false, Ordering::Relaxed) {
+            *primed = false;
+            if let Ok(old) = heard.read_chunk(heard.slots()) {
+                old.commit_all();
+            }
+        }
         let waiting = heard.slots();
         if !*primed && waiting < RETURN_PRIME {
             return 0;
         }
-        *primed = waiting >= out.len();
         if waiting > RETURN_MAX {
             if let Ok(old) = heard.read_chunk(waiting - RETURN_TARGET) {
                 old.commit_all();
@@ -136,6 +144,8 @@ impl LinkService {
         out[a.len()..a.len() + b.len()].copy_from_slice(b);
         let n = a.len() + b.len();
         chunk.commit_all();
+        // Run dry: wait for a little to gather again.
+        *primed = n == out.len();
         n
     }
 
@@ -259,6 +269,7 @@ fn run(
     let mut encoder = Encoder::new(Channels::Mono, Purpose::Voice, bitrate).map_err(|e| e.to_string())?;
     let mut decoder = Decoder::new(Channels::Mono).map_err(|e| e.to_string())?;
     let mut reorder = Reorder::new(RETURN_HOLD);
+    inner.fresh.store(true, Ordering::Relaxed);
     let (mut back, mut pcm) = (Vec::new(), [0f32; FRAME]);
     log::info!("DJ link: session open, sending to {target}");
 
