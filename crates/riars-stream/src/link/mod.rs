@@ -4,6 +4,10 @@
 //!
 //! `packet` seals and opens packets and refuses replays; `reorder` puts the frames back
 //! in order and says which were lost. Neither touches the network or the clock.
+//! `station` is the station's end: the session, and the frames into the engine.
 
 pub mod packet;
 pub mod reorder;
+pub(crate) mod station;
+
+pub use station::SessionInfo;

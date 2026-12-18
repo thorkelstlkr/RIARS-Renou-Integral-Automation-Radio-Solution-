@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 use std::io::{Error, ErrorKind, Read, Write};
-use std::net::{IpAddr, Shutdown, SocketAddr, TcpListener, TcpStream};
+use std::net::{IpAddr, Shutdown, SocketAddr, TcpListener, TcpStream, UdpSocket};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
@@ -20,6 +20,7 @@ use rustls::{ServerConfig, ServerConnection};
 use serde::{Deserialize, Serialize};
 
 use crate::code::{fingerprint_bytes, same, sha256, Code};
+use crate::link::station::{self, Offer};
 use crate::receive::{decode, Answer, DjInputConfig, ReceiveState, ReceiveStatus, Shared, DATA_TIMEOUT, NOT_DIRECT};
 use crate::socket::PINNED_NAME;
 
@@ -27,6 +28,8 @@ use crate::socket::PINNED_NAME;
 pub const DJ_TLS_FILE: &str = "riars_dj_tls.json";
 /// The only mount.
 pub(crate) const MOUNT: &str = "/dj";
+/// Where the app asks for a low-latency session (docs/udp-dj.md).
+pub(crate) const LINK: &str = "/dj/link";
 /// The app sends it because HTTP wants one; the password is what counts.
 pub(crate) const USER: &str = "dj";
 
@@ -166,12 +169,15 @@ pub(crate) fn listen(shared: &Arc<Shared>, config: &DjInputConfig, generation: u
     let address = SocketAddr::new(direct.bind, config.direct_port);
     let listener = TcpListener::bind(address).map_err(|e| format!("Cannot listen on {address}: {e}"))?;
     listener.set_nonblocking(true).map_err(|e| e.to_string())?;
+    // The low-latency link: the same port, in UDP. Only a session's own packets count.
+    let udp = UdpSocket::bind(address).map_err(|e| format!("Cannot listen on {address} (UDP): {e}"))?;
     log::info!("Waiting for the remote DJ on {address}");
     shared.set_status(|s| *s = ReceiveStatus { state: ReceiveState::Waiting, ..Default::default() });
     let door = Arc::new(Door {
         shared: Arc::clone(shared),
         generation,
         tls,
+        udp,
         password,
         failures: Mutex::new(Window::new(10, 60, 4096)),
         open: Mutex::default(),
@@ -219,6 +225,8 @@ struct Door {
     shared: Arc<Shared>,
     generation: u64,
     tls: Arc<ServerConfig>,
+    /// Read only by the session that holds the place.
+    udp: UdpSocket,
     /// SHA-256 of the password.
     password: [u8; 32],
     /// Wrong passwords per client.
@@ -309,6 +317,7 @@ impl Door {
         }
         match (head.method.as_str(), head.path.as_str()) {
             ("PUT", MOUNT) => self.source(stream, &head, rest, ip),
+            ("POST", LINK) => self.link(stream, ip),
             ("GET", "/admin/metadata") => {
                 let (status, text) = self.title(&head).map_or_else(|refusal| refusal, |()| ("200 OK", "Title changed"));
                 stream.answer(status, text)
@@ -381,6 +390,46 @@ impl Door {
         Some(Place { door: Arc::clone(self), live: new })
     }
 
+    /// A low-latency session: the keys go back over this TLS connection, which then closes;
+    /// the audio comes over UDP until it stops for `DATA_TIMEOUT`.
+    fn link(self: &Arc<Self>, stream: Secure, ip: IpAddr) -> std::io::Result<()> {
+        // All that can fail before the place is taken: taking it ends a quiet DJ.
+        let offer = match Offer::new() {
+            Ok(offer) => offer,
+            Err(e) => {
+                log::warn!("Remote DJ: {e}");
+                return stream.answer("500 Internal Server Error", "Cannot open a session");
+            }
+        };
+        let info = serde_json::to_string(&offer.info(self.udp.local_addr()?.port())).map_err(Error::other)?;
+        let Some(place) = self.claim() else {
+            log::warn!("Remote DJ: refused {ip}, there is one connected already");
+            return stream.answer(FORBIDDEN, "Another DJ is connected");
+        };
+        stream.reply("200 OK", "application/json", &info)?;
+        log::info!("Remote DJ connected from {ip}, on the low-latency link");
+        self.shared.link.set_title("");
+        let stop = || place.live.stop.load(Ordering::Relaxed) || self.closed();
+        let heard = || *lock(&place.live.heard) = Instant::now();
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| station::receive(&self.udp, &offer, &self.shared, stop, heard)))
+            .unwrap_or_else(|_| Err("The DJ's audio could not be decoded".to_string()));
+        self.ended(place, result);
+        Ok(())
+    }
+
+    /// The DJ is gone: say why, and free the place.
+    fn ended(&self, place: Place, result: Result<(), String>) {
+        // Told to stop is not an error.
+        let last_error = result.err().filter(|_| !self.closed() && !place.live.stop.load(Ordering::Relaxed));
+        match &last_error {
+            Some(e) => log::warn!("Remote DJ: {e}"),
+            None => log::info!("The remote DJ left"),
+        }
+        // Before the place is free: the next DJ sets a status of its own.
+        self.shared.set_status(|s| *s = ReceiveStatus { state: ReceiveState::Waiting, last_error, format: None });
+        drop(place);
+    }
+
     fn source(self: &Arc<Self>, mut stream: Secure, head: &Head, rest: Vec<u8>, ip: IpAddr) -> std::io::Result<()> {
         let (answer, wants_continue) = match wanted(head) {
             Ok(wanted) => wanted,
@@ -398,15 +447,7 @@ impl Door {
         // Whatever arrives from outside must not end more than this connection.
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| decode(audio, &answer, &self.shared)))
             .unwrap_or_else(|_| Err("The DJ's audio could not be decoded".to_string()));
-        // Told to stop is not an error.
-        let last_error = result.err().filter(|_| !self.closed() && !place.live.stop.load(Ordering::Relaxed));
-        match &last_error {
-            Some(e) => log::warn!("Remote DJ: {e}"),
-            None => log::info!("The remote DJ left"),
-        }
-        // Before the place is free: the next DJ sets a status of its own.
-        self.shared.set_status(|s| *s = ReceiveStatus { state: ReceiveState::Waiting, last_error, format: None });
-        drop(place);
+        self.ended(place, result);
         Ok(())
     }
 }
@@ -485,12 +526,16 @@ impl Secure {
         self.send()
     }
 
+    fn answer(self, status: &str, body: &str) -> std::io::Result<()> {
+        self.reply(status, "text/plain; charset=utf-8", body)
+    }
+
     /// Answer and close. What the client still sends is read for a moment: closing with
     /// unread data could lose the answer on its way.
-    fn answer(mut self, status: &str, body: &str) -> std::io::Result<()> {
+    fn reply(mut self, status: &str, content_type: &str, body: &str) -> std::io::Result<()> {
         let extra = if status.starts_with("401") { "WWW-Authenticate: Basic realm=\"RIARS DJ\"\r\n" } else { "" };
         let text = format!(
-            "HTTP/1.0 {status}\r\n{extra}Content-Type: text/plain; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            "HTTP/1.0 {status}\r\n{extra}Content-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
             body.len()
         );
         self.write(text.as_bytes())?;

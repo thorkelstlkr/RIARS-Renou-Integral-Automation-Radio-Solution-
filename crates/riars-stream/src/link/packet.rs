@@ -23,6 +23,8 @@ pub enum Kind {
     Audio,
     /// Nothing to say, but the sender is still there (and where it is now).
     Alive,
+    /// The sender leaves: the session is over.
+    End,
 }
 
 impl Kind {
@@ -30,6 +32,7 @@ impl Kind {
         match self {
             Kind::Audio => 0,
             Kind::Alive => 1,
+            Kind::End => 2,
         }
     }
 
@@ -37,6 +40,7 @@ impl Kind {
         match byte {
             0 => Some(Kind::Audio),
             1 => Some(Kind::Alive),
+            2 => Some(Kind::End),
             _ => None,
         }
     }

@@ -4,11 +4,12 @@ Open-source radio station automation with native AI agent support.
 
 ## Architecture
 
-Rust workspace with ten members:
+Rust workspace with eleven members:
 
 - **riars-core** (`crates/riars-core/`) — Platform-independent audio engine, playlist management, scheduling, automation, analysis, live broadcasting, and media library. No GUI and no network. It does local I/O only: sound cards (cpal), the SQLite library database and the settings files next to it.
 - **riars-stream** (`crates/riars-stream/`) — Icecast source client and MP3 encoder, and the reader of a remote DJ's mount (`receive.rs`). riars-core holds only the streaming settings (`riars-core/src/streaming/icecast.rs`).
 - **riars-source** (`crates/riars-source/`) — What every entrance for DJs reads from a source client (request head, title updates) and the limit of failed attempts. Shared by riars-stream and riarscast; no network.
+- **riars-opus** (`crates/riars-opus/`) — libopus 1.5.2 built with `cc` (no CMake) and a safe wrapper, for the low-latency DJ link (`docs/udp-dj.md`): Opus over UDP, each packet sealed with ChaCha20-Poly1305 (`riars-stream/src/link/`), offered by the direct entrance at `POST /dj/link`.
 - **riars-meta** (`crates/riars-meta/`) — Metadata lookups over HTTP (MusicBrainz, AcoustID, Cover Art Archive), and the check for a newer GitHub release (`updates.rs`), which the desktop app runs at start; on Windows it downloads the installer and verifies its sha256 digest.
 - **riars-rds** (`crates/riars-rds/`) — Sends RDS to external encoders (TCP, UDP, serial, file) and opens the MPX output.
 - **riars-api** (`crates/riars-api/`) — REST + WebSocket API server (axum), plus the web console at `/` and a simple panel for phones at `/simple` (`panel.html`). AI agents and remote clients control the radio through this.

@@ -4384,6 +4384,7 @@ dependencies = [
  "mp3lame-encoder",
  "rcgen",
  "riars-core",
+ "riars-opus",
  "riars-source",
  "rustls",
  "serde",

@@ -22,17 +22,18 @@ Lo que oye el oyente por Icecast no cambia.
 - **La dirección del DJ la marca el paquete válido más nuevo.** Así, al pasar de wifi a datos, la sesión sigue sin volver a conectar, como en WireGuard. Un paquete que no se puede abrir, o uno válido pero más viejo que otro ya recibido, no la cambia. Un atacante en mitad del camino que adelante un paquete capturado podría desviar el retorno a otra dirección hasta el siguiente paquete del DJ. Para que no sirva para amplificar un ataque, la regla es esta: el DJ manda una trama cada 20 ms, también en silencio, y la emisora manda como mucho una trama de retorno por cada paquete válido del DJ, con el mismo bitrate o menos. Si en 1 s no llega nada, el retorno se calla. Y ese atacante, de todos modos, ya podía cortar la conexión.
 - **Claves nuevas en cada sesión, nunca reutilizadas.** El contador empieza en 0 con cada clave, así que una sesión no se reanuda nunca: al volver a conectar hay sesión y claves nuevas. La sesión termina:
   - al instante, si se corta al DJ o cambia el código de conexión;
-  - si no, cuando se ha cerrado la conexión de control y llevan 10 s sin llegar paquetes válidos.
+  - si no, cuando llevan 10 s sin llegar paquetes válidos. La conexión TLS solo sirve para dar las claves: se cierra en cuanto las entrega.
 - **Opus con libopus**, la librería oficial (BSD), en tramas de 20 ms a 48 kHz. Solo llega al decodificador lo que ya ha pasado la autenticación.
 - **Reordenar y tapar huecos:** los paquetes se ponen en orden, y uno que falta se espera unos 60 ms. Después se da por perdido y Opus lo disimula. El reloj lo sigue llevando `DjFeed`, con una reserva mucho menor en este modo.
 - **Paquetes de 1200 bytes como máximo,** para que nunca se fragmenten.
+- **Lo que llega sin ser de la sesión** (de un extraño, de una sesión vieja, demasiado grande o basura) se descarta sin cambiar nada ni ocupar memoria. Lo que haya en el puerto al abrir una sesión se tira. Un error suelto del socket no corta la sesión; hacen falta 100 seguidos. Contra una inundación del puerto UDP no hay defensa en la emisora, como en cualquier servicio UDP: puede ahogar la voz del DJ, pero no sirve para colarse.
 
 ## Paquete
 
 | Bytes | Campo |
 |---|---|
 | 0 | versión (1) |
-| 1 | tipo: 0 audio, 1 sigo aquí |
+| 1 | tipo: 0 audio, 1 sigo aquí, 2 me voy |
 | 2–9 | sesión |
 | 10–17 | número de paquete (u64, big endian); nonce = 4 ceros + este número |
 | 18… | datos cifrados |
@@ -43,8 +44,15 @@ Los 18 bytes de cabecera son los datos asociados del AEAD. En el audio, los dato
 ## Por pasos
 
 1. **Paquetes cifrados, ventana y reordenar** (`riars-stream/src/link/`). Sin red y sin Opus; solo pruebas. *Hecho.*
-2. **Opus** (`crates/riars-opus`): libopus 1.5.2 oficial, comprobada con el SHA-256 que publica xiph.org. Va solo lo que hace falta, sin la parte de redes neuronales. Se compila con `cc`, como LAME, así que ningún ordenador necesita CMake, y lleva un envoltorio seguro. CI lo compila y lo prueba en Windows, macOS, Linux y la Pi, y lo compila para Android. *Este PR.*
-3. Emisora: sesión por la entrada directa, puerto UDP y reserva corta en `DjFeed`.
+2. **Opus** (`crates/riars-opus`): libopus 1.5.2 oficial, comprobada con el SHA-256 que publica xiph.org. Va solo lo que hace falta, sin la parte de redes neuronales. Se compila con `cc`, como LAME, así que ningún ordenador necesita CMake, y lleva un envoltorio seguro. CI lo compila y lo prueba en Windows, macOS, Linux y la Pi, y lo compila para Android. *Hecho.*
+3. **Emisora** (`riars-stream/src/link/station.rs`, `direct.rs`). La app pide la sesión con `POST /dj/link` y el código de conexión. Recibe en JSON el número de sesión, las dos claves y el puerto, y la conexión TLS se cierra. El audio llega por UDP al mismo puerto que la entrada directa. Cada paquete lleva el número de trama (u64) seguido de la trama Opus de 20 ms, y entra en la emisora con `Reserve::LINK`: 0,12 s de reserva, en vez de 1,5 s.
+
+   La sesión termina en tres casos:
+   - cuando la app manda «me voy»;
+   - cuando pasan 10 s sin paquetes válidos;
+   - cuando se corta al DJ o cambia el código.
+
+   Hay un solo DJ a la vez, venga por TCP o por UDP. Una sesión callada 3 s cede el sitio a otra nueva, que es el caso del cambio de red. *Este PR.*
 4. App de Android: enviar por UDP.
 5. Retorno: el programa sin la voz del DJ, y cancelación de eco en el móvil.
 6. RIARSCast: pasar los paquetes UDP a la emisora de cada DJ.
