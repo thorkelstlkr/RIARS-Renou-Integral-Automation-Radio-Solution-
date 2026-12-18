@@ -58,7 +58,11 @@ pub struct Look {
 
 pub struct Bank {
     dir: PathBuf,
+    /// Held while a sound is copied or decoded (seconds): only the background thread
+    /// that changes buttons waits for it.
     state: Mutex<State>,
+    /// What the screen reads, never held for long.
+    shown: Mutex<Vec<Button>>,
     /// Bytes of a copy, frames of one sound and of all of them.
     limits: (u64, usize, usize),
 }
@@ -76,78 +80,125 @@ impl State {
     fn list(&self) -> Vec<Button> {
         self.buttons.iter().flatten().map(|(b, _)| b.clone()).collect()
     }
+
+    fn uses(&self, file: &str) -> bool {
+        self.buttons.iter().flatten().any(|(b, _)| b.file == file)
+    }
 }
 
 impl Bank {
     /// `dir` is the app's private folder.
     pub fn new(dir: &Path) -> Self {
-        Self { dir: dir.to_path_buf(), state: Mutex::new(State::default()), limits: (MAX_FILE_BYTES, MAX_SOUND_FRAMES, MAX_TOTAL_FRAMES) }
+        Self {
+            dir: dir.to_path_buf(),
+            state: Mutex::new(State::default()),
+            shown: Mutex::new(Vec::new()),
+            limits: (MAX_FILE_BYTES, MAX_SOUND_FRAMES, MAX_TOTAL_FRAMES),
+        }
     }
 
-    fn sounds(&self) -> PathBuf {
-        self.dir.join(SOUNDS)
+    /// `sounds/`, refused if it is a link or not a folder.
+    fn sounds(&self) -> Result<PathBuf, String> {
+        let path = self.dir.join(SOUNDS);
+        match fs::symlink_metadata(&path) {
+            Ok(m) if m.is_dir() => Ok(path),
+            Ok(_) => Err("The sounds folder is not a plain folder".to_string()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                fs::create_dir(&path).map_err(|e| format!("Cannot make the sounds folder: {e}"))?;
+                Ok(path)
+            }
+            Err(e) => Err(format!("Cannot open the sounds folder: {e}")),
+        }
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(|e| e.into_inner())
     }
 
+    fn publish(&self, state: &State) {
+        *self.shown.lock().unwrap_or_else(|e| e.into_inner()) = state.list();
+    }
+
     pub fn buttons(&self) -> Vec<Button> {
-        self.lock().list()
+        self.shown.lock().unwrap_or_else(|e| e.into_inner()).clone()
     }
 
     /// Read the settings, decode every sound and hand them to the mixer. A button whose
-    /// sound is missing or unreadable is left empty; the warnings say which. Copies no
-    /// button uses (and copies left half done) are deleted.
+    /// sound is missing or unreadable is left empty; the warnings say which. Only when the
+    /// settings were read whole are copies no button uses deleted: a damaged file must
+    /// never cost the DJ their sounds.
     pub fn load(&self, console: &Console) -> Vec<String> {
         let mut warnings = Vec::new();
         let mut state = self.lock();
-        let settings = match read_settings(&self.dir.join(CONSOLE_FILE)) {
-            Ok(s) => s,
+        let _ = fs::remove_file(self.dir.join(CONSOLE_FILE).with_extension("json.part"));
+        let (entries, whole) = match read_settings(&self.dir.join(CONSOLE_FILE)) {
+            Ok(entries) => (entries, true),
             Err(e) => {
                 warnings.push(e);
-                Settings::default()
+                (Vec::new(), false)
+            }
+        };
+        let sounds = match self.sounds() {
+            Ok(dir) => dir,
+            Err(e) => {
+                warnings.push(e);
+                return warnings;
             }
         };
         let mut total = 0;
-        for button in settings.buttons {
-            let slot = button.slot;
+        for (n, entry) in entries.into_iter().enumerate() {
+            let button = match serde_json::from_value::<Button>(entry) {
+                Ok(b) => b,
+                Err(e) => {
+                    warnings.push(format!("Entry {}: {e}", n + 1));
+                    continue;
+                }
+            };
+            let label = button.slot.saturating_add(1);
             if let Err(e) = check(&button).and_then(|_| {
-                if slot < SLOTS && state.buttons[slot].is_some() {
+                if state.buttons[button.slot].is_some() {
                     return Err("The same button twice".to_string());
                 }
                 Ok(())
             }) {
-                warnings.push(format!("Button {}: {e}", slot + 1));
+                warnings.push(format!("Button {label}: {e}"));
                 continue;
             }
-            let path = self.sounds().join(&button.file);
-            let loaded = regular(&path).and_then(|_| decode_mono(&path, SAMPLE_RATE, self.limits.1));
-            match loaded {
+            let path = sounds.join(&button.file);
+            match regular(&path).and_then(|_| decode_mono(&path, SAMPLE_RATE, self.limits.1)) {
                 Ok(samples) if total + samples.len() <= self.limits.2 => {
-                    total += samples.len();
                     let sound: Sound = samples.into();
-                    if console.set_slot(slot, Some(sound.clone()), button.gain_db, button.mode).is_ok() {
-                        state.buttons[slot] = Some((button, sound));
+                    match console.set_slot(button.slot, Some(sound.clone()), button.gain_db, button.mode) {
+                        Ok(()) => {
+                            total += sound.len();
+                            let slot = button.slot;
+                            state.buttons[slot] = Some((button, sound));
+                        }
+                        Err(e) => warnings.push(format!("Button {label}: {e}")),
                     }
                 }
-                Ok(_) => warnings.push(format!("Button {}: {}", slot + 1, TOO_MUCH)),
-                Err(e) => warnings.push(format!("Button {}: {e}", slot + 1)),
+                Ok(_) => warnings.push(format!("Button {label}: {TOO_MUCH}")),
+                Err(e) => warnings.push(format!("Button {label}: {e}")),
             }
         }
-        self.tidy(&state);
+        if whole {
+            tidy(&sounds, &state);
+        }
+        self.publish(&state);
         warnings
     }
 
     /// Put a new sound on a button, read from `source` (what the DJ picked; `display` is
     /// its name, only for the extension). The button's old copy is deleted.
     pub fn import(&self, console: &Console, slot: usize, source: &mut impl Read, display: &str, look: Look) -> Result<Button, String> {
-        let mut button = Button { slot, name: look.name, color: look.color, gain_db: look.gain_db, mode: look.mode, file: String::new() };
-        button.file = generated_name(extension(display));
-        check(&button)?;
         let mut state = self.lock();
-        fs::create_dir_all(self.sounds()).map_err(|e| format!("Cannot make the sounds folder: {e}"))?;
-        let path = self.sounds().join(&button.file);
+        let sounds = self.sounds()?;
+        let file = (0..16)
+            .map(|_| generated_name(extension(display)))
+            .find(|name| !state.uses(name) && fs::symlink_metadata(sounds.join(name)).is_err())
+            .ok_or("Cannot name the copy")?;
+        let button = Button::new(slot, look, file)?;
+        let path = sounds.join(&button.file);
         copy_in(source, &path, self.limits.0)?;
         let samples = match decode_mono(&path, SAMPLE_RATE, self.limits.1) {
             Ok(s) if state.frames_without(slot) + s.len() <= self.limits.2 => s,
@@ -161,14 +212,13 @@ impl Bank {
             }
         };
         let sound: Sound = samples.into();
-        let old = state.buttons[slot].replace((button.clone(), sound.clone()));
-        if let Err(e) = self.save(&state).and_then(|_| console.set_slot(slot, Some(sound), button.gain_db, button.mode)) {
-            state.buttons[slot] = old;
+        let old = state.buttons[slot].replace((button.clone(), sound));
+        if let Err(e) = self.commit(&mut state, console, slot, &old) {
             let _ = fs::remove_file(&path);
             return Err(e);
         }
         if let Some((old, _)) = old {
-            let _ = fs::remove_file(self.sounds().join(old.file));
+            let _ = fs::remove_file(sounds.join(old.file));
         }
         Ok(button)
     }
@@ -179,13 +229,9 @@ impl Bank {
         let Some((button, sound)) = state.buttons.get(slot).cloned().flatten() else {
             return Err("The button is empty".to_string());
         };
-        let new = Button { name: look.name, color: look.color, gain_db: look.gain_db, mode: look.mode, ..button.clone() };
-        check(&new)?;
-        state.buttons[slot] = Some((new.clone(), sound.clone()));
-        if let Err(e) = self.save(&state).and_then(|_| console.set_slot(slot, Some(sound.clone()), new.gain_db, new.mode)) {
-            state.buttons[slot] = Some((button, sound));
-            return Err(e);
-        }
+        let new = Button::new(slot, look, button.file.clone())?;
+        let old = state.buttons[slot].replace((new.clone(), sound));
+        self.commit(&mut state, console, slot, &old)?;
         Ok(new)
     }
 
@@ -195,21 +241,42 @@ impl Bank {
             return Err(format!("There are only {SLOTS} buttons"));
         }
         let mut state = self.lock();
-        let Some(old) = state.buttons[slot].take() else { return Ok(()) };
-        if let Err(e) = self.save(&state).and_then(|_| console.set_slot(slot, None, 0.0, Mode::Once)) {
-            state.buttons[slot] = Some(old);
-            return Err(e);
+        let old = state.buttons[slot].take();
+        let Some((button, _)) = &old else { return Ok(()) };
+        let file = button.file.clone();
+        self.commit(&mut state, console, slot, &old)?;
+        if let Ok(sounds) = self.sounds() {
+            let _ = fs::remove_file(sounds.join(file));
         }
-        let _ = fs::remove_file(self.sounds().join(&old.0.file));
         Ok(())
+    }
+
+    /// `state.buttons[slot]` was just changed from `old`: tell the mixer, then save. If
+    /// either fails, both go back to `old`.
+    fn commit(&self, state: &mut State, console: &Console, slot: usize, old: &Option<(Button, Sound)>) -> Result<(), String> {
+        let tell = |entry: &Option<(Button, Sound)>| match entry {
+            Some((b, s)) => console.set_slot(slot, Some(s.clone()), b.gain_db, b.mode),
+            None => console.set_slot(slot, None, 0.0, Mode::Once),
+        };
+        let result = tell(&state.buttons[slot]).and_then(|_| {
+            self.save(state).inspect_err(|_| {
+                let _ = tell(old);
+            })
+        });
+        if result.is_err() {
+            state.buttons[slot] = old.clone();
+        }
+        self.publish(state);
+        result
     }
 
     fn save(&self, state: &State) -> Result<(), String> {
         let text = serde_json::to_vec_pretty(&Settings { buttons: state.list() }).map_err(|e| e.to_string())?;
         let path = self.dir.join(CONSOLE_FILE);
         let part = path.with_extension("json.part");
+        let _ = fs::remove_file(&part);
         let written = (|| {
-            let mut file = File::create(&part)?;
+            let mut file = OpenOptions::new().write(true).create_new(true).open(&part)?;
             file.write_all(&text)?;
             file.sync_all()?;
             fs::rename(&part, &path)
@@ -219,20 +286,25 @@ impl Bank {
             format!("Cannot save the buttons: {e}")
         })
     }
+}
 
-    /// Delete what is in `sounds/` and no button uses.
-    fn tidy(&self, state: &State) {
-        let Ok(entries) = fs::read_dir(self.sounds()) else { return };
-        for entry in entries.flatten() {
-            let name = entry.file_name();
-            let used = name.to_str().is_some_and(|n| state.buttons.iter().flatten().any(|(b, _)| b.file == n));
-            if !used {
-                let path = entry.path();
-                // Only plain files of ours; anything else is left alone.
-                if fs::symlink_metadata(&path).is_ok_and(|m| m.is_file()) {
-                    let _ = fs::remove_file(path);
-                }
-            }
+impl Button {
+    /// A button as the DJ asks for it, the name trimmed and everything checked.
+    fn new(slot: usize, look: Look, file: String) -> Result<Self, String> {
+        let button = Self { slot, name: look.name.trim().to_string(), color: look.color, gain_db: look.gain_db, mode: look.mode, file };
+        check(&button)?;
+        Ok(button)
+    }
+}
+
+/// Delete what is in `sounds/` and no button uses: only plain files, never anything else.
+fn tidy(sounds: &Path, state: &State) {
+    let Ok(entries) = fs::read_dir(sounds) else { return };
+    for entry in entries.flatten() {
+        let used = entry.file_name().to_str().is_some_and(|n| state.uses(n));
+        let path = entry.path();
+        if !used && fs::symlink_metadata(&path).is_ok_and(|m| m.is_file()) {
+            let _ = fs::remove_file(path);
         }
     }
 }
@@ -243,28 +315,45 @@ const TOO_MUCH: &str = "The buttons can hold 20 minutes of sound in all";
 /// anything goes wrong.
 fn copy_in(source: &mut impl Read, path: &Path, max: u64) -> Result<(), String> {
     let part = path.with_extension("part");
-    let result = (|| -> Result<(), String> {
-        let mut file = OpenOptions::new().write(true).create_new(true).open(&part).map_err(|e| format!("Cannot copy the sound: {e}"))?;
-        let copied = std::io::copy(&mut source.take(max + 1), &mut file).map_err(|e| format!("Cannot copy the sound: {e}"))?;
-        if copied > max {
-            return Err(format!("The file is bigger than {} MB", max.div_ceil(1024 * 1024)));
+    // Not ours if it is already there: left alone.
+    let file = OpenOptions::new().write(true).create_new(true).open(&part).map_err(|e| format!("Cannot copy the sound: {e}"))?;
+    let result = fill(file, source, max).and_then(|_| {
+        // Never over a file that is already there.
+        if fs::symlink_metadata(path).is_ok() {
+            return Err("Cannot copy the sound: the name is taken".to_string());
         }
-        if copied == 0 {
-            return Err("The file is empty".to_string());
-        }
-        file.sync_all().map_err(|e| format!("Cannot copy the sound: {e}"))?;
         fs::rename(&part, path).map_err(|e| format!("Cannot copy the sound: {e}"))
-    })();
+    });
     if result.is_err() {
         let _ = fs::remove_file(&part);
     }
     result
 }
 
-fn read_settings(path: &Path) -> Result<Settings, String> {
+/// Write at most `max` bytes of `source` into `file` and close it.
+fn fill(mut file: File, source: &mut impl Read, max: u64) -> Result<(), String> {
+    let copied = std::io::copy(&mut source.take(max + 1), &mut file).map_err(|e| format!("Cannot copy the sound: {e}"))?;
+    if copied > max {
+        return Err(format!("The file is bigger than {} MB", max.div_ceil(1024 * 1024)));
+    }
+    if copied == 0 {
+        return Err("The file is empty".to_string());
+    }
+    file.sync_all().map_err(|e| format!("Cannot copy the sound: {e}"))
+}
+
+/// The entries of the settings, each still to be checked; a missing file has none.
+fn read_settings(path: &Path) -> Result<Vec<serde_json::Value>, String> {
+    #[derive(Deserialize)]
+    struct Raw {
+        buttons: Vec<serde_json::Value>,
+    }
+    if fs::symlink_metadata(path).is_ok_and(|m| !m.is_file()) {
+        return Err("The buttons file is not a plain file".to_string());
+    }
     let file = match File::open(path) {
         Ok(f) => f,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Settings::default()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(e) => return Err(format!("Cannot read the buttons: {e}")),
     };
     let mut text = Vec::new();
@@ -272,7 +361,7 @@ fn read_settings(path: &Path) -> Result<Settings, String> {
     if text.len() as u64 > MAX_SETTINGS_BYTES {
         return Err("The buttons file is too big".to_string());
     }
-    serde_json::from_slice(&text).map_err(|e| format!("The buttons file is damaged: {e}"))
+    serde_json::from_slice::<Raw>(&text).map(|r| r.buttons).map_err(|e| format!("The buttons file is damaged: {e}"))
 }
 
 /// Everything a button may hold, checked the same when saved and when read back.
@@ -280,8 +369,8 @@ fn check(button: &Button) -> Result<(), String> {
     if button.slot >= SLOTS {
         return Err(format!("There are only {SLOTS} buttons"));
     }
-    let name = button.name.trim();
-    if name.is_empty() || name.chars().count() > MAX_NAME || name.chars().any(char::is_control) {
+    let name = &button.name;
+    if name.trim().is_empty() || name.trim() != name || name.chars().count() > MAX_NAME || name.chars().any(char::is_control) {
         return Err(format!("The name must have 1 to {MAX_NAME} characters"));
     }
     let color = button.color.as_bytes();
@@ -497,6 +586,51 @@ mod tests {
         assert_eq!(Bank::new(&dir).load(&console).len(), 1);
         fs::remove_file(dir.join(CONSOLE_FILE)).unwrap();
         assert!(Bank::new(&dir).load(&console).is_empty());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_damaged_settings_file_never_costs_the_sounds() {
+        let dir = folder("keep");
+        let bank = Bank::new(&dir);
+        let (console, _mixer) = console::console();
+        let button = bank.import(&console, 0, &mut wav(100, 1).as_slice(), "a.wav", look("A")).unwrap();
+        fs::write(dir.join(CONSOLE_FILE), b"{\"buttons\":[{\"slot\":-1}").unwrap();
+        let again = Bank::new(&dir);
+        assert_eq!(again.load(&console).len(), 1);
+        assert_eq!(files(&dir), vec![button.file.clone()], "kept for when the file is fixed");
+        // One bad entry does not throw away the good ones.
+        let good = serde_json::to_string(&button).unwrap();
+        fs::write(dir.join(CONSOLE_FILE), format!(r#"{{"buttons":[{{"slot":-1}},{good}]}}"#)).unwrap();
+        let again = Bank::new(&dir);
+        assert_eq!(again.load(&console).len(), 1);
+        assert_eq!(again.buttons(), vec![button]);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn names_are_trimmed_and_control_characters_refused() {
+        let dir = folder("names");
+        let bank = Bank::new(&dir);
+        let (console, _mixer) = console::console();
+        let button = bank.import(&console, 0, &mut wav(10, 1).as_slice(), "a.wav", look("  Gol  ")).unwrap();
+        assert_eq!(button.name, "Gol");
+        for bad in ["Go\nl", "\u{7}Gol", &"x".repeat(MAX_NAME + 1)] {
+            assert!(bank.edit(&console, 0, look(bad)).is_err(), "{bad:?}");
+        }
+        assert_eq!(bank.buttons()[0].name, "Gol");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_sounds_path_that_is_not_a_folder_is_refused() {
+        let dir = folder("notdir");
+        fs::write(dir.join(SOUNDS), b"x").unwrap();
+        let bank = Bank::new(&dir);
+        let (console, _mixer) = console::console();
+        assert!(bank.import(&console, 0, &mut wav(10, 1).as_slice(), "a.wav", look("A")).is_err());
+        assert_eq!(bank.load(&console).len(), 1);
+        assert!(dir.join(SOUNDS).is_file(), "left as it was");
         let _ = fs::remove_dir_all(&dir);
     }
 
