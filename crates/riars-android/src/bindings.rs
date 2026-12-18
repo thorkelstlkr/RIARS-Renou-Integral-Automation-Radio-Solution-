@@ -4,7 +4,7 @@ use std::path::Path;
 use std::sync::OnceLock;
 
 use jni::objects::{JClass, JShortArray, JString};
-use jni::sys::{jboolean, jint, jstring};
+use jni::sys::{jboolean, jint, jstring, JNI_TRUE};
 use jni::JNIEnv;
 
 use crate::Dj;
@@ -114,4 +114,75 @@ pub extern "system" fn Java_com_riars_dj_Native_lowLatency(_: JNIEnv, _: JClass)
 #[no_mangle]
 pub extern "system" fn Java_com_riars_dj_Native_status(mut env: JNIEnv, _: JClass) -> jstring {
     text(&mut env, || serde_json::to_string(&dj()?.status()).map(Some).map_err(|e| e.to_string()))
+}
+
+fn slot(slot: jint) -> Result<usize, String> {
+    usize::try_from(slot).map_err(|_| "No such button".to_string())
+}
+
+fn json<T: serde::Serialize>(value: &T) -> Result<Option<String>, String> {
+    serde_json::to_string(value).map(Some).map_err(|e| e.to_string())
+}
+
+/// Load the saved buttons; the warnings as a JSON list. Takes seconds.
+#[no_mangle]
+pub extern "system" fn Java_com_riars_dj_Native_loadButtons(mut env: JNIEnv, _: JClass) -> jstring {
+    text(&mut env, || json(&dj()?.load_buttons()))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_riars_dj_Native_buttons(mut env: JNIEnv, _: JClass) -> jstring {
+    text(&mut env, || json(&dj()?.buttons()))
+}
+
+/// A new sound on a button from `fd`, a file descriptor the app detached from what the DJ
+/// picked; it is closed here whatever happens. Takes seconds.
+#[no_mangle]
+pub extern "system" fn Java_com_riars_dj_Native_importSound(
+    mut env: JNIEnv,
+    _: JClass,
+    button: jint,
+    fd: jint,
+    display: JString,
+    look: JString,
+) -> jstring {
+    use std::os::fd::{FromRawFd, OwnedFd};
+    // Owned from the start, so it is closed on every path.
+    let file = (fd >= 0).then(|| std::fs::File::from(unsafe {
+        // SAFETY: the app detached this descriptor for us and never uses it again.
+        OwnedFd::from_raw_fd(fd)
+    }));
+    let display: Result<String, String> = env.get_string(&display).map(Into::into).map_err(|e| e.to_string());
+    let look: Result<String, String> = env.get_string(&look).map(Into::into).map_err(|e| e.to_string());
+    text(&mut env, || {
+        let mut file = file.ok_or("The file cannot be opened")?;
+        json(&dj()?.import_sound(slot(button)?, &mut file, &display?, &look?)?)
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_riars_dj_Native_editButton(mut env: JNIEnv, _: JClass, button: jint, look: JString) -> jstring {
+    let look: Result<String, String> = env.get_string(&look).map(Into::into).map_err(|e| e.to_string());
+    text(&mut env, || json(&dj()?.edit_button(slot(button)?, &look?)?))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_riars_dj_Native_clearButton(mut env: JNIEnv, _: JClass, button: jint) {
+    run(&mut env, |_| dj()?.clear_button(slot(button)?))
+}
+
+/// A touch on a button: starts its sound or stops it.
+#[no_mangle]
+pub extern "system" fn Java_com_riars_dj_Native_press(mut env: JNIEnv, _: JClass, button: jint) {
+    run(&mut env, |_| dj()?.console().press(slot(button)?))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_riars_dj_Native_setMic(mut env: JNIEnv, _: JClass, open: jboolean) {
+    run(&mut env, |_| dj()?.console().set_mic(open == JNI_TRUE))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_riars_dj_Native_stopAll(mut env: JNIEnv, _: JClass) {
+    run(&mut env, |_| dj()?.console().stop_all())
 }

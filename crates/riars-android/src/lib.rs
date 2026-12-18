@@ -8,12 +8,14 @@
 
 #[cfg(target_os = "android")]
 mod bindings;
+pub mod bank;
 pub mod console;
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::Mutex;
 
+use bank::{Bank, Button, Look};
 use console::{Console, ConsoleStatus, Mixer};
 use riars_core::audio::StreamTap;
 use riars_stream::dj::{DjConnection, DjForm, DJ_FILE};
@@ -51,6 +53,8 @@ pub struct Dj {
     monitor_out: Mutex<rtrb::Consumer<f32>>,
     /// The headphones fell behind and buttons were dropped: what waits is old.
     monitor_stale: AtomicBool,
+    /// The buttons' settings and sounds on disk.
+    bank: Bank,
 }
 
 #[derive(Serialize)]
@@ -82,6 +86,7 @@ impl Dj {
             monitor_in: Mutex::new(monitor_in),
             monitor_out: Mutex::new(monitor_out),
             monitor_stale: AtomicBool::new(false),
+            bank: Bank::new(dir),
         }
     }
 
@@ -166,6 +171,32 @@ impl Dj {
     /// The buttons and the microphone switch, for the screen.
     pub fn console(&self) -> &Console {
         &self.console
+    }
+
+    /// Load the saved buttons (seconds: from a background thread). The warnings say
+    /// which buttons were left empty and why.
+    pub fn load_buttons(&self) -> Vec<String> {
+        self.bank.load(&self.console)
+    }
+
+    pub fn buttons(&self) -> Vec<Button> {
+        self.bank.buttons()
+    }
+
+    /// A new sound on a button, from what the DJ picked (seconds: from a background
+    /// thread). `look` is the button's JSON: name, colour, volume and mode.
+    pub fn import_sound(&self, slot: usize, source: &mut impl std::io::Read, display: &str, look: &str) -> Result<Button, String> {
+        let look: Look = serde_json::from_str(look).map_err(|e| format!("Invalid button: {e}"))?;
+        self.bank.import(&self.console, slot, source, display, look)
+    }
+
+    pub fn edit_button(&self, slot: usize, look: &str) -> Result<Button, String> {
+        let look: Look = serde_json::from_str(look).map_err(|e| format!("Invalid button: {e}"))?;
+        self.bank.edit(&self.console, slot, look)
+    }
+
+    pub fn clear_button(&self, slot: usize) -> Result<(), String> {
+        self.bank.clear(&self.console, slot)
     }
 
     /// On air (or last) through the low-latency link, which brings the return.
