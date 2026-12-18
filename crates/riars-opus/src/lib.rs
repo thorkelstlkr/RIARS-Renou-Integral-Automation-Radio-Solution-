@@ -14,8 +14,9 @@ pub const RATE: u32 = 48_000;
 pub const FRAME: usize = 960;
 /// The longest Opus packet: 120 ms at 48 kHz.
 const MAX_FRAME: usize = 5760;
-/// The longest packet the encoder may write (RFC 6716, 3.2.1).
-pub const MAX_PACKET: usize = 1275;
+/// The longest packet of one frame: 1275 bytes of frame and the TOC byte (opus.h). Only
+/// 20 ms frames travel, so anything longer is refused.
+pub const MAX_PACKET: usize = 1276;
 
 #[repr(C)]
 struct OpusEncoder {
@@ -52,11 +53,14 @@ pub struct Error(i32);
 
 /// Our own refusals, below every libopus code (they go down to -7).
 const WRONG_LENGTH: i32 = -100;
+const WRONG_BITRATE: i32 = -101;
 
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if self.0 == WRONG_LENGTH {
-            return f.write_str("Opus: wrong length");
+        match self.0 {
+            WRONG_LENGTH => return f.write_str("Opus: wrong length"),
+            WRONG_BITRATE => return f.write_str("Opus: the bitrate must be 6 to 510 kbps"),
+            _ => {}
         }
         // SAFETY: opus_strerror returns a static string for any code.
         let text = unsafe { CStr::from_ptr(opus_strerror(self.0)) };
@@ -107,7 +111,7 @@ impl Encoder {
     /// (in-band FEC), so a lost one is partly recovered from the next.
     pub fn new(channels: Channels, purpose: Purpose, bitrate: i32) -> Result<Self, Error> {
         if !(6_000..=510_000).contains(&bitrate) {
-            return Err(Error(WRONG_LENGTH));
+            return Err(Error(WRONG_BITRATE));
         }
         let application = match purpose {
             Purpose::Voice => OPUS_APPLICATION_VOIP,
@@ -265,7 +269,7 @@ mod tests {
         let mut packet = [0u8; MAX_PACKET];
         assert!(encoder.encode(&[0.0; FRAME - 1], &mut packet).is_err());
         assert!(encoder.encode(&[0.0; FRAME], &mut []).is_err());
-        assert!(Encoder::new(Channels::Mono, Purpose::Voice, 1_000).is_err());
+        assert_eq!(Encoder::new(Channels::Mono, Purpose::Voice, 1_000).err(), Some(Error(WRONG_BITRATE)));
         let mut pcm = vec![0.0; MAX_FRAME];
         assert!(decoder.decode(Some(&[]), &mut pcm).is_err());
         assert!(decoder.decode(Some(&[0; MAX_PACKET + 1]), &mut pcm).is_err());
