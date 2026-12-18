@@ -67,7 +67,7 @@ To take the air back without waiting, press **Back to the station** in the top b
 RIARS keeps about 1.5 seconds of audio, so a short network hiccup is not heard. If it lasts longer:
 
 - **Seconds without signal** (5): how long it waits before the music returns when nothing arrives.
-- **Seconds of silence** (30): the same when the DJ is connected but nothing is heard.
+- **Seconds of silence** (8): the same when the DJ is connected but nothing is heard.
 
 RIARS reconnects by itself and gives the air back to the DJ when there is sound again.
 

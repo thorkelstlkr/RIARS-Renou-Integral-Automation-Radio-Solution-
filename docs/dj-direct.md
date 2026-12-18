@@ -64,7 +64,7 @@ Para entrar desde fuera de la red local hace falta Tailscale en los dos equipos 
 
 Las reglas del aire son las de ahora (`riars_core::audio::dj`), sin cambios:
 
-- El DJ entra con un fundido y la música espera donde estaba. Al irse, o a los 5 s sin señal o 30 s de silencio, vuelve.
+- El DJ entra con un fundido y la música espera donde estaba. Al irse, o a los 5 s sin señal o 8 s de silencio, vuelve.
 - **Volver a la emisora** le quita el aire sin desconectarlo.
 - Los títulos llegan a la emisión y al RDS, y el programa queda en el registro.
 

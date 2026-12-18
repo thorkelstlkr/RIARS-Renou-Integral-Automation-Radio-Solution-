@@ -301,7 +301,7 @@ pub struct DjRules {
 
 impl Default for DjRules {
     fn default() -> Self {
-        Self { name: "DJ".to_string(), return_secs: 5, silence_secs: 30 }
+        Self { name: "DJ".to_string(), return_secs: 5, silence_secs: 8 }
     }
 }
 
