@@ -45,11 +45,15 @@ Objetivo: que quien sale al aire desde el móvil tenga un **mini estudio**: su m
   - **Batería y llamadas:** el móvil enchufado en retransmisiones largas, y en modo «no molestar», porque una llamada le quita el micrófono a la app.
   - **No es una emisora completa.** Lo que tiene el escritorio y el móvil no: lista de reproducción, programación, automatización, base de datos de música, RDS, emisión directa a Icecast sin una emisora detrás. El móvil es para salir al aire en una emisora que está en otro sitio.
   - **Límites de los botones:** 12 botones, 4 a la vez, 5 minutos por sonido y 20 en total. Los Bluetooth todavía no se eligen solos.
-- **Es obligatoria y muy visual.** Son 4 páginas que se pasan deslizando, con un dibujo grande y una frase corta en cada idea:
+- **Es obligatoria y muy visual,** como un pase de diapositivas. Son 5 páginas que se pasan deslizando, con un dibujo grande y una frase corta en cada idea:
   1. **Auriculares y micrófono externo**, con el dibujo de cómo conectarlos y una marca verde frente al altavoz tachado.
-  2. **Cobertura, batería y llamadas**, con iconos de señal, enchufe y «no molestar».
-  3. **Móvil frente a escritorio**, en una tabla de dos columnas con ✓ y ✗.
-  4. **Los botones y sus límites**, con un esquema de la rejilla.
+  2. **Dos formas de conectar**, una al lado de la otra:
+     - **DJ:** para hacer un programa. Funciona con cualquier emisora (RIARSCast, RIARS, AzuraCast, Icecast) y es la más estable, pero lo que dices llega a los oyentes con unos segundos de retraso y no oyes el estudio.
+     - **Corresponsal (poco retraso):** para conversar en directo con el estudio. Solo con RIARS Server o RIARS de estudio, con el puerto abierto también para UDP. Oyes la emisora por el retorno con unas décimas de retraso, y los auriculares son obligatorios.
+  3. **Cobertura, batería y llamadas**, con iconos de señal, enchufe y «no molestar».
+  4. **Móvil frente a escritorio**, en una tabla de dos columnas con ✓ y ✗.
+  5. **Los botones y sus límites**, con un esquema de la rejilla.
+- En la pantalla de conexión, la casilla «Poco retraso (en pruebas)» pasa a ser la elección entre **DJ** y **Corresponsal (poco retraso)**, con los mismos nombres que la diapositiva.
 - El botón «Entendido» solo aparece en la última página, así que no se puede saltar sin pasar por todas. Hasta entonces la app no deja configurar la conexión ni salir al aire.
 - No vuelve a salir sola. Se puede volver a ver desde el menú («Consejos»), y vuelve a ser obligatoria si cambian sus textos (se guarda la versión leída).
 - Los dibujos son vectores de Android (`VectorDrawable`), sin imágenes de terceros, con buen contraste y en el tema claro y el oscuro.
