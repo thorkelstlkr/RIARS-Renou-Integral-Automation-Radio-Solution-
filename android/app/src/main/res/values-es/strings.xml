@@ -26,6 +26,8 @@
     <string name="password">Contraseña</string>
     <string name="keep_saved">Déjalo vacío para usar lo guardado</string>
     <string name="code">Código de conexión</string>
+    <string name="low_latency">Poco retraso (en pruebas)</string>
+    <string name="low_latency_note">Un cuarto de segundo en vez de varios, para hablar con el estudio. Va en Opus por UDP: el puerto de la emisora tiene que estar abierto también para UDP.</string>
     <string name="tls">Conexión cifrada (TLS)</string>
     <string name="not_encrypted">Sin cifrar, alguien podría leer la contraseña por el camino. No uses esa contraseña en ningún otro sitio.</string>
     <string name="bitrate">Calidad (kbps)</string>

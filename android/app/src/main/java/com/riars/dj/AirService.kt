@@ -9,9 +9,13 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
+import android.media.AudioTrack
 import android.media.MediaRecorder
+import android.media.audiofx.AcousticEchoCanceler
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.wifi.WifiManager
@@ -25,7 +29,9 @@ import android.util.Log
 /**
  * The time on air: it records the microphone and keeps the phone awake, also with the
  * screen off. Android never starts it again by itself, so the app never goes on air
- * without the DJ.
+ * without the DJ. On the low-latency link it also plays the return (the station without
+ * the DJ) as a call does, in the earpiece or the headphones, with the phone's echo
+ * canceller on the microphone.
  */
 class AirService : Service() {
     companion object {
@@ -62,6 +68,10 @@ class AirService : Service() {
 
     @Volatile private var recording = false
     private var recorder: Thread? = null
+    private var player: Thread? = null
+    /** On the low-latency link, with the return: chosen when going on air. */
+    private var call = false
+    private var modeBefore = AudioManager.MODE_NORMAL
     private var wake: PowerManager.WakeLock? = null
     private var wifi: WifiManager.WifiLock? = null
     private var watching = false
@@ -85,6 +95,12 @@ class AirService : Service() {
             showNotification()
             Native.prepare(this)
             Native.start()
+            call = Native.lowLatency()
+            if (call) {
+                val audio = getSystemService(AudioManager::class.java)
+                modeBefore = audio.mode
+                audio.mode = AudioManager.MODE_IN_COMMUNICATION
+            }
             since = SystemClock.elapsedRealtime()
             stayAwake()
             getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(networks)
@@ -93,6 +109,7 @@ class AirService : Service() {
             micSilenced = false
             recording = true
             recorder = Thread(::record, "riars-microphone").apply { start() }
+            if (call) player = Thread(::playReturn, "riars-return").apply { start() }
         } catch (e: RuntimeException) {
             Log.w(TAG, "Cannot go on air", e)
             startError = e.message ?: e.toString()
@@ -106,6 +123,8 @@ class AirService : Service() {
         runCatching { Native.stop() }
         if (watching) getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(networks)
         recorder?.join(1000)
+        player?.join(1000)
+        if (call) getSystemService(AudioManager::class.java).mode = modeBefore
         wifi?.release()
         wake?.release()
         since = 0L
@@ -176,8 +195,14 @@ class AirService : Service() {
         val encoding = AudioFormat.ENCODING_PCM_16BIT
         // At least half a second, so a busy phone loses nothing.
         val buffer = maxOf(AudioRecord.getMinBufferSize(SAMPLE_RATE, mono, encoding), SAMPLE_RATE)
-        val microphone = AudioRecord(MediaRecorder.AudioSource.MIC, SAMPLE_RATE, mono, encoding, buffer)
+        // As a call: the phone takes the return out of what the microphone hears.
+        val source = if (call) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.MIC
+        val microphone = AudioRecord(source, SAMPLE_RATE, mono, encoding, buffer)
+        var echo: AcousticEchoCanceler? = null
         try {
+            if (call && AcousticEchoCanceler.isAvailable()) {
+                echo = AcousticEchoCanceler.create(microphone.audioSessionId)?.apply { enabled = true }
+            }
             microphone.startRecording()
             check(microphone.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "Cannot open the microphone" }
             val block = ShortArray(BLOCK)
@@ -192,7 +217,49 @@ class AirService : Service() {
                 }
             }
         } finally {
+            echo?.release()
             microphone.release()
+        }
+    }
+
+    /** The return, while on air: what the station sends, as soon as it comes. */
+    private fun playReturn() {
+        Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
+        val mono = AudioFormat.CHANNEL_OUT_MONO
+        val encoding = AudioFormat.ENCODING_PCM_16BIT
+        val track = try {
+            AudioTrack.Builder()
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build(),
+                )
+                .setAudioFormat(
+                    AudioFormat.Builder().setSampleRate(SAMPLE_RATE).setChannelMask(mono).setEncoding(encoding).build(),
+                )
+                .setBufferSizeInBytes(maxOf(AudioTrack.getMinBufferSize(SAMPLE_RATE, mono, encoding), BLOCK * 2 * 2))
+                .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+                .build()
+        } catch (e: RuntimeException) {
+            // The DJ stays on air without hearing the station.
+            Log.w(TAG, "Cannot play the return", e)
+            return
+        }
+        try {
+            track.play()
+            val block = ShortArray(BLOCK / 2)
+            while (recording) {
+                val count = runCatching { Native.pull(block) }.getOrDefault(0)
+                // Late network: silence now rather than the station later.
+                block.fill(0, count, block.size)
+                // Waits while the speaker is full, which paces this loop.
+                if (track.write(block, 0, block.size) < 0) break
+            }
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "The return stopped", e)
+        } finally {
+            track.release()
         }
     }
 }

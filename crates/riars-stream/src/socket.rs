@@ -60,6 +60,11 @@ impl Socket {
         let _ = self.tcp().shutdown(Shutdown::Write);
     }
 
+    /// The address actually reached, after the name was looked up.
+    pub fn peer(&self) -> Result<std::net::SocketAddr, String> {
+        self.tcp().peer_addr().map_err(|e| e.to_string())
+    }
+
     fn tcp(&self) -> &TcpStream {
         match self {
             Self::Plain(socket) => socket,

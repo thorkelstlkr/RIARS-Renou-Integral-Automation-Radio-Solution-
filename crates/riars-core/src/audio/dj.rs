@@ -11,12 +11,25 @@ use std::sync::{Arc, Mutex};
 use crossbeam_channel::Sender;
 use serde::{Deserialize, Serialize};
 
-/// Buffered audio the feed aims for. It absorbs the hiccups of the network.
-const TARGET_SECS: f64 = 1.5;
-/// Playback starts (again) once this much waits.
-const PRIME_SECS: f64 = 1.0;
-/// Above this the oldest audio is dropped, down to the target.
-const MAX_SECS: f64 = 4.0;
+/// How much audio a feed keeps waiting, which is how late the DJ is heard.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Reserve {
+    /// What the feed aims for. It absorbs the hiccups of the network.
+    target_secs: f64,
+    /// Playback starts (again) once this much waits.
+    prime_secs: f64,
+    /// Above this the oldest audio is dropped, down to the target.
+    max_secs: f64,
+}
+
+impl Reserve {
+    /// MP3 or Ogg over TCP, which stalls and then catches up.
+    pub const STREAM: Self = Self { target_secs: 1.5, prime_secs: 1.0, max_secs: 4.0 };
+    /// The low-latency link (docs/udp-dj.md): the frames come already in order, every
+    /// 20 ms, and a late one is given up after 60 ms.
+    pub const LINK: Self = Self { target_secs: 0.12, prime_secs: 0.08, max_secs: 0.4 };
+    // Only these two: `render` needs 0 < prime <= target < max.
+}
 const RING_SECS: usize = 10;
 /// The DJ's clock and ours never run at the same speed: the feed is read up to this much
 /// faster or slower to keep the buffer at its target (0.3% is not heard).
@@ -28,20 +41,71 @@ pub(crate) const DJ_FADE_MS: f64 = 1500.0;
 /// Fade at the edges of a gap, so it does not click.
 const EDGE_MS: f64 = 5.0;
 
+/// The return: what goes on air without the DJ (mix-minus), mono, at most this long
+/// waiting for the thread that sends it. More is dropped.
+const RETURN_SAMPLES: usize = 96_000;
+
 /// A ring for audio at `rate`: the network side writes, the output callback reads.
 pub fn dj_feed(rate: u32) -> (DjWriter, Box<DjFeed>) {
+    dj_feed_with(rate, Reserve::STREAM)
+}
+
+/// As `dj_feed`, keeping `reserve` waiting.
+pub fn dj_feed_with(rate: u32, reserve: Reserve) -> (DjWriter, Box<DjFeed>) {
     let rate = rate.clamp(8_000, 192_000);
     let (producer, consumer) = rtrb::RingBuffer::new(rate as usize * 2 * RING_SECS);
     let feed = DjFeed {
         consumer,
         rate: f64::from(rate),
+        reserve,
         history: [[0.0; 2]; 4],
         pos: 0.0,
         primed: false,
         edge: 0.0,
         waiting_avg: 0.0,
+        ret: None,
     };
     (DjWriter { producer }, Box::new(feed))
+}
+
+/// As `dj_feed_with`, and the callback also hands back the return: everything on air
+/// except this DJ, for them to hear (docs/udp-dj.md).
+pub fn dj_feed_with_return(rate: u32, reserve: Reserve) -> (DjWriter, Box<DjFeed>, ReturnReader) {
+    let (writer, mut feed) = dj_feed_with(rate, reserve);
+    let (producer, consumer) = rtrb::RingBuffer::new(RETURN_SAMPLES);
+    let rate = Arc::new(AtomicU32::new(0));
+    feed.ret = Some(ReturnTap { producer, rate: Arc::clone(&rate) });
+    (writer, feed, ReturnReader { consumer, rate })
+}
+
+struct ReturnTap {
+    producer: rtrb::Producer<f32>,
+    /// The output rate, written by the callback.
+    rate: Arc<AtomicU32>,
+}
+
+/// The return, for the thread that sends it to the DJ: mono at the output rate. Once the
+/// feed is gone (the DJ left) nothing more comes.
+pub struct ReturnReader {
+    consumer: rtrb::Consumer<f32>,
+    rate: Arc<AtomicU32>,
+}
+
+impl ReturnReader {
+    /// The output rate, or 0 before the first sound.
+    pub fn rate(&self) -> u32 {
+        self.rate.load(Ordering::Relaxed)
+    }
+
+    /// Move what waits to the end of `out`.
+    pub fn read(&mut self, out: &mut Vec<f32>) {
+        if let Ok(chunk) = self.consumer.read_chunk(self.consumer.slots()) {
+            let (a, b) = chunk.as_slices();
+            out.extend_from_slice(a);
+            out.extend_from_slice(b);
+            chunk.commit_all();
+        }
+    }
 }
 
 /// The end of the ring for the thread that receives the DJ.
@@ -64,6 +128,7 @@ impl DjWriter {
 pub struct DjFeed {
     consumer: rtrb::Consumer<f32>,
     rate: f64,
+    reserve: Reserve,
     /// The last four frames: the output lies between the two in the middle.
     history: [[f32; 2]; 4],
     pos: f64,
@@ -72,6 +137,8 @@ pub struct DjFeed {
     edge: f32,
     /// Smoothed frames waiting in the ring.
     waiting_avg: f64,
+    /// Only for a DJ that hears the return.
+    ret: Option<ReturnTap>,
 }
 
 /// What the callback tells the engine about the DJ, and the engine's answer.
@@ -121,27 +188,47 @@ impl DjControls {
 }
 
 impl DjFeed {
+    pub(crate) fn wants_return(&self) -> bool {
+        self.ret.is_some()
+    }
+
+    /// Hand `frames` mono frames of the return to its thread. Real-time safe: what does
+    /// not fit is dropped.
+    pub(crate) fn push_return(&mut self, out_rate: f64, frames: usize, mut sample: impl FnMut(usize) -> f32) {
+        let Some(ret) = self.ret.as_mut() else { return };
+        ret.rate.store(out_rate as u32, Ordering::Relaxed);
+        let free = ret.producer.slots().min(frames);
+        if let Ok(chunk) = ret.producer.write_chunk_uninit(free) {
+            // `fill_from_iter` writes and commits only the slots it fills.
+            chunk.fill_from_iter((0..free).map(|i| {
+                let x = sample(i);
+                if x.is_finite() { x.clamp(-1.0, 1.0) } else { 0.0 }
+            }));
+        }
+    }
+
     /// Fill `out` (stereo, interleaved) with the DJ at the output rate. It runs off air
     /// too, so the engine knows whether there is sound. Real-time safe.
     pub(crate) fn render(&mut self, out: &mut [f32], out_rate: f64, controls: &DjControls) {
         let frames = (out.len() / 2) as u64;
         let waiting = self.consumer.slots() / 2;
-        if waiting as f64 > MAX_SECS * self.rate {
-            let surplus = waiting - (TARGET_SECS * self.rate) as usize;
+        let Reserve { target_secs, prime_secs, max_secs } = self.reserve;
+        if waiting as f64 > max_secs * self.rate {
+            let surplus = waiting - (target_secs * self.rate) as usize;
             if let Ok(chunk) = self.consumer.read_chunk(surplus * 2) {
                 chunk.commit_all();
             }
-            self.waiting_avg = TARGET_SECS * self.rate;
+            self.waiting_avg = target_secs * self.rate;
             controls.gaps.fetch_add(1, Ordering::Relaxed);
         }
         let waiting = (self.consumer.slots() / 2) as f64;
-        if !self.primed && waiting >= PRIME_SECS * self.rate {
+        if !self.primed && waiting >= prime_secs * self.rate {
             self.primed = true;
             self.waiting_avg = waiting;
         }
         let smooth = (frames as f64 / out_rate / 2.0).min(1.0); // about two seconds
         self.waiting_avg += (waiting - self.waiting_avg) * smooth;
-        let target = TARGET_SECS * self.rate;
+        let target = target_secs * self.rate;
         let drift = ((self.waiting_avg - target) / target).clamp(-1.0, 1.0) * MAX_DRIFT;
         let step = self.rate / out_rate * (1.0 + drift);
         let edge_step = (1000.0 / (EDGE_MS * out_rate)) as f32;
@@ -214,7 +301,7 @@ pub struct DjRules {
 
 impl Default for DjRules {
     fn default() -> Self {
-        Self { name: "DJ".to_string(), return_secs: 5, silence_secs: 30 }
+        Self { name: "DJ".to_string(), return_secs: 5, silence_secs: 8 }
     }
 }
 
@@ -337,6 +424,29 @@ mod tests {
             }
             assert_eq!(controls.gaps.load(Ordering::Relaxed), 0, "{drift}");
             assert!((700..2_300).contains(&controls.buffered_ms()), "{drift}: {}", controls.buffered_ms());
+        }
+    }
+
+    #[test]
+    fn the_link_reserve_is_short_and_takes_frames_of_20_ms_without_gaps() {
+        for drift in [0.999, 1.001] {
+            let controls = DjControls::new();
+            let (mut writer, mut feed) = dj_feed_with(RATE, Reserve::LINK);
+            let mut block = [0.0; 160];
+            let mut owed = 0.0;
+            // 20 ms frames arrive at once; the output takes 10 ms at a time.
+            for tick in 0..60_000 {
+                if tick % 2 == 0 {
+                    owed += 160.0 * drift;
+                    while owed >= 1.0 {
+                        writer.write(0.5, 0.5);
+                        owed -= 1.0;
+                    }
+                }
+                feed.render(&mut block, f64::from(RATE), &controls);
+            }
+            assert_eq!(controls.gaps.load(Ordering::Relaxed), 0, "{drift}");
+            assert!((60..250).contains(&controls.buffered_ms()), "{drift}: {}", controls.buffered_ms());
         }
     }
 

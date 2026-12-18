@@ -4334,6 +4334,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "riars-opus"
+version = "0.9.0"
+dependencies = [
+ "cc",
+]
+
+[[package]]
 name = "riars-rds"
 version = "0.9.0"
 dependencies = [
@@ -4370,13 +4377,16 @@ dependencies = [
 name = "riars-stream"
 version = "0.9.0"
 dependencies = [
+ "chacha20poly1305",
  "data-encoding",
  "getrandom 0.2.17",
  "log",
  "mp3lame-encoder",
  "rcgen",
  "riars-core",
+ "riars-opus",
  "riars-source",
+ "rtrb",
  "rustls",
  "serde",
  "serde_json",

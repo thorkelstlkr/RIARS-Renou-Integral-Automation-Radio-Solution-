@@ -31,6 +31,12 @@ object Native {
     /** The first [count] samples: mono, 48 kHz. */
     @JvmStatic external fun push(samples: ShortArray, count: Int)
 
+    /** On air through the low-latency link, which brings the return. */
+    @JvmStatic external fun lowLatency(): Boolean
+
+    /** The return into [samples] (mono, 48 kHz): how many were written, 0 when none. */
+    @JvmStatic external fun pull(samples: ShortArray): Int
+
     /** `{"state", "error", "peak"}`; reading it clears the peak. */
     @JvmStatic external fun status(): String
 }

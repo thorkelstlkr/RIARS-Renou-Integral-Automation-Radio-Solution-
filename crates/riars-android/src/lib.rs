@@ -2,18 +2,21 @@
 //!
 //! The app records the microphone and hands the sound over; from there on it is the same
 //! code as the "Remote DJ" mode of the desktop app: `riars_stream` encodes, encrypts,
-//! sends and connects again. `bindings` is what Kotlin calls.
+//! sends and connects again. With a RIARS station and low latency chosen, the sound goes
+//! as Opus over UDP instead (`riars_stream::link`, docs/udp-dj.md). `bindings` is what
+//! Kotlin calls.
 
 #[cfg(target_os = "android")]
 mod bindings;
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::Mutex;
 
 use riars_core::audio::StreamTap;
 use riars_stream::dj::{DjConnection, DjForm, DJ_FILE};
-use riars_stream::{StreamService, StreamState};
+use riars_stream::link::LinkService;
+use riars_stream::{StreamService, StreamState, StreamStatus};
 use serde::Serialize;
 
 /// What the app records: mono, 16 bits.
@@ -23,8 +26,14 @@ const BUFFER_SECONDS: usize = 4;
 
 pub struct Dj {
     file: PathBuf,
+    /// MP3 over TLS, and its sound.
     stream: StreamService,
     samples: Mutex<rtrb::Producer<f32>>,
+    /// Opus over UDP, and its sound.
+    link: LinkService,
+    link_samples: Mutex<rtrb::Producer<f32>>,
+    /// Which of the two is on air, or was last.
+    low_latency: AtomicBool,
     /// Highest level (0 to 1, as bits) since the last `status`.
     peak: AtomicU32,
 }
@@ -41,10 +50,14 @@ impl Dj {
     /// `dir` is the private folder of the app: the password is saved there.
     pub fn new(dir: &Path) -> Self {
         let (producer, consumer) = rtrb::RingBuffer::new(SAMPLE_RATE as usize * BUFFER_SECONDS);
+        let (link_producer, link_consumer) = rtrb::RingBuffer::new(SAMPLE_RATE as usize * BUFFER_SECONDS);
         Self {
             file: dir.join(DJ_FILE),
             stream: StreamService::new(StreamTap { consumer, sample_rate: SAMPLE_RATE, channels: 1 }),
             samples: Mutex::new(producer),
+            link: LinkService::new(StreamTap { consumer: link_consumer, sample_rate: SAMPLE_RATE, channels: 1 }),
+            link_samples: Mutex::new(link_producer),
+            low_latency: AtomicBool::new(false),
             peak: AtomicU32::new(0),
         }
     }
@@ -64,12 +77,31 @@ impl Dj {
     /// Go on air with the saved connection.
     pub fn start(&self) -> Result<(), String> {
         let connection = DjConnection::load(&self.file)?.ok_or("No DJ connection saved yet")?;
-        self.stream.start(connection.config)
+        // Only one of the two on air; the other stops once this one has started.
+        let low = connection.low_latency;
+        if low {
+            self.link.start(connection.config)?;
+            self.stream.stop();
+        } else {
+            self.stream.start(connection.config)?;
+            self.link.stop();
+        }
+        self.low_latency.store(low, Ordering::Relaxed);
+        Ok(())
+    }
+
+    fn low(&self) -> bool {
+        self.low_latency.load(Ordering::Relaxed)
     }
 
     /// The phone changed its network: leave the old connection now instead of waiting for
     /// it to fail. Never goes on air by itself.
     pub fn reconnect(&self) -> Result<(), String> {
+        if self.low() {
+            // Same session, from the new network.
+            self.link.network_changed();
+            return Ok(());
+        }
         match self.stream.config_for_session() {
             Some(config) => self.stream.start(config),
             None => Ok(()),
@@ -78,23 +110,56 @@ impl Dj {
 
     pub fn stop(&self) {
         self.stream.stop();
+        self.link.stop();
     }
 
     /// Sound from the microphone. Never waits for the network.
     pub fn push(&self, samples: &[i16]) {
         let peak = samples.iter().map(|s| s.unsigned_abs()).max().unwrap_or(0);
         self.peak.fetch_max((f32::from(peak) / 32_768.0).to_bits(), Ordering::Relaxed);
-        let mut producer = self.samples.lock().unwrap_or_else(|e| e.into_inner());
+        let ring = if self.low() { &self.link_samples } else { &self.samples };
+        let mut producer = ring.lock().unwrap_or_else(|e| e.into_inner());
         let room = producer.slots().min(samples.len());
         if let Ok(chunk) = producer.write_chunk_uninit(room) {
             chunk.fill_from_iter(samples.iter().map(|s| f32::from(*s) / 32_768.0));
         }
     }
 
+    /// On air (or last) through the low-latency link, which brings the return.
+    pub fn low_latency(&self) -> bool {
+        self.low()
+    }
+
+    /// The return for the speaker, mono at 48 kHz: how many samples were written. Only on
+    /// the low-latency link; never waits.
+    pub fn pull(&self, out: &mut [i16]) -> usize {
+        if !self.low() {
+            return 0;
+        }
+        let mut piece = [0f32; 1024];
+        let mut done = 0;
+        while done < out.len() {
+            let want = (out.len() - done).min(piece.len());
+            let got = self.link.pull(&mut piece[..want]);
+            for (to, from) in out[done..done + got].iter_mut().zip(&piece[..got]) {
+                *to = (from.clamp(-1.0, 1.0) * 32_767.0) as i16;
+            }
+            done += got;
+            if got < want {
+                break;
+            }
+        }
+        done
+    }
+
     pub fn status(&self) -> Status {
-        let status = self.stream.status();
+        let (status, on): (StreamStatus, bool) = if self.low() {
+            (self.link.status(), self.link.config_for_session().is_some())
+        } else {
+            (self.stream.status(), self.stream.config_for_session().is_some())
+        };
         Status {
-            error: status.last_error.filter(|_| status.state != StreamState::Connected && self.stream.config_for_session().is_some()),
+            error: status.last_error.filter(|_| status.state != StreamState::Connected && on),
             state: status.state,
             peak: f32::from_bits(self.peak.swap(0, Ordering::Relaxed)),
         }

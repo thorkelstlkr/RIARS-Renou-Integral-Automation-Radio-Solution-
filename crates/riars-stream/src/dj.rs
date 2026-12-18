@@ -31,6 +31,9 @@ pub struct DjConnection {
     /// `config`. Never saved.
     #[serde(skip)]
     pub code: String,
+    /// Opus over UDP (docs/udp-dj.md) instead of MP3 over TLS. Only with `DjServer::Riars`.
+    #[serde(default)]
+    pub low_latency: bool,
 }
 
 /// What the DJ types in the window, in the desktop and in the Android app.
@@ -48,6 +51,8 @@ pub struct DjForm {
     /// The connection code of a RIARS Server; empty keeps the saved one.
     #[serde(default)]
     code: String,
+    #[serde(default)]
+    low_latency: bool,
 }
 
 impl From<DjForm> for DjConnection {
@@ -56,6 +61,7 @@ impl From<DjForm> for DjConnection {
         Self {
             server: form.server,
             code: form.code,
+            low_latency: form.low_latency,
             config: IcecastConfig {
                 host: form.host,
                 port: form.port,
@@ -98,6 +104,7 @@ impl DjConnection {
         if self.server == DjServer::Riars {
             return self.with_code(saved);
         }
+        self.low_latency = false;
         // RIARSCast only takes DJs over TLS (docs/riarscast-2c2.md).
         self.config.tls |= self.server == DjServer::Riarscast || asks_for_tls(&self.config.host);
         let (host, port) = split_address(&self.config.host)?;
@@ -197,6 +204,7 @@ mod tests {
     fn connection(host: &str, password: &str) -> DjConnection {
         DjConnection {
             server: DjServer::Azuracast,
+            low_latency: false,
             code: String::new(),
             config: IcecastConfig {
                 host: host.into(),

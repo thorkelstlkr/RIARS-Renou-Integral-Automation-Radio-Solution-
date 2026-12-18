@@ -2,6 +2,9 @@
 
 use riars_core::audio::dj::DjRules;
 use riars_core::AudioEngine;
+use riars_core::streaming::icecast::IcecastConfig;
+
+use crate::StreamState;
 
 use super::*;
 use crate::receive::tests::mp3;
@@ -16,8 +19,14 @@ struct World {
     code: Code,
 }
 
+/// Free in TCP and in UDP: the entrance takes both.
 fn free_port() -> u16 {
-    TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
+    loop {
+        let port = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        if UdpSocket::bind(("127.0.0.1", port)).is_ok() {
+            return port;
+        }
+    }
 }
 
 fn config(port: u16) -> DjInputConfig {
@@ -273,4 +282,272 @@ fn it_is_only_where_the_host_offers_it_and_the_secret_is_kept() {
     let new = Code::parse(&damaged.new_code("a".into(), 3102).unwrap()).unwrap();
     assert_ne!(new.fingerprint, code.fingerprint);
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The app's end of the low-latency link, for the tests.
+struct LinkDj {
+    udp: std::net::UdpSocket,
+    sealer: crate::link::packet::Sealer,
+    encoder: riars_opus::Encoder,
+    index: u64,
+}
+
+impl LinkDj {
+    /// One 20 ms frame of a tone.
+    fn frame(&mut self) {
+        let pcm: Vec<f32> = (0..riars_opus::FRAME)
+            .map(|i| 0.5 * (std::f32::consts::TAU * 440.0 * (self.index as usize * riars_opus::FRAME + i) as f32 / 48_000.0).sin())
+            .collect();
+        let mut opus = [0u8; riars_opus::MAX_PACKET];
+        let len = self.encoder.encode(&pcm, &mut opus).unwrap();
+        let mut payload = self.index.to_be_bytes().to_vec();
+        payload.extend_from_slice(&opus[..len]);
+        self.index += 1;
+        self.send(crate::link::packet::Kind::Audio, &payload);
+    }
+
+    fn send(&mut self, kind: crate::link::packet::Kind, payload: &[u8]) {
+        let mut packet = Vec::new();
+        self.sealer.seal(kind, payload, &mut packet).unwrap();
+        self.udp.send(&packet).unwrap();
+    }
+}
+
+impl World {
+    fn link_request(password: &str) -> String {
+        format!("POST /dj/link HTTP/1.1\r\n{}Content-Length: 0\r\n\r\n", auth(password))
+    }
+
+    /// Ask for a session with the right code.
+    fn link(&self) -> (crate::link::SessionInfo, LinkDj) {
+        let (mut socket, head) = self.ask(&Self::link_request(&self.code.password));
+        assert!(head.starts_with("HTTP/1.0 200") && head.contains("application/json"), "{head}");
+        let mut body = Vec::new();
+        let _ = socket.read_to_end(&mut body);
+        let info: crate::link::SessionInfo = serde_json::from_slice(&body).unwrap();
+        let key = |text: &str| <[u8; 32]>::try_from(BASE64.decode(text.as_bytes()).unwrap()).unwrap();
+        let session = <[u8; 8]>::try_from(HEXLOWER.decode(info.session.as_bytes()).unwrap()).unwrap();
+        let udp = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+        udp.connect(("127.0.0.1", info.port)).unwrap();
+        let sealer = crate::link::packet::Sealer::new(&key(&info.up), session);
+        let encoder = riars_opus::Encoder::new(riars_opus::Channels::Mono, riars_opus::Purpose::Voice, 32_000).unwrap();
+        (info, LinkDj { udp, sealer, encoder, index: 0 })
+    }
+}
+
+/// Sends a frame every 20 ms until dropped.
+struct Talking {
+    stop: Arc<AtomicBool>,
+    thread: Option<std::thread::JoinHandle<LinkDj>>,
+}
+
+impl Talking {
+    fn new(mut dj: LinkDj) -> Self {
+        let stop = Arc::new(AtomicBool::new(false));
+        let quiet = Arc::clone(&stop);
+        let thread = std::thread::spawn(move || {
+            while !quiet.load(Ordering::Relaxed) {
+                dj.frame();
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            dj
+        });
+        Self { stop, thread: Some(thread) }
+    }
+
+    fn quiet(mut self) -> LinkDj {
+        self.stop.store(true, Ordering::Relaxed);
+        self.thread.take().unwrap().join().unwrap()
+    }
+}
+
+#[test]
+fn a_dj_on_the_low_latency_link_is_on_air_with_a_short_reserve_and_leaves() {
+    let mut w = World::new();
+    assert!(w.ask(&World::link_request("not-the-code")).1.starts_with("HTTP/1.0 401"));
+    let (info, dj) = w.link();
+    assert_eq!((info.port, info.rate, info.frame_ms), (w.code.port, 48_000, 20));
+    let talking = Talking::new(dj);
+    w.wait_for(ReceiveState::Receiving);
+    assert!(w.state().format.unwrap().contains("Opus"));
+    eventually("on air", || {
+        w.engine.poll();
+        w.engine.dj_status().live
+    });
+    // The reserve is the link's: well under the 1.5 s of MP3.
+    std::thread::sleep(Duration::from_millis(500));
+    w.engine.poll();
+    let status = w.engine.dj_status();
+    assert!(status.buffered_ms < 400, "{}", status.buffered_ms);
+    // One DJ at a time, whatever the way in.
+    assert!(w.put(&w.code.password, "").1.starts_with("HTTP/1.0 403"));
+    assert!(w.ask(&World::link_request(&w.code.password)).1.starts_with("HTTP/1.0 403"));
+
+    // Packets of another session, sealed with another key, too big or garbage change nothing.
+    let mut dj = talking.quiet();
+    let mut stranger = dj_clone(&dj);
+    stranger.send(crate::link::packet::Kind::End, b"");
+    for size in [0, 1, 17, 1_201, 4_000, 65_000] {
+        stranger.udp.send(&vec![0x01; size]).unwrap();
+    }
+    std::thread::sleep(Duration::from_millis(300));
+    assert_eq!(w.state().state, ReceiveState::Receiving, "a forged goodbye is ignored");
+    dj.send(crate::link::packet::Kind::End, b"");
+    w.wait_for(ReceiveState::Waiting);
+    assert_eq!(w.state().last_error, None, "leaving is not an error");
+}
+
+#[test]
+fn a_link_dj_that_went_quiet_gives_way_to_a_new_session() {
+    let w = World::new();
+    let (_, dj) = w.link();
+    let talking = Talking::new(dj);
+    w.wait_for(ReceiveState::Receiving);
+    let mut old = talking.quiet();
+    // The phone changed network: a new session, once the old one has been quiet 3 s.
+    std::thread::sleep(REPLACE_AFTER + Duration::from_millis(300));
+    let (_, dj) = w.link();
+    let talking = Talking::new(dj);
+    eventually("the new session is heard", || w.state().state == ReceiveState::Receiving && w.state().last_error.is_none());
+    // The old session's own keys are worth nothing now.
+    old.send(crate::link::packet::Kind::End, b"");
+    std::thread::sleep(Duration::from_millis(300));
+    assert_eq!(w.state().state, ReceiveState::Receiving);
+    let _ = talking.quiet();
+}
+
+/// Another socket to the same port, with a key and session of its own: its packets must
+/// be refused.
+fn dj_clone(dj: &LinkDj) -> LinkDj {
+    let udp = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+    udp.connect(dj.udp.peer_addr().unwrap()).unwrap();
+    LinkDj {
+        udp,
+        sealer: crate::link::packet::Sealer::new(&[0; 32], [0; 8]),
+        encoder: riars_opus::Encoder::new(riars_opus::Channels::Mono, riars_opus::Purpose::Voice, 32_000).unwrap(),
+        index: 0,
+    }
+}
+
+#[test]
+fn the_apps_link_client_goes_on_air_survives_a_network_change_and_says_goodbye() {
+    let w = World::new();
+    let (mut mic, consumer) = rtrb::RingBuffer::new(48_000);
+    let client = crate::link::LinkService::new(riars_core::audio::StreamTap { consumer, sample_rate: 48_000, channels: 1 });
+    let config = IcecastConfig {
+        host: "127.0.0.1".into(),
+        port: w.code.port,
+        tls: true,
+        fingerprint: Some(w.code.fingerprint.clone()),
+        mount: MOUNT.into(),
+        username: USER.into(),
+        password: w.code.password.clone(),
+        bitrate: 48,
+        ..IcecastConfig::default()
+    };
+    // The microphone, in real time.
+    let talking = Arc::new(AtomicBool::new(true));
+    let speaker = Arc::clone(&talking);
+    let feeder = std::thread::spawn(move || {
+        let mut n = 0usize;
+        while speaker.load(Ordering::Relaxed) {
+            for _ in 0..480 {
+                let _ = mic.push(0.4 * (std::f32::consts::TAU * 330.0 * n as f32 / 48_000.0).sin());
+                n += 1;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    });
+    client.start(config.clone()).unwrap();
+    w.wait_for(ReceiveState::Receiving);
+    eventually("the station answers the app", || client.status().state == StreamState::Connected);
+    client.network_changed();
+    std::thread::sleep(Duration::from_millis(1_500));
+    assert_eq!(client.status().state, StreamState::Connected, "{:?}", client.status().last_error);
+    assert_eq!(w.state().state, ReceiveState::Receiving);
+    client.stop();
+    w.wait_for(ReceiveState::Waiting);
+    assert_eq!(w.state().last_error, None, "a goodbye, not a lost connection");
+
+    // A wrong code is said, and nothing goes on air.
+    client.start(IcecastConfig { password: "wrong".into(), ..config }).unwrap();
+    eventually("refused", || client.status().last_error.is_some_and(|e| e.contains("refused the connection code")));
+    client.stop();
+    talking.store(false, Ordering::Relaxed);
+    feeder.join().unwrap();
+}
+
+/// Power of `samples` at `hz` (Goertzel), at 48 kHz.
+fn power_at(samples: &[f32], hz: f32) -> f32 {
+    let w = std::f32::consts::TAU * hz / 48_000.0;
+    let (mut s1, mut s2) = (0.0f32, 0.0f32);
+    for &x in samples {
+        let s = x + 2.0 * w.cos() * s1 - s2;
+        s2 = s1;
+        s1 = s;
+    }
+    (s1 * s1 + s2 * s2 - 2.0 * w.cos() * s1 * s2) / (samples.len().max(1) as f32).powi(2)
+}
+
+#[test]
+fn the_link_dj_hears_the_station_but_never_themselves() {
+    let mut w = World::new();
+    // The station plays 440 Hz; the DJ talks at 330 Hz.
+    let music: Vec<f32> = (0..44_100 * 30).flat_map(|i| {
+        let x = 0.5 * (std::f32::consts::TAU * 440.0 * i as f32 / 44_100.0).sin();
+        [x, x]
+    }).collect();
+    w.engine.load_decoded(riars_core::audio::player::TrackPlayer::from_samples("tone.wav".into(), music, 2, 44_100));
+    w.engine.play();
+    let (mut mic, consumer) = rtrb::RingBuffer::new(48_000);
+    let client = crate::link::LinkService::new(riars_core::audio::StreamTap { consumer, sample_rate: 48_000, channels: 1 });
+    let talking = Arc::new(AtomicBool::new(true));
+    let speaker = Arc::clone(&talking);
+    let feeder = std::thread::spawn(move || {
+        let mut n = 0usize;
+        while speaker.load(Ordering::Relaxed) {
+            for _ in 0..480 {
+                let _ = mic.push(0.4 * (std::f32::consts::TAU * 330.0 * n as f32 / 48_000.0).sin());
+                n += 1;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    });
+    client
+        .start(IcecastConfig {
+            host: "127.0.0.1".into(),
+            port: w.code.port,
+            tls: true,
+            fingerprint: Some(w.code.fingerprint.clone()),
+            mount: MOUNT.into(),
+            username: USER.into(),
+            password: w.code.password.clone(),
+            bitrate: 48,
+            ..IcecastConfig::default()
+        })
+        .unwrap();
+
+    // Listen to the return while the DJ goes on air and the music fades out under them.
+    let (mut heard, mut piece) = (Vec::new(), [0f32; 960]);
+    let until = Instant::now() + Duration::from_secs(6);
+    while Instant::now() < until {
+        w.engine.poll();
+        let n = client.pull(&mut piece);
+        heard.extend_from_slice(&piece[..n]);
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert!(w.engine.dj_status().live, "the DJ went on air");
+    assert!(heard.len() > 48_000 * 3, "the return flows: {} samples", heard.len());
+    // Half-second pieces: the music, then its fade; the DJ's own voice (0.4, a power of
+    // 0.04 here) stays 30 dB under in every one, Opus noise included.
+    let pieces: Vec<_> = heard.chunks(24_000).map(|p| (power_at(p, 440.0), power_at(p, 330.0))).collect();
+    assert!(pieces[0].0 > 0.01, "the station is heard: {pieces:?}");
+    assert!(pieces.iter().all(|&(_, dj)| dj < 0.04 / 1000.0), "never themselves: {pieces:?}");
+    // Alone on air, the music stands still: the DJ hears silence, still on time.
+    let tail = &heard[heard.len() - 24_000..];
+    assert!(tail.iter().all(|x| x.abs() < 0.02), "{:?}", tail.iter().fold(0.0f32, |m, x| m.max(x.abs())));
+
+    client.stop();
+    talking.store(false, Ordering::Relaxed);
+    feeder.join().unwrap();
 }

@@ -67,7 +67,7 @@ Para recuperar el aire sin esperar, pulsa **Volver a la emisora** en la barra de
 RIARS guarda segundo y medio de audio, así que un corte corto de la red no se nota. Si dura más:
 
 - **Segundos sin señal** (5): lo que espera antes de volver a la música cuando no llega nada.
-- **Segundos de silencio** (30): lo mismo cuando el DJ está conectado pero no se oye nada.
+- **Segundos de silencio** (8): lo mismo cuando el DJ está conectado pero no se oye nada.
 
 RIARS vuelve a conectarse solo y devuelve el aire al DJ cuando suena otra vez.
 

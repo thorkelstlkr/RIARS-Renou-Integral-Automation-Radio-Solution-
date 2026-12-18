@@ -6,6 +6,7 @@ mod code;
 pub mod direct;
 pub mod dj;
 mod icy;
+pub mod link;
 pub mod receive;
 mod socket;
 mod util;

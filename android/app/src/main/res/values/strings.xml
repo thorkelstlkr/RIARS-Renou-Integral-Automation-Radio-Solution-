@@ -26,6 +26,8 @@
     <string name="password">Password</string>
     <string name="keep_saved">Leave it empty to keep the saved one</string>
     <string name="code">Connection code</string>
+    <string name="low_latency">Low latency (in testing)</string>
+    <string name="low_latency_note">About a quarter of a second instead of several, to talk with the studio. Opus over UDP: the station\'s port must be open for UDP too.</string>
     <string name="tls">Encrypted connection (TLS)</string>
     <string name="not_encrypted">Without encryption someone could read the password on the way. Do not use that password anywhere else.</string>
     <string name="bitrate">Quality (kbps)</string>
