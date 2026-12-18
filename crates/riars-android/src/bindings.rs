@@ -99,7 +99,8 @@ pub extern "system" fn Java_com_riars_dj_Native_pull(mut env: JNIEnv, _: JClass,
     run(&mut env, |env| {
         let mut piece = [0i16; 4096];
         let len = usize::try_from(env.get_array_length(&samples).map_err(|e| e.to_string())?).unwrap_or(0);
-        let n = dj()?.pull(&mut piece[..len.min(piece.len())]);
+        let len = len.min(piece.len());
+        let n = dj()?.pull(&mut piece[..len]);
         env.set_short_array_region(&samples, 0, &piece[..n]).map_err(|e| e.to_string())?;
         jint::try_from(n).map_err(|e| e.to_string())
     })
