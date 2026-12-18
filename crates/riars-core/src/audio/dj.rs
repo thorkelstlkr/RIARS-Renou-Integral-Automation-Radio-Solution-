@@ -12,11 +12,11 @@ use crossbeam_channel::Sender;
 use serde::{Deserialize, Serialize};
 
 /// Buffered audio the feed aims for. It absorbs the hiccups of the network.
-const TARGET_SECS: f64 = 3.0;
+const TARGET_SECS: f64 = 1.5;
 /// Playback starts (again) once this much waits.
-const PRIME_SECS: f64 = 2.0;
+const PRIME_SECS: f64 = 1.0;
 /// Above this the oldest audio is dropped, down to the target.
-const MAX_SECS: f64 = 7.0;
+const MAX_SECS: f64 = 4.0;
 const RING_SECS: usize = 10;
 /// The DJ's clock and ours never run at the same speed: the feed is read up to this much
 /// faster or slower to keep the buffer at its target (0.3% is not heard).
@@ -304,11 +304,11 @@ mod tests {
     fn waits_for_a_reserve_plays_and_goes_quiet_when_it_runs_dry() {
         let controls = DjControls::new();
         let (mut writer, mut feed) = dj_feed(RATE);
-        let fill = |writer: &mut DjWriter, secs: usize| (0..secs * RATE as usize).for_each(|_| writer.write(0.5, -0.25));
-        fill(&mut writer, 1);
+        let fill = |writer: &mut DjWriter, secs: f64| (0..(secs * f64::from(RATE)) as usize).for_each(|_| writer.write(0.5, -0.25));
+        fill(&mut writer, 0.5);
         assert!(run(&mut feed, &controls, 0.5, 48_000.0).iter().all(|s| *s == 0.0));
         assert!(controls.dry_secs(48_000) > 5);
-        fill(&mut writer, 2);
+        fill(&mut writer, 1.0);
         let heard = run(&mut feed, &controls, 1.0, 48_000.0);
         let end = &heard[heard.len() - 2..];
         assert!((end[0] - 0.5).abs() < 1e-3 && (end[1] + 0.25).abs() < 1e-3, "{end:?}");
@@ -336,7 +336,7 @@ mod tests {
                 feed.render(&mut block, f64::from(RATE), &controls);
             }
             assert_eq!(controls.gaps.load(Ordering::Relaxed), 0, "{drift}");
-            assert!((1_500..4_500).contains(&controls.buffered_ms()), "{drift}: {}", controls.buffered_ms());
+            assert!((700..2_300).contains(&controls.buffered_ms()), "{drift}: {}", controls.buffered_ms());
         }
     }
 
@@ -346,7 +346,7 @@ mod tests {
         let (mut writer, mut feed) = dj_feed(RATE);
         (0..20 * RATE).for_each(|_| writer.write(f32::NAN, 9.0));
         let heard = run(&mut feed, &controls, 0.5, f64::from(RATE));
-        assert!(controls.buffered_ms() <= 3_100, "{}", controls.buffered_ms());
+        assert!(controls.buffered_ms() <= 1_600, "{}", controls.buffered_ms());
         let end = &heard[heard.len() - 2..];
         assert_eq!(end, [0.0, 1.0]);
     }
