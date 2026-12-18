@@ -52,8 +52,15 @@ Los 18 bytes de cabecera son los datos asociados del AEAD. En el audio, los dato
    - cuando pasan 10 s sin paquetes válidos;
    - cuando se corta al DJ o cambia el código.
 
-   Hay un solo DJ a la vez, venga por TCP o por UDP. Una sesión callada 3 s cede el sitio a otra nueva, que es el caso del cambio de red. *Este PR.*
-4. App de Android: enviar por UDP.
+   Hay un solo DJ a la vez, venga por TCP o por UDP. Una sesión callada 3 s cede el sitio a otra nueva, que es el caso del cambio de red. *Hecho.*
+4. **App de Android** (`riars-stream/src/link/client.rs`, `LinkService`). Con una emisora RIARS, la casilla «Poco retraso (en pruebas)» manda el micrófono por este camino. La app pide la sesión por TLS y manda tramas Opus de 20 ms (voz, 16 a 64 kbit/s) a la dirección que alcanzó el TLS, sin buscar el nombre otra vez. Lo que se acumula de más se tira para ir siempre al día.
+
+   Para saber que llega:
+   - la emisora contesta «vivo» como mucho una vez por segundo, y solo a un paquete auténtico;
+   - si la app pasa 5 s sin respuesta, pide otra sesión;
+   - si nunca llega ninguna respuesta, avisa de que el puerto tiene que estar abierto también para UDP.
+
+   Al cambiar de red, la app sigue en la misma sesión desde un socket nuevo. Al salir del aire manda tres veces «me voy». *Este PR.*
 5. Retorno: el programa sin la voz del DJ, y cancelación de eco en el móvil.
 6. RIARSCast: pasar los paquetes UDP a la emisora de cada DJ.
 

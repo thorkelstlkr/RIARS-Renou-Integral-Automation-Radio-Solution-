@@ -4,7 +4,7 @@
 //! again. Same shape as `StreamService`, so the app can use either.
 
 use std::io::{ErrorKind, Read, Write};
-use std::net::{SocketAddr, ToSocketAddrs, UdpSocket};
+use std::net::{IpAddr, SocketAddr, UdpSocket};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -32,6 +32,9 @@ const WAIT: Duration = Duration::from_secs(2);
 const MAX_BACKOFF: Duration = Duration::from_secs(30);
 /// Goodbyes sent when leaving: UDP may lose one.
 const GOODBYES: usize = 3;
+/// Datagrams read per turn at most: a flood on the app's port must not keep it from
+/// sending. The station answers about once a second.
+const MAX_READS: usize = 16;
 
 #[derive(Default)]
 struct Control {
@@ -54,6 +57,15 @@ impl Inner {
     fn set_status(&self, f: impl FnOnce(&mut StreamStatus)) {
         if let Ok(mut status) = self.status.lock() {
             f(&mut status);
+        }
+    }
+
+    /// Only while `generation` is still the wanted one, so a session just stopped never
+    /// shows as connected or failing. `stop` takes the status lock after the control one.
+    fn set_status_of(&self, generation: u64, f: impl FnOnce(&mut StreamStatus)) {
+        let Ok(control) = self.control.lock() else { return };
+        if control.generation == generation {
+            self.set_status(f);
         }
     }
 }
@@ -101,11 +113,12 @@ impl LinkService {
         if let Ok(mut control) = self.inner.control.lock() {
             control.config = None;
             control.generation += 1;
+            self.inner.set_status(|s| {
+                s.state = StreamState::Disconnected;
+                s.connected_since = None;
+                s.last_error = None;
+            });
         }
-        self.inner.set_status(|s| {
-            s.state = StreamState::Disconnected;
-            s.connected_since = None;
-        });
     }
 
     pub fn status(&self) -> StreamStatus {
@@ -135,11 +148,11 @@ fn work(inner: &Inner, mut tap: StreamTap) {
             std::thread::sleep(Duration::from_millis(50));
             continue;
         };
-        inner.set_status(|s| {
+        inner.set_status_of(generation, |s| {
             s.state = StreamState::Connecting;
             s.url = None;
         });
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(inner, &mut tap, &config, generation)))
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(inner, &mut tap, &config, generation, &mut backoff)))
             .unwrap_or_else(|_| Err("The link stopped unexpectedly".to_string()));
         let wait = match result {
             Ok(()) => {
@@ -148,7 +161,7 @@ fn work(inner: &Inner, mut tap: StreamTap) {
             }
             Err(e) => {
                 log::warn!("DJ link: {e}");
-                inner.set_status(|s| {
+                inner.set_status_of(generation, |s| {
                     s.state = StreamState::Error;
                     s.connected_since = None;
                     s.last_error = Some(e);
@@ -175,11 +188,12 @@ fn skip(tap: &mut StreamTap, keep: usize) {
 }
 
 /// One session, until told to stop (`Ok`) or until it fails.
-fn run(inner: &Inner, tap: &mut StreamTap, config: &IcecastConfig, generation: u64) -> Result<(), String> {
+/// A session that was heard sets `backoff` back to its shortest.
+fn run(inner: &Inner, tap: &mut StreamTap, config: &IcecastConfig, generation: u64, backoff: &mut Duration) -> Result<(), String> {
     if tap.channels != 1 || tap.sample_rate != RATE {
         return Err("The microphone must be mono at 48 kHz".to_string());
     }
-    let info = ask_session(config)?;
+    let (info, station) = ask_session(config)?;
     if info.rate != RATE || info.frame_ms != 20 {
         return Err("The station wants another kind of audio: update the app".to_string());
     }
@@ -188,11 +202,8 @@ fn run(inner: &Inner, tap: &mut StreamTap, config: &IcecastConfig, generation: u
     let (Some(up), Some(down), Some(session)) = (key(&info.up), key(&info.down), session) else {
         return Err("The station's answer is not valid".to_string());
     };
-    let target = (config.host.as_str(), info.port)
-        .to_socket_addrs()
-        .map_err(|e| format!("Cannot find {}: {e}", config.host))?
-        .next()
-        .ok_or_else(|| format!("Cannot find {}", config.host))?;
+    // The address the TLS reached, not a second lookup that could give another one.
+    let target = SocketAddr::new(station, info.port);
     let mut udp = open_udp(target)?;
     let mut sealer = Sealer::new(&up, session);
     let mut opener = Opener::new(&down, session);
@@ -218,8 +229,15 @@ fn run(inner: &Inner, tap: &mut StreamTap, config: &IcecastConfig, generation: u
             return Ok(());
         }
         if inner.renew.swap(false, Ordering::Relaxed) {
-            log::info!("DJ link: the network changed, sending from a new socket");
-            udp = open_udp(target)?;
+            // If the new network is not ready yet, the old socket goes on; the station's
+            // silence decides.
+            match open_udp(target) {
+                Ok(new) => {
+                    log::info!("DJ link: the network changed, sending from a new socket");
+                    udp = new;
+                }
+                Err(e) => log::warn!("DJ link: {e}"),
+            }
         }
 
         // The microphone: whole 20 ms frames, never more than a few late.
@@ -249,16 +267,17 @@ fn run(inner: &Inner, tap: &mut StreamTap, config: &IcecastConfig, generation: u
         }
 
         // The station's answers.
-        loop {
+        for _ in 0..MAX_READS {
             match udp.recv(&mut answer) {
                 Ok(n) => {
                     if matches!(opener.open(&mut answer[..n]), Ok(o) if o.kind == Kind::Alive) {
                         heard = Instant::now();
                         if !answered {
                             answered = true;
+                            *backoff = WAIT;
                             log::info!("DJ link: the station hears us ({} ms)", started.elapsed().as_millis());
                             let since = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).ok();
-                            inner.set_status(|s| {
+                            inner.set_status_of(generation, |s| {
                                 s.state = StreamState::Connected;
                                 s.connected_since = since;
                                 s.last_error = None;
@@ -273,7 +292,7 @@ fn run(inner: &Inner, tap: &mut StreamTap, config: &IcecastConfig, generation: u
                 Err(_) => break,
             }
         }
-        inner.set_status(|s| s.bytes_sent = sent);
+        inner.set_status_of(generation, |s| s.bytes_sent = sent);
         if heard.elapsed() >= SILENCE {
             return Err(if answered {
                 "The station stopped answering".to_string()
@@ -293,8 +312,9 @@ fn open_udp(target: SocketAddr) -> Result<UdpSocket, String> {
 }
 
 /// Ask the station for a session over the TLS of its direct entrance.
-fn ask_session(config: &IcecastConfig) -> Result<SessionInfo, String> {
+fn ask_session(config: &IcecastConfig) -> Result<(SessionInfo, IpAddr), String> {
     let mut socket = Socket::open(&config.host, config.port, true, config.fingerprint.as_deref())?;
+    let station = socket.peer()?.ip();
     socket.set_timeouts(Duration::from_secs(10), Duration::from_secs(10))?;
     let auth = base64_encode(format!("{}:{}", config.username, config.password).as_bytes());
     let request = format!("POST {LINK} HTTP/1.1\r\nHost: {}\r\nAuthorization: Basic {auth}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", config.host);
@@ -315,7 +335,9 @@ fn ask_session(config: &IcecastConfig) -> Result<SessionInfo, String> {
     let head = String::from_utf8_lossy(&answer[..end]);
     let code: u16 = head.split_whitespace().nth(1).and_then(|c| c.parse().ok()).unwrap_or(0);
     match code {
-        200 => serde_json::from_slice(&answer[end + 4..]).map_err(|_| "The station's answer is not valid".to_string()),
+        200 => serde_json::from_slice(&answer[end + 4..])
+            .map(|info| (info, station))
+            .map_err(|_| "The station's answer is not valid".to_string()),
         401 => Err("The station refused the connection code".to_string()),
         403 => Err("Another DJ is connected".to_string()),
         404 | 405 => Err("This station is too old for low latency: update RIARS".to_string()),

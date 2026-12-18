@@ -77,16 +77,17 @@ impl Dj {
     /// Go on air with the saved connection.
     pub fn start(&self) -> Result<(), String> {
         let connection = DjConnection::load(&self.file)?.ok_or("No DJ connection saved yet")?;
-        // Only one of the two on air.
-        if connection.low_latency {
+        // Only one of the two on air; the other stops once this one has started.
+        let low = connection.low_latency;
+        if low {
+            self.link.start(connection.config)?;
             self.stream.stop();
-            self.low_latency.store(true, Ordering::Relaxed);
-            self.link.start(connection.config)
         } else {
+            self.stream.start(connection.config)?;
             self.link.stop();
-            self.low_latency.store(false, Ordering::Relaxed);
-            self.stream.start(connection.config)
         }
+        self.low_latency.store(low, Ordering::Relaxed);
+        Ok(())
     }
 
     fn low(&self) -> bool {
