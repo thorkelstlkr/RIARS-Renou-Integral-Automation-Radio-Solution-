@@ -8,6 +8,8 @@
 
 pub mod packet;
 pub mod reorder;
+pub mod client;
 pub(crate) mod station;
 
+pub use client::LinkService;
 pub use station::SessionInfo;

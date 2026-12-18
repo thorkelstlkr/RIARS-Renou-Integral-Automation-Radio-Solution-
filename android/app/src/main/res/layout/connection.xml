@@ -18,6 +18,8 @@
             android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
             <TextView style="@style/Label" android:labelFor="@+id/code" android:text="@string/code" />
             <EditText android:id="@id/code" style="@style/Input" android:inputType="textPassword" />
+            <CheckBox android:id="@+id/low_latency" style="@style/Input" android:layout_marginTop="8dp" android:text="@string/low_latency" />
+            <TextView style="@style/Label" android:text="@string/low_latency_note" />
         </LinearLayout>
 
         <LinearLayout

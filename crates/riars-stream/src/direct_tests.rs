@@ -2,6 +2,9 @@
 
 use riars_core::audio::dj::DjRules;
 use riars_core::AudioEngine;
+use riars_core::streaming::icecast::IcecastConfig;
+
+use crate::StreamState;
 
 use super::*;
 use crate::receive::tests::mp3;
@@ -424,4 +427,52 @@ fn dj_clone(dj: &LinkDj) -> LinkDj {
         encoder: riars_opus::Encoder::new(riars_opus::Channels::Mono, riars_opus::Purpose::Voice, 32_000).unwrap(),
         index: 0,
     }
+}
+
+#[test]
+fn the_apps_link_client_goes_on_air_survives_a_network_change_and_says_goodbye() {
+    let w = World::new();
+    let (mut mic, consumer) = rtrb::RingBuffer::new(48_000);
+    let client = crate::link::LinkService::new(riars_core::audio::StreamTap { consumer, sample_rate: 48_000, channels: 1 });
+    let config = IcecastConfig {
+        host: "127.0.0.1".into(),
+        port: w.code.port,
+        tls: true,
+        fingerprint: Some(w.code.fingerprint.clone()),
+        mount: MOUNT.into(),
+        username: USER.into(),
+        password: w.code.password.clone(),
+        bitrate: 48,
+        ..IcecastConfig::default()
+    };
+    // The microphone, in real time.
+    let talking = Arc::new(AtomicBool::new(true));
+    let speaker = Arc::clone(&talking);
+    let feeder = std::thread::spawn(move || {
+        let mut n = 0usize;
+        while speaker.load(Ordering::Relaxed) {
+            for _ in 0..480 {
+                let _ = mic.push(0.4 * (std::f32::consts::TAU * 330.0 * n as f32 / 48_000.0).sin());
+                n += 1;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    });
+    client.start(config.clone()).unwrap();
+    w.wait_for(ReceiveState::Receiving);
+    eventually("the station answers the app", || client.status().state == StreamState::Connected);
+    client.network_changed();
+    std::thread::sleep(Duration::from_millis(1_500));
+    assert_eq!(client.status().state, StreamState::Connected, "{:?}", client.status().last_error);
+    assert_eq!(w.state().state, ReceiveState::Receiving);
+    client.stop();
+    w.wait_for(ReceiveState::Waiting);
+    assert_eq!(w.state().last_error, None, "a goodbye, not a lost connection");
+
+    // A wrong code is said, and nothing goes on air.
+    client.start(IcecastConfig { password: "wrong".into(), ..config }).unwrap();
+    eventually("refused", || client.status().last_error.is_some_and(|e| e.contains("refused the connection code")));
+    client.stop();
+    talking.store(false, Ordering::Relaxed);
+    feeder.join().unwrap();
 }

@@ -4386,6 +4386,7 @@ dependencies = [
  "riars-core",
  "riars-opus",
  "riars-source",
+ "rtrb",
  "rustls",
  "serde",
  "serde_json",

@@ -11,7 +11,7 @@ use riars_core::audio::dj::{dj_feed_with, DjWriter, Reserve};
 use riars_opus::{Channels, Decoder, FRAME, RATE};
 use serde::{Deserialize, Serialize};
 
-use super::packet::{Key, Kind, Opener, Session, MAX_PACKET};
+use super::packet::{Key, Kind, Opener, Sealer, Session, MAX_PACKET};
 use super::reorder::{Out, Reorder};
 use crate::receive::{ReceiveState, ReceiveStatus, Shared, DATA_TIMEOUT};
 
@@ -28,6 +28,9 @@ const STALE: usize = 4096;
 /// Errors of the socket in a row (a second of them) before the session ends. One alone,
 /// such as a datagram too big on Windows, is not a reason to stop.
 const MAX_ERRORS: u32 = 100;
+/// How often the station tells the app it still hears it. Only in answer to a genuine
+/// packet, so it is never more than what the app sends.
+pub(crate) const ALIVE_EVERY: Duration = Duration::from_secs(1);
 
 /// What the station sends the DJ's app, over TLS, to open a session.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -87,6 +90,8 @@ pub(crate) fn receive(udp: &UdpSocket, offer: &Offer, shared: &Arc<Shared>, stop
     udp.set_nonblocking(false).map_err(|e| e.to_string())?;
     udp.set_read_timeout(Some(STEP)).map_err(|e| e.to_string())?;
     let mut opener = Opener::new(&offer.up, offer.session);
+    let mut sealer = Sealer::new(&offer.down, offer.session);
+    let (mut alive, mut answer) = (None::<Instant>, Vec::new());
     let mut reorder = Reorder::new(HOLD);
     let mut decoder = Decoder::new(Channels::Mono).map_err(|e| e.to_string())?;
     let mut writer: Option<DjWriter> = None;
@@ -112,6 +117,13 @@ pub(crate) fn receive(udp: &UdpSocket, offer: &Offer, shared: &Arc<Shared>, stop
                     if opened.newest && peer != Some(from) {
                         log::info!("The remote DJ sends from {from}");
                         peer = Some(from);
+                    }
+                    if let Some(peer) = peer.filter(|_| alive.is_none_or(|at| at.elapsed() >= ALIVE_EVERY)) {
+                        alive = Some(last);
+                        // Lost or refused, the next one goes a second later.
+                        if sealer.seal(Kind::Alive, b"", &mut answer).is_ok() {
+                            let _ = udp.send_to(&answer, peer);
+                        }
                     }
                     if opened.kind == Kind::End {
                         return Ok(());
