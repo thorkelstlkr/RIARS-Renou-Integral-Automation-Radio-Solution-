@@ -41,6 +41,10 @@ pub(crate) const DJ_FADE_MS: f64 = 1500.0;
 /// Fade at the edges of a gap, so it does not click.
 const EDGE_MS: f64 = 5.0;
 
+/// The return: what goes on air without the DJ (mix-minus), mono, at most this long
+/// waiting for the thread that sends it. More is dropped.
+const RETURN_SAMPLES: usize = 96_000;
+
 /// A ring for audio at `rate`: the network side writes, the output callback reads.
 pub fn dj_feed(rate: u32) -> (DjWriter, Box<DjFeed>) {
     dj_feed_with(rate, Reserve::STREAM)
@@ -59,8 +63,49 @@ pub fn dj_feed_with(rate: u32, reserve: Reserve) -> (DjWriter, Box<DjFeed>) {
         primed: false,
         edge: 0.0,
         waiting_avg: 0.0,
+        ret: None,
     };
     (DjWriter { producer }, Box::new(feed))
+}
+
+/// As `dj_feed_with`, and the callback also hands back the return: everything on air
+/// except this DJ, for them to hear (docs/udp-dj.md).
+pub fn dj_feed_with_return(rate: u32, reserve: Reserve) -> (DjWriter, Box<DjFeed>, ReturnReader) {
+    let (writer, mut feed) = dj_feed_with(rate, reserve);
+    let (producer, consumer) = rtrb::RingBuffer::new(RETURN_SAMPLES);
+    let rate = Arc::new(AtomicU32::new(0));
+    feed.ret = Some(ReturnTap { producer, rate: Arc::clone(&rate) });
+    (writer, feed, ReturnReader { consumer, rate })
+}
+
+struct ReturnTap {
+    producer: rtrb::Producer<f32>,
+    /// The output rate, written by the callback.
+    rate: Arc<AtomicU32>,
+}
+
+/// The return, for the thread that sends it to the DJ: mono at the output rate. Once the
+/// feed is gone (the DJ left) nothing more comes.
+pub struct ReturnReader {
+    consumer: rtrb::Consumer<f32>,
+    rate: Arc<AtomicU32>,
+}
+
+impl ReturnReader {
+    /// The output rate, or 0 before the first sound.
+    pub fn rate(&self) -> u32 {
+        self.rate.load(Ordering::Relaxed)
+    }
+
+    /// Move what waits to the end of `out`.
+    pub fn read(&mut self, out: &mut Vec<f32>) {
+        if let Ok(chunk) = self.consumer.read_chunk(self.consumer.slots()) {
+            let (a, b) = chunk.as_slices();
+            out.extend_from_slice(a);
+            out.extend_from_slice(b);
+            chunk.commit_all();
+        }
+    }
 }
 
 /// The end of the ring for the thread that receives the DJ.
@@ -92,6 +137,8 @@ pub struct DjFeed {
     edge: f32,
     /// Smoothed frames waiting in the ring.
     waiting_avg: f64,
+    /// Only for a DJ that hears the return.
+    ret: Option<ReturnTap>,
 }
 
 /// What the callback tells the engine about the DJ, and the engine's answer.
@@ -141,6 +188,25 @@ impl DjControls {
 }
 
 impl DjFeed {
+    pub(crate) fn wants_return(&self) -> bool {
+        self.ret.is_some()
+    }
+
+    /// Hand `frames` mono frames of the return to its thread. Real-time safe: what does
+    /// not fit is dropped.
+    pub(crate) fn push_return(&mut self, out_rate: f64, frames: usize, mut sample: impl FnMut(usize) -> f32) {
+        let Some(ret) = self.ret.as_mut() else { return };
+        ret.rate.store(out_rate as u32, Ordering::Relaxed);
+        let free = ret.producer.slots().min(frames);
+        if let Ok(chunk) = ret.producer.write_chunk_uninit(free) {
+            // `fill_from_iter` writes and commits only the slots it fills.
+            chunk.fill_from_iter((0..free).map(|i| {
+                let x = sample(i);
+                if x.is_finite() { x.clamp(-1.0, 1.0) } else { 0.0 }
+            }));
+        }
+    }
+
     /// Fill `out` (stereo, interleaved) with the DJ at the output rate. It runs off air
     /// too, so the engine knows whether there is sound. Real-time safe.
     pub(crate) fn render(&mut self, out: &mut [f32], out_rate: f64, controls: &DjControls) {

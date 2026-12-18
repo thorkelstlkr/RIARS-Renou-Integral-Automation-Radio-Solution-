@@ -125,6 +125,33 @@ impl Dj {
         }
     }
 
+    /// On air (or last) through the low-latency link, which brings the return.
+    pub fn low_latency(&self) -> bool {
+        self.low()
+    }
+
+    /// The return for the speaker, mono at 48 kHz: how many samples were written. Only on
+    /// the low-latency link; never waits.
+    pub fn pull(&self, out: &mut [i16]) -> usize {
+        if !self.low() {
+            return 0;
+        }
+        let mut piece = [0f32; 1024];
+        let mut done = 0;
+        while done < out.len() {
+            let want = (out.len() - done).min(piece.len());
+            let got = self.link.pull(&mut piece[..want]);
+            for (to, from) in out[done..done + got].iter_mut().zip(&piece[..got]) {
+                *to = (from.clamp(-1.0, 1.0) * 32_767.0) as i16;
+            }
+            done += got;
+            if got < want {
+                break;
+            }
+        }
+        done
+    }
+
     pub fn status(&self) -> Status {
         let (status, on): (StreamStatus, bool) = if self.low() {
             (self.link.status(), self.link.config_for_session().is_some())

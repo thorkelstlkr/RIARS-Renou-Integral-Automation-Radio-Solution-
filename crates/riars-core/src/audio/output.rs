@@ -73,6 +73,9 @@ pub(crate) struct Shared {
 
 /// How long muting or unmuting the sound card takes, so it does not click.
 const MUTE_RAMP_MS: f64 = 30.0;
+/// Frames of one buffer that get the DJ's return; past this (never seen in practice) they
+/// get silence.
+const MAX_RETURN_FRAMES: usize = 16_384;
 
 /// Counted as clipping: the loudest 16-bit sample (32767/32768), since material at
 /// full scale never reaches exactly 1.0.
@@ -402,6 +405,8 @@ struct Renderer {
     dj_duck: f32,
     /// Scratch for the DJ, stereo, one pass of `LIVE_BLOCK` frames.
     dj_buf: Vec<f32>,
+    /// What the DJ added to each frame of this buffer (mono), taken out of their return.
+    dj_part: Vec<f32>,
     /// Scratch for the live layer, allocated once: the microphone (mono) and the bank
     /// (interleaved), one pass of `LIVE_BLOCK` frames at a time.
     mic_buf: Vec<f32>,
@@ -444,6 +449,7 @@ impl Renderer {
             dj_open: 0.0,
             dj_duck: 1.0,
             dj_buf: vec![0.0; LIVE_BLOCK * 2],
+            dj_part: vec![0.0; MAX_RETURN_FRAMES],
             mic_buf: vec![0.0; LIVE_BLOCK],
             live_buf: vec![0.0; LIVE_BLOCK * channels as usize],
             monitor_now: 1.0,
@@ -563,15 +569,20 @@ impl Renderer {
             let open_step = (1000.0 / (DJ_FADE_MS * self.out_rate)) as f32;
             let duck_step = (1000.0 / (DUCK_ATTACK_MS * self.out_rate)) as f32;
             let channels = self.out_channels;
-            for chunk in data.chunks_mut(LIVE_BLOCK * channels) {
+            for (n, chunk) in data.chunks_mut(LIVE_BLOCK * channels).enumerate() {
                 let voice = &mut self.dj_buf[..chunk.len() / channels * 2];
                 match self.dj.as_mut() {
                     Some(dj) => dj.render(voice, self.out_rate, &shared.dj),
                     None => voice.fill(0.0),
                 }
+                let start = (n * LIVE_BLOCK).min(MAX_RETURN_FRAMES);
+                let end = (start + chunk.len() / channels).min(MAX_RETURN_FRAMES);
+                let part = &mut self.dj_part[start..end];
+                part.fill(0.0);
                 if !dj_on && self.dj_open <= 0.0 {
                     continue; // only listened to, to know whether there is sound
                 }
+                let mut parts = part.iter_mut();
                 for (frame, dj) in chunk.chunks_mut(channels).zip(voice.chunks(2)) {
                     self.dj_open += (open_target - self.dj_open).clamp(-open_step, open_step);
                     self.dj_duck += (live_duck - self.dj_duck).clamp(-duck_step, duck_step);
@@ -581,6 +592,9 @@ impl Renderer {
                         open => (open * std::f32::consts::FRAC_PI_2).sin_cos(),
                     };
                     let dj_gain = dj_gain * self.dj_duck * self.volume_now;
+                    if let Some(part) = parts.next() {
+                        *part = (dj[0] + dj[1]) * 0.5 * dj_gain;
+                    }
                     for (i, out) in frame.iter_mut().enumerate() {
                         let value = if channels == 1 { (dj[0] + dj[1]) * 0.5 } else { dj[i.min(1)] };
                         *out = T::from_sample(limit(f32::from_sample_(*out) * music_gain + value * dj_gain));
@@ -600,7 +614,7 @@ impl Renderer {
             let stream_only = mic_on && shared.mic.stream_only.load(Ordering::Relaxed);
             tapped = stream_only;
             let channels = self.out_channels;
-            for chunk in data.chunks_mut(LIVE_BLOCK * channels) {
+            for (n, chunk) in data.chunks_mut(LIVE_BLOCK * channels).enumerate() {
                 let frames = chunk.len() / channels;
                 let live = &mut self.live_buf[..chunk.len()];
                 live.fill(0.0);
@@ -631,6 +645,16 @@ impl Renderer {
                     let mut sample = |i: usize| limit(f32::from_sample_(chunk[i]) + voice[i / channels] * volume);
                     push_tap(&mut self.tap, chunk.len(), &mut sample);
                     push_tap(&mut self.mpx_tap, chunk.len(), &mut sample);
+                    if let Some(dj) = self.dj.as_mut().filter(|d| d.wants_return()) {
+                        let start = n * LIVE_BLOCK;
+                        let part = &self.dj_part;
+                        dj.push_return(self.out_rate, frames, |f| {
+                            let i = f * channels;
+                            let side = if channels == 1 { 0 } else { 1 };
+                            let mono = (sample(i) + sample(i + side)) * 0.5;
+                            mono - part.get(start + f).copied().unwrap_or(mono)
+                        });
+                    }
                 }
             }
         }
@@ -679,6 +703,17 @@ impl Renderer {
         if !tapped {
             push_tap(&mut self.tap, data.len(), |i| f32::from_sample_(data[i]));
             push_tap(&mut self.mpx_tap, data.len(), |i| f32::from_sample_(data[i]));
+            if let Some(dj) = self.dj.as_mut().filter(|d| d.wants_return()) {
+                let channels = self.out_channels;
+                let side = if channels == 1 { 0 } else { 1 };
+                // The DJ pass above filled `dj_part` for this buffer: a feed is there.
+                let part = &self.dj_part;
+                dj.push_return(self.out_rate, data.len() / channels, |f| {
+                    let i = f * channels;
+                    let mono = (f32::from_sample_(data[i]) + f32::from_sample_(data[i + side])) * 0.5;
+                    part.get(f).map_or(0.0, |dj| mono - dj)
+                });
+            }
         }
 
         // Muting comes after the copies above and the meters: listeners and the operator's
@@ -1107,6 +1142,44 @@ mod tests {
         shared.set_volume(0.999 / 0.5);
         renderer.process(&mut block);
         assert_eq!(shared.take_levels().clipped, 0);
+    }
+
+    #[test]
+    fn the_dj_hears_everything_on_air_but_themselves() {
+        let (cmd_tx, commands) = crossbeam_channel::bounded(4);
+        let (garbage, _garbage_rx) = crossbeam_channel::bounded(4);
+        let shared = Arc::new(Shared::new(1.0));
+        let parts = Parts { commands, garbage, mic_garbage: crossbeam_channel::bounded(4).0, dj_garbage: crossbeam_channel::bounded(4).0, shared: Arc::clone(&shared) };
+        let (mut renderer, _tap) = Renderer::new(parts, 8000, 2);
+        renderer.decks.current = Some(track(0.5, 100_000));
+        shared.playing.store(true, Ordering::Relaxed);
+        let (mut writer, feed, mut ret) = crate::audio::dj::dj_feed_with_return(8000, crate::audio::dj::Reserve::STREAM);
+        (0..4 * 8000).for_each(|_| writer.write(0.2, 0.2));
+        cmd_tx.send(Command::Dj(Some(feed))).unwrap();
+        let (mut block, mut heard) = ([0.0f32; 160], Vec::new());
+
+        // Before going on air the DJ hears the programme.
+        (0..10).for_each(|_| renderer.process(&mut block));
+        ret.read(&mut heard);
+        assert_eq!(ret.rate(), 8000);
+        assert_eq!(heard.len(), 800);
+        assert!(heard.iter().all(|x| (x - 0.5).abs() < 1e-3), "{:?}", &heard[..8]);
+
+        // During the fade and after it, never themselves.
+        shared.dj.on.store(true, Ordering::Relaxed);
+        for _ in 0..160 {
+            renderer.process(&mut block);
+            heard.clear();
+            ret.read(&mut heard);
+            assert_eq!(heard.len(), 80);
+            for (frame, back) in block.chunks(2).zip(&heard) {
+                let dj = frame[0] - back;
+                assert!(back.abs() <= 0.5 + 1e-3 && (-1e-3..=0.2 + 1e-3).contains(&dj), "out {frame:?}, return {back}");
+            }
+        }
+        assert!(shared.dj.alone.load(Ordering::Relaxed));
+        assert!((block[158] - 0.2).abs() < 1e-3);
+        assert!(heard.iter().all(|x| x.abs() < 1e-3), "only the DJ is on air: the return is silent");
     }
 
     #[test]

@@ -4,7 +4,7 @@ use std::path::Path;
 use std::sync::OnceLock;
 
 use jni::objects::{JClass, JShortArray, JString};
-use jni::sys::{jint, jstring};
+use jni::sys::{jboolean, jint, jstring};
 use jni::JNIEnv;
 
 use crate::Dj;
@@ -91,6 +91,23 @@ pub extern "system" fn Java_com_riars_dj_Native_push(mut env: JNIEnv, _: JClass,
         }
         Ok(())
     })
+}
+
+/// The return into `samples`: how many were written, 0 when there is none.
+#[no_mangle]
+pub extern "system" fn Java_com_riars_dj_Native_pull(mut env: JNIEnv, _: JClass, samples: JShortArray) -> jint {
+    run(&mut env, |env| {
+        let mut piece = [0i16; 4096];
+        let len = usize::try_from(env.get_array_length(&samples).map_err(|e| e.to_string())?).unwrap_or(0);
+        let n = dj()?.pull(&mut piece[..len.min(piece.len())]);
+        env.set_short_array_region(&samples, 0, &piece[..n]).map_err(|e| e.to_string())?;
+        jint::try_from(n).map_err(|e| e.to_string())
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_riars_dj_Native_lowLatency(_: JNIEnv, _: JClass) -> jboolean {
+    jboolean::from(dj().is_ok_and(|d| d.low_latency()))
 }
 
 #[no_mangle]

@@ -1,7 +1,8 @@
 //! The DJ's end of the link (docs/udp-dj.md), for the Android app: a session asked for
 //! over the TLS of the station's direct entrance, then the microphone in Opus frames over
-//! UDP. The station answers once a second; without an answer the session is asked for
-//! again. Same shape as `StreamService`, so the app can use either.
+//! UDP. The station answers once a second and sends the return (everything on air except
+//! the DJ), which `pull` hands to the app's speaker. Without an answer the session is
+//! asked for again. Same shape as `StreamService`, so the app can use either.
 
 use std::io::{ErrorKind, Read, Write};
 use std::net::{IpAddr, SocketAddr, UdpSocket};
@@ -13,9 +14,10 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use data_encoding::{BASE64, HEXLOWER};
 use riars_core::audio::StreamTap;
 use riars_core::streaming::icecast::IcecastConfig;
-use riars_opus::{Channels, Encoder, Purpose, FRAME, MAX_PACKET as MAX_OPUS, RATE};
+use riars_opus::{Channels, Decoder, Encoder, Purpose, FRAME, MAX_PACKET as MAX_OPUS, RATE};
 
 use super::packet::{Kind, Opener, Sealer, MAX_PACKET};
+use super::reorder::{Out, Reorder};
 use super::station::SessionInfo;
 use crate::direct::LINK;
 use crate::socket::Socket;
@@ -35,6 +37,17 @@ const GOODBYES: usize = 3;
 /// Datagrams read per turn at most: a flood on the app's port must not keep it from
 /// sending. The station answers about once a second.
 const MAX_READS: usize = 16;
+/// How long a missing frame of the return is waited for.
+const RETURN_HOLD: Duration = Duration::from_millis(60);
+/// The return waiting for the speaker: room for a second; above `RETURN_MAX` it is cut
+/// to `RETURN_TARGET`, so the DJ hears the station on time.
+const RETURN_RING: usize = RATE as usize;
+/// The speaker starts (again) once this much waits, so a frame a little late is no click.
+const RETURN_PRIME: usize = FRAME * 2;
+const RETURN_TARGET: usize = FRAME * 3;
+const RETURN_MAX: usize = FRAME * 10;
+/// The frame number before the Opus frame in an audio packet.
+const INDEX: usize = 8;
 
 #[derive(Default)]
 struct Control {
@@ -72,6 +85,8 @@ impl Inner {
 
 pub struct LinkService {
     inner: Arc<Inner>,
+    /// The return, mono at 48 kHz, for the speaker, and whether enough waited to play.
+    heard: Mutex<(rtrb::Consumer<f32>, bool)>,
     _thread: JoinHandle<()>,
 }
 
@@ -91,11 +106,37 @@ impl LinkService {
             renew: AtomicBool::new(false),
         });
         let worker = Arc::clone(&inner);
+        let (speaker, heard) = rtrb::RingBuffer::new(RETURN_RING);
         let thread = std::thread::Builder::new()
             .name("riars-dj-link".into())
-            .spawn(move || work(&worker, tap))
+            .spawn(move || work(&worker, tap, speaker))
             .expect("cannot start the link thread");
-        Self { inner, _thread: thread }
+        Self { inner, heard: Mutex::new((heard, false)), _thread: thread }
+    }
+
+    /// The return for the speaker, mono at 48 kHz, into `out`: how many samples were
+    /// written. Fewer than asked (even none) when the network is late.
+    pub fn pull(&self, out: &mut [f32]) -> usize {
+        let Ok(mut guard) = self.heard.lock() else { return 0 };
+        let (heard, primed) = &mut *guard;
+        let waiting = heard.slots();
+        if !*primed && waiting < RETURN_PRIME {
+            return 0;
+        }
+        *primed = waiting >= out.len();
+        if waiting > RETURN_MAX {
+            if let Ok(old) = heard.read_chunk(waiting - RETURN_TARGET) {
+                old.commit_all();
+            }
+        }
+        let ready = out.len().min(heard.slots());
+        let Ok(chunk) = heard.read_chunk(ready) else { return 0 };
+        let (a, b) = chunk.as_slices();
+        out[..a.len()].copy_from_slice(a);
+        out[a.len()..a.len() + b.len()].copy_from_slice(b);
+        let n = a.len() + b.len();
+        chunk.commit_all();
+        n
     }
 
     /// Only for a RIARS station's direct entrance: the code gave its fingerprint.
@@ -136,7 +177,7 @@ impl LinkService {
     }
 }
 
-fn work(inner: &Inner, mut tap: StreamTap) {
+fn work(inner: &Inner, mut tap: StreamTap, mut speaker: rtrb::Producer<f32>) {
     let mut backoff = WAIT;
     loop {
         let (config, generation) = match inner.control.lock() {
@@ -152,7 +193,7 @@ fn work(inner: &Inner, mut tap: StreamTap) {
             s.state = StreamState::Connecting;
             s.url = None;
         });
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(inner, &mut tap, &config, generation, &mut backoff)))
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(inner, &mut tap, &mut speaker, &config, generation, &mut backoff)))
             .unwrap_or_else(|_| Err("The link stopped unexpectedly".to_string()));
         let wait = match result {
             Ok(()) => {
@@ -189,7 +230,14 @@ fn skip(tap: &mut StreamTap, keep: usize) {
 
 /// One session, until told to stop (`Ok`) or until it fails.
 /// A session that was heard sets `backoff` back to its shortest.
-fn run(inner: &Inner, tap: &mut StreamTap, config: &IcecastConfig, generation: u64, backoff: &mut Duration) -> Result<(), String> {
+fn run(
+    inner: &Inner,
+    tap: &mut StreamTap,
+    speaker: &mut rtrb::Producer<f32>,
+    config: &IcecastConfig,
+    generation: u64,
+    backoff: &mut Duration,
+) -> Result<(), String> {
     if tap.channels != 1 || tap.sample_rate != RATE {
         return Err("The microphone must be mono at 48 kHz".to_string());
     }
@@ -209,6 +257,9 @@ fn run(inner: &Inner, tap: &mut StreamTap, config: &IcecastConfig, generation: u
     let mut opener = Opener::new(&down, session);
     let bitrate = config.bitrate.clamp(16, 64) as i32 * 1000;
     let mut encoder = Encoder::new(Channels::Mono, Purpose::Voice, bitrate).map_err(|e| e.to_string())?;
+    let mut decoder = Decoder::new(Channels::Mono).map_err(|e| e.to_string())?;
+    let mut reorder = Reorder::new(RETURN_HOLD);
+    let (mut back, mut pcm) = (Vec::new(), [0f32; FRAME]);
     log::info!("DJ link: session open, sending to {target}");
 
     // What waited is old: the DJ is heard from now on.
@@ -270,7 +321,13 @@ fn run(inner: &Inner, tap: &mut StreamTap, config: &IcecastConfig, generation: u
         for _ in 0..MAX_READS {
             match udp.recv(&mut answer) {
                 Ok(n) => {
-                    if matches!(opener.open(&mut answer[..n]), Ok(o) if o.kind == Kind::Alive) {
+                    let Ok(opened) = opener.open(&mut answer[..n]) else { continue };
+                    if opened.kind == Kind::Audio {
+                        if let Some((at, frame)) = opened.payload.split_first_chunk::<INDEX>().filter(|(_, f)| !f.is_empty()) {
+                            reorder.push(u64::from_be_bytes(*at), frame.to_vec(), Instant::now(), &mut back);
+                        }
+                    }
+                    if matches!(opened.kind, Kind::Alive | Kind::Audio) {
                         heard = Instant::now();
                         if !answered {
                             answered = true;
@@ -290,6 +347,20 @@ fn run(inner: &Inner, tap: &mut StreamTap, config: &IcecastConfig, generation: u
                 // An ICMP error for an earlier datagram, or a network going away: the
                 // silence of the station decides.
                 Err(_) => break,
+            }
+        }
+        reorder.poll(Instant::now(), &mut back);
+        for frame in back.drain(..) {
+            let packet = match &frame {
+                Out::Frame(bytes) => Some(bytes.as_slice()),
+                Out::Lost => None,
+            };
+            // A frame that cannot be read is a moment of silence: the DJ talks on.
+            if let Ok(frames) = decoder.decode(packet, &mut pcm) {
+                let room = speaker.slots().min(frames);
+                if let Ok(chunk) = speaker.write_chunk_uninit(room) {
+                    chunk.fill_from_iter(pcm[..room].iter().copied());
+                }
             }
         }
         inner.set_status_of(generation, |s| s.bytes_sent = sent);

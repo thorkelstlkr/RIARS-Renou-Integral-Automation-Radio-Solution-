@@ -1,5 +1,6 @@
 //! The station's end of the link: a session offered over the TLS of the direct entrance,
-//! then the DJ's Opus frames over UDP, into the engine with a short reserve.
+//! then the DJ's Opus frames over UDP, into the engine with a short reserve. Back goes the
+//! return: everything on air except the DJ, in Opus too.
 
 use std::io::ErrorKind;
 use std::net::{SocketAddr, UdpSocket};
@@ -7,12 +8,13 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use data_encoding::{BASE64, HEXLOWER};
-use riars_core::audio::dj::{dj_feed_with, DjWriter, Reserve};
-use riars_opus::{Channels, Decoder, FRAME, RATE};
+use riars_core::audio::dj::{dj_feed_with_return, DjWriter, Reserve, ReturnReader};
+use riars_opus::{Channels, Decoder, Encoder, Purpose, FRAME, MAX_PACKET as MAX_OPUS, RATE};
 use serde::{Deserialize, Serialize};
 
 use super::packet::{Key, Kind, Opener, Sealer, Session, MAX_PACKET};
 use super::reorder::{Out, Reorder};
+use super::resample::Resampler;
 use crate::receive::{ReceiveState, ReceiveStatus, Shared, DATA_TIMEOUT};
 
 /// How long a missing frame is waited for.
@@ -31,6 +33,77 @@ const MAX_ERRORS: u32 = 100;
 /// How often the station tells the app it still hears it. Only in answer to a genuine
 /// packet, so it is never more than what the app sends.
 pub(crate) const ALIVE_EVERY: Duration = Duration::from_secs(1);
+/// The return, mono: a monitor for the DJ's ear, music included.
+const RETURN_BITRATE: i32 = 48_000;
+/// Return frames that may go for as many genuine packets of the DJ: never more than they
+/// send (docs/udp-dj.md), with room for their packets to come in bunches.
+const MAX_CREDIT: u32 = 5;
+/// Return audio kept waiting for credit, in frames; older is dropped, to stay on time.
+const RETURN_BACKLOG: usize = 3;
+
+/// The return on its way to the DJ.
+struct Back {
+    reader: ReturnReader,
+    resampler: Option<(u32, Resampler)>,
+    encoder: Encoder,
+    raw: Vec<f32>,
+    pending: Vec<f32>,
+    index: u64,
+    credit: u32,
+    opus: [u8; MAX_OPUS],
+    payload: Vec<u8>,
+    packet: Vec<u8>,
+}
+
+impl Back {
+    fn new(reader: ReturnReader) -> Result<Self, String> {
+        Ok(Self {
+            reader,
+            resampler: None,
+            encoder: Encoder::new(Channels::Mono, Purpose::Music, RETURN_BITRATE).map_err(|e| e.to_string())?,
+            raw: Vec::new(),
+            pending: Vec::new(),
+            index: 0,
+            credit: 0,
+            opus: [0; MAX_OPUS],
+            payload: Vec::with_capacity(INDEX + MAX_OPUS),
+            packet: Vec::with_capacity(MAX_PACKET),
+        })
+    }
+
+    /// Send what is ready, as far as the credit goes.
+    fn send(&mut self, udp: &UdpSocket, peer: SocketAddr, sealer: &mut Sealer) {
+        self.raw.clear();
+        self.reader.read(&mut self.raw);
+        let rate = self.reader.rate();
+        if rate == 0 {
+            return;
+        }
+        if self.resampler.as_ref().is_none_or(|(r, _)| *r != rate) {
+            self.resampler = Some((rate, Resampler::new(rate, RATE)));
+        }
+        if let Some((_, resampler)) = self.resampler.as_mut() {
+            resampler.push(&self.raw, &mut self.pending);
+        }
+        let keep = FRAME * RETURN_BACKLOG;
+        if self.pending.len() > keep {
+            let old = self.pending.len() - keep;
+            self.pending.drain(..old);
+        }
+        while self.pending.len() >= FRAME && self.credit > 0 {
+            self.credit -= 1;
+            let Ok(len) = self.encoder.encode(&self.pending[..FRAME], &mut self.opus) else { break };
+            self.pending.drain(..FRAME);
+            self.payload.clear();
+            self.payload.extend_from_slice(&self.index.to_be_bytes());
+            self.payload.extend_from_slice(&self.opus[..len]);
+            self.index += 1;
+            if sealer.seal(Kind::Audio, &self.payload, &mut self.packet).is_ok() {
+                let _ = udp.send_to(&self.packet, peer);
+            }
+        }
+    }
+}
 
 /// What the station sends the DJ's app, over TLS, to open a session.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -95,6 +168,7 @@ pub(crate) fn receive(udp: &UdpSocket, offer: &Offer, shared: &Arc<Shared>, stop
     let mut reorder = Reorder::new(HOLD);
     let mut decoder = Decoder::new(Channels::Mono).map_err(|e| e.to_string())?;
     let mut writer: Option<DjWriter> = None;
+    let mut back: Option<Back> = None;
     let mut peer: Option<SocketAddr> = None;
     let mut last = Instant::now();
     let (mut bad, mut errors) = (0, 0);
@@ -129,6 +203,9 @@ pub(crate) fn receive(udp: &UdpSocket, offer: &Offer, shared: &Arc<Shared>, stop
                         return Ok(());
                     }
                     if opened.kind == Kind::Audio {
+                        if let Some(back) = back.as_mut() {
+                            back.credit = (back.credit + 1).min(MAX_CREDIT);
+                        }
                         match opened.payload.split_first_chunk::<INDEX>() {
                             Some((index, frame)) if !frame.is_empty() => reorder.push(u64::from_be_bytes(*index), frame.to_vec(), last, &mut out),
                             _ => bad += 1,
@@ -157,20 +234,25 @@ pub(crate) fn receive(udp: &UdpSocket, offer: &Offer, shared: &Arc<Shared>, stop
                 continue;
             };
             bad = 0;
-            let writer = writer.get_or_insert_with(|| {
-                let (fresh, feed) = dj_feed_with(RATE, Reserve::LINK);
+            if writer.is_none() {
+                let (fresh, feed, reader) = dj_feed_with_return(RATE, Reserve::LINK);
+                back = Back::new(reader).map_err(|e| log::warn!("No return for the DJ: {e}")).ok();
+                writer = Some(fresh);
                 shared.link.set_feed(Some(feed));
                 let text = format!("Opus over UDP, {RATE} Hz");
                 log::info!("Receiving a remote DJ: {text}");
                 shared.set_status(|s| *s = ReceiveStatus { state: ReceiveState::Receiving, last_error: None, format: Some(text) });
-                fresh
-            });
+            }
+            let Some(writer) = writer.as_mut() else { continue };
             for &sample in &pcm[..frames] {
                 writer.write(sample, sample);
             }
         }
         if bad > MAX_BAD {
             return Err("The DJ's audio cannot be read".to_string());
+        }
+        if let (Some(back), Some(peer)) = (back.as_mut(), peer) {
+            back.send(udp, peer, &mut sealer);
         }
     }
 }

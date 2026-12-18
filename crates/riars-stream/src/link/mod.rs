@@ -9,6 +9,7 @@
 pub mod packet;
 pub mod reorder;
 pub mod client;
+mod resample;
 pub(crate) mod station;
 
 pub use client::LinkService;

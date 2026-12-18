@@ -476,3 +476,78 @@ fn the_apps_link_client_goes_on_air_survives_a_network_change_and_says_goodbye()
     talking.store(false, Ordering::Relaxed);
     feeder.join().unwrap();
 }
+
+/// Power of `samples` at `hz` (Goertzel), at 48 kHz.
+fn power_at(samples: &[f32], hz: f32) -> f32 {
+    let w = std::f32::consts::TAU * hz / 48_000.0;
+    let (mut s1, mut s2) = (0.0f32, 0.0f32);
+    for &x in samples {
+        let s = x + 2.0 * w.cos() * s1 - s2;
+        s2 = s1;
+        s1 = s;
+    }
+    (s1 * s1 + s2 * s2 - 2.0 * w.cos() * s1 * s2) / (samples.len().max(1) as f32).powi(2)
+}
+
+#[test]
+fn the_link_dj_hears_the_station_but_never_themselves() {
+    let mut w = World::new();
+    // The station plays 440 Hz; the DJ talks at 330 Hz.
+    let music: Vec<f32> = (0..44_100 * 30).flat_map(|i| {
+        let x = 0.5 * (std::f32::consts::TAU * 440.0 * i as f32 / 44_100.0).sin();
+        [x, x]
+    }).collect();
+    w.engine.load_decoded(riars_core::audio::player::TrackPlayer::from_samples("tone.wav".into(), music, 2, 44_100));
+    w.engine.play();
+    let (mut mic, consumer) = rtrb::RingBuffer::new(48_000);
+    let client = crate::link::LinkService::new(riars_core::audio::StreamTap { consumer, sample_rate: 48_000, channels: 1 });
+    let talking = Arc::new(AtomicBool::new(true));
+    let speaker = Arc::clone(&talking);
+    let feeder = std::thread::spawn(move || {
+        let mut n = 0usize;
+        while speaker.load(Ordering::Relaxed) {
+            for _ in 0..480 {
+                let _ = mic.push(0.4 * (std::f32::consts::TAU * 330.0 * n as f32 / 48_000.0).sin());
+                n += 1;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    });
+    client
+        .start(IcecastConfig {
+            host: "127.0.0.1".into(),
+            port: w.code.port,
+            tls: true,
+            fingerprint: Some(w.code.fingerprint.clone()),
+            mount: MOUNT.into(),
+            username: USER.into(),
+            password: w.code.password.clone(),
+            bitrate: 48,
+            ..IcecastConfig::default()
+        })
+        .unwrap();
+
+    // Listen to the return while the DJ goes on air and the music fades out under them.
+    let (mut heard, mut piece) = (Vec::new(), [0f32; 960]);
+    let until = Instant::now() + Duration::from_secs(6);
+    while Instant::now() < until {
+        w.engine.poll();
+        let n = client.pull(&mut piece);
+        heard.extend_from_slice(&piece[..n]);
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert!(w.engine.dj_status().live, "the DJ went on air");
+    assert!(heard.len() > 48_000 * 3, "the return flows: {} samples", heard.len());
+    // Half-second pieces: the music, then its fade; the DJ's own voice (0.4, a power of
+    // 0.04 here) stays 30 dB under in every one, Opus noise included.
+    let pieces: Vec<_> = heard.chunks(24_000).map(|p| (power_at(p, 440.0), power_at(p, 330.0))).collect();
+    assert!(pieces[0].0 > 0.01, "the station is heard: {pieces:?}");
+    assert!(pieces.iter().all(|&(_, dj)| dj < 0.04 / 1000.0), "never themselves: {pieces:?}");
+    // Alone on air, the music stands still: the DJ hears silence, still on time.
+    let tail = &heard[heard.len() - 24_000..];
+    assert!(tail.iter().all(|x| x.abs() < 0.02), "{:?}", tail.iter().fold(0.0f32, |m, x| m.max(x.abs())));
+
+    client.stop();
+    talking.store(false, Ordering::Relaxed);
+    feeder.join().unwrap();
+}

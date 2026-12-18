@@ -60,8 +60,22 @@ Los 18 bytes de cabecera son los datos asociados del AEAD. En el audio, los dato
    - si la app pasa 5 s sin respuesta, pide otra sesión;
    - si nunca llega ninguna respuesta, avisa de que el puerto tiene que estar abierto también para UDP.
 
-   Al cambiar de red, la app sigue en la misma sesión desde un socket nuevo. Al salir del aire manda tres veces «me voy». *Este PR.*
-5. Retorno: el programa sin la voz del DJ, y cancelación de eco en el móvil.
+   Al cambiar de red, la app sigue en la misma sesión desde un socket nuevo. Al salir del aire manda tres veces «me voy». *Hecho.*
+5. **Retorno** (`riars-core/src/audio/output.rs` y `dj.rs`, `link/station.rs`, `link/client.rs`, `AirService.kt`). La emisora devuelve al DJ todo lo que sale al aire menos su voz: la música, el micrófono del estudio y las cuñas. Así el DJ puede hablar con el estudio.
+
+   En la emisora:
+   - El callback de audio resta, muestra a muestra, lo que el DJ ha sumado y deja el resultado, en mono, en un anillo sin bloqueos (`dj_feed_with_return`).
+   - El hilo del enlace lo pasa a 48 kHz y lo codifica en Opus (música, 48 kbit/s, tramas de 20 ms). Lo manda con la clave de bajada.
+   - Por cada paquete auténtico del DJ, la emisora manda como mucho una trama de retorno, con 5 de margen. Nunca devuelve más de lo que le llega.
+   - El retorno que se acumula esperando turno se tira, para que el DJ oiga siempre el momento actual.
+
+   En la app:
+   - El retorno se ordena, se decodifica y se reproduce con unos 40 ms de colchón. Si se acumula más de 200 ms, se recorta.
+   - Suena como una llamada, por el auricular o los cascos con cable. El micrófono pasa a la fuente de llamada (`VOICE_COMMUNICATION`), con el cancelador de eco del teléfono, para que la emisora no vuelva a salir por el micrófono.
+   - Con esa fuente la voz pasa por el procesado de llamada del teléfono, así que puede sonar algo distinta que con el micrófono normal.
+   - Los cascos Bluetooth todavía no se eligen solos.
+
+   *Este PR.*
 6. RIARSCast: pasar los paquetes UDP a la emisora de cada DJ.
 
 Cada paso se prueba por separado. Mientras no esté el último, el DJ sigue teniendo el camino de siempre por TCP.
