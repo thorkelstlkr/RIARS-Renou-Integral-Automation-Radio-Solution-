@@ -34,11 +34,13 @@ const MAX_ERRORS: u32 = 100;
 /// packet, so it is never more than what the app sends.
 pub(crate) const ALIVE_EVERY: Duration = Duration::from_secs(1);
 /// The return, mono: a monitor for the DJ's ear, music included. Under what the app sends
-/// (16 to 64 kbit/s, usually 64), so the credit below rarely holds it back.
+/// (64 kbit/s from the app), and one frame per frame of the DJ at most.
 const RETURN_BITRATE: i32 = 32_000;
-/// Bytes of return that may go: as many as the DJ's genuine audio packets brought, never
-/// more (docs/udp-dj.md), with room for five packets that come in a bunch.
-const MAX_CREDIT: usize = 5 * MAX_PACKET;
+/// Return frames that may go: one for each genuine audio packet of the DJ, never more
+/// (docs/udp-dj.md), with room for five packets that come in a bunch. Counted in packets,
+/// not bytes: in silence the DJ's Opus packets are far smaller than the return's, and a
+/// byte count cut the return to pieces while the DJ said nothing.
+const MAX_CREDIT: usize = 5;
 /// Return audio kept waiting for credit, in frames; older is dropped, to stay on time.
 const RETURN_BACKLOG: usize = 3;
 
@@ -91,16 +93,16 @@ impl Back {
             let old = self.pending.len() - keep;
             self.pending.drain(..old);
         }
-        while self.pending.len() >= FRAME {
+        // Without credit it waits (and soon is dropped) until the DJ has sent more.
+        while self.pending.len() >= FRAME && self.credit > 0 {
             let Ok(len) = self.encoder.encode(&self.pending[..FRAME], &mut self.opus) else { break };
             self.payload.clear();
             self.payload.extend_from_slice(&self.index.to_be_bytes());
             self.payload.extend_from_slice(&self.opus[..len]);
-            if sealer.seal(Kind::Audio, &self.payload, &mut self.packet).is_err() || self.packet.len() > self.credit {
-                // It waits (and soon is dropped) until the DJ has sent enough.
+            if sealer.seal(Kind::Audio, &self.payload, &mut self.packet).is_err() {
                 break;
             }
-            self.credit -= self.packet.len();
+            self.credit -= 1;
             self.pending.drain(..FRAME);
             self.index += 1;
             let _ = udp.send_to(&self.packet, peer);
@@ -209,7 +211,7 @@ pub(crate) fn receive(udp: &UdpSocket, offer: &Offer, shared: &Arc<Shared>, stop
                         match opened.payload.split_first_chunk::<INDEX>() {
                             Some((index, frame)) if !frame.is_empty() => {
                                 if let Some(back) = back.as_mut() {
-                                    back.credit = (back.credit + n).min(MAX_CREDIT);
+                                    back.credit = (back.credit + 1).min(MAX_CREDIT);
                                 }
                                 reorder.push(u64::from_be_bytes(*index), frame.to_vec(), last, &mut out);
                             }
