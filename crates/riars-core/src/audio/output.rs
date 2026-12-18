@@ -1120,7 +1120,7 @@ mod tests {
         renderer.decks.current = Some(track(0.5, 100_000));
         shared.playing.store(true, Ordering::Relaxed);
         let (mut writer, feed) = crate::audio::dj::dj_feed(8000);
-        (0..5 * 8000).for_each(|_| writer.write(0.2, -0.2));
+        (0..3 * 8000).for_each(|_| writer.write(0.2, -0.2));
         cmd_tx.send(Command::Dj(Some(feed))).unwrap();
         let mut block = [0.0f32; 160];
 

@@ -164,7 +164,9 @@ pub fn render(options: &Options, secrets: &Secrets) -> Result<String, String> {
     xml.push_str("    <client-timeout>30</client-timeout>\n");
     xml.push_str("    <header-timeout>15</header-timeout>\n");
     xml.push_str("    <source-timeout>10</source-timeout>\n");
-    xml.push_str("    <burst-size>65535</burst-size>\n");
+    // What a new listener gets at once: 2 s at 128 kbps. It starts the sound at once, but
+    // puts every listener this far behind the live sound.
+    xml.push_str("    <burst-size>32768</burst-size>\n");
     xml.push_str("  </limits>\n");
     xml.push_str("  <authentication>\n");
     let _ = writeln!(xml, "    <source-password>{source_password}</source-password>");
