@@ -169,7 +169,8 @@ class WelcomeActivity : Activity() {
             setColumnShrinkable(0, true)
             setPadding(0, dp(16), 0, 0)
             addView(TableRow(this@WelcomeActivity).apply {
-                addView(View(context))
+                // A plain View would take all the height left; an empty text takes none.
+                addView(TextView(context))
                 addView(icon(R.drawable.ic_phone, 32).apply { contentDescription = getString(R.string.phone) }, cell())
                 addView(icon(R.drawable.ic_laptop, 32).apply { contentDescription = getString(R.string.desktop) }, cell())
             })
