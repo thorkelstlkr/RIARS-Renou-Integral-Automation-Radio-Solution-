@@ -53,7 +53,7 @@ Los 18 bytes de cabecera son los datos asociados del AEAD. En el audio, los dato
    - cuando se corta al DJ o cambia el código.
 
    Hay un solo DJ a la vez, venga por TCP o por UDP. Una sesión callada 3 s cede el sitio a otra nueva, que es el caso del cambio de red. *Hecho.*
-4. **App de Android** (`riars-stream/src/link/client.rs`, `LinkService`). Con una emisora RIARS, la casilla «Poco retraso (en pruebas)» manda el micrófono por este camino. La app pide la sesión por TLS y manda tramas Opus de 20 ms (voz, 16 a 64 kbit/s) a la dirección que alcanzó el TLS, sin buscar el nombre otra vez. Lo que se acumula de más se tira para ir siempre al día.
+4. **App de Android** (`riars-stream/src/link/client.rs`, `LinkService`). Con una emisora RIARS, la forma de conectar «Corresponsal (poco retraso)» manda el micrófono por este camino. La app pide la sesión por TLS y manda tramas Opus de 20 ms (voz, 16 a 64 kbit/s) a la dirección que alcanzó el TLS, sin buscar el nombre otra vez. Lo que se acumula de más se tira para ir siempre al día.
 
    Para saber que llega:
    - la emisora contesta «vivo» como mucho una vez por segundo, y solo a un paquete auténtico;
@@ -81,4 +81,4 @@ Los 18 bytes de cabecera son los datos asociados del AEAD. En el audio, los dato
 
 **RIARSCast se queda fuera.** Sus emisoras corren en el mismo servidor, sin tarjeta de sonido ni micrófono, así que no hay nadie con quien conversar. A cambio habría que abrir un puerto UDP público para todas las emisoras, con su propia comprobación del permiso de DJ. Allí el DJ sigue entrando por TCP, como hasta ahora.
 
-Cada paso se probó por separado. El camino de siempre por TCP sigue igual: la casilla «Poco retraso» es opcional y solo se usa con una emisora RIARS (RIARS Server o RIARS de estudio).
+Cada paso se probó por separado. El camino de siempre por TCP sigue igual: «Corresponsal (poco retraso)» es opcional y solo se usa con una emisora RIARS (RIARS Server o RIARS de estudio).

@@ -29,8 +29,8 @@ import android.util.Log
 /**
  * The time on air: it records the microphone and keeps the phone awake, also with the
  * screen off. Android never starts it again by itself, so the app never goes on air
- * without the DJ. On the low-latency link it also plays the return (the station without
- * the DJ) as a call does, in the earpiece or the headphones, with the phone's echo
+ * without the DJ. It plays the buttons in the DJ's headphones; on the low-latency link
+ * also the return (the station without the DJ), as a call does, with the phone's echo
  * canceller on the microphone.
  */
 class AirService : Service() {
@@ -94,6 +94,8 @@ class AirService : Service() {
         try {
             showNotification()
             Native.prepare(this)
+            // Every time on air starts with the microphone open.
+            Native.setMic(true)
             Native.start()
             call = Native.lowLatency()
             if (call) {
@@ -109,7 +111,7 @@ class AirService : Service() {
             micSilenced = false
             recording = true
             recorder = Thread(::record, "riars-microphone").apply { start() }
-            if (call) player = Thread(::playReturn, "riars-return").apply { start() }
+            player = Thread(::playReturn, "riars-headphones").apply { start() }
         } catch (e: RuntimeException) {
             Log.w(TAG, "Cannot go on air", e)
             startError = e.message ?: e.toString()
@@ -166,11 +168,18 @@ class AirService : Service() {
             .apply { setReferenceCounted(false); acquire() }
     }
 
-    /** Until the DJ leaves the air. A microphone that fails is opened again a few times. */
+    /**
+     * Until the DJ leaves the air. A microphone that fails is opened again a few times;
+     * meanwhile, and once it gives up, silence goes in its place so the buttons go on.
+     */
     private fun record() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
         var failures = 0
         while (recording) {
+            if (micFailed) {
+                silence(1_000)
+                continue
+            }
             val started = SystemClock.elapsedRealtime()
             try {
                 readMicrophone()
@@ -178,12 +187,21 @@ class AirService : Service() {
                 Log.w(TAG, "The microphone failed", e)
                 // One that worked for a while starts counting again.
                 failures = if (SystemClock.elapsedRealtime() - started > 10_000) 1 else failures + 1
-                if (failures >= 5) {
-                    micFailed = true
-                    return
-                }
-                SystemClock.sleep(500)
+                if (failures >= 5) micFailed = true else silence(500)
             }
+        }
+    }
+
+    /** [millis] of silence at the pace of a microphone. */
+    private fun silence(millis: Long) {
+        val block = ShortArray(BLOCK)
+        val start = SystemClock.elapsedRealtime()
+        var sent = 0L
+        while (recording && sent < millis) {
+            runCatching { Native.push(block, BLOCK) }
+            sent += 1_000L * BLOCK / SAMPLE_RATE
+            val wait = start + sent - SystemClock.elapsedRealtime()
+            if (wait > 0) SystemClock.sleep(wait)
         }
     }
 
@@ -222,7 +240,10 @@ class AirService : Service() {
         }
     }
 
-    /** The return, while on air: what the station sends, as soon as it comes. */
+    /**
+     * The DJ's headphones, while on air: the buttons, and on the low-latency link the
+     * return, as soon as they come. Never the microphone.
+     */
     private fun playReturn() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
         val mono = AudioFormat.CHANNEL_OUT_MONO
@@ -230,9 +251,10 @@ class AirService : Service() {
         val track = try {
             AudioTrack.Builder()
                 .setAudioAttributes(
+                    // As a call only with the return, so the echo canceller hears it.
                     AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .setUsage(if (call) AudioAttributes.USAGE_VOICE_COMMUNICATION else AudioAttributes.USAGE_MEDIA)
+                        .setContentType(if (call) AudioAttributes.CONTENT_TYPE_SPEECH else AudioAttributes.CONTENT_TYPE_MUSIC)
                         .build(),
                 )
                 .setAudioFormat(
@@ -242,8 +264,8 @@ class AirService : Service() {
                 .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
                 .build()
         } catch (e: RuntimeException) {
-            // The DJ stays on air without hearing the station.
-            Log.w(TAG, "Cannot play the return", e)
+            // The DJ stays on air without hearing the buttons or the station.
+            Log.w(TAG, "Cannot play in the headphones", e)
             return
         }
         try {
@@ -257,7 +279,7 @@ class AirService : Service() {
                 if (track.write(block, 0, block.size) < 0) break
             }
         } catch (e: RuntimeException) {
-            Log.w(TAG, "The return stopped", e)
+            Log.w(TAG, "The headphones stopped", e)
         } finally {
             track.release()
         }

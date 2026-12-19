@@ -122,7 +122,7 @@
             <a href="manual/headless-server.html">Cómo funciona</a>
           </article>
           <article class="part">
-            <h3>RIARSCast <span class="state">En desarrollo</span></h3>
+            <h3>RIARSCast</h3>
             <p>Varias emisoras en un solo servidor, cada una con su música, su equipo y su página para oyentes.</p>
             <p class="where">Linux con Docker</p>
             <a href="manual/riarscast.html">Cómo funciona</a>
@@ -130,7 +130,7 @@
           <article class="part">
             <h3>Versión DJ</h3>
             <p>La app de estudio reducida a lo necesario para salir al aire en una emisora que está en otro sitio.</p>
-            <p class="where">Viene dentro de la app</p>
+            <p class="where">Viene dentro de la app. Para Android, en pruebas</p>
             <a href="manual/remote-dj.html">Cómo funciona</a>
           </article>
         </div>
@@ -199,8 +199,9 @@
             <img src="img/modes/dj-es.svg" width="480" height="270" alt="" loading="lazy">
             <div>
               <h3>Un DJ que entra de fuera</h3>
-              <p>El DJ lleva su música, su micro y sus efectos en la versión DJ, y sale al aire en emisoras de RIARS, de AzuraCast o de cualquier Icecast.</p>
-              <p class="need"><strong>Necesitas</strong> la app de RIARS y los datos de acceso de la emisora. <a href="manual/remote-dj.html">Cómo se hace</a></p>
+              <p>El DJ lleva su música, su micro y sus efectos en la versión DJ, y sale al aire en emisoras de RIARS Server, de RIARSCast, de AzuraCast o de cualquier Icecast. Desde el móvil, la app de Android, en pruebas, entra igual.</p>
+              <p>Con RIARS Server, la app también entra como corresponsal: su voz llega en unas décimas de segundo y oye por los auriculares lo que sale al aire, así que puede conversar con el estudio.</p>
+              <p class="need"><strong>Necesitas</strong> la app de RIARS y los datos de acceso de la emisora. Como corresponsal, el puerto de la emisora abierto también para UDP. <a href="manual/remote-dj.html">Cómo se hace</a></p>
             </div>
           </article>
           <article class="mode">
@@ -237,7 +238,7 @@
           <div><h3>Copias cifradas y registro</h3><p>Una copia con cuentas, ajustes y programación, que solo se abre con tu frase, y un registro de quién hizo qué. La música se copia aparte.</p></div>
           <div><h3>Claves para tus programas</h3><p>Conecta tu web o tus scripts con claves que caducan y que solo valen para las emisoras que elijas.</p></div>
         </div>
-        <p class="notice"><strong>RIARSCast está en desarrollo.</strong> No viene en las descargas de RIARS: se instala con Docker desde el repositorio. Pruébalo, pero no dependas todavía de él para una emisora en antena. <a href="manual/riarscast.html">Cómo instalarlo</a></p>
+        <p class="notice"><strong>RIARSCast no viene en las descargas de RIARS.</strong> Se instala con Docker desde el repositorio. <a href="manual/riarscast.html">Cómo instalarlo</a></p>
       </div>
     </section>
 
@@ -314,7 +315,7 @@
             <tr><th scope="row">Intro, final y sonoridad</th><td data-label="RIARS" class="yes">Sí, con identificativos sobre la intro</td><td data-label="AzuraCast" class="yes">Sí, AutoCue y ReplayGain</td><td data-label="Icecast">No</td></tr>
             <tr class="band"><th scope="colgroup" colspan="4">Directo y gestión</th></tr>
             <tr><th scope="row">DJ remotos</th><td data-label="RIARS" class="yes">Con la versión DJ u otro programa</td><td data-label="AzuraCast" class="yes">Con otro programa o desde el navegador</td><td data-label="Icecast" class="yes">Con cualquier programa compatible</td></tr>
-            <tr><th scope="row">Varias emisoras en un servidor</th><td data-label="RIARS" class="some">Con RIARSCast, en desarrollo</td><td data-label="AzuraCast" class="yes">Sí</td><td data-label="Icecast">Varios puntos de montaje</td></tr>
+            <tr><th scope="row">Varias emisoras en un servidor</th><td data-label="RIARS" class="yes">Con RIARSCast</td><td data-label="AzuraCast" class="yes">Sí</td><td data-label="Icecast">Varios puntos de montaje</td></tr>
             <tr><th scope="row">Roles y verificación en dos pasos</th><td data-label="RIARS" class="some">Con RIARSCast</td><td data-label="AzuraCast" class="yes">Sí, también passkeys</td><td data-label="Icecast">No</td></tr>
             <tr><th scope="row">Página para oyentes y widgets</th><td data-label="RIARS" class="some">Con RIARSCast</td><td data-label="AzuraCast" class="yes">Sí</td><td data-label="Icecast">Página de estado</td></tr>
             <tr><th scope="row">Asistentes de IA (MCP)</th><td data-label="RIARS" class="yes">Sí, 103 herramientas</td><td data-label="AzuraCast">No consta</td><td data-label="Icecast">No</td></tr>

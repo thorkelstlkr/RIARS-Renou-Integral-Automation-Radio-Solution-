@@ -26,11 +26,88 @@
     <string name="password">Password</string>
     <string name="keep_saved">Leave it empty to keep the saved one</string>
     <string name="code">Connection code</string>
-    <string name="low_latency">Low latency (in testing)</string>
-    <string name="low_latency_note">About a quarter of a second instead of several, to talk with the studio. Opus over UDP: the station\'s port must be open for UDP too.</string>
     <string name="tls">Encrypted connection (TLS)</string>
     <string name="not_encrypted">Without encryption someone could read the password on the way. Do not use that password anywhere else.</string>
     <string name="bitrate">Quality (kbps)</string>
     <string name="save">Save</string>
     <string name="bad_port">The port must be between 1 and 65535</string>
+
+    <string name="tips">Tips</string>
+    <string name="next">Next</string>
+    <string name="back">Back</string>
+    <string name="got_it">Got it</string>
+    <string name="page_of">Page %1$d of %2$d</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="phone">Phone</string>
+    <string name="desktop">Desktop</string>
+
+    <string name="tip1_title">Headphones and an external microphone</string>
+    <string name="tip1_body">Always wear headphones. Without them the microphone picks up the buttons and the station, and listeners hear them twice.\n\nA wired or USB-C microphone sounds much better than the phone\'s own and picks up less noise.</string>
+    <string name="tip2_title">Two ways to connect</string>
+    <string name="tip2_dj">To do a programme. Works with any station: RIARSCast, RIARS, AzuraCast or Icecast. The steadiest, but listeners hear you a few seconds late and you do not hear the studio.</string>
+    <string name="tip2_reporter">To talk live with the studio. Only with RIARS Server or RIARS in the studio, with the port open for UDP too. You hear the station a fraction of a second late. Headphones are a must.</string>
+    <string name="tip3_title">Coverage, battery and calls</string>
+    <string name="tip3_signal">Wi-Fi or steady 4G/5G. With a poor signal your voice arrives in pieces.</string>
+    <string name="tip3_battery">Plug the phone in for long broadcasts.</string>
+    <string name="tip3_calls">Turn on Do not disturb: a call takes the microphone away from the app.</string>
+    <string name="tip4_title">The phone is not a whole station</string>
+    <string name="tip4_body">It goes on air in a station that is somewhere else.</string>
+    <string-array name="tip4_rows">
+        <item>11|Microphone and buttons</item>
+        <item>01|Playlist and scheduling</item>
+        <item>01|Automation and music library</item>
+        <item>01|RDS</item>
+        <item>01|Music when nobody talks</item>
+    </string-array>
+    <string name="tip5_title">The buttons and their limits</string>
+    <string name="tip5_body">• 12 buttons for jingles, idents and beds, kept on the phone.\n• Up to 4 at once.\n• 5 minutes a sound, 20 minutes in all.\n• Hold a button to change it.\n• Bluetooth headphones are not chosen by themselves yet: wired ones always work.</string>
+
+    <string name="meter_mic">Microphone</string>
+    <string name="meter_air">On air</string>
+    <string name="air_level">Level on air</string>
+    <string name="mic_open">Microphone open</string>
+    <string name="mic_closed">Microphone closed</string>
+    <string name="stop_all">Stop all</string>
+    <string name="console_off_air">Go on air to play the buttons.</string>
+    <string name="console_full">4 sounds are already playing.</string>
+    <string name="console_no_headphones">No headphones: the microphone picks up the buttons.</string>
+    <string name="console_loading">Loading the sound…</string>
+    <string name="console_busy">Wait until the sound has loaded.</string>
+    <string name="console_no_space">There is not enough space on the phone.</string>
+    <string name="console_cannot_open">The file cannot be opened.</string>
+    <string name="console_warnings">Some buttons were left empty. %1$s</string>
+    <string name="button_empty">Button %1$d, empty</string>
+    <string name="button_title">Button %1$d</string>
+    <string name="button_name">Name</string>
+    <string name="button_need_name">Give it a name</string>
+    <string name="button_color">Colour</string>
+    <string name="button_volume">Volume: %1$d dB</string>
+    <string name="button_mode">When it is touched</string>
+    <string name="mode_once">Plays once</string>
+    <string name="mode_loop">Loops</string>
+    <string name="mode_bed">Bed: loops, lower while the microphone is open</string>
+    <string name="mode_loop_short">Loop</string>
+    <string name="mode_bed_short">Bed</string>
+    <string name="button_pick">Choose a sound</string>
+    <string name="button_no_sound">No sound yet</string>
+    <string name="button_keeps">Keeps its sound</string>
+    <string name="button_new_sound">New sound: %1$s</string>
+    <string name="button_need_sound">Choose a sound first</string>
+    <string name="button_clear">Empty</string>
+    <string-array name="colors">
+        <item>#e94560|Red</item>
+        <item>#f2994a|Orange</item>
+        <item>#f2c94c|Yellow</item>
+        <item>#4fbf7f|Green</item>
+        <item>#2f80ed|Blue</item>
+        <item>#9b51e0|Purple</item>
+        <item>#8a8a93|Grey</item>
+    </string-array>
+
+    <string name="link_label">Way to connect</string>
+    <string name="link_dj">DJ</string>
+    <string name="link_dj_note">To do a programme. The steadiest; you are heard a few seconds late.</string>
+    <string name="link_reporter">Reporter (low latency)</string>
+    <string name="link_reporter_note">To talk with the studio, a fraction of a second late, hearing the station in your headphones. Opus over UDP: the station\'s port must be open for UDP too. Headphones are a must.</string>
 </resources>
