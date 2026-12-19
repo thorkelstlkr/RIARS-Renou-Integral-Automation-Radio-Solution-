@@ -146,7 +146,10 @@ impl Dj {
         self.link.stop();
         self.on_air.store(false, Ordering::Relaxed);
         let _ = self.console.stop_all();
-        self.settle();
+        // Long enough for the fades to end.
+        for _ in 0..console::STOP_FADE_SAMPLES.div_ceil(BLOCK) + 1 {
+            self.settle();
+        }
     }
 
     /// Off the air nobody mixes, so what the screen sent would wait and play all at once

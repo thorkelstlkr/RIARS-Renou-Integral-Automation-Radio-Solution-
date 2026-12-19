@@ -37,6 +37,10 @@ private object Studio {
     val worker = Executors.newSingleThreadExecutor()
     /** The saved buttons were read once in this process. */
     var loaded = false
+    /** A job is waiting or running: no second edit meanwhile. */
+    @Volatile var busy = false
+    /** Raised after every job, so a screen made meanwhile also shows the result. */
+    @Volatile var done = 0
 }
 
 /**
@@ -67,7 +71,7 @@ class ConsolePanel(private val activity: Activity, root: View) {
     private var playing = 0L
     private var refused = -1L
     private var micOpen = true
-    private var busy = false
+    private var seen = -1
     private var message = ""
     private var messageUntil = 0L
     private var headphones = true
@@ -82,9 +86,7 @@ class ConsolePanel(private val activity: Activity, root: View) {
     init {
         mic.setOnClickListener { runCatching { Native.setMic(!micOpen) }.onFailure { say(it.message) } }
         stopAll.setOnClickListener { runCatching { Native.stopAll() }.onFailure { say(it.message) } }
-        if (Studio.loaded) {
-            showButtons()
-        } else {
+        if (!Studio.loaded) {
             Studio.loaded = true
             work({ Native.loadButtons() }) { warnings ->
                 val list = JSONArray(warnings)
@@ -110,6 +112,10 @@ class ConsolePanel(private val activity: Activity, root: View) {
 
     /** Every 100 ms, with what `Native.status` says. */
     fun update(status: JSONObject, onAir: Boolean) {
+        if (seen != Studio.done && !Studio.busy) {
+            seen = Studio.done
+            showButtons()
+        }
         val console = status.getJSONObject("console")
         val nowPlaying = console.getLong("playing")
         if (nowPlaying != playing) {
@@ -130,7 +136,7 @@ class ConsolePanel(private val activity: Activity, root: View) {
         change(
             note,
             when {
-                busy -> activity.getString(R.string.console_loading)
+                Studio.busy -> activity.getString(R.string.console_loading)
                 SystemClock.elapsedRealtime() < messageUntil -> message
                 onAir && !headphones -> activity.getString(R.string.console_no_headphones)
                 else -> ""
@@ -186,7 +192,7 @@ class ConsolePanel(private val activity: Activity, root: View) {
     }
 
     private fun edit(slot: Int) {
-        if (busy) {
+        if (Studio.busy) {
             say(activity.getString(R.string.console_busy))
             return
         }
@@ -301,9 +307,12 @@ class ConsolePanel(private val activity: Activity, root: View) {
                     .toString()
                 val chosen = picked
                 when {
-                    chosen != null -> if (import(slot, chosen, look)) dialog.dismiss()
+                    chosen != null -> {
+                        import(slot, chosen, pickedName, look)
+                        dialog.dismiss()
+                    }
                     current != null -> {
-                        work({ Native.editButton(slot, look) }) { showButtons() }
+                        work({ Native.editButton(slot, look) }) {}
                         dialog.dismiss()
                     }
                     else -> say(activity.getString(R.string.button_need_sound))
@@ -344,43 +353,36 @@ class ConsolePanel(private val activity: Activity, root: View) {
         return null to null
     }
 
-    /** Copy and load the picked sound; false leaves the window open to try again. */
-    private fun import(slot: Int, uri: Uri, look: String): Boolean {
+    /**
+     * Copy and load the picked sound, all on the worker: a file in the cloud can take a
+     * while just to open.
+     */
+    private fun import(slot: Int, uri: Uri, name: String, look: String) = work({
         val size = runCatching { describe(uri).second }.getOrNull()
         // The copy stops at 100 MB whatever Android says, and leaves room for the phone.
         val needed = (size?.coerceAtMost(MAX_COPY_BYTES) ?: MAX_COPY_BYTES) + MARGIN_BYTES
-        if (activity.filesDir.usableSpace < needed) {
-            say(activity.getString(R.string.console_no_space))
-            return false
-        }
-        val fd = try {
-            activity.contentResolver.openFileDescriptor(uri, "r")?.detachFd()
-        } catch (e: Exception) {
-            null
-        }
-        if (fd == null) {
-            say(activity.getString(R.string.console_cannot_open))
-            return false
-        }
+        check(activity.filesDir.usableSpace >= needed) { activity.getString(R.string.console_no_space) }
+        val fd = runCatching { activity.contentResolver.openFileDescriptor(uri, "r")?.detachFd() }.getOrNull()
+            ?: error(activity.getString(R.string.console_cannot_open))
         // Rust owns the descriptor from here and closes it.
-        work({ Native.importSound(slot, fd, pickedName, look) }) { showButtons() }
-        return true
-    }
+        Native.importSound(slot, fd, name, look)
+    }) {}
 
-    private fun clear(slot: Int) = work({ Native.clearButton(slot) }) { showButtons() }
+    private fun clear(slot: Int) = work({ Native.clearButton(slot) }) {}
 
-    /** [job] on the worker; [done] back here if it worked, its reason on screen if not. */
+    /**
+     * [job] on the worker; then [done] here if it worked, or its reason on screen. The
+     * buttons are shown again by [update] either way.
+     */
     private fun <T> work(job: () -> T, done: (T) -> Unit) {
-        busy = true
+        Studio.busy = true
         Studio.worker.execute {
             val result = runCatching(job)
+            Studio.done++
+            Studio.busy = false
             main.post {
-                busy = false
                 if (activity.isDestroyed) return@post
-                result.onSuccess(done).onFailure {
-                    say(it.message)
-                    showButtons()
-                }
+                result.onSuccess(done).onFailure { say(it.message) }
             }
         }
     }

@@ -24,7 +24,9 @@ pub const MAX_GAIN_DB: f32 = 6.0;
 /// A sound ready to play: mono, 48 kHz, 16 bits.
 pub type Sound = Arc<[i16]>;
 
-const STOP_FADE: f32 = 2_400.0; // 50 ms
+/// How long a stopped sound takes to fade out: 50 ms.
+pub(crate) const STOP_FADE_SAMPLES: usize = 2_400;
+const STOP_FADE: f32 = STOP_FADE_SAMPLES as f32;
 const MIC_FADE: f32 = 960.0; // 20 ms
 const BED_DUCK: f32 = 0.251_188_64; // −12 dB
 const DUCK_ATTACK: f32 = 7_200.0; // 150 ms
