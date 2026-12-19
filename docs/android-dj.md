@@ -1,6 +1,6 @@
 # RIARS DJ para Android
 
-Estado: prueba. Micrófono, consola de 12 botones y «Salir al aire». No está publicada ni en la web.
+Estado: prueba. Micrófono, consola de 12 botones y «Salir al aire». No está publicada. La web la presenta como «en pruebas», sin descarga.
 
 ## Para qué
 

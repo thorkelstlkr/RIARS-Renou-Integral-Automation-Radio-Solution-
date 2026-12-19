@@ -31,8 +31,8 @@ La conexión va siempre cifrada, sin certificados que pedir ni renovar. Solo ent
 
 ### Para que el DJ llegue al equipo
 
-- **En la misma red**: arranca el servidor con `--bind 0.0.0.0`, o con `--dj-bind 0.0.0.0` para abrir solo la entrada del DJ. Si hay cortafuegos, abre el puerto 3102 (TCP).
-- **Desde fuera**: lo más seguro es una VPN como Tailscale en los dos equipos; usa como dirección la que te dé. La otra opción es abrir el puerto 3102 en el router.
+- **En la misma red**: arranca el servidor con `--bind 0.0.0.0`, o con `--dj-bind 0.0.0.0` para abrir solo la entrada del DJ. Si hay cortafuegos, abre el puerto 3102 (TCP). Si el DJ entra como corresponsal desde la app de Android, ábrelo también para UDP.
+- **Desde fuera**: lo más seguro es una VPN como Tailscale en los dos equipos; usa como dirección la que te dé. La otra opción es abrir el puerto 3102 en el router: TCP, y también UDP para un corresponsal.
 
 ## A un servidor Icecast
 

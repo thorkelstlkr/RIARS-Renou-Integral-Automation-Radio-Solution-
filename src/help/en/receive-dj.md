@@ -31,8 +31,8 @@ The connection is always encrypted, with no certificates to request or renew. On
 
 ### So the DJ can reach the computer
 
-- **On the same network**: start the server with `--bind 0.0.0.0`, or with `--dj-bind 0.0.0.0` to open only the DJ's entrance. If there is a firewall, open port 3102 (TCP).
-- **From outside**: the safest way is a VPN such as Tailscale on both computers; use the address it gives you. The other option is to open port 3102 in the router.
+- **On the same network**: start the server with `--bind 0.0.0.0`, or with `--dj-bind 0.0.0.0` to open only the DJ's entrance. If there is a firewall, open port 3102 (TCP). If the DJ joins as a correspondent from the Android app, open it for UDP too.
+- **From outside**: the safest way is a VPN such as Tailscale on both computers; use the address it gives you. The other option is to open port 3102 in the router: TCP, and UDP too for a correspondent.
 
 ## To an Icecast server
 
