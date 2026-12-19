@@ -33,7 +33,8 @@ Objetivo: que quien sale al aire desde el móvil tenga un **mini estudio**: su m
 - **El micrófono no se devuelve a los auriculares.** Con el retraso del móvil, oírse a uno mismo molesta más que ayuda.
 - **Sin poco retraso, el micrófono es el normal y no tiene cancelador de eco.** Si los botones salen por el altavoz, el micrófono los vuelve a recoger. La consola avisa cuando no hay auriculares conectados.
 - **Si el micrófono falla o lo ocupa una llamada,** la app sigue llamando a `push` con silencio cada 20 ms. Así los botones siguen saliendo al aire.
-- **Micrófono con botón propio** (abierto o cerrado), con un fundido de 20 ms. Hay medidores del micrófono y de la salida.
+- **Micrófono con botón propio** (abierto o cerrado), con un fundido de 20 ms. Cada salida al aire empieza con el micrófono abierto. Hay medidores del micrófono y de la salida.
+- **Fuera del aire** los botones no suenan (nadie los oiría) y la pantalla lo dice; se pueden preparar y cambiar igual. Al salir del aire se para todo lo que sonaba, así que la vez siguiente empieza en silencio.
 - **Limitador siempre activo** a la salida al aire y a la escucha: no hace nada por debajo de −1 dBFS y nunca deja pasar de 0 dBFS. Lo que pase después en el códec (MP3 u Opus) no lo puede garantizar ningún limitador; la emisora ya tiene el suyo.
 
 ### Primera vez que se abre la app
@@ -56,7 +57,7 @@ Objetivo: que quien sale al aire desde el móvil tenga un **mini estudio**: su m
 - En la pantalla de conexión, la casilla «Poco retraso (en pruebas)» pasa a ser la elección entre **DJ** y **Corresponsal (poco retraso)**, con los mismos nombres que la diapositiva.
 - El botón «Entendido» solo aparece en la última página, así que no se puede saltar sin pasar por todas. Hasta entonces la app no deja configurar la conexión ni salir al aire.
 - No vuelve a salir sola. Se puede volver a ver desde el menú («Consejos»), y vuelve a ser obligatoria si cambian sus textos (se guarda la versión leída).
-- Los dibujos son vectores de Android (`VectorDrawable`), sin imágenes de terceros, con buen contraste y en el tema claro y el oscuro.
+- Los dibujos son vectores de Android (`VectorDrawable`), sin imágenes de terceros y con buen contraste sobre el tema oscuro, que es el único que tiene la app.
 - Textos en inglés y español, escritos a mano como el resto de la app.
 
 ### Tiempo real e hilos

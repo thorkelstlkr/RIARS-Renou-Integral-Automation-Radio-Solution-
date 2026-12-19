@@ -183,15 +183,15 @@ pub extern "system" fn Java_com_riars_dj_Native_clearButton(mut env: JNIEnv, _: 
 /// A touch on a button: starts its sound or stops it.
 #[no_mangle]
 pub extern "system" fn Java_com_riars_dj_Native_press(mut env: JNIEnv, _: JClass, button: jint) {
-    run(&mut env, |_| dj()?.console().press(slot(button)?))
+    run(&mut env, |_| dj()?.press(slot(button)?))
 }
 
 #[no_mangle]
 pub extern "system" fn Java_com_riars_dj_Native_setMic(mut env: JNIEnv, _: JClass, open: jboolean) {
-    run(&mut env, |_| dj()?.console().set_mic(open == JNI_TRUE))
+    run(&mut env, |_| dj()?.set_mic(open == JNI_TRUE))
 }
 
 #[no_mangle]
 pub extern "system" fn Java_com_riars_dj_Native_stopAll(mut env: JNIEnv, _: JClass) {
-    run(&mut env, |_| dj()?.console().stop_all())
+    run(&mut env, |_| dj()?.stop_all())
 }

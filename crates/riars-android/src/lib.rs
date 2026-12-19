@@ -43,6 +43,8 @@ pub struct Dj {
     link_samples: Mutex<rtrb::Producer<f32>>,
     /// Which of the two is on air, or was last.
     low_latency: AtomicBool,
+    /// Between a `start` that worked and `stop`.
+    on_air: AtomicBool,
     /// Highest level (0 to 1, as bits) since the last `status`.
     peak: AtomicU32,
     /// The buttons: the screen's half, and the mixer that `push` runs.
@@ -80,6 +82,7 @@ impl Dj {
             link: LinkService::new(StreamTap { consumer: link_consumer, sample_rate: SAMPLE_RATE, channels: 1 }),
             link_samples: Mutex::new(link_producer),
             low_latency: AtomicBool::new(false),
+            on_air: AtomicBool::new(false),
             peak: AtomicU32::new(0),
             console,
             mixer: Mutex::new(mixer),
@@ -115,6 +118,7 @@ impl Dj {
             self.link.stop();
         }
         self.low_latency.store(low, Ordering::Relaxed);
+        self.on_air.store(true, Ordering::Relaxed);
         Ok(())
     }
 
@@ -136,9 +140,45 @@ impl Dj {
         }
     }
 
+    /// Off the air, nothing keeps playing: the next time starts quiet.
     pub fn stop(&self) {
         self.stream.stop();
         self.link.stop();
+        self.on_air.store(false, Ordering::Relaxed);
+        let _ = self.console.stop_all();
+        self.settle();
+    }
+
+    /// Off the air nobody mixes, so what the screen sent would wait and play all at once
+    /// on the next start: carry it out now, on silence that goes nowhere. On the air the
+    /// recording thread does it, and this never takes its lock.
+    fn settle(&self) {
+        if self.on_air.load(Ordering::Relaxed) {
+            return;
+        }
+        let mut mixer = self.mixer.lock().unwrap_or_else(|e| e.into_inner());
+        let (mut air, mut heard) = ([0f32; BLOCK], [0f32; BLOCK]);
+        mixer.mix(&[0; BLOCK], &mut air, &mut heard);
+    }
+
+    /// A touch on a button. Off the air nothing would hear it, so it is refused.
+    pub fn press(&self, slot: usize) -> Result<(), String> {
+        if !self.on_air.load(Ordering::Relaxed) {
+            return Err("Go on air first".to_string());
+        }
+        self.console.press(slot)
+    }
+
+    pub fn set_mic(&self, open: bool) -> Result<(), String> {
+        self.console.set_mic(open)?;
+        self.settle();
+        Ok(())
+    }
+
+    pub fn stop_all(&self) -> Result<(), String> {
+        self.console.stop_all()?;
+        self.settle();
+        Ok(())
     }
 
     /// Sound from the microphone, mixed with the buttons. The app sends silence when the
@@ -176,7 +216,9 @@ impl Dj {
     /// Load the saved buttons (seconds: from a background thread). The warnings say
     /// which buttons were left empty and why.
     pub fn load_buttons(&self) -> Vec<String> {
-        self.bank.load(&self.console)
+        let warnings = self.bank.load(&self.console);
+        self.settle();
+        warnings
     }
 
     pub fn buttons(&self) -> Vec<Button> {
@@ -187,16 +229,22 @@ impl Dj {
     /// thread). `look` is the button's JSON: name, colour, volume and mode.
     pub fn import_sound(&self, slot: usize, source: &mut impl std::io::Read, display: &str, look: &str) -> Result<Button, String> {
         let look: Look = serde_json::from_str(look).map_err(|e| format!("Invalid button: {e}"))?;
-        self.bank.import(&self.console, slot, source, display, look)
+        let button = self.bank.import(&self.console, slot, source, display, look);
+        self.settle();
+        button
     }
 
     pub fn edit_button(&self, slot: usize, look: &str) -> Result<Button, String> {
         let look: Look = serde_json::from_str(look).map_err(|e| format!("Invalid button: {e}"))?;
-        self.bank.edit(&self.console, slot, look)
+        let button = self.bank.edit(&self.console, slot, look);
+        self.settle();
+        button
     }
 
     pub fn clear_button(&self, slot: usize) -> Result<(), String> {
-        self.bank.clear(&self.console, slot)
+        let done = self.bank.clear(&self.console, slot);
+        self.settle();
+        done
     }
 
     /// On air (or last) through the low-latency link, which brings the return.
@@ -394,6 +442,23 @@ mod tests {
         dj.push(&long);
         assert_eq!(dj.status().peak, 1.0);
         assert_eq!(dj.status().peak, 0.0);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn off_the_air_touches_never_pile_up_for_the_next_start() {
+        let dir = std::env::temp_dir().join(format!("riars-dj-offair-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let dj = Dj::new(&dir);
+        assert!(dj.press(0).is_err(), "nothing would hear it");
+        // Far more than the queue holds: each one is carried out at once.
+        for n in 0..200 {
+            dj.set_mic(n % 2 == 0).unwrap();
+            dj.stop_all().unwrap();
+        }
+        assert!(!dj.status().console.mic_open);
+        dj.stop();
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
