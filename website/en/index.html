@@ -122,7 +122,7 @@
             <a href="manual/headless-server.html">How it works</a>
           </article>
           <article class="part">
-            <h3>RIARSCast <span class="state">In development</span></h3>
+            <h3>RIARSCast</h3>
             <p>Many stations on one server, each with its music, its team and its page for listeners.</p>
             <p class="where">Linux with Docker</p>
             <a href="manual/riarscast.html">How it works</a>
@@ -199,7 +199,7 @@
             <img src="../img/modes/dj-en.svg" width="480" height="270" alt="" loading="lazy">
             <div>
               <h3>A DJ from somewhere else</h3>
-              <p>The DJ brings their music, mic and effects in the DJ version, and goes on air in RIARS, AzuraCast or any Icecast station. On a phone, the Android app, in testing, does the same.</p>
+              <p>The DJ brings their music, mic and effects in the DJ version, and goes on air in RIARS Server, RIARSCast, AzuraCast or any Icecast station. On a phone, the Android app, in testing, does the same.</p>
               <p>With RIARS Server the app can also join as a correspondent: their voice arrives in a few tenths of a second and they hear what is on air in their headphones, so they can talk with the studio.</p>
               <p class="need"><strong>You need</strong> the RIARS app and the station’s connection details. As a correspondent, the station’s port open for UDP too. <a href="manual/remote-dj.html">How to do it</a></p>
             </div>
@@ -238,7 +238,7 @@
           <div><h3>Encrypted backups and audit log</h3><p>One backup with accounts, settings and schedules that opens only with your passphrase, and a log of who did what. The music is copied separately.</p></div>
           <div><h3>Keys for your own programs</h3><p>Connect your website or scripts with keys that expire and work only in the stations you choose.</p></div>
         </div>
-        <p class="notice"><strong>RIARSCast is in development.</strong> It is not in the RIARS downloads: you install it with Docker from the repository. Try it, but do not rely on it yet for a station on air. <a href="manual/riarscast.html">How to install it</a></p>
+        <p class="notice"><strong>RIARSCast is not in the RIARS downloads.</strong> You install it with Docker from the repository. <a href="manual/riarscast.html">How to install it</a></p>
       </div>
     </section>
 
@@ -315,7 +315,7 @@
             <tr><th scope="row">Intro, ending and loudness</th><td data-label="RIARS" class="yes">Yes, with IDs over the intro</td><td data-label="AzuraCast" class="yes">Yes, AutoCue and ReplayGain</td><td data-label="Icecast">No</td></tr>
             <tr class="band"><th scope="colgroup" colspan="4">Live and management</th></tr>
             <tr><th scope="row">Remote DJs</th><td data-label="RIARS" class="yes">With the DJ version or other software</td><td data-label="AzuraCast" class="yes">With other software or in the browser</td><td data-label="Icecast" class="yes">With any compatible software</td></tr>
-            <tr><th scope="row">Many stations on one server</th><td data-label="RIARS" class="some">With RIARSCast, in development</td><td data-label="AzuraCast" class="yes">Yes</td><td data-label="Icecast">Several mount points</td></tr>
+            <tr><th scope="row">Many stations on one server</th><td data-label="RIARS" class="yes">With RIARSCast</td><td data-label="AzuraCast" class="yes">Yes</td><td data-label="Icecast">Several mount points</td></tr>
             <tr><th scope="row">Roles and two-step verification</th><td data-label="RIARS" class="some">With RIARSCast</td><td data-label="AzuraCast" class="yes">Yes, passkeys too</td><td data-label="Icecast">No</td></tr>
             <tr><th scope="row">Page for listeners and widgets</th><td data-label="RIARS" class="some">With RIARSCast</td><td data-label="AzuraCast" class="yes">Yes</td><td data-label="Icecast">Status page</td></tr>
             <tr><th scope="row">AI assistants (MCP)</th><td data-label="RIARS" class="yes">Yes, 103 tools</td><td data-label="AzuraCast">Not documented</td><td data-label="Icecast">No</td></tr>

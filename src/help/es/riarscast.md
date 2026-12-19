@@ -10,7 +10,7 @@ keywords: riarscast, varias emisoras, servidor, instalar, docker, streaming, azu
 
 **RIARSCast** lleva muchas emisoras en un solo servidor Linux. Cada una es un RIARS independiente, con su música, su programación y sus usuarios, y todas se manejan desde el navegador con la misma interfaz que la app. Incluye el servidor de los oyentes (Icecast) y el cifrado HTTPS.
 
-> Advertencia: RIARSCast está en desarrollo y no viene con las descargas de RIARS. Pruébalo, pero no dependas todavía de él para una emisora en antena.
+> Nota: RIARSCast no viene con las descargas de RIARS. Se instala con Docker, como se explica más abajo.
 
 ## ¿RIARSCast o RIARS Server?
 
