@@ -70,6 +70,10 @@ Run console commands with `docker compose exec riarscast riarscast …`, as abov
 
 Everything lives in the Docker volume `riarscast_riarscast-data`: accounts, stations, their music and settings. The volume `riarscast_caddy-data` holds the HTTPS certificates, which Caddy can get again.
 
+## Listeners' country
+
+For the statistics, riarscast downloads DB-IP's free country base (IP Geolocation by [DB-IP](https://db-ip.com), CC BY 4.0) once a month into the data volume, about 8 MB. It sends nothing about the listeners: DB-IP only sees the server's address. Only the country code of each listen is kept, never the address. To turn it off, add `--no-country` to the `riarscast run` command; to use a base you keep yourself, `--country-db <file.mmdb>`. Details in `docs/riarscast-stats-3.md`.
+
 ## Backups
 
 A backup is one file, encrypted with a passphrase you choose, with the accounts and the settings, schedule and library of every station. It is made while they run. **The music is not in it**: copy it apart. Nobody can open the file without the passphrase, not even you: keep it somewhere else.

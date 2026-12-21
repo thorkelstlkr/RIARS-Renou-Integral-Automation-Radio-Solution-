@@ -289,6 +289,8 @@ pub struct Closed {
     pub ended: i64,
     pub client: Client,
     pub visitor: [u8; 16],
+    /// Two capital letters (docs/riarscast-stats-3.md), when known.
+    pub country: Option<[u8; 2]>,
 }
 
 /// The listening sessions open in memory, keyed by station and Icecast listener id.
@@ -304,9 +306,7 @@ struct Open {
     last_seen: i64,
     client: Client,
     visitor: [u8; 16],
-    /// Kept for the country lookup in step 3.
-    #[allow(dead_code)]
-    ip: IpAddr,
+    country: Option<[u8; 2]>,
 }
 
 impl Open {
@@ -320,6 +320,7 @@ impl Open {
             ended: self.last_seen,
             client: self.client,
             visitor: self.visitor,
+            country: self.country,
         })
     }
 }
@@ -340,13 +341,15 @@ impl Sessions {
     /// New ids open a session with `started = now - connected`, known ids keep it (and a
     /// computed start more than 30 s away closes it at its last answer and opens a new one),
     /// and ids absent from this answer close at their last answer. At the cap new sessions
-    /// are not opened; `warn` is true the first time only.
+    /// are not opened; `warn` is true the first time only. `country` gives the
+    /// country of an address when the session opens; the address is not kept.
     pub fn seen(
         &mut self,
         station: &str,
         listeners: &[Listener],
         now: i64,
         key: &DayKey,
+        country: &dyn Fn(IpAddr) -> Option<[u8; 2]>,
     ) -> (Vec<Closed>, bool) {
         self.last_answer.insert(station.to_string(), now);
         let mut closed = Vec::new();
@@ -365,10 +368,10 @@ impl Sessions {
                 }
                 Some(_) => {
                     self.close(&map_key, &mut closed);
-                    warn |= self.open_new(station, listener, started, now, key);
+                    warn |= self.open_new(station, listener, started, now, key, country);
                 }
                 None => {
-                    warn |= self.open_new(station, listener, started, now, key);
+                    warn |= self.open_new(station, listener, started, now, key, country);
                 }
             }
         }
@@ -441,6 +444,7 @@ impl Sessions {
         started: i64,
         now: i64,
         key: &DayKey,
+        country: &dyn Fn(IpAddr) -> Option<[u8; 2]>,
     ) -> bool {
         if self.open.len() >= self.cap {
             if !self.warned {
@@ -456,7 +460,7 @@ impl Sessions {
                 last_seen: now,
                 client: classify(&listener.user_agent),
                 visitor: key.visitor(listener.ip),
-                ip: listener.ip,
+                country: country(listener.ip),
             },
         );
         false
@@ -466,6 +470,10 @@ impl Sessions {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn none(_: IpAddr) -> Option<[u8; 2]> {
+        None
+    }
 
     /// What Icecast 2.5.0 answered on mediaserver, 2026-12-21.
     const ICECAST_25: &str = r#"<?xml version="1.0"?>
@@ -658,18 +666,19 @@ mod tests {
         let k = key();
         let mut sessions = Sessions::new(10);
         let l = listener(1, "203.0.113.5", "VLC/3", 10);
-        let (closed, warn) = sessions.seen("a", std::slice::from_ref(&l), 1000, &k);
+        let (closed, warn) = sessions.seen("a", std::slice::from_ref(&l), 1000, &k, &none);
         assert!(closed.is_empty() && !warn);
         assert_eq!(sessions.len(), 1);
 
-        let (closed, _) = sessions.seen("a", &[l], 1010, &k);
+        let (closed, _) = sessions.seen("a", &[l], 1010, &k, &none);
         assert!(closed.is_empty());
         assert_eq!(sessions.len(), 1);
 
-        let (closed, _) = sessions.seen("a", &[], 1020, &k);
+        let (closed, _) = sessions.seen("a", &[], 1020, &k, &none);
         assert_eq!(
             closed,
             vec![Closed {
+                country: None,
                 station: "a".to_string(),
                 started: 990,
                 ended: 1010,
@@ -685,8 +694,8 @@ mod tests {
         let k = key();
         let mut sessions = Sessions::new(10);
         let l = listener(1, "203.0.113.5", "VLC/3", 10);
-        sessions.seen("a", std::slice::from_ref(&l), 1000, &k);
-        sessions.seen("b", &[l], 1000, &k);
+        sessions.seen("a", std::slice::from_ref(&l), 1000, &k, &none);
+        sessions.seen("b", &[l], 1000, &k, &none);
         let closed = sessions.on_air(&["b".to_string()]);
         assert_eq!(closed.len(), 1);
         assert_eq!(closed[0].station, "a");
@@ -698,13 +707,13 @@ mod tests {
     fn reuses_an_id_when_the_start_moves_more_than_30_seconds() {
         let k = key();
         let mut sessions = Sessions::new(10);
-        sessions.seen("a", &[listener(1, "203.0.113.5", "VLC/3", 10)], 1000, &k);
+        sessions.seen("a", &[listener(1, "203.0.113.5", "VLC/3", 10)], 1000, &k, &none);
         let (closed, _) =
-            sessions.seen("a", &[listener(1, "203.0.113.5", "VLC/3", 500)], 1100, &k);
+            sessions.seen("a", &[listener(1, "203.0.113.5", "VLC/3", 500)], 1100, &k, &none);
         assert_eq!(closed.len(), 1);
         assert_eq!((closed[0].started, closed[0].ended), (990, 1000));
         assert_eq!(sessions.len(), 1);
-        let (closed, _) = sessions.seen("a", &[], 1110, &k);
+        let (closed, _) = sessions.seen("a", &[], 1110, &k, &none);
         assert_eq!(closed.len(), 1);
         assert_eq!((closed[0].started, closed[0].ended), (600, 1100));
     }
@@ -713,9 +722,9 @@ mod tests {
     fn a_small_start_difference_keeps_the_session() {
         let k = key();
         let mut sessions = Sessions::new(10);
-        sessions.seen("a", &[listener(1, "203.0.113.5", "VLC/3", 10)], 1000, &k);
+        sessions.seen("a", &[listener(1, "203.0.113.5", "VLC/3", 10)], 1000, &k, &none);
         let (closed, _) =
-            sessions.seen("a", &[listener(1, "203.0.113.5", "VLC/3", 10)], 1030, &k);
+            sessions.seen("a", &[listener(1, "203.0.113.5", "VLC/3", 10)], 1030, &k, &none);
         assert!(closed.is_empty());
         assert_eq!(sessions.len(), 1);
     }
@@ -724,7 +733,7 @@ mod tests {
     fn no_answer_closes_nothing_until_five_minutes() {
         let k = key();
         let mut sessions = Sessions::new(10);
-        sessions.seen("a", &[listener(1, "203.0.113.5", "VLC/3", 10)], 1000, &k);
+        sessions.seen("a", &[listener(1, "203.0.113.5", "VLC/3", 10)], 1000, &k, &none);
         assert!(sessions.expire(1300).is_empty());
         assert_eq!(sessions.len(), 1);
         let closed = sessions.expire(1301);
@@ -737,8 +746,8 @@ mod tests {
     fn sessions_shorter_than_a_second_are_dropped() {
         let k = key();
         let mut sessions = Sessions::new(10);
-        sessions.seen("a", &[listener(1, "203.0.113.5", "VLC/3", 0)], 1000, &k);
-        let (closed, _) = sessions.seen("a", &[], 1000, &k);
+        sessions.seen("a", &[listener(1, "203.0.113.5", "VLC/3", 0)], 1000, &k, &none);
+        let (closed, _) = sessions.seen("a", &[], 1000, &k, &none);
         assert!(closed.is_empty());
         assert_eq!(sessions.len(), 0);
     }
@@ -749,16 +758,16 @@ mod tests {
         let mut sessions = Sessions::new(1);
         let a = listener(1, "203.0.113.5", "VLC/3", 10);
         let b = listener(2, "203.0.113.6", "VLC/3", 10);
-        let (closed, warn) = sessions.seen("a", std::slice::from_ref(&a), 1000, &k);
+        let (closed, warn) = sessions.seen("a", std::slice::from_ref(&a), 1000, &k, &none);
         assert!(closed.is_empty() && !warn);
         assert_eq!(sessions.len(), 1);
 
-        let (closed, warn) = sessions.seen("a", &[a.clone(), b.clone()], 1010, &k);
+        let (closed, warn) = sessions.seen("a", &[a.clone(), b.clone()], 1010, &k, &none);
         assert!(closed.is_empty());
         assert!(warn);
         assert_eq!(sessions.len(), 1);
 
-        let (closed, warn) = sessions.seen("a", &[a, b], 1020, &k);
+        let (closed, warn) = sessions.seen("a", &[a, b], 1020, &k, &none);
         assert!(closed.is_empty());
         assert!(!warn);
         assert_eq!(sessions.len(), 1);
@@ -771,9 +780,28 @@ mod tests {
         let k = key();
         let a = listener(1, "203.0.113.5", "VLC/3", 10);
         let b = listener(2, "203.0.113.6", "VLC/3", 10);
-        let (_, warn) = sessions.seen("a", &[a, b], 1000, &k);
+        let (_, warn) = sessions.seen("a", &[a, b], 1000, &k, &none);
         assert!(warn);
         assert_eq!(sessions.len(), 1);
         assert_eq!(Sessions::new(usize::MAX).cap, 100_000);
+    }
+
+    #[test]
+    fn the_country_is_looked_up_once_and_kept() {
+        let k = DayKey::new(1000).unwrap();
+        let mut sessions = Sessions::new(10);
+        let asked = std::cell::Cell::new(0);
+        let spain = |ip: IpAddr| {
+            asked.set(asked.get() + 1);
+            (ip == "203.0.113.5".parse::<IpAddr>().unwrap()).then_some(*b"ES")
+        };
+        sessions.seen("a", &[listener(1, "203.0.113.5", "VLC/3", 10), listener(2, "198.51.100.1", "VLC/3", 10)], 1000, &k, &spain);
+        sessions.seen("a", &[listener(1, "203.0.113.5", "VLC/3", 20), listener(2, "198.51.100.1", "VLC/3", 20)], 1010, &k, &spain);
+        assert_eq!(asked.get(), 2);
+        let (mut closed, _) = sessions.seen("a", &[], 1020, &k, &spain);
+        closed.sort_by_key(|c| c.started);
+        let countries: Vec<Option<[u8; 2]>> = closed.iter().map(|c| c.country).collect();
+        assert_eq!(countries.len(), 2);
+        assert!(countries.contains(&Some(*b"ES")) && countries.contains(&None));
     }
 }
