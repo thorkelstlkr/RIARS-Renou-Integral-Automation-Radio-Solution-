@@ -12,7 +12,8 @@
     "language": "Kalba",
     "users": "Naudotojai",
     "audit": "Žurnalas",
-    "roles": "Vaidmenys"
+    "roles": "Vaidmenys",
+    "stats": "Statistika"
   },
   "login": {
     "title": "Prisijungti",
@@ -289,5 +290,34 @@
     "revoke": "Atšaukti raktą",
     "revoke_all": "Atšaukti visus",
     "exists": "Jau turite raktą tokiu pavadinimu"
+  },
+  "stats": {
+    "title": "Statistika",
+    "back": "Atgal į stotį",
+    "range": "Laikotarpis",
+    "quarter": "90 dienų",
+    "listens": "Klausymai",
+    "listeners": "Klausytojai",
+    "hours": "Išklausyta valandų",
+    "average": "Vidutinis klausymas",
+    "peak": "Daugiausia klausytojų vienu metu: {{count}}",
+    "by_day": "Klausytojai per dieną",
+    "countries": "Šalys",
+    "unknown": "Nežinoma",
+    "players": "Grotuvai",
+    "browser": "Naršyklė",
+    "player": "Radijo programėlė",
+    "other": "Kita",
+    "bot": "Robotai",
+    "songs": "Dažniausiai grotos dainos",
+    "song": "Daina",
+    "plays": "Kartai",
+    "change": "Klausytojų pokytis",
+    "download": "Atsisiųsti",
+    "listens_csv": "Klausymai (CSV)",
+    "plays_csv": "Grotos dainos (CSV)",
+    "empty": "Šiomis dienomis klausymų dar nėra",
+    "forbidden": "Negalite matyti šios stoties statistikos",
+    "not_found": "Tokios stoties nėra"
   }
 }

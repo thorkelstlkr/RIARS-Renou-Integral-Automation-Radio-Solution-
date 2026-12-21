@@ -12,7 +12,8 @@
     "language": "Ngôn ngữ",
     "users": "Người dùng",
     "audit": "Nhật ký",
-    "roles": "Vai trò"
+    "roles": "Vai trò",
+    "stats": "Thống kê"
   },
   "login": {
     "title": "Đăng nhập",
@@ -289,5 +290,34 @@
     "revoke": "Thu hồi",
     "revoke_all": "Thu hồi tất cả",
     "exists": "Bạn đã có khóa với tên đó"
+  },
+  "stats": {
+    "title": "Thống kê",
+    "back": "Quay lại đài",
+    "range": "Khoảng thời gian",
+    "quarter": "90 ngày",
+    "listens": "Lượt nghe",
+    "listeners": "Thính giả",
+    "hours": "Số giờ đã nghe",
+    "average": "Thời gian nghe trung bình",
+    "peak": "Thính giả cùng lúc nhiều nhất: {{count}}",
+    "by_day": "Thính giả mỗi ngày",
+    "countries": "Quốc gia",
+    "unknown": "Không rõ",
+    "players": "Trình phát",
+    "browser": "Trình duyệt web",
+    "player": "Ứng dụng radio",
+    "other": "Khác",
+    "bot": "Robot",
+    "songs": "Bài hát phát nhiều nhất",
+    "song": "Bài hát",
+    "plays": "Lần",
+    "change": "Thay đổi thính giả",
+    "download": "Tải xuống",
+    "listens_csv": "Lượt nghe (CSV)",
+    "plays_csv": "Bài hát đã phát (CSV)",
+    "empty": "Chưa có lượt nghe trong những ngày này",
+    "forbidden": "Bạn không thể xem thống kê của đài này",
+    "not_found": "Không có đài này"
   }
 }

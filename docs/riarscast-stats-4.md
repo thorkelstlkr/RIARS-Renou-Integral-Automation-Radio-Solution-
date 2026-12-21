@@ -41,7 +41,7 @@ Las mismas reglas de intervalo.
 - Las horas van en UTC, ISO 8601 (`2026-12-21T13:05:00Z`).
 - Respuesta `text/csv; charset=utf-8` con `Content-Disposition: attachment; filename="<emisora>-listens-AAAA-MM-DD.csv"`, con la fecha de `from`.
 - Como mucho 200 000 filas. Si hay más, responde 413 con «Too many rows: choose a shorter range».
-- **Seguridad del CSV:** todos los campos van entre comillas dobles, y las comillas se doblan. Un campo que empiece por `=`, `+`, `-`, `@`, tabulador o retorno de carro lleva delante un apóstrofo, para que una hoja de cálculo no lo ejecute como fórmula. Artista y título vienen de los archivos de la emisora y no son de fiar.
+- **Seguridad del CSV:** todos los campos van entre comillas dobles, y las comillas se doblan. Un campo que empiece por `=`, `+`, `-`, `@`, tabulador, retorno de carro o salto de línea lleva delante un apóstrofo, para que una hoja de cálculo no lo ejecute como fórmula. Artista y título vienen de los archivos de la emisora y no son de fiar.
 
 ## Panel
 
@@ -55,7 +55,7 @@ Las mismas reglas de intervalo.
   - reproductores: navegador, reproductor, otro y robots;
   - canciones: título, artista, veces y cambio medio de oyentes, en verde si sube y en rojo si baja, siempre con su signo.
 - Dos botones de descarga: «Escuchas (CSV)» y «Canciones (CSV)».
-- Al pie: «Geolocalización IP de DB-IP», con enlace a https://db-ip.com (obligatorio por la licencia CC BY 4.0).
+- Al pie: «IP Geolocation by DB-IP», en inglés en todos los idiomas como pide DB-IP, con enlace a https://db-ip.com (obligatorio por la licencia CC BY 4.0).
 - Sin datos: «Todavía no hay escuchas en estas fechas».
 
 ## Pruebas

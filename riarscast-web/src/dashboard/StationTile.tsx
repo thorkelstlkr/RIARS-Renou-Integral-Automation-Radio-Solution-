@@ -70,6 +70,7 @@ export default function StationTile({ station, session, measured, busy, onOpen, 
         <summary>{t("audit.more")}</summary>
         <p className="muted">{station.slug} · {t("stations.role")}: {BUILTIN_ROLES.includes(station.role) ? t("roles." + station.role) : station.role}</p>
         <div className="tile-actions">
+          <a className="btn" href={`#/s/${station.slug}/stats`}>{t("nav.stats")}</a>
           {station.running && session.console && <a className="btn" href={`#/s/${station.slug}`}>{t("stations.simple")}</a>}
           {station.permissions.includes("users") && (
             <>

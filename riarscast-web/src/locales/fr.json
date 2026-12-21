@@ -12,7 +12,8 @@
     "language": "Langue",
     "users": "Utilisateurs",
     "audit": "Journal",
-    "roles": "Rôles"
+    "roles": "Rôles",
+    "stats": "Statistiques"
   },
   "login": {
     "title": "Connexion",
@@ -289,5 +290,34 @@
     "revoke": "Révoquer",
     "revoke_all": "Tout révoquer",
     "exists": "Vous avez déjà une clé de ce nom"
+  },
+  "stats": {
+    "title": "Statistiques",
+    "back": "Retour à la station",
+    "range": "Période",
+    "quarter": "90 jours",
+    "listens": "Écoutes",
+    "listeners": "Auditeurs",
+    "hours": "Heures écoutées",
+    "average": "Écoute moyenne",
+    "peak": "Auditeurs simultanés au maximum : {{count}}",
+    "by_day": "Auditeurs par jour",
+    "countries": "Pays",
+    "unknown": "Inconnu",
+    "players": "Lecteurs",
+    "browser": "Navigateur web",
+    "player": "Application de lecture",
+    "other": "Autre",
+    "bot": "Robots",
+    "songs": "Titres les plus diffusés",
+    "song": "Titre",
+    "plays": "Diffusions",
+    "change": "Variation d'auditeurs",
+    "download": "Télécharger",
+    "listens_csv": "Écoutes (CSV)",
+    "plays_csv": "Titres diffusés (CSV)",
+    "empty": "Aucune écoute pour ces dates",
+    "forbidden": "Vous ne pouvez pas voir les statistiques de cette station",
+    "not_found": "Cette station n'existe pas"
   }
 }

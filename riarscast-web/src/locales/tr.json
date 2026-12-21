@@ -12,7 +12,8 @@
     "language": "Dil",
     "users": "Kullanıcılar",
     "audit": "Kayıt",
-    "roles": "Roller"
+    "roles": "Roller",
+    "stats": "İstatistikler"
   },
   "login": {
     "title": "Oturum aç",
@@ -289,5 +290,34 @@
     "revoke": "İptal et",
     "revoke_all": "Tümünü iptal et",
     "exists": "Bu adda bir anahtarınız zaten var"
+  },
+  "stats": {
+    "title": "İstatistikler",
+    "back": "İstasyona dön",
+    "range": "Dönem",
+    "quarter": "90 gün",
+    "listens": "Dinlemeler",
+    "listeners": "Dinleyiciler",
+    "hours": "Dinlenen saat",
+    "average": "Ortalama dinleme",
+    "peak": "Aynı anda en çok dinleyici: {{count}}",
+    "by_day": "Günlük dinleyici",
+    "countries": "Ülkeler",
+    "unknown": "Bilinmiyor",
+    "players": "Oynatıcılar",
+    "browser": "Web tarayıcısı",
+    "player": "Radyo uygulaması",
+    "other": "Diğer",
+    "bot": "Robotlar",
+    "songs": "En çok çalınan şarkılar",
+    "song": "Şarkı",
+    "plays": "Kez",
+    "change": "Dinleyici değişimi",
+    "download": "İndir",
+    "listens_csv": "Dinlemeler (CSV)",
+    "plays_csv": "Çalınan şarkılar (CSV)",
+    "empty": "Bu tarihlerde henüz dinleme yok",
+    "forbidden": "Bu istasyonun istatistiklerini göremezsiniz",
+    "not_found": "Böyle bir istasyon yok"
   }
 }

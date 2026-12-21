@@ -116,7 +116,7 @@ fn iso(unix: i64) -> String {
 /// so that a spreadsheet never runs it (artist and title come from the station's files).
 fn field(text: &str) -> String {
     let guarded = match text.chars().next() {
-        Some('=' | '+' | '-' | '@' | '\t' | '\r') => format!("'{text}"),
+        Some('=' | '+' | '-' | '@' | '\t' | '\r' | '\n') => format!("'{text}"),
         _ => text.to_string(),
     };
     format!("\"{}\"", guarded.replace('"', "\"\""))

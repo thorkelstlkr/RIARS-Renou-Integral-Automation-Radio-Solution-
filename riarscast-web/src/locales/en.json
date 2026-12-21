@@ -12,7 +12,8 @@
     "language": "Language",
     "users": "Users",
     "audit": "Audit log",
-    "roles": "Roles"
+    "roles": "Roles",
+    "stats": "Statistics"
   },
   "login": {
     "title": "Sign in",
@@ -289,5 +290,34 @@
     "revoke": "Revoke",
     "revoke_all": "Revoke all",
     "exists": "You already have a key with that name"
+  },
+  "stats": {
+    "title": "Statistics",
+    "back": "Back to the station",
+    "range": "Period",
+    "quarter": "90 days",
+    "listens": "Listens",
+    "listeners": "Listeners",
+    "hours": "Hours listened",
+    "average": "Average listen",
+    "peak": "Most listeners at once: {{count}}",
+    "by_day": "Listeners per day",
+    "countries": "Countries",
+    "unknown": "Unknown",
+    "players": "Players",
+    "browser": "Web browser",
+    "player": "Player app",
+    "other": "Other",
+    "bot": "Robots",
+    "songs": "Most played songs",
+    "song": "Song",
+    "plays": "Plays",
+    "change": "Listener change",
+    "download": "Download",
+    "listens_csv": "Listens (CSV)",
+    "plays_csv": "Songs played (CSV)",
+    "empty": "No listens yet in these dates",
+    "forbidden": "You cannot see this station's statistics",
+    "not_found": "No such station"
   }
 }

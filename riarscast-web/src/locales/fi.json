@@ -12,7 +12,8 @@
     "language": "Kieli",
     "users": "Käyttäjät",
     "audit": "Loki",
-    "roles": "Roolit"
+    "roles": "Roolit",
+    "stats": "Tilastot"
   },
   "login": {
     "title": "Kirjaudu sisään",
@@ -289,5 +290,34 @@
     "revoke": "Kumoa",
     "revoke_all": "Kumoa kaikki",
     "exists": "Sinulla on jo samanniminen avain"
+  },
+  "stats": {
+    "title": "Tilastot",
+    "back": "Takaisin asemalle",
+    "range": "Aikaväli",
+    "quarter": "90 päivää",
+    "listens": "Kuuntelukerrat",
+    "listeners": "Kuulijat",
+    "hours": "Kuunneltuja tunteja",
+    "average": "Keskimääräinen kuuntelu",
+    "peak": "Eniten kuulijoita yhtä aikaa: {{count}}",
+    "by_day": "Kuulijat päivittäin",
+    "countries": "Maat",
+    "unknown": "Tuntematon",
+    "players": "Soittimet",
+    "browser": "Verkkoselain",
+    "player": "Radiosovellus",
+    "other": "Muu",
+    "bot": "Robotit",
+    "songs": "Soitetuimmat kappaleet",
+    "song": "Kappale",
+    "plays": "Kertaa",
+    "change": "Kuulijamäärän muutos",
+    "download": "Lataa",
+    "listens_csv": "Kuuntelukerrat (CSV)",
+    "plays_csv": "Soitetut kappaleet (CSV)",
+    "empty": "Näinä päivinä ei ole vielä kuunteluja",
+    "forbidden": "Et voi nähdä tämän aseman tilastoja",
+    "not_found": "Asemaa ei ole"
   }
 }

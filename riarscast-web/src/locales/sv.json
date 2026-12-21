@@ -12,7 +12,8 @@
     "language": "Språk",
     "users": "Användare",
     "audit": "Logg",
-    "roles": "Roller"
+    "roles": "Roller",
+    "stats": "Statistik"
   },
   "login": {
     "title": "Logga in",
@@ -289,5 +290,34 @@
     "revoke": "Återkalla",
     "revoke_all": "Återkalla alla",
     "exists": "Du har redan en nyckel med det namnet"
+  },
+  "stats": {
+    "title": "Statistik",
+    "back": "Tillbaka till stationen",
+    "range": "Period",
+    "quarter": "90 dagar",
+    "listens": "Lyssningar",
+    "listeners": "Lyssnare",
+    "hours": "Lyssnade timmar",
+    "average": "Genomsnittlig lyssning",
+    "peak": "Flest lyssnare samtidigt: {{count}}",
+    "by_day": "Lyssnare per dag",
+    "countries": "Länder",
+    "unknown": "Okänt",
+    "players": "Spelare",
+    "browser": "Webbläsare",
+    "player": "Radioapp",
+    "other": "Annat",
+    "bot": "Robotar",
+    "songs": "Mest spelade låtar",
+    "song": "Låt",
+    "plays": "Gånger",
+    "change": "Förändring i lyssnare",
+    "download": "Ladda ner",
+    "listens_csv": "Lyssningar (CSV)",
+    "plays_csv": "Spelade låtar (CSV)",
+    "empty": "Inga lyssningar under dessa datum än",
+    "forbidden": "Du kan inte se stationens statistik",
+    "not_found": "Stationen finns inte"
   }
 }

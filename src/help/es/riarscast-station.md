@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: usar una emisora
 section: remote
 order: 5
-keywords: riarscast, emisora, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, dj remoto, contraseña de dj
+keywords: riarscast, emisora, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, dj remoto, contraseña de dj
 ---
 
 # RIARSCast: usar una emisora
@@ -32,6 +32,20 @@ Es la misma interfaz que la de la app y la de [RIARS Server](topic:web-panel): [
 - **Emisión ▸ Dirección para los oyentes** enseña los dos enlaces: la página con el reproductor, y la emisión sola para programas y aparatos de radio.
 - **Emisión ▸ Página y widgets** es el aspecto de esa página y el código para poner el reproductor en otra web.
 - El menú **RIARSCast** lleva a tus otras emisoras, a los usuarios y al registro de actividad, a la vista sencilla y a tu cuenta, y cierra la sesión.
+
+## Estadísticas
+
+Cada emisora tiene una página de **Estadísticas**: en **Emisoras**, abre **Más** en su ficha, o pulsa **Estadísticas** en la vista sencilla. La ve cualquiera que pueda ver la emisora.
+
+- Elige el periodo: **7 días**, **30 días** o **90 días**.
+- Arriba están las escuchas, los oyentes (los distintos de cada día, sumados), las horas escuchadas, la escucha media y el máximo de oyentes a la vez.
+- La gráfica muestra los oyentes de cada día. Pasa el ratón por encima o usa las flechas para ver cada valor.
+- **Países**: de dónde escuchan.
+- **Reproductores**: si escuchan desde un navegador, una aplicación de radio u otro programa. Los robots aparecen aparte y no cuentan en lo demás.
+- **Canciones más emitidas**: cuántas veces sonó cada una y cuántos oyentes ganó o perdió de media mientras sonaba.
+- **Descargar** guarda las escuchas y las canciones emitidas en archivos CSV, que se abren con cualquier hoja de cálculo.
+
+No se guarda la dirección IP de nadie. Para el país, RIARSCast descarga una vez al mes la base gratuita de DB-IP y solo guarda el código del país. Los datos se guardan 90 días. Quien administra el servidor puede desactivar el país.
 
 ## Página para los oyentes
 

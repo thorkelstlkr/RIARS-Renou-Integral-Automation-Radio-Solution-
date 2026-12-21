@@ -12,7 +12,8 @@
     "language": "Idioma",
     "users": "Usuaris",
     "audit": "Registre",
-    "roles": "Rols"
+    "roles": "Rols",
+    "stats": "Estadístiques"
   },
   "login": {
     "title": "Entra",
@@ -289,5 +290,34 @@
     "revoke": "Revoca",
     "revoke_all": "Revoca-les totes",
     "exists": "Ja tens una clau amb aquest nom"
+  },
+  "stats": {
+    "title": "Estadístiques",
+    "back": "Torna a l'emissora",
+    "range": "Període",
+    "quarter": "90 dies",
+    "listens": "Escoltes",
+    "listeners": "Oients",
+    "hours": "Hores escoltades",
+    "average": "Escolta mitjana",
+    "peak": "Màxim d'oients alhora: {{count}}",
+    "by_day": "Oients per dia",
+    "countries": "Països",
+    "unknown": "Desconegut",
+    "players": "Reproductors",
+    "browser": "Navegador web",
+    "player": "Aplicació de ràdio",
+    "other": "Altres",
+    "bot": "Robots",
+    "songs": "Cançons més emeses",
+    "song": "Cançó",
+    "plays": "Vegades",
+    "change": "Canvi d'oients",
+    "download": "Baixa",
+    "listens_csv": "Escoltes (CSV)",
+    "plays_csv": "Cançons emeses (CSV)",
+    "empty": "Encara no hi ha escoltes en aquestes dates",
+    "forbidden": "No pots veure les estadístiques d'aquesta emissora",
+    "not_found": "No existeix aquesta emissora"
   }
 }

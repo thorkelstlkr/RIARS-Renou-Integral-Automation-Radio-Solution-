@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: using a station
 section: remote
 order: 5
-keywords: riarscast, station, upload music, play, non-stop, automation, console, open console, api key, api, curl, remote dj, dj password
+keywords: riarscast, station, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, remote dj, dj password
 ---
 
 # RIARSCast: using a station
@@ -32,6 +32,20 @@ It is the same interface as in the app and in [RIARS Server](topic:web-panel): [
 - **Broadcast ▸ Address for listeners** shows both links: the page with the player, and the stream alone for radio apps and devices.
 - **Broadcast ▸ Page and widgets** is the look of that page and the code to put the player on another website.
 - The **RIARSCast** menu leads to your other stations, to the users and the audit log, to the simple view and to your account, and signs you out.
+
+## Statistics
+
+Each station has a **Statistics** page: in **Stations**, open **More** on its card, or press **Statistics** in the simple view. Anyone who can see the station can see it.
+
+- Choose the period: **7 days**, **30 days** or **90 days**.
+- At the top are the listens, the listeners (the different ones of each day, added up), the hours listened, the average listen and the most listeners at once.
+- The chart shows the listeners of each day. Hover over it or use the arrow keys to read each value.
+- **Countries**: where they listen from.
+- **Players**: whether they listen in a web browser, a radio app or another program. Robots are shown apart and do not count anywhere else.
+- **Most played songs**: how many times each one played and how many listeners it won or lost on average while it played.
+- **Download** saves the listens and the songs played as CSV files, which any spreadsheet opens.
+
+Nobody's IP address is kept. For the country, RIARSCast downloads DB-IP's free base once a month and keeps only the country code. The data is kept for 90 days. Whoever runs the server can turn the country off.
 
 ## Page for listeners
 

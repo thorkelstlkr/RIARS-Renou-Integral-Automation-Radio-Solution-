@@ -12,7 +12,8 @@
     "language": "Jazyk",
     "users": "Uživatelé",
     "audit": "Záznam",
-    "roles": "Role"
+    "roles": "Role",
+    "stats": "Statistiky"
   },
   "login": {
     "title": "Přihlášení",
@@ -289,5 +290,34 @@
     "revoke": "Zneplatnit",
     "revoke_all": "Zneplatnit všechny",
     "exists": "Klíč s tímto názvem už máte"
+  },
+  "stats": {
+    "title": "Statistiky",
+    "back": "Zpět na stanici",
+    "range": "Období",
+    "quarter": "90 dní",
+    "listens": "Poslechy",
+    "listeners": "Posluchači",
+    "hours": "Odposlouchané hodiny",
+    "average": "Průměrný poslech",
+    "peak": "Nejvíce posluchačů najednou: {{count}}",
+    "by_day": "Posluchači za den",
+    "countries": "Země",
+    "unknown": "Neznámá",
+    "players": "Přehrávače",
+    "browser": "Webový prohlížeč",
+    "player": "Rádiová aplikace",
+    "other": "Jiné",
+    "bot": "Roboti",
+    "songs": "Nejhranější skladby",
+    "song": "Skladba",
+    "plays": "Krát",
+    "change": "Změna posluchačů",
+    "download": "Stáhnout",
+    "listens_csv": "Poslechy (CSV)",
+    "plays_csv": "Odehrané skladby (CSV)",
+    "empty": "V tomto období zatím žádné poslechy",
+    "forbidden": "Statistiky této stanice nemůžete vidět",
+    "not_found": "Taková stanice neexistuje"
   }
 }

@@ -12,7 +12,8 @@
     "language": "Sprache",
     "users": "Benutzer",
     "audit": "Protokoll",
-    "roles": "Rollen"
+    "roles": "Rollen",
+    "stats": "Statistik"
   },
   "login": {
     "title": "Anmelden",
@@ -289,5 +290,34 @@
     "revoke": "Widerrufen",
     "revoke_all": "Alle widerrufen",
     "exists": "Du hast schon einen Schlüssel mit diesem Namen"
+  },
+  "stats": {
+    "title": "Statistik",
+    "back": "Zurück zum Sender",
+    "range": "Zeitraum",
+    "quarter": "90 Tage",
+    "listens": "Hörvorgänge",
+    "listeners": "Hörer",
+    "hours": "Gehörte Stunden",
+    "average": "Durchschnittliche Hördauer",
+    "peak": "Höchstens gleichzeitig: {{count}}",
+    "by_day": "Hörer pro Tag",
+    "countries": "Länder",
+    "unknown": "Unbekannt",
+    "players": "Player",
+    "browser": "Webbrowser",
+    "player": "Player-App",
+    "other": "Sonstige",
+    "bot": "Bots",
+    "songs": "Meistgespielte Titel",
+    "song": "Titel",
+    "plays": "Gespielt",
+    "change": "Hörerveränderung",
+    "download": "Herunterladen",
+    "listens_csv": "Hörvorgänge (CSV)",
+    "plays_csv": "Gespielte Titel (CSV)",
+    "empty": "In diesem Zeitraum noch keine Hörer",
+    "forbidden": "Du kannst die Statistik dieses Senders nicht sehen",
+    "not_found": "Diesen Sender gibt es nicht"
   }
 }

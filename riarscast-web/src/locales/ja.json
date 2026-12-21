@@ -12,7 +12,8 @@
     "language": "言語",
     "users": "ユーザー",
     "audit": "ログ",
-    "roles": "ロール"
+    "roles": "ロール",
+    "stats": "統計"
   },
   "login": {
     "title": "サインイン",
@@ -289,5 +290,34 @@
     "revoke": "無効にする",
     "revoke_all": "すべて無効にする",
     "exists": "その名前のキーはすでにあります"
+  },
+  "stats": {
+    "title": "統計",
+    "back": "局に戻る",
+    "range": "期間",
+    "quarter": "90日",
+    "listens": "聴取",
+    "listeners": "リスナー",
+    "hours": "聴取時間",
+    "average": "平均聴取時間",
+    "peak": "最大同時リスナー数: {{count}}",
+    "by_day": "日別リスナー",
+    "countries": "国",
+    "unknown": "不明",
+    "players": "プレーヤー",
+    "browser": "ウェブブラウザ",
+    "player": "ラジオアプリ",
+    "other": "その他",
+    "bot": "ボット",
+    "songs": "よく流れた曲",
+    "song": "曲",
+    "plays": "回数",
+    "change": "リスナーの増減",
+    "download": "ダウンロード",
+    "listens_csv": "聴取 (CSV)",
+    "plays_csv": "放送した曲 (CSV)",
+    "empty": "この期間の聴取はまだありません",
+    "forbidden": "この局の統計は表示できません",
+    "not_found": "その局はありません"
   }
 }

@@ -12,7 +12,8 @@
     "language": "Limbă",
     "users": "Utilizatori",
     "audit": "Jurnal",
-    "roles": "Roluri"
+    "roles": "Roluri",
+    "stats": "Statistici"
   },
   "login": {
     "title": "Autentificare",
@@ -289,5 +290,34 @@
     "revoke": "Revocă",
     "revoke_all": "Revocă toate",
     "exists": "Aveți deja o cheie cu acest nume"
+  },
+  "stats": {
+    "title": "Statistici",
+    "back": "Înapoi la post",
+    "range": "Perioadă",
+    "quarter": "90 de zile",
+    "listens": "Ascultări",
+    "listeners": "Ascultători",
+    "hours": "Ore ascultate",
+    "average": "Ascultare medie",
+    "peak": "Maximum de ascultători simultan: {{count}}",
+    "by_day": "Ascultători pe zi",
+    "countries": "Țări",
+    "unknown": "Necunoscut",
+    "players": "Playere",
+    "browser": "Browser web",
+    "player": "Aplicație de radio",
+    "other": "Altele",
+    "bot": "Roboți",
+    "songs": "Cele mai difuzate piese",
+    "song": "Piesă",
+    "plays": "Difuzări",
+    "change": "Variația ascultătorilor",
+    "download": "Descarcă",
+    "listens_csv": "Ascultări (CSV)",
+    "plays_csv": "Piese difuzate (CSV)",
+    "empty": "Încă nu sunt ascultări în aceste zile",
+    "forbidden": "Nu poți vedea statisticile acestui post",
+    "not_found": "Acest post nu există"
   }
 }
