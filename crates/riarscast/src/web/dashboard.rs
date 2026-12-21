@@ -12,6 +12,7 @@ use futures_util::future::join_all;
 use super::api::{me, no_content, BoxResponse, Ctx};
 use super::{internal, json, json_error, WebState};
 use crate::listeners::{parse_listclients, Closed, DayKey, Sessions};
+use crate::plays::{read_status, Air, Plays};
 use crate::store::dashboard::{Span, LAYOUT_MAX};
 
 /// How often Icecast is asked; every fourth time goes to the history.
@@ -69,6 +70,7 @@ pub(crate) async fn watch(state: WebState) {
     every.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     let (mut turn, mut answered) = (0, true);
     let mut listens = Listens::new();
+    let mut plays = Plays::new();
     loop {
         every.tick().await;
         let host = icecast.clone();
@@ -87,6 +89,7 @@ pub(crate) async fn watch(state: WebState) {
         state.0.streams.set(live.clone());
         // After the panel has its numbers: the lists take up to a few seconds.
         listens.follow(&state, live.as_ref().map(|live| live.keys().cloned().collect())).await;
+        follow_plays(&state, &mut plays, live.as_ref()).await;
         turn = (turn + 1) % PER_MINUTE;
         if let (0, Some(live)) = (turn, live) {
             // A station whose list is over goes on streaming silence: that is not on air.
@@ -98,6 +101,36 @@ pub(crate) async fn watch(state: WebState) {
             if let Err(e) = state.with_store(move |store| store.record_minute(&minute, now)).await {
                 log::warn!("{e}");
             }
+        }
+    }
+}
+
+/// What each stream has on air and the listeners it found and left
+/// (docs/riarscast-stats-2.md). `live` is `None` when Icecast did not answer.
+async fn follow_plays(state: &WebState, plays: &mut Plays, live: Option<&HashMap<String, Live>>) {
+    let now = state.now();
+    let mut played = plays.expire(now);
+    if let Some(live) = live {
+        played.extend(plays.on_air(&live.keys().cloned().collect::<Vec<_>>()));
+        let asked = live.iter().map(|(slug, stream)| {
+            let (state, slug, listeners) = (state.clone(), slug.clone(), stream.listeners);
+            // The token is a file: read off the async threads, with the question.
+            tokio::task::spawn_blocking(move || {
+                let station = state.0.running.get(&slug).zip(state.0.proxy.station_token(&slug));
+                let air = match station.map(|(addr, token)| crate::stream::status(addr.port(), &token)) {
+                    Some(Ok(status)) => read_status(&status),
+                    _ => Air::Unknown,
+                };
+                (slug, air, listeners)
+            })
+        });
+        for (slug, air, listeners) in join_all(asked).await.into_iter().flatten() {
+            played.extend(plays.seen(&slug, air, listeners, now));
+        }
+    }
+    if !played.is_empty() {
+        if let Err(e) = state.with_store(move |store| store.record_plays(&played)).await {
+            log::warn!("{e}");
         }
     }
 }

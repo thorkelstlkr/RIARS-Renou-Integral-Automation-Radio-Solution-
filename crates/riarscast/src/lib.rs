@@ -13,6 +13,7 @@ pub mod dj;
 pub mod icecast;
 pub mod listeners;
 pub mod paths;
+pub mod plays;
 pub mod proxy;
 pub mod station;
 pub mod store;

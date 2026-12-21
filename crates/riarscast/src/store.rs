@@ -2,6 +2,7 @@
 
 pub mod dashboard;
 pub mod listeners;
+pub mod plays;
 pub mod pages;
 
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
@@ -13,7 +14,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 14;
+pub const SCHEMA_VERSION: i64 = 15;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -234,6 +235,24 @@ CREATE TABLE listener_sessions (
 CREATE INDEX listener_sessions_by_station ON listener_sessions (station_id, started);
 CREATE INDEX listener_sessions_by_end ON listener_sessions (ended);";
 
+/// One row per piece that went on air, with the listeners it found and left
+/// (docs/riarscast-stats-2.md).
+const SCHEMA_15: &str = "\
+CREATE TABLE song_plays (
+  id INTEGER PRIMARY KEY,
+  station_id INTEGER NOT NULL REFERENCES stations(id) ON DELETE CASCADE,
+  started INTEGER NOT NULL,
+  ended INTEGER NOT NULL CHECK (ended >= started),
+  kind TEXT NOT NULL,
+  artist TEXT NOT NULL,
+  title TEXT NOT NULL,
+  listeners_start INTEGER NOT NULL CHECK (listeners_start >= 0),
+  listeners_end INTEGER NOT NULL CHECK (listeners_end >= 0),
+  listeners_peak INTEGER NOT NULL CHECK (listeners_peak >= 0)
+);
+CREATE INDEX song_plays_by_station ON song_plays (station_id, started);
+CREATE INDEX song_plays_by_end ON song_plays (ended);";
+
 const SCHEMA: &str = "\
 CREATE TABLE stations (
   id INTEGER PRIMARY KEY,
@@ -339,6 +358,10 @@ impl Store {
             if version == 13 {
                 tx.execute_batch(SCHEMA_14).map_err(|e| format!("Cannot add the listening history to {path}: {e}"))?;
                 version = 14;
+            }
+            if version == 14 {
+                tx.execute_batch(SCHEMA_15).map_err(|e| format!("Cannot add the history of what played to {path}: {e}"))?;
+                version = 15;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))
