@@ -133,6 +133,9 @@ pub(crate) fn api_routes() -> Vec<ApiRoute> {
         route!(PUT, "/api/roles/{name}", Need::Admin, update_role),
         route!(DELETE, "/api/roles/{name}", Need::Admin, delete_role),
         route!(GET, "/api/stations/{slug}/audit", Need::Station(Permission::Users), audit_station),
+        route!(GET, "/api/stations/{slug}/stats", Need::Station(Permission::View), super::stats::stats),
+        route!(GET, "/api/stations/{slug}/stats/listens.csv", Need::Station(Permission::View), super::stats::listens_csv),
+        route!(GET, "/api/stations/{slug}/stats/plays.csv", Need::Station(Permission::View), super::stats::plays_csv),
     ]
 }
 

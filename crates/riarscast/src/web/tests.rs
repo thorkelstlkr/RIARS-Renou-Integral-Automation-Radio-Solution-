@@ -1221,3 +1221,60 @@ async fn the_front_page_shows_ones_own_stations_and_keeps_ones_own_layout() {
         assert_eq!(w.call("GET", bad, "", &ana).await.status, StatusCode::BAD_REQUEST, "{bad}");
     }
 }
+
+#[tokio::test]
+async fn statistics_need_view_in_the_station_and_files_are_csv() {
+    let w = world("stats", 2, None);
+    let t0 = 1_797_724_800;
+    w.store
+        .lock()
+        .unwrap()
+        .record_sessions(&[crate::listeners::Closed {
+            station: "uno".into(),
+            started: t0 + 60,
+            ended: t0 + 360,
+            client: crate::listeners::Client::Player,
+            visitor: [1; 16],
+            country: Some(*b"ES"),
+        }])
+        .unwrap();
+    let (boss, _) = w.sign_in("boss", &Call::default()).await;
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let range = format!("from={t0}&to={}", t0 + 86_400);
+
+    // A viewer sees them; a station one has no role in is not found.
+    let seen = w.call("GET", &format!("/api/stations/uno/stats?{range}&tz=60"), "", &ana).await;
+    assert_eq!(seen.status, StatusCode::OK, "{}", seen.raw);
+    assert_eq!(seen.body["totals"]["listens"], 1);
+    assert_eq!(seen.body["countries"][0]["code"], "ES");
+    assert_eq!(w.call("GET", &format!("/api/stations/dos/stats?{range}"), "", &boss).await.status, StatusCode::NOT_FOUND);
+    assert_eq!(w.call("GET", &format!("/api/stations/uno/stats?{range}"), "", &Call::default()).await.status, StatusCode::UNAUTHORIZED);
+
+    // Bad ranges.
+    for query in [
+        String::new(),
+        format!("from={t0}"),
+        format!("from={t0}&to={t0}"),
+        format!("from={t0}&to={}", t0 + 93 * 86_400),
+        format!("from=-5&to={t0}"),
+        format!("{range}&tz=900"),
+        format!("{range}&tz=x"),
+    ] {
+        let answer = w.call("GET", &format!("/api/stations/uno/stats?{query}"), "", &boss).await;
+        assert_eq!(answer.status, StatusCode::BAD_REQUEST, "{query}");
+    }
+
+    // The files.
+    let file = w.call("GET", &format!("/api/stations/uno/stats/listens.csv?{range}"), "", &ana).await;
+    assert_eq!(file.status, StatusCode::OK);
+    assert_eq!(file.headers["content-type"], "text/csv; charset=utf-8");
+    assert_eq!(file.headers["content-disposition"], "attachment; filename=\"uno-listens-2026-12-20.csv\"");
+    assert!(file.raw.contains("\"2026-12-20T00:01:00Z\",\"2026-12-20T00:06:00Z\",\"300\",\"player\",\"ES\""), "{}", file.raw);
+    let plays = w.call("GET", &format!("/api/stations/uno/stats/plays.csv?{range}"), "", &boss).await;
+    assert_eq!((plays.status, plays.raw.lines().count()), (StatusCode::OK, 1));
+
+    // An API key is for the station's own API, not for this.
+    let key = w.new_key(&boss, "stats", &["uno"]).await.body["key"].as_str().unwrap().to_string();
+    let with = with_key(&key);
+    assert_eq!(w.call("GET", &format!("/api/stations/uno/stats?{range}"), "", &with).await.status, StatusCode::FORBIDDEN);
+}
