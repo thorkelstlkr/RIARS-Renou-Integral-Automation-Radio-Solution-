@@ -173,6 +173,9 @@ enum Command {
         share_dir: String,
         #[arg(long, default_value = "/var/log/icecast2")]
         log_dir: String,
+        /// The proxy in front of the listeners, whose X-Forwarded-For Icecast believes
+        #[arg(long)]
+        trusted_proxy: Option<std::net::IpAddr>,
     },
 }
 
@@ -301,6 +304,7 @@ fn run(cli: Cli) -> Result<(), String> {
             max_sources,
             share_dir,
             log_dir,
+            trusted_proxy,
         } => {
             let secrets = Secrets::load_or_create(&data)?;
             let options = icecast::Options {
@@ -312,6 +316,7 @@ fn run(cli: Cli) -> Result<(), String> {
                 max_sources,
                 share_dir,
                 log_dir,
+                trusted_proxy,
             };
             icecast::write_config(&out, &icecast::render(&options, &secrets)?)?;
             println!("Wrote {}", out.display());
@@ -621,7 +626,9 @@ fn serve(
         helper: own_binary()?,
         data: config.data.clone(),
     });
-    web_state = web_state.with_icecast(config.stream_host.clone());
+    // Icecast's admin password: only to read who listens (docs/riarscast-stats-1.md).
+    let admin_password = Secrets::load_or_create(&config.data)?.admin_password;
+    web_state = web_state.with_icecast(config.stream_host.clone(), admin_password);
     if let Some(console) = panel.console {
         web_state = web_state.with_console(console);
     }

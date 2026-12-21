@@ -4414,6 +4414,7 @@ dependencies = [
  "hyper-util",
  "libc",
  "log",
+ "quick-xml",
  "regex",
  "riars-api",
  "riars-core",

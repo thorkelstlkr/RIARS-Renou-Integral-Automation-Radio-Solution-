@@ -93,6 +93,9 @@ pub struct Options {
     pub share_dir: String,
     /// Where Icecast writes error.log and access.log, e.g. /var/log/icecast2
     pub log_dir: String,
+    /// The proxy in front of the listeners (Caddy): Icecast takes their address from its
+    /// `X-Forwarded-For` (docs/riarscast-stats-1.md). `None` trusts no proxy.
+    pub trusted_proxy: Option<std::net::IpAddr>,
 }
 
 impl Options {
@@ -177,7 +180,18 @@ pub fn render(options: &Options, secrets: &Secrets) -> Result<String, String> {
     xml.push_str("  <listen-socket>\n");
     let _ = writeln!(xml, "    <port>{port}</port>");
     let _ = writeln!(xml, "    <bind-address>{bind_address}</bind-address>");
+    // Icecast 2.5 takes the listener's address from X-Forwarded-For only when the
+    // connection comes from a trusted proxy, a virtual socket with its address (tested
+    // with 2.5.0, docs/riarscast-stats-1.md). Of a list it keeps the last untrusted one.
+    if options.trusted_proxy.is_some() {
+        xml.push_str("    <trusted-proxy>#proxy</trusted-proxy>\n");
+    }
     xml.push_str("  </listen-socket>\n");
+    if let Some(proxy) = options.trusted_proxy {
+        xml.push_str("  <listen-socket type=\"virtual\" id=\"proxy\">\n");
+        let _ = writeln!(xml, "    <client-address>{proxy}</client-address>");
+        xml.push_str("  </listen-socket>\n");
+    }
     // Icecast 2.5 roles, tried in order (tested with 2.5.0, docs/riarscast.md §3):
     // sources (PUT, SOURCE) and title updates (/admin/metadata) are checked by
     // RIARSCast; anyone may listen; everything else is refused.
@@ -281,6 +295,7 @@ mod tests {
             max_sources: 5,
             share_dir: "/usr/share/icecast2".to_string(),
             log_dir: "/var/log/icecast2".to_string(),
+            trusted_proxy: None,
         }
     }
 
@@ -303,6 +318,20 @@ mod tests {
         let url = auth_url(&options, &secrets);
         assert!(url.contains(&secrets.auth_secret));
         assert!(xml.contains(&url));
+    }
+
+    #[test]
+    fn the_trusted_proxy_is_written_only_when_given() {
+        let secrets = secrets();
+        let mut options = options();
+        let xml = render(&options, &secrets).unwrap();
+        assert!(!xml.contains("trusted-proxy") && !xml.contains("virtual"));
+        options.trusted_proxy = Some("172.30.53.10".parse().unwrap());
+        let xml = render(&options, &secrets).unwrap();
+        assert!(xml.contains("    <trusted-proxy>#proxy</trusted-proxy>\n  </listen-socket>\n"));
+        assert!(xml.contains(
+            "  <listen-socket type=\"virtual\" id=\"proxy\">\n    <client-address>172.30.53.10</client-address>\n  </listen-socket>\n"
+        ));
     }
 
     #[test]
