@@ -12,7 +12,8 @@
     "language": "Bahasa",
     "users": "Pengguna",
     "audit": "Log",
-    "roles": "Peran"
+    "roles": "Peran",
+    "stats": "Statistik"
   },
   "login": {
     "title": "Masuk",
@@ -290,5 +291,34 @@
     "revoke": "Cabut",
     "revoke_all": "Cabut semua",
     "exists": "Anda sudah punya kunci dengan nama itu"
+  },
+  "stats": {
+    "title": "Statistik",
+    "back": "Kembali ke stasiun",
+    "range": "Periode",
+    "quarter": "90 hari",
+    "listens": "Pendengaran",
+    "listeners": "Pendengar",
+    "hours": "Jam didengarkan",
+    "average": "Rata-rata mendengarkan",
+    "peak": "Pendengar terbanyak sekaligus: {{count}}",
+    "by_day": "Pendengar per hari",
+    "countries": "Negara",
+    "unknown": "Tidak diketahui",
+    "players": "Pemutar",
+    "browser": "Peramban web",
+    "player": "Aplikasi radio",
+    "other": "Lainnya",
+    "bot": "Robot",
+    "songs": "Lagu paling sering diputar",
+    "song": "Lagu",
+    "plays": "Kali",
+    "change": "Perubahan pendengar",
+    "download": "Unduh",
+    "listens_csv": "Pendengaran (CSV)",
+    "plays_csv": "Lagu yang diputar (CSV)",
+    "empty": "Belum ada pendengaran pada tanggal ini",
+    "forbidden": "Anda tidak dapat melihat statistik stasiun ini",
+    "not_found": "Stasiun tidak ada"
   }
 }

@@ -12,7 +12,8 @@
     "language": "Bahasa",
     "users": "Pengguna",
     "audit": "Log",
-    "roles": "Peranan"
+    "roles": "Peranan",
+    "stats": "Statistik"
   },
   "login": {
     "title": "Log masuk",
@@ -290,5 +291,34 @@
     "revoke": "Batalkan kunci",
     "revoke_all": "Batalkan semua kunci",
     "exists": "Anda sudah mempunyai kunci dengan nama itu"
+  },
+  "stats": {
+    "title": "Statistik",
+    "back": "Kembali ke stesen",
+    "range": "Tempoh",
+    "quarter": "90 hari",
+    "listens": "Pendengaran",
+    "listeners": "Pendengar",
+    "hours": "Jam didengar",
+    "average": "Purata pendengaran",
+    "peak": "Pendengar terbanyak serentak: {{count}}",
+    "by_day": "Pendengar sehari",
+    "countries": "Negara",
+    "unknown": "Tidak diketahui",
+    "players": "Pemain",
+    "browser": "Pelayar web",
+    "player": "Aplikasi radio",
+    "other": "Lain-lain",
+    "bot": "Robot",
+    "songs": "Lagu paling kerap dimainkan",
+    "song": "Lagu",
+    "plays": "Kali",
+    "change": "Perubahan pendengar",
+    "download": "Muat turun",
+    "listens_csv": "Pendengaran (CSV)",
+    "plays_csv": "Lagu yang dimainkan (CSV)",
+    "empty": "Belum ada pendengaran pada tarikh ini",
+    "forbidden": "Anda tidak boleh melihat statistik stesen ini",
+    "not_found": "Stesen tidak wujud"
   }
 }

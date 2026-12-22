@@ -12,7 +12,8 @@
     "language": "Valoda",
     "users": "Lietotāji",
     "audit": "Žurnāls",
-    "roles": "Lomas"
+    "roles": "Lomas",
+    "stats": "Statistika"
   },
   "login": {
     "title": "Pierakstīties",
@@ -290,5 +291,34 @@
     "revoke": "Atsaukt",
     "revoke_all": "Atsaukt visas",
     "exists": "Jums jau ir atslēga ar šādu nosaukumu"
+  },
+  "stats": {
+    "title": "Statistika",
+    "back": "Atpakaļ uz staciju",
+    "range": "Periods",
+    "quarter": "90 dienas",
+    "listens": "Klausīšanās",
+    "listeners": "Klausītāji",
+    "hours": "Noklausītās stundas",
+    "average": "Vidējā klausīšanās",
+    "peak": "Visvairāk klausītāju vienlaikus: {{count}}",
+    "by_day": "Klausītāji dienā",
+    "countries": "Valstis",
+    "unknown": "Nezināma",
+    "players": "Atskaņotāji",
+    "browser": "Tīmekļa pārlūks",
+    "player": "Radio lietotne",
+    "other": "Cits",
+    "bot": "Roboti",
+    "songs": "Visbiežāk atskaņotās dziesmas",
+    "song": "Dziesma",
+    "plays": "Reizes",
+    "change": "Klausītāju izmaiņas",
+    "download": "Lejupielādēt",
+    "listens_csv": "Klausīšanās (CSV)",
+    "plays_csv": "Atskaņotās dziesmas (CSV)",
+    "empty": "Šajos datumos klausīšanās vēl nav",
+    "forbidden": "Jūs nevarat redzēt šīs stacijas statistiku",
+    "not_found": "Šādas stacijas nav"
   }
 }

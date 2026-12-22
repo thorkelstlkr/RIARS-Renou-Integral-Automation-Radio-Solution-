@@ -3,6 +3,7 @@
 pub mod dashboard;
 pub mod listeners;
 pub mod plays;
+pub mod stats;
 pub mod pages;
 
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};

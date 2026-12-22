@@ -12,7 +12,8 @@
     "language": "Idioma",
     "users": "Usuarios",
     "audit": "Registro",
-    "roles": "Roles"
+    "roles": "Roles",
+    "stats": "Estadísticas"
   },
   "login": {
     "title": "Entrar",
@@ -290,5 +291,34 @@
     "revoke": "Revocar",
     "revoke_all": "Revocar todas",
     "exists": "Ya tienes una clave con ese nombre"
+  },
+  "stats": {
+    "title": "Estadísticas",
+    "back": "Volver a la emisora",
+    "range": "Periodo",
+    "quarter": "90 días",
+    "listens": "Escuchas",
+    "listeners": "Oyentes",
+    "hours": "Horas escuchadas",
+    "average": "Escucha media",
+    "peak": "Máximo de oyentes a la vez: {{count}}",
+    "by_day": "Oyentes por día",
+    "countries": "Países",
+    "unknown": "Desconocido",
+    "players": "Reproductores",
+    "browser": "Navegador web",
+    "player": "Aplicación de radio",
+    "other": "Otro",
+    "bot": "Robots",
+    "songs": "Canciones más emitidas",
+    "song": "Canción",
+    "plays": "Veces",
+    "change": "Cambio de oyentes",
+    "download": "Descargar",
+    "listens_csv": "Escuchas (CSV)",
+    "plays_csv": "Canciones emitidas (CSV)",
+    "empty": "Todavía no hay escuchas en estas fechas",
+    "forbidden": "No puedes ver las estadísticas de esta emisora",
+    "not_found": "No existe esa emisora"
   }
 }

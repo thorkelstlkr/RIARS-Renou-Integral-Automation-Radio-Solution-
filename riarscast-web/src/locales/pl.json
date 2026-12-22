@@ -12,7 +12,8 @@
     "language": "Język",
     "users": "Użytkownicy",
     "audit": "Dziennik",
-    "roles": "Role"
+    "roles": "Role",
+    "stats": "Statystyki"
   },
   "login": {
     "title": "Logowanie",
@@ -290,5 +291,34 @@
     "revoke": "Unieważnij",
     "revoke_all": "Unieważnij wszystkie",
     "exists": "Masz już klucz o tej nazwie"
+  },
+  "stats": {
+    "title": "Statystyki",
+    "back": "Wróć do stacji",
+    "range": "Okres",
+    "quarter": "90 dni",
+    "listens": "Odsłuchy",
+    "listeners": "Słuchacze",
+    "hours": "Przesłuchane godziny",
+    "average": "Średni odsłuch",
+    "peak": "Najwięcej słuchaczy naraz: {{count}}",
+    "by_day": "Słuchacze dziennie",
+    "countries": "Kraje",
+    "unknown": "Nieznany",
+    "players": "Odtwarzacze",
+    "browser": "Przeglądarka",
+    "player": "Aplikacja radiowa",
+    "other": "Inne",
+    "bot": "Roboty",
+    "songs": "Najczęściej grane utwory",
+    "song": "Utwór",
+    "plays": "Razy",
+    "change": "Zmiana liczby słuchaczy",
+    "download": "Pobierz",
+    "listens_csv": "Odsłuchy (CSV)",
+    "plays_csv": "Zagrane utwory (CSV)",
+    "empty": "W tych dniach nie ma jeszcze odsłuchów",
+    "forbidden": "Nie możesz oglądać statystyk tej stacji",
+    "not_found": "Nie ma takiej stacji"
   }
 }

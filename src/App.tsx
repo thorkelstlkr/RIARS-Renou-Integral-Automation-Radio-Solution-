@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useTranslation } from "react-i18next";
+import { LayoutGrid } from "lucide-react";
 import TransportControls from "./components/TransportControls";
 import PlaylistPanel from "./components/PlaylistPanel";
 import SchedulePanel from "./components/SchedulePanel";
@@ -45,6 +46,11 @@ const APP_STYLES: Record<string, React.CSSProperties> = {
   header: {
     display: "flex", alignItems: "center", gap: 24, padding: "8px 16px",
     background: "var(--bg-secondary)", borderBottom: "1px solid var(--border)", minHeight: 56,
+  },
+  // RIARSCast: back to its panel, where the other stations, users and statistics are.
+  panel: {
+    display: "flex", alignItems: "center", gap: 8, padding: "6px 12px", borderRadius: "var(--radius)",
+    background: "var(--bg-panel)", color: "var(--text-primary)", fontSize: 13, textDecoration: "none", flexShrink: 0,
   },
   station: { marginInlineStart: "auto", minWidth: 0, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const },
   main: { display: "flex", flex: 1, overflow: "hidden" },
@@ -175,8 +181,17 @@ function Station({ mode, askMode }: { mode: AppMode; askMode: boolean }) {
     <div style={APP_STYLES.app}>
       <MenuBar menus={menus} onOpen={onMenuOpen} />
       <header style={APP_STYLES.header}>
-        <img src="/logo-horizontal-120.png" alt="RIARS" title={t("app.subtitle")} height={32}
-          style={{ display: "block", width: "auto", flexShrink: 0 }} />
+        {isHosted ? (
+          <>
+            <a href="/" title={t("web.stations")} style={{ display: "block", flexShrink: 0 }}>
+              <img src="/logo-horizontal-120.png" alt="RIARS" height={32} style={{ display: "block", width: "auto" }} />
+            </a>
+            <a href="/" style={APP_STYLES.panel}><LayoutGrid size={16} aria-hidden />{t("web.stations")}</a>
+          </>
+        ) : (
+          <img src="/logo-horizontal-120.png" alt="RIARS" title={t("app.subtitle")} height={32}
+            style={{ display: "block", width: "auto", flexShrink: 0 }} />
+        )}
         <TransportControls volume={volume} onVolumeChange={setVolume} />
         {isDj ? <OnAirControl /> : isHosted ? <><div style={APP_STYLES.station} title={hostedStation()?.name}>{hostedStation()?.name}</div><ListenButton /></> : <StreamStatus />}
         <LanguageSelector />

@@ -20,6 +20,7 @@ pub mod keys;
 pub mod listen;
 pub mod login;
 pub mod panel;
+pub mod stats;
 pub mod uploads;
 
 use std::net::{IpAddr, SocketAddr};

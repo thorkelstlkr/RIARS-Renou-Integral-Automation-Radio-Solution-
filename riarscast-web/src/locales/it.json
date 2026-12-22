@@ -12,7 +12,8 @@
     "language": "Lingua",
     "users": "Utenti",
     "audit": "Registro",
-    "roles": "Ruoli"
+    "roles": "Ruoli",
+    "stats": "Statistiche"
   },
   "login": {
     "title": "Accedi",
@@ -290,5 +291,34 @@
     "revoke": "Revoca",
     "revoke_all": "Revoca tutte",
     "exists": "Hai già una chiave con questo nome"
+  },
+  "stats": {
+    "title": "Statistiche",
+    "back": "Torna all'emittente",
+    "range": "Periodo",
+    "quarter": "90 giorni",
+    "listens": "Ascolti",
+    "listeners": "Ascoltatori",
+    "hours": "Ore ascoltate",
+    "average": "Ascolto medio",
+    "peak": "Massimo di ascoltatori insieme: {{count}}",
+    "by_day": "Ascoltatori al giorno",
+    "countries": "Paesi",
+    "unknown": "Sconosciuto",
+    "players": "Lettori",
+    "browser": "Browser web",
+    "player": "App di ascolto",
+    "other": "Altro",
+    "bot": "Bot",
+    "songs": "Brani più trasmessi",
+    "song": "Brano",
+    "plays": "Volte",
+    "change": "Variazione di ascoltatori",
+    "download": "Scarica",
+    "listens_csv": "Ascolti (CSV)",
+    "plays_csv": "Brani trasmessi (CSV)",
+    "empty": "Ancora nessun ascolto in queste date",
+    "forbidden": "Non puoi vedere le statistiche di questa emittente",
+    "not_found": "Questa emittente non esiste"
   }
 }

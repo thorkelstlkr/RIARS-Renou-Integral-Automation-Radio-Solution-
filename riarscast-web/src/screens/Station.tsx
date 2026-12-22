@@ -223,6 +223,15 @@ export default function Station({ slug, hasConsole, onBack, onOpenUsers, onOpenA
             {t("station.audit")}
           </button>
         )}
+        <button
+          type="button"
+          className="link-button"
+          onClick={() => {
+            location.hash = `#/s/${encodeURIComponent(station.slug)}/stats`;
+          }}
+        >
+          {t("nav.stats")}
+        </button>
       </div>
       <h1 className="screen-title">{station.name}</h1>
 

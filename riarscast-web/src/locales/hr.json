@@ -12,7 +12,8 @@
     "language": "Jezik",
     "users": "Korisnici",
     "audit": "Zapisnik",
-    "roles": "Uloge"
+    "roles": "Uloge",
+    "stats": "Statistika"
   },
   "login": {
     "title": "Prijava",
@@ -290,5 +291,34 @@
     "revoke": "Opozovi",
     "revoke_all": "Opozovi sve",
     "exists": "Već imate ključ s tim imenom"
+  },
+  "stats": {
+    "title": "Statistika",
+    "back": "Natrag na postaju",
+    "range": "Razdoblje",
+    "quarter": "90 dana",
+    "listens": "Slušanja",
+    "listeners": "Slušatelji",
+    "hours": "Preslušani sati",
+    "average": "Prosječno slušanje",
+    "peak": "Najviše slušatelja odjednom: {{count}}",
+    "by_day": "Slušatelji po danu",
+    "countries": "Zemlje",
+    "unknown": "Nepoznato",
+    "players": "Playeri",
+    "browser": "Web preglednik",
+    "player": "Radijska aplikacija",
+    "other": "Ostalo",
+    "bot": "Roboti",
+    "songs": "Najčešće puštane pjesme",
+    "song": "Pjesma",
+    "plays": "Puta",
+    "change": "Promjena broja slušatelja",
+    "download": "Preuzmi",
+    "listens_csv": "Slušanja (CSV)",
+    "plays_csv": "Puštene pjesme (CSV)",
+    "empty": "Za ove datume još nema slušanja",
+    "forbidden": "Ne možete vidjeti statistiku ove postaje",
+    "not_found": "Ta postaja ne postoji"
   }
 }

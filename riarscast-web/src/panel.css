@@ -680,6 +680,28 @@ span.tile-logo { background: var(--bg-panel); }
   .dash { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Statistics (docs/riarscast-stats-4.md) */
+.stats-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.stats-figure { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bg-secondary); }
+.stats-figure strong { font-size: 28px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stats-figure span { color: var(--text-secondary); font-size: 13px; }
+@media (max-width: 639px) {
+  .stats-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.stats-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.stats-table th,
+.stats-table td { padding: 8px 12px; text-align: start; vertical-align: middle; border-bottom: 1px solid var(--border); }
+.stats-table th { font-weight: 500; color: var(--text-secondary); }
+.stats-table tr:last-child td { border-bottom: none; }
+.stats-table .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stats-share-track { display: block; height: 4px; margin-top: 4px; border-radius: 2px; background: var(--bg-raised); overflow: hidden; }
+.stats-share { display: block; height: 4px; border-radius: 2px; background: var(--blue); }
+.stats-up { color: var(--green, #2e7d32); }
+.stats-down { color: var(--red, #c62828); }
+.stats-song-artist { display: block; font-size: 12px; }
+.stats-credit { font-size: 12px; }
+.stats-credit a { color: inherit; }
+
 /* My account: password and authenticator side by side on wide screens. */
 .account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
 .account-col { display: flex; flex-direction: column; gap: 16px; }

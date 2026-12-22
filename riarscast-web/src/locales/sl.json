@@ -12,7 +12,8 @@
     "language": "Jezik",
     "users": "Uporabniki",
     "audit": "Dnevnik",
-    "roles": "Vloge"
+    "roles": "Vloge",
+    "stats": "Statistika"
   },
   "login": {
     "title": "Prijava",
@@ -290,5 +291,34 @@
     "revoke": "Prekliči",
     "revoke_all": "Prekliči vse",
     "exists": "Ključ s tem imenom že imate"
+  },
+  "stats": {
+    "title": "Statistika",
+    "back": "Nazaj na postajo",
+    "range": "Obdobje",
+    "quarter": "90 dni",
+    "listens": "Poslušanja",
+    "listeners": "Poslušalci",
+    "hours": "Poslušane ure",
+    "average": "Povprečno poslušanje",
+    "peak": "Največ poslušalcev hkrati: {{count}}",
+    "by_day": "Poslušalci na dan",
+    "countries": "Države",
+    "unknown": "Neznano",
+    "players": "Predvajalniki",
+    "browser": "Spletni brskalnik",
+    "player": "Radijska aplikacija",
+    "other": "Drugo",
+    "bot": "Roboti",
+    "songs": "Največkrat predvajane skladbe",
+    "song": "Skladba",
+    "plays": "Krat",
+    "change": "Sprememba poslušalcev",
+    "download": "Prenesi",
+    "listens_csv": "Poslušanja (CSV)",
+    "plays_csv": "Predvajane skladbe (CSV)",
+    "empty": "V tem obdobju še ni poslušanj",
+    "forbidden": "Statistike te postaje ne morete videti",
+    "not_found": "Te postaje ni"
   }
 }
