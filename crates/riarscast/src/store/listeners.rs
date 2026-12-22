@@ -1,5 +1,5 @@
 //! The listens that ended (docs/riarscast-stats-1.md): when, which station, which kind of
-//! player and a keyed hash in place of the address.
+//! player, a keyed hash in place of the address and the country (docs/riarscast-stats-3.md).
 
 use rusqlite::params;
 
@@ -21,13 +21,20 @@ impl Store {
         {
             let mut insert = tx
                 .prepare_cached(
-                    "INSERT INTO listener_sessions (station_id, started, ended, client, visitor) \
-                     SELECT id, ?2, ?3, ?4, ?5 FROM stations WHERE slug = ?1",
+                    "INSERT INTO listener_sessions (station_id, started, ended, client, visitor, country) \
+                     SELECT id, ?2, ?3, ?4, ?5, ?6 FROM stations WHERE slug = ?1",
                 )
                 .map_err(why)?;
             for c in closed {
                 insert
-                    .execute(params![c.station, c.started, c.ended, c.client.as_str(), &c.visitor[..]])
+                    .execute(params![
+                        c.station,
+                        c.started,
+                        c.ended,
+                        c.client.as_str(),
+                        &c.visitor[..],
+                        c.country.and_then(|code| std::str::from_utf8(&code).ok().map(str::to_owned)),
+                    ])
                     .map_err(why)?;
             }
         }
@@ -60,7 +67,7 @@ mod tests {
     use crate::store::NewStation;
 
     fn closed(station: &str, started: i64, ended: i64) -> Closed {
-        Closed { station: station.into(), started, ended, client: Client::Player, visitor: [7; 16] }
+        Closed { station: station.into(), started, ended, client: Client::Player, visitor: [7; 16], country: None }
     }
 
     #[test]
@@ -75,6 +82,17 @@ mod tests {
         store.remove("uno").unwrap();
         let left: i64 = store.conn.query_row("SELECT count(*) FROM listener_sessions", [], |r| r.get(0)).unwrap();
         assert_eq!(left, 0);
+    }
+
+    #[test]
+    fn the_country_is_saved_or_left_empty() {
+        let mut store = Store::open(":memory:").unwrap();
+        store.add(&NewStation { slug: "uno".into(), name: "Uno".into(), lang: "es".into() }, 9).unwrap();
+        let spain = Closed { country: Some(*b"ES"), ..closed("uno", 10, 70) };
+        store.record_sessions(&[spain, closed("uno", 20, 80)]).unwrap();
+        let mut rows = store.conn.prepare("SELECT country FROM listener_sessions ORDER BY started").unwrap();
+        let countries: Vec<Option<String>> = rows.query_map([], |r| r.get(0)).unwrap().map(Result::unwrap).collect();
+        assert_eq!(countries, vec![Some("ES".to_string()), None]);
     }
 
     #[test]

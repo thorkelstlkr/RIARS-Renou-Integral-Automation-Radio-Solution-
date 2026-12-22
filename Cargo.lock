@@ -2635,6 +2635,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "791930b43c0d5973160d90a8f3894509f2b273430f5c5c73b668636d0287c5c0"
 
 [[package]]
+name = "ipnetwork"
+version = "0.21.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cf370abdafd54d13e54a620e8c3e1145f28e46cc9d704bc6d94414559df41763"
+
+[[package]]
 name = "is_terminal_polyfill"
 version = "1.70.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3022,6 +3028,19 @@ name = "matchit"
 version = "0.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
+
+[[package]]
+name = "maxminddb"
+version = "0.26.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2a197e44322788858682406c74b0b59bf8d9b4954fe1f224d9a25147f1880bba"
+dependencies = [
+ "ipnetwork",
+ "log",
+ "memchr",
+ "serde",
+ "thiserror 2.0.21",
+]
 
 [[package]]
 name = "memchr"
@@ -4409,6 +4428,7 @@ dependencies = [
  "clap",
  "data-encoding",
  "env_logger",
+ "flate2",
  "futures-util",
  "getrandom 0.2.17",
  "hmac 0.12.1",
@@ -4416,6 +4436,7 @@ dependencies = [
  "hyper-util",
  "libc",
  "log",
+ "maxminddb",
  "quick-xml",
  "regex",
  "riars-api",
@@ -4432,6 +4453,7 @@ dependencies = [
  "tokio-tungstenite",
  "tower",
  "unicode-normalization",
+ "ureq",
  "uuid",
  "zxcvbn",
 ]

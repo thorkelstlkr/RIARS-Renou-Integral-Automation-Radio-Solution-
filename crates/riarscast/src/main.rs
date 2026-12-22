@@ -97,6 +97,14 @@ enum Command {
         /// The port DJs connect to from outside, as the panel shows it
         #[arg(long, default_value_t = 8010, value_parser = clap::value_parser!(u16).range(1..))]
         dj_public_port: u16,
+        /// Find each listener's country in this DB-IP or MaxMind country base (.mmdb) and
+        /// download nothing. By default DB-IP's free base is downloaded into the data folder
+        /// once a month (docs/riarscast-stats-3.md)
+        #[arg(long, conflicts_with = "no_country")]
+        country_db: Option<PathBuf>,
+        /// Do not look up the listeners' country, and download no base
+        #[arg(long)]
+        no_country: bool,
     },
     /// Receive one upload on standard input and keep it if it is audio (run by `run`,
     /// as the station's user; docs/riarscast-1g.md)
@@ -340,6 +348,8 @@ fn run(cli: Cli) -> Result<(), String> {
             dj_listen,
             dj_feed_listen,
             dj_public_port,
+            country_db,
+            no_country,
         } => {
             let station_users = match station_users {
                 Some(first) => Some(prepare_station_users(first, &data)?),
@@ -352,6 +362,11 @@ fn run(cli: Cli) -> Result<(), String> {
             panel.upload_max = upload_max_mb * 1024 * 1024;
             panel.quota = station_quota_gb * 1024 * 1024 * 1024;
             panel.audit_keep_days = audit_keep_days;
+            panel.countries = match (no_country, country_db) {
+                (true, _) => None,
+                (false, Some(path)) => Some(riarscast::country::Source::File(path)),
+                (false, None) => Some(riarscast::country::Source::Download(data.root().to_path_buf())),
+            };
             let dj = match dj_listen {
                 Some(listen) => Some(DjOptions::new(listen, dj_feed_listen, dj_public_port, trusted_proxy)?),
                 None => None,
@@ -492,6 +507,7 @@ struct PanelOptions {
     upload_max: u64,
     quota: u64,
     audit_keep_days: u32,
+    countries: Option<riarscast::country::Source>,
 }
 
 /// Remote DJs (docs/riarscast-2c2.md).
@@ -575,7 +591,7 @@ fn panel_options(
             );
         }
     }
-    Ok(PanelOptions { listen, origin, trusted_proxy, files: None, console: None, max_stations: 20, upload_max: 0, quota: 0, audit_keep_days: 365 })
+    Ok(PanelOptions { listen, origin, trusted_proxy, files: None, console: None, max_stations: 20, upload_max: 0, quota: 0, audit_keep_days: 365, countries: None })
 }
 
 /// The supervisor on its own thread; this one serves the panel and Icecast's auth route
@@ -629,6 +645,9 @@ fn serve(
     // Icecast's admin password: only to read who listens (docs/riarscast-stats-1.md).
     let admin_password = Secrets::load_or_create(&config.data)?.admin_password;
     web_state = web_state.with_icecast(config.stream_host.clone(), admin_password);
+    if let Some(source) = panel.countries {
+        web_state = web_state.with_countries(source);
+    }
     if let Some(console) = panel.console {
         web_state = web_state.with_console(console);
     }

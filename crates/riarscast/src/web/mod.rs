@@ -90,6 +90,8 @@ pub(crate) struct WebInner {
     pub icecast: Option<String>,
     /// Icecast's admin password (`with_icecast`). Never logged.
     pub icecast_admin: Option<String>,
+    /// The country of each listen (docs/riarscast-stats-3.md), unless turned off.
+    pub countries: Option<(Arc<crate::country::CountryDb>, crate::country::Source)>,
     pub streams: dashboard::Streams,
     /// What each station plays, for its listeners' page.
     pub on_air: listen::OnAirCache,
@@ -132,6 +134,7 @@ impl WebState {
             panel,
             icecast: None,
             icecast_admin: None,
+            countries: None,
             streams: dashboard::Streams::default(),
             on_air: listen::OnAirCache::default(),
             console: None,
@@ -154,6 +157,14 @@ impl WebState {
         let inner = Arc::get_mut(&mut self.0).expect("with_icecast is called right after new");
         inner.icecast = Some(host);
         inner.icecast_admin = Some(admin_password);
+        self
+    }
+
+    /// Look up the country of each listen in DB-IP's base, from `source`. Only right after
+    /// `new`, as `with_uploads`.
+    pub fn with_countries(mut self, source: crate::country::Source) -> Self {
+        let inner = Arc::get_mut(&mut self.0).expect("with_countries is called right after new");
+        inner.countries = Some((Arc::default(), source));
         self
     }
 
@@ -263,6 +274,10 @@ pub async fn serve(listener: tokio::net::TcpListener, state: WebState, mut shutd
         })
     };
     let watcher = tokio::spawn(dashboard::watch(state.clone()));
+    let countries = state.0.countries.clone().map(|(db, source)| {
+        let clock = state.clone();
+        tokio::spawn(crate::country::keep(db, source, move || clock.now()))
+    });
     let app = router(state).into_make_service_with_connect_info::<SocketAddr>();
     let result = axum::serve(listener, app)
         .with_graceful_shutdown(async move {
@@ -276,6 +291,9 @@ pub async fn serve(listener: tokio::net::TcpListener, state: WebState, mut shutd
         .map_err(|e| format!("The panel server failed: {e}"));
     cleaner.abort();
     watcher.abort();
+    if let Some(countries) = countries {
+        countries.abort();
+    }
     result
 }
 

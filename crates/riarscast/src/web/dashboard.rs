@@ -209,6 +209,8 @@ impl Listens {
             })
         });
         let proxy = state.0.trusted_proxy.map(|p| p.to_canonical());
+        let countries = state.0.countries.as_ref().and_then(|(db, _)| db.get());
+        let country = |ip: std::net::IpAddr| countries.as_ref().and_then(|c| c.lookup(ip));
         let (mut heard, mut via_proxy) = (0usize, 0usize);
         for answer in join_all(asked).await {
             let Ok((slug, list)) = answer else { continue };
@@ -217,7 +219,7 @@ impl Listens {
                     heard += listeners.len();
                     via_proxy += listeners.iter().filter(|l| Some(l.ip.to_canonical()) == proxy).count();
                     let Some(key) = self.day_key.as_ref() else { continue };
-                    let (ended, full) = self.sessions.seen(&slug, &listeners, now, key);
+                    let (ended, full) = self.sessions.seen(&slug, &listeners, now, key, &country);
                     closed.extend(ended);
                     if full && !self.full {
                         self.full = true;
