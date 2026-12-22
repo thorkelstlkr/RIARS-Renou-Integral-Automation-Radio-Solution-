@@ -52,7 +52,7 @@ impl Countries {
     /// (private, local, reserved) and for anything the base does not know.
     pub fn lookup(&self, ip: IpAddr) -> Option<[u8; 2]> {
         let ip = public(ip)?;
-        let record: Record = self.reader.lookup(ip).ok()??;
+        let record: Record = self.reader.lookup(ip).ok()?.decode().ok()??;
         iso(record.country?.iso_code?)
     }
 }
