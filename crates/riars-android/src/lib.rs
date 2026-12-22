@@ -134,10 +134,7 @@ impl Dj {
             self.link.network_changed();
             return Ok(());
         }
-        match self.stream.config_for_session() {
-            Some(config) => self.stream.start(config),
-            None => Ok(()),
-        }
+        self.stream.reconnect()
     }
 
     /// Off the air, nothing keeps playing: the next time starts quiet.

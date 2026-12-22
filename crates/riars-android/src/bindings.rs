@@ -11,9 +11,12 @@ use crate::Dj;
 
 static DJ: OnceLock<Dj> = OnceLock::new();
 
-/// Run `f`; on failure throw and give back the default value (Java ignores it).
+/// Run `f`; on failure throw and give back the default value (Java ignores it). A panic is
+/// a failure too, for example of a decoder with a file made wrong: out of here it would
+/// end the app, and with it the programme.
 fn run<T: Default>(env: &mut JNIEnv, f: impl FnOnce(&mut JNIEnv) -> Result<T, String>) -> T {
-    f(env).unwrap_or_else(|e| {
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(env)));
+    result.unwrap_or_else(|_| Err("Something failed inside the app".to_string())).unwrap_or_else(|e| {
         // An exception a JNI call left waiting is the one Java gets.
         if !env.exception_check().unwrap_or(true) {
             let _ = env.throw_new("java/lang/IllegalStateException", e);

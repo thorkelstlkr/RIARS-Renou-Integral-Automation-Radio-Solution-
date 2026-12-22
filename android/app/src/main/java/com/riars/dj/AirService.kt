@@ -71,7 +71,6 @@ class AirService : Service() {
     private var player: Thread? = null
     /** On the low-latency link, with the return: chosen when going on air. */
     private var call = false
-    private var modeBefore = AudioManager.MODE_NORMAL
     private var wake: PowerManager.WakeLock? = null
     private var wifi: WifiManager.WifiLock? = null
     private var watching = false
@@ -99,9 +98,7 @@ class AirService : Service() {
             Native.start()
             call = Native.lowLatency()
             if (call) {
-                val audio = getSystemService(AudioManager::class.java)
-                modeBefore = audio.mode
-                audio.mode = AudioManager.MODE_IN_COMMUNICATION
+                getSystemService(AudioManager::class.java).mode = AudioManager.MODE_IN_COMMUNICATION
             }
             since = SystemClock.elapsedRealtime()
             stayAwake()
@@ -122,11 +119,13 @@ class AirService : Service() {
 
     override fun onDestroy() {
         recording = false
-        runCatching { Native.stop() }
+        // First, so that a change of network does not connect again what stops here.
         if (watching) getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(networks)
+        runCatching { Native.stop() }
         recorder?.join(1000)
         player?.join(1000)
-        if (call) getSystemService(AudioManager::class.java).mode = modeBefore
+        // Only this app's request ends: another app's call keeps its own.
+        if (call) getSystemService(AudioManager::class.java).mode = AudioManager.MODE_NORMAL
         wifi?.release()
         wake?.release()
         since = 0L
@@ -169,17 +168,16 @@ class AirService : Service() {
     }
 
     /**
-     * Until the DJ leaves the air. A microphone that fails is opened again a few times;
-     * meanwhile, and once it gives up, silence goes in its place so the buttons go on.
+     * Until the DJ leaves the air. A microphone that fails is opened again at once a few
+     * times and then every few seconds; meanwhile silence goes in its place so the buttons
+     * go on.
      */
     private fun record() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
         var failures = 0
         while (recording) {
-            if (micFailed) {
-                silence(1_000)
-                continue
-            }
+            if (micFailed) silence(5_000)
+            if (!recording) break
             val started = SystemClock.elapsedRealtime()
             try {
                 readMicrophone()
@@ -223,6 +221,7 @@ class AirService : Service() {
             }
             microphone.startRecording()
             check(microphone.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "Cannot open the microphone" }
+            micFailed = false
             val block = ShortArray(BLOCK)
             var turn = 0
             while (recording) {

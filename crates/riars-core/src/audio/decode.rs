@@ -36,7 +36,8 @@ pub fn decode_mono(path: &Path, rate: u32, max_frames: usize) -> Result<Vec<i16>
         hint.with_extension(ext);
     }
     let probed = symphonia::default::get_probe()
-        .format(&hint, mss, &FormatOptions::default(), &MetadataOptions::default())
+        // Without the silence an MP3 encoder adds at both ends: a loop would let it be heard.
+        .format(&hint, mss, &FormatOptions { enable_gapless: true, ..Default::default() }, &MetadataOptions::default())
         .map_err(|e| format!("Unsupported format: {e}"))?;
     let mut reader = probed.format;
     let track = reader.default_track().ok_or("No audio track found")?;

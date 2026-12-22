@@ -120,6 +120,16 @@ impl StreamService {
         }
     }
 
+    /// Leave the connection and make it again now, if there is one: a `stop` that comes at
+    /// the same time wins.
+    pub fn reconnect(&self) -> Result<(), String> {
+        let mut control = self.inner.control.lock().map_err(|e| e.to_string())?;
+        if control.config.is_some() {
+            control.generation += 1;
+        }
+        Ok(())
+    }
+
     /// Start again with the settings of the last `start`.
     pub fn resume(&self) -> Result<(), String> {
         let last = self.inner.control.lock().map_err(|e| e.to_string())?.last_config.clone();

@@ -21,6 +21,8 @@ use crate::console::{Console, Mode, Sound, MAX_GAIN_DB, MIN_GAIN_DB, SLOTS};
 use crate::SAMPLE_RATE;
 
 pub const CONSOLE_FILE: &str = "riars_dj_console.json";
+/// Where settings that could not be read are set aside.
+const DAMAGED_FILE: &str = "riars_dj_console.damaged.json";
 const SOUNDS: &str = "sounds";
 /// A copied file, before decoding.
 pub const MAX_FILE_BYTES: u64 = 100 * 1024 * 1024;
@@ -42,9 +44,9 @@ pub struct Button {
     pub file: String,
 }
 
-#[derive(Default, Serialize, Deserialize)]
+#[derive(Serialize)]
 struct Settings {
-    buttons: Vec<Button>,
+    buttons: Vec<serde_json::Value>,
 }
 
 /// How a button looks and plays; the sound comes apart.
@@ -70,6 +72,15 @@ pub struct Bank {
 #[derive(Default)]
 struct State {
     buttons: [Option<(Button, Sound)>; SLOTS],
+    /// Entries of the settings that did not load although their sound is there: saved
+    /// again as they were, until their button gets another sound.
+    failed: Vec<serde_json::Value>,
+    /// The settings could not be read: set aside before writing new ones.
+    damaged: bool,
+}
+
+fn file_of(entry: &serde_json::Value) -> Option<&str> {
+    entry["file"].as_str().filter(|name| valid_file(name))
 }
 
 impl State {
@@ -82,7 +93,7 @@ impl State {
     }
 
     fn uses(&self, file: &str) -> bool {
-        self.buttons.iter().flatten().any(|(b, _)| b.file == file)
+        self.buttons.iter().flatten().any(|(b, _)| b.file == file) || self.failed.iter().any(|e| file_of(e) == Some(file))
     }
 }
 
@@ -135,6 +146,7 @@ impl Bank {
             Ok(entries) => (entries, true),
             Err(e) => {
                 warnings.push(e);
+                state.damaged = true;
                 (Vec::new(), false)
             }
         };
@@ -147,6 +159,10 @@ impl Bank {
         };
         let mut total = 0;
         for (n, entry) in entries.into_iter().enumerate() {
+            // Kept unless it loads; one without its sound has nothing to keep.
+            if file_of(&entry).is_some_and(|file| regular(&sounds.join(file)).is_ok()) {
+                state.failed.push(entry.clone());
+            }
             let button = match serde_json::from_value::<Button>(entry) {
                 Ok(b) => b,
                 Err(e) => {
@@ -172,6 +188,7 @@ impl Bank {
                         Ok(()) => {
                             total += sound.len();
                             let slot = button.slot;
+                            state.failed.pop();
                             state.buttons[slot] = Some((button, sound));
                         }
                         Err(e) => warnings.push(format!("Button {label}: {e}")),
@@ -181,7 +198,8 @@ impl Bank {
                 Err(e) => warnings.push(format!("Button {label}: {e}")),
             }
         }
-        if whole {
+        // Nor while there are settings set aside: they name sounds too.
+        if whole && fs::symlink_metadata(self.dir.join(DAMAGED_FILE)).is_err() {
             tidy(&sounds, &state);
         }
         self.publish(&state);
@@ -213,9 +231,16 @@ impl Bank {
         };
         let sound: Sound = samples.into();
         let old = state.buttons[slot].replace((button.clone(), sound));
+        // What did not load of this button gives way to the new sound.
+        let (gone, kept) = std::mem::take(&mut state.failed).into_iter().partition(|e| e["slot"] == slot);
+        state.failed = kept;
         if let Err(e) = self.commit(&mut state, console, slot, &old) {
+            state.failed.extend::<Vec<_>>(gone);
             let _ = fs::remove_file(&path);
             return Err(e);
+        }
+        for file in gone.iter().filter_map(file_of).filter(|file| !state.uses(file)) {
+            let _ = fs::remove_file(sounds.join(file));
         }
         if let Some((old, _)) = old {
             let _ = fs::remove_file(sounds.join(old.file));
@@ -270,9 +295,17 @@ impl Bank {
         result
     }
 
-    fn save(&self, state: &State) -> Result<(), String> {
-        let text = serde_json::to_vec_pretty(&Settings { buttons: state.list() }).map_err(|e| e.to_string())?;
+    fn save(&self, state: &mut State) -> Result<(), String> {
+        let mut buttons = state.failed.clone();
+        for button in state.list() {
+            buttons.push(serde_json::to_value(button).map_err(|e| e.to_string())?);
+        }
+        let text = serde_json::to_vec_pretty(&Settings { buttons }).map_err(|e| e.to_string())?;
         let path = self.dir.join(CONSOLE_FILE);
+        if state.damaged {
+            fs::rename(&path, self.dir.join(DAMAGED_FILE)).map_err(|e| format!("Cannot save the buttons: {e}"))?;
+            state.damaged = false;
+        }
         let part = path.with_extension("json.part");
         let _ = fs::remove_file(&part);
         let written = (|| {
@@ -586,6 +619,55 @@ mod tests {
         assert_eq!(Bank::new(&dir).load(&console).len(), 1);
         fs::remove_file(dir.join(CONSOLE_FILE)).unwrap();
         assert!(Bank::new(&dir).load(&console).is_empty());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_button_that_does_not_load_keeps_its_sound_and_its_entry() {
+        let dir = folder("failed");
+        let (console, _mixer) = console::console();
+        let bank = Bank::new(&dir);
+        let bad = bank.import(&console, 0, &mut wav(4_800, 100).as_slice(), "a.wav", look("A")).unwrap();
+        let good = bank.import(&console, 1, &mut wav(4_800, 100).as_slice(), "b.wav", look("B")).unwrap();
+        let whole = fs::read(dir.join(SOUNDS).join(&bad.file)).unwrap();
+        fs::write(dir.join(SOUNDS).join(&bad.file), b"not now").unwrap();
+
+        let again = Bank::new(&dir);
+        assert_eq!(again.load(&console).len(), 1);
+        assert_eq!(files(&dir).len(), 2);
+        again.edit(&console, 1, look("B2")).unwrap();
+        // It can be read again: it comes back, after a save too.
+        fs::write(dir.join(SOUNDS).join(&bad.file), whole).unwrap();
+        let third = Bank::new(&dir);
+        assert!(third.load(&console).is_empty());
+        assert_eq!(third.buttons().len(), 2);
+
+        // A new sound in its place takes the old one away.
+        fs::write(dir.join(SOUNDS).join(&bad.file), b"not now").unwrap();
+        let fourth = Bank::new(&dir);
+        fourth.load(&console);
+        let new = fourth.import(&console, 0, &mut wav(4_800, 100).as_slice(), "c.wav", look("C")).unwrap();
+        let mut left = vec![good.file, new.file];
+        left.sort();
+        assert_eq!(files(&dir), left);
+        assert!(Bank::new(&dir).load(&console).is_empty());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_new_button_after_a_damaged_file_does_not_cost_the_old_sounds() {
+        let dir = folder("aside");
+        let (console, _mixer) = console::console();
+        let old = Bank::new(&dir).import(&console, 0, &mut wav(4_800, 100).as_slice(), "a.wav", look("A")).unwrap();
+        fs::write(dir.join(CONSOLE_FILE), b"{\"buttons\": [").unwrap();
+        let bank = Bank::new(&dir);
+        assert_eq!(bank.load(&console).len(), 1);
+        bank.import(&console, 1, &mut wav(4_800, 100).as_slice(), "b.wav", look("B")).unwrap();
+        assert_eq!(fs::read(dir.join(DAMAGED_FILE)).unwrap(), b"{\"buttons\": [");
+        let again = Bank::new(&dir);
+        assert!(again.load(&console).is_empty());
+        assert_eq!(again.buttons().len(), 1);
+        assert!(files(&dir).contains(&old.file));
         let _ = fs::remove_dir_all(&dir);
     }
 
