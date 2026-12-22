@@ -38,6 +38,13 @@ tokio-tungstenite = { version = "0.29", default-features = false, features = ["c
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
 # Checks uploads (docs/riarscast-1g.md): the same version and formats as riars-core.
 symphonia = { version = "0.5", features = ["mp3", "flac", "ogg", "wav", "aac", "isomp4"] }
+# Reads Icecast's listclients reply (docs/riarscast-stats-1.md).
+quick-xml = "0.42"
+# The country of each listen (docs/riarscast-stats-3.md): reads DB-IP's free base and
+# downloads it once a month.
+maxminddb = "0.26"
+flate2 = "1"
+ureq = "3"
 
 # Encrypts the backups with a passphrase (docs/riarscast-2e.md): the age format, which
 # the `age` command line tool also opens.

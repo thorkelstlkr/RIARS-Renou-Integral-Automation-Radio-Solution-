@@ -12,7 +12,8 @@
     "language": "語言",
     "users": "使用者",
     "audit": "日誌",
-    "roles": "角色"
+    "roles": "角色",
+    "stats": "統計"
   },
   "login": {
     "title": "登入",
@@ -107,6 +108,7 @@
   },
   "account": {
     "title": "我的帳號",
+    "password": "密碼",
     "current": "目前密碼",
     "new": "新密碼",
     "repeat": "再次輸入新密碼",
@@ -289,5 +291,34 @@
     "revoke": "撤銷",
     "revoke_all": "全部撤銷",
     "exists": "您已有同名的金鑰"
+  },
+  "stats": {
+    "title": "統計",
+    "back": "返回電台",
+    "range": "期間",
+    "quarter": "90 天",
+    "listens": "收聽次數",
+    "listeners": "聽眾",
+    "hours": "收聽時數",
+    "average": "平均收聽時間",
+    "peak": "最多同時聽眾：{{count}}",
+    "by_day": "每日聽眾",
+    "countries": "國家/地區",
+    "unknown": "不明",
+    "players": "播放器",
+    "browser": "網頁瀏覽器",
+    "player": "電台應用程式",
+    "other": "其他",
+    "bot": "機器人",
+    "songs": "最常播放的歌曲",
+    "song": "歌曲",
+    "plays": "次數",
+    "change": "聽眾變化",
+    "download": "下載",
+    "listens_csv": "收聽紀錄 (CSV)",
+    "plays_csv": "已播歌曲 (CSV)",
+    "empty": "這段期間還沒有收聽紀錄",
+    "forbidden": "你無法查看此電台的統計",
+    "not_found": "沒有這個電台"
   }
 }

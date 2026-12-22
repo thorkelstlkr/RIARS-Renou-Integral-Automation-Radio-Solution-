@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.0 beta"
+    "version": "RIARS v0.9.1 beta"
   },
   "transport": {
     "mute": "Izslēgt šī datora skaļruņus (ēters turpinās)",
@@ -1082,6 +1082,7 @@
     "connecting": "Notiek savienošana…",
     "noSignal": "Nav signāla",
     "openStream": "Atvērt pārraidi citā cilnē",
+    "stats": "Statistika",
     "simple": "Vienkāršs skats",
     "address": "Adrese klausītājiem",
     "users": "Lietotāji",

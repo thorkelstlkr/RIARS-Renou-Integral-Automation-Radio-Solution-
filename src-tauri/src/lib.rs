@@ -9,6 +9,7 @@ use riars_core::{DeadAirConfig, IcecastConfig, SavedPlaylist, Scheduler};
 use riars_stream::{StreamService, StreamState, StreamStatus};
 use tauri::{AppHandle, Emitter, Manager, State};
 
+mod webview;
 mod analysis_cmds;
 mod automation_cmds;
 mod bridge;
@@ -771,6 +772,9 @@ pub fn run() {
                 let library = Arc::new(analysis_cmds::TauriLibrary(handle.clone()));
                 riars_core::analysis::auto_analysis_loop(library, &handle.state::<AppState>().analysis)
             })?;
+            if let Some(window) = app.get_webview_window("main") {
+                webview::reload_when_it_dies(&window);
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

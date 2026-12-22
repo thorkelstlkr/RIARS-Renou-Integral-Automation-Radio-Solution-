@@ -12,7 +12,8 @@
     "language": "Idioma",
     "users": "Utilizadores",
     "audit": "Registo",
-    "roles": "Funções"
+    "roles": "Funções",
+    "stats": "Estatísticas"
   },
   "login": {
     "title": "Entrar",
@@ -107,6 +108,7 @@
   },
   "account": {
     "title": "A minha conta",
+    "password": "Palavra-passe",
     "current": "Palavra-passe atual",
     "new": "Nova palavra-passe",
     "repeat": "Repita a nova palavra-passe",
@@ -289,5 +291,34 @@
     "revoke": "Revogar",
     "revoke_all": "Revogar todas",
     "exists": "Já tem uma chave com esse nome"
+  },
+  "stats": {
+    "title": "Estatísticas",
+    "back": "Voltar à estação",
+    "range": "Período",
+    "quarter": "90 dias",
+    "listens": "Audições",
+    "listeners": "Ouvintes",
+    "hours": "Horas ouvidas",
+    "average": "Audição média",
+    "peak": "Máximo de ouvintes em simultâneo: {{count}}",
+    "by_day": "Ouvintes por dia",
+    "countries": "Países",
+    "unknown": "Desconhecido",
+    "players": "Leitores",
+    "browser": "Navegador web",
+    "player": "Aplicação de rádio",
+    "other": "Outro",
+    "bot": "Robôs",
+    "songs": "Músicas mais tocadas",
+    "song": "Música",
+    "plays": "Vezes",
+    "change": "Variação de ouvintes",
+    "download": "Transferir",
+    "listens_csv": "Audições (CSV)",
+    "plays_csv": "Músicas tocadas (CSV)",
+    "empty": "Ainda não há audições nestas datas",
+    "forbidden": "Não pode ver as estatísticas desta estação",
+    "not_found": "Esta estação não existe"
   }
 }

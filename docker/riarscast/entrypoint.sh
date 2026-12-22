@@ -21,7 +21,7 @@ chown riarscast:riarscast "$DATA" /icecast-config
 
 as_riarscast /opt/riarscast/riarscast icecast-config --out /icecast-config/icecast.xml \
   --hostname "$RIARSCAST_DOMAIN" --bind 0.0.0.0 --port 8000 \
-  --auth-base http://riarscast:31090 --log-dir /var/log/icecast >/dev/null
+  --auth-base http://riarscast:31090 --log-dir /var/log/icecast --trusted-proxy "$CADDY_IP" >/dev/null
 as_riarscast chmod 0711 /icecast-config
 # Icecast reads it (0600) and nobody else.
 chown "$ICECAST_UID:$ICECAST_UID" /icecast-config/icecast.xml

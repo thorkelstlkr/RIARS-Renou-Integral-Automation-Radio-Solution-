@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.0 beta"
+    "version": "RIARS v0.9.1 beta"
   },
   "transport": {
     "mute": "將本機喇叭靜音（播出繼續）",
@@ -1062,6 +1062,7 @@
     "connecting": "正在連線…",
     "noSignal": "沒有訊號",
     "openStream": "在其他分頁開啟直播",
+    "stats": "統計",
     "simple": "簡易檢視",
     "address": "聽眾收聽網址",
     "users": "使用者",

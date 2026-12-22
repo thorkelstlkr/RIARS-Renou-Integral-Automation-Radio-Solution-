@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.0 beta"
+    "version": "RIARS v0.9.1 beta"
   },
   "transport": {
     "mute": "Demp høyttalerne på denne datamaskinen (sendingen fortsetter)",
@@ -1086,6 +1086,7 @@
     "connecting": "Kobler til…",
     "noSignal": "Ikke noe signal",
     "openStream": "Åpne sendingen i en annen fane",
+    "stats": "Statistikk",
     "simple": "Enkel visning",
     "address": "Adresse for lytterne",
     "users": "Brukere",

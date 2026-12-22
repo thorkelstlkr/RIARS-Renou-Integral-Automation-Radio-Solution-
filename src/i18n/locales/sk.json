@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.0 beta"
+    "version": "RIARS v0.9.1 beta"
   },
   "transport": {
     "mute": "Stlmiť reproduktory tohto počítača (vysielanie pokračuje)",
@@ -1134,6 +1134,7 @@
     "connecting": "Pripája sa…",
     "noSignal": "Žiadny signál",
     "openStream": "Otvoriť vysielanie na inej karte",
+    "stats": "Štatistiky",
     "simple": "Jednoduché zobrazenie",
     "address": "Adresa pre poslucháčov",
     "users": "Používatelia",

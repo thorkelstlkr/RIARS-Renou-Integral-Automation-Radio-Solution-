@@ -16,6 +16,8 @@ const IO_TIMEOUT: Duration = Duration::from_secs(5);
 const SCAN_TIMEOUT: Duration = Duration::from_secs(300);
 /// The most read of an answer in JSON.
 const MAX_STATUS: u64 = 512 * 1024;
+/// The most read of Icecast's list of a stream's listeners; a longer one is dropped whole.
+const MAX_LISTCLIENTS: u64 = 4 * 1024 * 1024;
 
 /// Split `host:port` (as given to `--stream-host`).
 pub fn split_host(stream_host: &str) -> Result<(String, u16), String> {
@@ -82,6 +84,45 @@ pub fn icecast_status(host: &str) -> Result<serde_json::Value, String> {
     let request = format!("GET /status-json.xsl HTTP/1.0\r\nHost: {host}\r\nConnection: close\r\n\r\n");
     socket.write_all(request.as_bytes()).map_err(|e| e.to_string())?;
     read_json(&mut socket)
+}
+
+/// Icecast's list of the listeners of `/<slug>.mp3` (docs/riarscast-stats-1.md), as XML.
+/// It needs Icecast's admin password, which goes in no error.
+pub fn icecast_listclients(host: &str, admin_password: &str, slug: &str) -> Result<String, String> {
+    if slug.is_empty() || !slug.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-') {
+        return Err("not a station name".to_string());
+    }
+    let addr = host.to_socket_addrs().map_err(|e| e.to_string())?.next().ok_or("no address")?;
+    let mut socket = TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT).map_err(|e| e.to_string())?;
+    socket.set_read_timeout(Some(IO_TIMEOUT)).map_err(|e| e.to_string())?;
+    socket.set_write_timeout(Some(IO_TIMEOUT)).map_err(|e| e.to_string())?;
+    let credentials = data_encoding::BASE64.encode(format!("admin:{admin_password}").as_bytes());
+    let request = format!(
+        "GET /admin/listclients?mount=/{slug}.mp3 HTTP/1.0\r\nHost: {host}\r\nAuthorization: Basic {credentials}\r\nConnection: close\r\n\r\n"
+    );
+    socket.write_all(request.as_bytes()).map_err(|e| e.to_string())?;
+    // The whole answer within IO_TIMEOUT, not only each read: a slow trickle is dropped.
+    let deadline = std::time::Instant::now() + IO_TIMEOUT;
+    let mut answer = Vec::new();
+    let mut chunk = [0u8; 16 * 1024];
+    loop {
+        let n = socket.read(&mut chunk).map_err(|e| e.to_string())?;
+        if n == 0 {
+            break;
+        }
+        answer.extend_from_slice(&chunk[..n]);
+        if answer.len() as u64 > MAX_LISTCLIENTS {
+            return Err("the list of listeners is too long".to_string());
+        }
+        if std::time::Instant::now() > deadline {
+            return Err("the list of listeners came too slowly".to_string());
+        }
+    }
+    let split = answer.windows(4).position(|w| w == b"\r\n\r\n").ok_or("no answer")?;
+    if answer.get(..7) != Some(b"HTTP/1.") || answer.get(8..13) != Some(b" 200 ") {
+        return Err("it refused".to_string());
+    }
+    String::from_utf8(answer.split_off(split + 4)).map_err(|_| "the list is not UTF-8".to_string())
 }
 
 /// The JSON of a 200 answer sent whole on a connection that then closes.
@@ -228,6 +269,28 @@ mod tests {
         server.join().unwrap();
         assert!(err.contains("400"));
         assert!(!err.contains("secret"));
+    }
+
+    #[test]
+    fn the_listeners_are_asked_with_the_admin_password() {
+        let (port, server) = serve_once("HTTP/1.0 200 OK\r\nContent-Type: text/xml\r\n\r\n<icestats/>");
+        let xml = icecast_listclients(&format!("127.0.0.1:{port}"), "s3cret", "uno-2").unwrap();
+        assert_eq!(xml, "<icestats/>");
+        let request = server.join().unwrap();
+        assert!(request.starts_with("GET /admin/listclients?mount=/uno-2.mp3 HTTP/1.0\r\n"));
+        let basic = data_encoding::BASE64.encode(b"admin:s3cret");
+        assert!(request.contains(&format!("\r\nAuthorization: Basic {basic}\r\n")));
+    }
+
+    #[test]
+    fn a_refused_list_hides_the_password_and_odd_names_are_not_asked() {
+        let (port, server) = serve_once("HTTP/1.0 401 Authentication Required\r\n\r\nno");
+        let e = icecast_listclients(&format!("127.0.0.1:{port}"), "s3cret", "uno").unwrap_err();
+        assert!(!e.contains("s3cret"));
+        server.join().unwrap();
+        for slug in ["", "Uno", "uno&x", "uno/../a", "uno mp3"] {
+            assert!(icecast_listclients("127.0.0.1:9", "s3cret", slug).is_err(), "{slug}");
+        }
     }
 
     #[test]

@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.0 beta"
+    "version": "RIARS v0.9.1 beta"
   },
   "transport": {
     "mute": "Utišaj zvučnike ovog računara (emitovanje se nastavlja)",
@@ -1110,6 +1110,7 @@
     "connecting": "Povezivanje…",
     "noSignal": "Nema signala",
     "openStream": "Otvori prenos u drugoj kartici",
+    "stats": "Statistika",
     "simple": "Jednostavan prikaz",
     "address": "Adresa za slušaoce",
     "users": "Korisnici",

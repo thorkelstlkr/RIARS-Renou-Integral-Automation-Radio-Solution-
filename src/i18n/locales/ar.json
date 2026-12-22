@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.0 beta"
+    "version": "RIARS v0.9.1 beta"
   },
   "transport": {
     "mute": "كتم سماعات هذا الحاسوب (يستمر البث على الهواء)",
@@ -1182,6 +1182,7 @@
     "connecting": "جارٍ الاتصال…",
     "noSignal": "لا توجد إشارة",
     "openStream": "فتح البث في علامة تبويب أخرى",
+    "stats": "الإحصاءات",
     "simple": "عرض مبسّط",
     "address": "عنوان المستمعين",
     "users": "المستخدمون",

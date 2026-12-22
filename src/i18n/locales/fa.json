@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.0 beta"
+    "version": "RIARS v0.9.1 beta"
   },
   "transport": {
     "mute": "بی‌صدا کردن بلندگوهای این رایانه (پخش روی آنتن ادامه دارد)",
@@ -1086,6 +1086,7 @@
     "connecting": "در حال اتصال…",
     "noSignal": "سیگنالی نیست",
     "openStream": "باز کردن پخش در زبانهٔ دیگر",
+    "stats": "آمار",
     "simple": "نمای ساده",
     "address": "نشانی برای شنوندگان",
     "users": "کاربران",

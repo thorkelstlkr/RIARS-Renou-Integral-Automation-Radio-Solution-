@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.0 beta"
+    "version": "RIARS v0.9.1 beta"
   },
   "transport": {
     "mute": "이 컴퓨터의 스피커 음소거(방송은 계속됨)",
@@ -1062,6 +1062,7 @@
     "connecting": "연결 중…",
     "noSignal": "신호 없음",
     "openStream": "다른 탭에서 방송 열기",
+    "stats": "통계",
     "simple": "간단히 보기",
     "address": "청취자용 주소",
     "users": "사용자",

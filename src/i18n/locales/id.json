@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.0 beta"
+    "version": "RIARS v0.9.1 beta"
   },
   "transport": {
     "mute": "Bisukan speaker komputer ini (siaran tetap berjalan)",
@@ -1062,6 +1062,7 @@
     "connecting": "Menghubungkan…",
     "noSignal": "Tidak ada sinyal",
     "openStream": "Buka siaran di tab lain",
+    "stats": "Statistik",
     "simple": "Tampilan sederhana",
     "address": "Alamat untuk pendengar",
     "users": "Pengguna",

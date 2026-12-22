@@ -12,7 +12,8 @@
     "language": "语言",
     "users": "用户",
     "audit": "日志",
-    "roles": "角色"
+    "roles": "角色",
+    "stats": "统计"
   },
   "login": {
     "title": "登录",
@@ -107,6 +108,7 @@
   },
   "account": {
     "title": "我的账户",
+    "password": "密码",
     "current": "当前密码",
     "new": "新密码",
     "repeat": "再次输入新密码",
@@ -289,5 +291,34 @@
     "revoke": "撤销",
     "revoke_all": "全部撤销",
     "exists": "您已有同名密钥"
+  },
+  "stats": {
+    "title": "统计",
+    "back": "返回电台",
+    "range": "时间段",
+    "quarter": "90 天",
+    "listens": "收听次数",
+    "listeners": "听众",
+    "hours": "收听小时数",
+    "average": "平均收听时长",
+    "peak": "最多同时在线听众：{{count}}",
+    "by_day": "每日听众",
+    "countries": "国家/地区",
+    "unknown": "未知",
+    "players": "播放器",
+    "browser": "网页浏览器",
+    "player": "电台应用",
+    "other": "其他",
+    "bot": "机器人",
+    "songs": "播放最多的歌曲",
+    "song": "歌曲",
+    "plays": "次数",
+    "change": "听众变化",
+    "download": "下载",
+    "listens_csv": "收听记录 (CSV)",
+    "plays_csv": "已播歌曲 (CSV)",
+    "empty": "这些日期还没有收听记录",
+    "forbidden": "你无法查看此电台的统计",
+    "not_found": "没有这个电台"
   }
 }

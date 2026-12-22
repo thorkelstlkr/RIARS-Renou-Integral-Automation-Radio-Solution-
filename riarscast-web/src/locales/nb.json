@@ -12,7 +12,8 @@
     "language": "Språk",
     "users": "Brukere",
     "audit": "Logg",
-    "roles": "Roller"
+    "roles": "Roller",
+    "stats": "Statistikk"
   },
   "login": {
     "title": "Logg inn",
@@ -107,6 +108,7 @@
   },
   "account": {
     "title": "Min konto",
+    "password": "Passord",
     "current": "Nåværende passord",
     "new": "Nytt passord",
     "repeat": "Gjenta det nye passordet",
@@ -289,5 +291,34 @@
     "revoke": "Trekk tilbake",
     "revoke_all": "Trekk tilbake alle",
     "exists": "Du har allerede en nøkkel med det navnet"
+  },
+  "stats": {
+    "title": "Statistikk",
+    "back": "Tilbake til stasjonen",
+    "range": "Periode",
+    "quarter": "90 dager",
+    "listens": "Lyttinger",
+    "listeners": "Lyttere",
+    "hours": "Timer lyttet",
+    "average": "Gjennomsnittlig lytting",
+    "peak": "Flest lyttere samtidig: {{count}}",
+    "by_day": "Lyttere per dag",
+    "countries": "Land",
+    "unknown": "Ukjent",
+    "players": "Avspillere",
+    "browser": "Nettleser",
+    "player": "Radioapp",
+    "other": "Annet",
+    "bot": "Roboter",
+    "songs": "Mest spilte sanger",
+    "song": "Sang",
+    "plays": "Ganger",
+    "change": "Endring i lyttere",
+    "download": "Last ned",
+    "listens_csv": "Lyttinger (CSV)",
+    "plays_csv": "Spilte sanger (CSV)",
+    "empty": "Ingen lyttinger i denne perioden ennå",
+    "forbidden": "Du kan ikke se statistikken for denne stasjonen",
+    "not_found": "Stasjonen finnes ikke"
   }
 }

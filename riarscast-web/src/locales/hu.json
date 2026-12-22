@@ -12,7 +12,8 @@
     "language": "Nyelv",
     "users": "Felhasználók",
     "audit": "Napló",
-    "roles": "Szerepkörök"
+    "roles": "Szerepkörök",
+    "stats": "Statisztika"
   },
   "login": {
     "title": "Bejelentkezés",
@@ -107,6 +108,7 @@
   },
   "account": {
     "title": "Fiókom",
+    "password": "Jelszó",
     "current": "Jelenlegi jelszó",
     "new": "Új jelszó",
     "repeat": "Az új jelszó ismét",
@@ -289,5 +291,34 @@
     "revoke": "Visszavonás",
     "revoke_all": "Összes visszavonása",
     "exists": "Már van ilyen nevű kulcsa"
+  },
+  "stats": {
+    "title": "Statisztika",
+    "back": "Vissza az állomáshoz",
+    "range": "Időszak",
+    "quarter": "90 nap",
+    "listens": "Hallgatások",
+    "listeners": "Hallgatók",
+    "hours": "Hallgatott órák",
+    "average": "Átlagos hallgatás",
+    "peak": "Legtöbb egyidejű hallgató: {{count}}",
+    "by_day": "Hallgatók naponta",
+    "countries": "Országok",
+    "unknown": "Ismeretlen",
+    "players": "Lejátszók",
+    "browser": "Webböngésző",
+    "player": "Rádióalkalmazás",
+    "other": "Egyéb",
+    "bot": "Robotok",
+    "songs": "Legtöbbet játszott dalok",
+    "song": "Dal",
+    "plays": "Alkalom",
+    "change": "Hallgatók változása",
+    "download": "Letöltés",
+    "listens_csv": "Hallgatások (CSV)",
+    "plays_csv": "Lejátszott dalok (CSV)",
+    "empty": "Ezekben a napokban még nincs hallgatás",
+    "forbidden": "Nem láthatod ennek az állomásnak a statisztikáját",
+    "not_found": "Nincs ilyen állomás"
   }
 }

@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.0 beta"
+    "version": "RIARS v0.9.1 beta"
   },
   "transport": {
     "mute": "Tắt loa của máy tính này (phát sóng vẫn tiếp tục)",
@@ -1062,6 +1062,7 @@
     "connecting": "Đang kết nối…",
     "noSignal": "Không có tín hiệu",
     "openStream": "Mở luồng phát trong thẻ khác",
+    "stats": "Thống kê",
     "simple": "Chế độ xem đơn giản",
     "address": "Địa chỉ cho người nghe",
     "users": "Người dùng",

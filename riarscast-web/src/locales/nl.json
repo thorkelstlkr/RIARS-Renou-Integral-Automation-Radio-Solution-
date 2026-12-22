@@ -12,7 +12,8 @@
     "language": "Taal",
     "users": "Gebruikers",
     "audit": "Logboek",
-    "roles": "Rollen"
+    "roles": "Rollen",
+    "stats": "Statistieken"
   },
   "login": {
     "title": "Aanmelden",
@@ -107,6 +108,7 @@
   },
   "account": {
     "title": "Mijn account",
+    "password": "Wachtwoord",
     "current": "Huidig wachtwoord",
     "new": "Nieuw wachtwoord",
     "repeat": "Herhaal het nieuwe wachtwoord",
@@ -289,5 +291,34 @@
     "revoke": "Intrekken",
     "revoke_all": "Alle intrekken",
     "exists": "Je hebt al een sleutel met die naam"
+  },
+  "stats": {
+    "title": "Statistieken",
+    "back": "Terug naar de zender",
+    "range": "Periode",
+    "quarter": "90 dagen",
+    "listens": "Luisterbeurten",
+    "listeners": "Luisteraars",
+    "hours": "Beluisterde uren",
+    "average": "Gemiddelde luisterduur",
+    "peak": "Meeste luisteraars tegelijk: {{count}}",
+    "by_day": "Luisteraars per dag",
+    "countries": "Landen",
+    "unknown": "Onbekend",
+    "players": "Spelers",
+    "browser": "Webbrowser",
+    "player": "Radio-app",
+    "other": "Overig",
+    "bot": "Robots",
+    "songs": "Meest gedraaide nummers",
+    "song": "Nummer",
+    "plays": "Keer",
+    "change": "Verandering in luisteraars",
+    "download": "Downloaden",
+    "listens_csv": "Luisterbeurten (CSV)",
+    "plays_csv": "Gedraaide nummers (CSV)",
+    "empty": "Nog geen luisterbeurten in deze periode",
+    "forbidden": "Je kunt de statistieken van deze zender niet zien",
+    "not_found": "Deze zender bestaat niet"
   }
 }

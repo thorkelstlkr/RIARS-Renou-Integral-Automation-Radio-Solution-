@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.0 beta"
+    "version": "RIARS v0.9.1 beta"
   },
   "transport": {
     "mute": "Opriți difuzoarele acestui computer (emisia continuă)",
@@ -1082,6 +1082,7 @@
     "connecting": "Se conectează…",
     "noSignal": "Fără semnal",
     "openStream": "Deschide emisia în altă filă",
+    "stats": "Statistici",
     "simple": "Vizualizare simplă",
     "address": "Adresa pentru ascultători",
     "users": "Utilizatori",
