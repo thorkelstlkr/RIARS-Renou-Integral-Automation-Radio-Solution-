@@ -107,6 +107,7 @@
   },
   "account": {
     "title": "Mans konts",
+    "password": "Parole",
     "current": "Pašreizējā parole",
     "new": "Jaunā parole",
     "repeat": "Atkārtojiet jauno paroli",

@@ -91,7 +91,10 @@ export default function Account({ onSignedOut, onSignOut }: AccountProps) {
     <section className="screen">
       <h1 className="screen-title">{t("account.title")}</h1>
 
-      <form className="form card form-card" onSubmit={(event) => void submit(event)}>
+      <div className="account-grid">
+      <div className="account-col">
+      <h2 className="section-title">{t("account.password")}</h2>
+      <form className="form card" onSubmit={(event) => void submit(event)}>
         <div className="field">
           <label className="label" htmlFor="account-current">
             {t("account.current")}
@@ -145,9 +148,11 @@ export default function Account({ onSignedOut, onSignOut }: AccountProps) {
           </button>
         </div>
       </form>
+      </div>
 
+      <div className="account-col">
       <h2 className="section-title">{t("totp.title")}</h2>
-      <div className="form card form-card">
+      <div className="form card">
         {codes ? (
           <>
             <p className="notice">{t("totp.changed")}</p>
@@ -219,6 +224,9 @@ export default function Account({ onSignedOut, onSignOut }: AccountProps) {
             </div>
           </form>
         )}
+      </div>
+
+      </div>
       </div>
 
       <Keys />

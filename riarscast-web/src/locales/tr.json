@@ -107,6 +107,7 @@
   },
   "account": {
     "title": "Hesabım",
+    "password": "Parola",
     "current": "Geçerli parola",
     "new": "Yeni parola",
     "repeat": "Yeni parolayı yineleyin",

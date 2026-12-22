@@ -107,6 +107,7 @@
   },
   "account": {
     "title": "Môj účet",
+    "password": "Heslo",
     "current": "Súčasné heslo",
     "new": "Nové heslo",
     "repeat": "Zopakujte nové heslo",
