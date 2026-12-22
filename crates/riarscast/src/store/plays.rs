@@ -22,8 +22,9 @@ impl Store {
                 .prepare_cached(
                     "INSERT INTO song_plays (station_id, started, ended, kind, artist, title, \
                      listeners_start, listeners_end, listeners_peak) \
-                     SELECT id, max(?2, coalesce((SELECT max(ended) FROM song_plays WHERE station_id = stations.id \
-                     AND started >= ?2 - 86400 AND started <= ?3 AND ended <= ?3), ?2)), ?3, ?4, ?5, ?6, ?7, ?8, ?9 FROM stations WHERE slug = ?1",
+                     SELECT id, start, ?3, ?4, ?5, ?6, ?7, ?8, ?9 FROM (SELECT id, max(?2, coalesce((SELECT max(ended) FROM song_plays WHERE station_id = stations.id \
+                     AND started >= ?2 - 86400 AND started <= ?3 AND ended <= ?3), ?2)) AS start FROM stations WHERE slug = ?1) \
+                     WHERE start <> ?3",
                 )
                 .map_err(why)?;
             for p in played {
@@ -111,6 +112,8 @@ mod tests {
         let sql = "SELECT sum(ended - started) FROM song_plays JOIN stations ON stations.id = station_id WHERE slug = ?1";
         let seconds = |slug: &str| -> i64 { store.conn.query_row(sql, [slug], |r| r.get(0)).unwrap() };
         assert_eq!((seconds("uno"), seconds("dos")), (200, 200));
+        store.record_plays(&[played("uno", 1000, 1200)]).unwrap();
+        assert_eq!(store.play_count("uno").unwrap(), 2, "nothing new to save");
     }
 
     #[test]

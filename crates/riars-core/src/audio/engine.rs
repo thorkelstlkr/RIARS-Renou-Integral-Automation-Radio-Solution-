@@ -539,7 +539,18 @@ impl AudioEngine {
         if let Some((item, _)) = &mut self.overlay_on_air {
             follow(item);
         }
+        self.carts_air.iter_mut().for_each(|air| _ = follow(&mut air.item));
         self.play_records.iter_mut().for_each(|record| _ = follow(&mut record.item));
+        // Another file may take the old name: the next press decodes again.
+        self.cart_cache_order.retain(|path| {
+            if moved.follow(path).is_none() {
+                return true;
+            }
+            if let Some(sound) = self.cart_cache.remove(path) {
+                self.cart_cache_samples -= sound.samples.len();
+            }
+            false
+        });
     }
 
     /// Items that came off air since the previous call, oldest first.
@@ -1787,8 +1798,14 @@ mod tests {
         engine.start_index(0, TrackPlayer::from_samples(PathBuf::from(path("old.wav")), vec![0.0; 44_100], 1, 44_100));
         assert_eq!(engine.now_playing_title().as_deref(), Some("Ana - Song"));
 
+        for name in ["old.wav", "bank.wav"] {
+            let player = TrackPlayer::from_samples(PathBuf::from(path(name)), vec![0.0; 100], 1, 44_100);
+            engine.cache_cart(&path(name), &player);
+        }
         let moved = crate::library::manage::Moved { from: path("old.wav"), to: path("new.wav"), folder: false };
         engine.follow(&moved);
+        assert!(engine.cached_cart(&path("old.wav")).is_none() && engine.cached_cart(&path("bank.wav")).is_some());
+        assert_eq!((engine.cart_cache_samples, engine.cart_cache_order.len()), (100, 1));
         assert_eq!(engine.now_playing_title().as_deref(), Some("Ana - Song"));
         assert_eq!(engine.state_info().current_track.as_deref(), Some("new.wav"));
         assert_eq!(engine.playlist().items[1].overlay.as_ref().unwrap().item.track_path, path("new.wav"));

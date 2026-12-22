@@ -224,6 +224,11 @@ pub(crate) fn login_totp(ctx: Ctx) -> BoxResponse {
         let outcome = state
             .with_store(move |store| {
                 let session = pending;
+                // Closed while the code was on its way, by a new password for example: what
+                // that session proved is no longer worth anything, and the code is not used up.
+                if !store.session_exists(&session.id_hash)? {
+                    return Ok(CodeOutcome::Gone);
+                }
                 let user = store.get_user(&session.username)?.filter(|u| u.id == session.user_id);
                 let mut recovery = false;
                 let ok = match &user {
@@ -258,11 +263,7 @@ pub(crate) fn login_totp(ctx: Ctx) -> BoxResponse {
                     store.totp_failed(&session.id_hash)?;
                     return Ok(CodeOutcome::Bad);
                 }
-                // Closed while the code was on its way, by a new password for example: what
-                // that session proved is no longer worth anything.
-                if !store.delete_session(&session.id_hash)? {
-                    return Ok(CodeOutcome::Gone);
-                }
+                store.delete_session(&session.id_hash)?;
                 store.login_cleared(&session.bucket)?;
                 store.login_cleared(&account)?;
                 let (cookie, full) = store.create_session(session.user_id, false, &session.bucket, session.by_device, now)?;

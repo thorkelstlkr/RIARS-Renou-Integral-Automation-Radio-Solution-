@@ -205,6 +205,13 @@ impl Store {
         Ok(Some(session))
     }
 
+    /// Whether the session, waiting for its code or full, has not been closed.
+    pub fn session_exists(&self, id_hash: &str) -> Result<bool, String> {
+        self.conn
+            .query_row("SELECT EXISTS (SELECT 1 FROM sessions WHERE id_hash = ?1)", [id_hash], |r| r.get(0))
+            .map_err(db)
+    }
+
     /// A full session that has not run out, for the open WebSockets. Does not renew it.
     pub fn session_alive(&self, id_hash: &str, now: i64) -> Result<bool, String> {
         let row: Option<(i64, i64, i64)> = self
