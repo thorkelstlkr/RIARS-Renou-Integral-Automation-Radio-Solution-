@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use age::secrecy::SecretString;
 use riarscast::accounts::users::NewUser;
-use riarscast::backup::{check_passphrase, create, restore};
+use riarscast::backup::{self, check_passphrase, create, Summary};
 use riarscast::paths::DataDir;
 use riarscast::station::NewStation;
 use riarscast::store::Store;
@@ -32,6 +32,22 @@ fn folder(name: &str) -> (Folder, DataDir) {
 
 fn helper() -> &'static Path {
     Path::new(env!("CARGO_BIN_EXE_riarscast"))
+}
+
+/// The tests run side by side and start processes: on Unix one that is just starting holds
+/// for an instant the locks another test had open. A lock really held stays held.
+fn restore(data: &DataDir, helper: &Path, passphrase: &str, input: &[u8], replace: bool) -> Result<Summary, String> {
+    let mut tries = 0;
+    loop {
+        let result = backup::restore(data, helper, passphrase, input, replace);
+        match &result {
+            Err(e) if tries < 20 && (e.contains("is running") || e.contains("Another backup")) => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+            _ => return result,
+        }
+    }
 }
 
 fn open(data: &DataDir) -> Store {
