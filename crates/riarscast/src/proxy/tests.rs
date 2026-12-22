@@ -305,6 +305,27 @@ async fn too_many_at_once_is_503() {
 }
 
 #[tokio::test]
+async fn closing_the_connection_does_not_free_its_slot() {
+    let w = world("hang", Limits { requests_per_user: 1, ..Limits::default() }).await;
+    // A station that takes the request and does not answer.
+    let silent = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    w.running.set("uno", silent.local_addr().unwrap());
+    let path = "/api/stations/uno/v1/status";
+    assert!(tokio::time::timeout(Duration::from_millis(300), w.get(&w.admin, path)).await.is_err());
+    assert_eq!(w.state.counts().requests, 1);
+    assert_eq!(w.get(&w.admin, path).await.0, StatusCode::SERVICE_UNAVAILABLE);
+    // The station gives up: the slot comes back.
+    drop(silent.accept().await.unwrap());
+    for _ in 0..100 {
+        if w.state.counts().requests == 0 {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("the slot never came back");
+}
+
+#[tokio::test]
 async fn slots_are_given_back() {
     let w = world("slots", Limits { requests_per_user: 1, ..Limits::default() }).await;
     for _ in 0..3 {

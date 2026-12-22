@@ -30,8 +30,9 @@ const HEAD_TIMEOUT: Duration = Duration::from_secs(10);
 /// Without audio for this long the DJ is gone.
 const AUDIO_TIMEOUT: Duration = Duration::from_secs(10);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(5);
-const MAX_CONNECTIONS: usize = 64;
-/// Of those, for one client (`client_key`): nobody alone keeps the DJs out.
+/// Open at once, live or still saying who they are.
+const MAX_CONNECTIONS: usize = 512;
+/// Of those, for one network (`network_key`): nobody alone keeps the DJs out.
 const MAX_PER_CLIENT: usize = 16;
 /// The longest PROXY protocol v1 line, with its line break.
 const MAX_PROXY_LINE: usize = 107;
@@ -61,10 +62,22 @@ struct Slot {
     key: String,
 }
 
+/// Whose connections count together: an IPv4 address, or the /48 of an IPv6 one, as a
+/// single customer often has thousands of /64.
+fn network_key(ip: IpAddr) -> String {
+    match ip.to_canonical() {
+        IpAddr::V4(v4) => v4.to_string(),
+        IpAddr::V6(v6) => {
+            let s = v6.segments();
+            format!("{:x}:{:x}:{:x}::/48", s[0], s[1], s[2])
+        }
+    }
+}
+
 impl Slot {
     /// `None` when the client has `MAX_PER_CLIENT` already.
     fn take(open: &Arc<Mutex<HashMap<String, usize>>>, ip: IpAddr) -> Option<Self> {
-        let key = client_key(ip);
+        let key = network_key(ip);
         let mut counts = open.lock().unwrap_or_else(|e| e.into_inner());
         let count = counts.entry(key.clone()).or_default();
         if *count >= MAX_PER_CLIENT {

@@ -44,7 +44,7 @@ pub(crate) fn stats(ctx: Ctx) -> BoxResponse {
             Err(r) => return r,
         };
         let slug = slug(&ctx);
-        match ctx.state.with_store(move |store| store.station_stats(&slug, from, to, tz)).await {
+        match ctx.state.with_reports(move |store| store.station_stats(&slug, from, to, tz)).await {
             Ok(stats) => match serde_json::to_value(stats) {
                 Ok(value) => json(StatusCode::OK, &value),
                 Err(e) => internal(e.to_string()),
@@ -63,7 +63,7 @@ pub(crate) fn listens_csv(ctx: Ctx) -> BoxResponse {
         };
         let name = slug(&ctx);
         let slug = name.clone();
-        match ctx.state.with_store(move |store| store.listen_rows(&slug, from, to, MAX_ROWS)).await {
+        match ctx.state.with_reports(move |store| store.listen_rows(&slug, from, to, MAX_ROWS)).await {
             Ok(Some(rows)) => csv_file(&name, "listens", from, listens_text(&rows)),
             Ok(None) => too_many(),
             Err(e) => internal(e),
@@ -80,7 +80,7 @@ pub(crate) fn plays_csv(ctx: Ctx) -> BoxResponse {
         };
         let name = slug(&ctx);
         let slug = name.clone();
-        match ctx.state.with_store(move |store| store.play_rows(&slug, from, to, MAX_ROWS)).await {
+        match ctx.state.with_reports(move |store| store.play_rows(&slug, from, to, MAX_ROWS)).await {
             Ok(Some(rows)) => csv_file(&name, "plays", from, plays_text(&rows)),
             Ok(None) => too_many(),
             Err(e) => internal(e),

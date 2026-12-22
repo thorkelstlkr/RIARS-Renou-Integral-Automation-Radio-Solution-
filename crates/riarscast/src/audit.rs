@@ -217,10 +217,28 @@ pub fn clean_detail(detail: &Value) -> String {
     }
 }
 
+/// The refusals of one actor and action written in one minute.
+const MAX_REFUSALS: i64 = 30;
+
 impl Store {
     /// Write one line. A user removed in the meantime leaves `actor_id` empty, not an error.
+    /// Refusals are written up to `MAX_REFUSALS` a minute for each actor and action:
+    /// whoever repeats them must not fill the disk or bury the rest.
     pub fn audit(&self, entry: &Entry, now: i64) -> Result<(), String> {
         let (actor_id, actor) = entry.actor.columns();
+        if entry.outcome == Outcome::Denied {
+            let recent: i64 = self
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM audit WHERE at > ?1 AND at <= ?2 AND +actor = ?3 AND action = ?4 AND outcome = 'denied'",
+                    rusqlite::params![now - 60, now, actor, entry.action.as_str()],
+                    |row| row.get(0),
+                )
+                .map_err(|e| format!("Cannot read the audit log: {e}"))?;
+            if recent >= MAX_REFUSALS {
+                return Ok(());
+            }
+        }
         let station = entry.station.as_deref().map(|s| clean_text(s, 64));
         self.conn
             .execute(
@@ -416,6 +434,23 @@ mod tests {
         assert_eq!(ids, expected);
         assert_eq!(store.audit_page(&AuditFilter::default(), None, 10_000).unwrap().len(), 8);
         assert_eq!(store.audit_page(&AuditFilter::default(), None, 0).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn repeated_refusals_stop_filling_the_log() {
+        let store = store();
+        let denied = |name: &str, action, now| store.audit(&Entry::new(user(name), action, Outcome::Denied), now).unwrap();
+        let count = || -> i64 { store.conn.query_row("SELECT COUNT(*) FROM audit", [], |r| r.get(0)).unwrap() };
+        for i in 0..200 {
+            denied("ana", Action::ProxyDenied, 1000 + i / 10);
+        }
+        assert_eq!(count(), MAX_REFUSALS);
+        // Another user, another action, what went well and the next minute are written.
+        denied("bob", Action::ProxyDenied, 1019);
+        denied("ana", Action::DjConnect, 1019);
+        store.audit(&Entry::new(user("ana"), Action::ProxyDenied, Outcome::Ok), 1019).unwrap();
+        denied("ana", Action::ProxyDenied, 1090);
+        assert_eq!(count(), MAX_REFUSALS + 4);
     }
 
     #[test]

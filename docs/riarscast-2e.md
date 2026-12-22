@@ -38,7 +38,7 @@ Para eso la consola necesita las capacidades `SETUID` y `SETGID`: en Docker, `ri
 ## Restaurar
 
 1. Exige que no haya un `riarscast run` ni otra copia en marcha sobre la carpeta de datos.
-2. Si ya hay usuarios o emisoras, se niega sin `--replace`.
+2. Si ya hay usuarios o emisoras, se niega sin `--replace`. También si la copia trae una emisora cuya carpeta sigue aquí aunque no esté en la base de datos (se quitó, o la base se perdió): esos archivos van también a `before-restore`, con la emisora desactivada.
 3. Descifra y comprueba **todo** en `.restore/` antes de tocar nada: la versión, el esquema, la integridad de las bases, los nombres y los tamaños. Una copia hecha con un RIARSCast más nuevo se rechaza.
 4. Con `--replace`, guarda antes el estado actual en `before-restore-<fecha>.age`, cifrado con la misma frase. Si no puede, no sigue.
 5. Pone los archivos de cada emisora (la música que ya esté en su carpeta no se toca) y le da una contraseña de montaje nueva.

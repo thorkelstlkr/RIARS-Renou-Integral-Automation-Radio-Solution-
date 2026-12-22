@@ -241,8 +241,9 @@ impl Store {
         }
     }
 
-    pub fn delete_session(&self, id_hash: &str) -> Result<(), String> {
-        self.conn.execute("DELETE FROM sessions WHERE id_hash = ?1", [id_hash]).map(|_| ()).map_err(db)
+    /// `false` when it was gone already.
+    pub fn delete_session(&self, id_hash: &str) -> Result<bool, String> {
+        self.conn.execute("DELETE FROM sessions WHERE id_hash = ?1", [id_hash]).map(|deleted| deleted == 1).map_err(db)
     }
 
     /// Ran-out sessions, devices unused for a year, API keys long expired, delay rows that delay nothing, and the

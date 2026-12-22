@@ -227,8 +227,9 @@ impl Store {
         crate::accounts::sessions::clear_user_delays(&tx, id, true)?;
         close_sessions(&tx, id)?;
         crate::accounts::keys::revoke_all(&tx, id)?;
+        crate::dj::accounts::revoke(&tx, id)?;
         tx.commit().map_err(|e| format!("Cannot save the password of \"{username}\": {e}"))?;
-        log::info!("User {username}: password changed; sessions closed, API keys revoked");
+        log::info!("User {username}: password changed; sessions closed, API keys and DJ password revoked");
         Ok(())
     }
 
@@ -248,8 +249,9 @@ impl Store {
         crate::accounts::sessions::clear_user_delays(&tx, id, false)?;
         close_sessions(&tx, id)?;
         crate::accounts::keys::revoke_all(&tx, id)?;
+        crate::dj::accounts::revoke(&tx, id)?;
         tx.commit().map_err(|e| format!("Cannot save the TOTP of \"{username}\": {e}"))?;
-        log::info!("User {username}: TOTP and recovery codes replaced; sessions closed, API keys revoked");
+        log::info!("User {username}: TOTP and recovery codes replaced; sessions closed, API keys and DJ password revoked");
         Ok(())
     }
 

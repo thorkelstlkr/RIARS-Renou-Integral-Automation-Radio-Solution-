@@ -88,7 +88,11 @@ fn text(value: &serde_json::Value) -> String {
 pub fn read_status(status: &serde_json::Value) -> Air {
     let engine = &status["engine"];
     let position_ms = engine["position_ms"].as_u64().unwrap_or(0).min(MAX_POSITION_MS);
-    let dj = text(&engine["remote_dj"]);
+    // Their name, not the title they send (`remote_dj`): the row is the whole show.
+    let mut dj = text(&engine["remote_dj_name"]);
+    if dj.is_empty() {
+        dj = text(&engine["remote_dj"]);
+    }
     if !dj.is_empty() {
         return Air::Playing(NowPlaying { kind: Kind::Dj, artist: String::new(), title: dj, position_ms });
     }
@@ -307,6 +311,8 @@ mod tests {
             dj,
             Air::Playing(NowPlaying { kind: Kind::Dj, artist: String::new(), title: "Marta".into(), position_ms: 3000 })
         );
+        let show = status(json!({ "remote_dj": "Ana - Uno", "remote_dj_name": "Marta", "position_ms": 3000 }));
+        assert_eq!(show, dj, "the title the DJ sends does not split the show");
         assert_eq!(status(json!({ "state": "Stopped", "on_air": null })), Air::Silent);
         assert_eq!(status(json!({ "state": "Paused", "on_air": { "title": "x", "kind": "Music" } })), Air::Silent);
         assert_eq!(status(json!({ "state": "Playing", "on_air": null })), Air::Silent);

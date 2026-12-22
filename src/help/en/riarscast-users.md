@@ -35,7 +35,7 @@ In **Roles**, an administrator creates others by ticking permissions: for exampl
 
 ## Your account
 
-In **My account** you change the password and the authenticator app, for example when you get a new phone. Afterwards you have to sign in again, and your [API keys](topic:riarscast-station) stop working.
+In **My account** you change the password and the authenticator app, for example when you get a new phone. Afterwards you have to sign in again, and your [API keys](topic:riarscast-station) and your DJ password stop working: make new ones.
 
 - **You lost your phone**: type one of your recovery codes instead of the code from the app. Each works once.
 - **You have none left, or forgot the password**: ask whoever runs the server. The commands are in [backups and maintenance](topic:riarscast-maintenance).
