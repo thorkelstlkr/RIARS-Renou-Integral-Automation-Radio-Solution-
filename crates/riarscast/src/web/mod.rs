@@ -88,6 +88,8 @@ pub(crate) struct WebInner {
     pub panel: Option<panel::Panel>,
     /// Icecast's `host:port`, asked for the listeners; tests have none.
     pub icecast: Option<String>,
+    /// Icecast's admin password (`with_icecast`). Never logged.
+    pub icecast_admin: Option<String>,
     pub streams: dashboard::Streams,
     /// What each station plays, for its listeners' page.
     pub on_air: listen::OnAirCache,
@@ -129,6 +131,7 @@ impl WebState {
             role_changes: Mutex::new(limits::Window::new(30, 60, 65_536)),
             panel,
             icecast: None,
+            icecast_admin: None,
             streams: dashboard::Streams::default(),
             on_air: listen::OnAirCache::default(),
             console: None,
@@ -146,8 +149,11 @@ impl WebState {
     }
 
     /// Ask this Icecast for the listeners. Only right after `new`, as `with_uploads`.
-    pub fn with_icecast(mut self, host: String) -> Self {
-        Arc::get_mut(&mut self.0).expect("with_icecast is called right after new").icecast = Some(host);
+    /// `admin_password` is Icecast's, to read the listeners of each stream.
+    pub fn with_icecast(mut self, host: String, admin_password: String) -> Self {
+        let inner = Arc::get_mut(&mut self.0).expect("with_icecast is called right after new");
+        inner.icecast = Some(host);
+        inner.icecast_admin = Some(admin_password);
         self
     }
 
@@ -240,6 +246,9 @@ pub async fn serve(listener: tokio::net::TcpListener, state: WebState, mut shutd
                     }
                 }
                 if let Err(e) = state.with_store(move |store| store.prune_hours(now)).await {
+                    log::warn!("{e}");
+                }
+                if let Err(e) = state.with_store(move |store| store.prune_sessions(now).map(|_| ())).await {
                     log::warn!("{e}");
                 }
                 match state.with_store(move |store| store.delete_expired(now)).await {

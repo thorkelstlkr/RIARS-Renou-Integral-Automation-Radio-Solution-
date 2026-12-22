@@ -11,11 +11,14 @@ use futures_util::future::join_all;
 
 use super::api::{me, no_content, BoxResponse, Ctx};
 use super::{internal, json, json_error, WebState};
+use crate::listeners::{parse_listclients, Closed, DayKey, Sessions};
 use crate::store::dashboard::{Span, LAYOUT_MAX};
 
 /// How often Icecast is asked; every fourth time goes to the history.
 const EVERY: Duration = Duration::from_secs(15);
 const PER_MINUTE: u32 = 4;
+/// The most listens followed at once.
+const MAX_OPEN: usize = 100_000;
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Live {
@@ -65,6 +68,7 @@ pub(crate) async fn watch(state: WebState) {
     let mut every = tokio::time::interval(EVERY);
     every.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     let (mut turn, mut answered) = (0, true);
+    let mut listens = Listens::new();
     loop {
         every.tick().await;
         let host = icecast.clone();
@@ -81,6 +85,8 @@ pub(crate) async fn watch(state: WebState) {
         };
         answered = live.is_some();
         state.0.streams.set(live.clone());
+        // After the panel has its numbers: the lists take up to a few seconds.
+        listens.follow(&state, live.as_ref().map(|live| live.keys().cloned().collect())).await;
         turn = (turn + 1) % PER_MINUTE;
         if let (0, Some(live)) = (turn, live) {
             // A station whose list is over goes on streaming silence: that is not on air.
@@ -93,6 +99,111 @@ pub(crate) async fn watch(state: WebState) {
                 log::warn!("{e}");
             }
         }
+    }
+}
+
+/// Who listens to each stream, kept as listens (docs/riarscast-stats-1.md). Lives in
+/// `watch` alone: no lock.
+struct Listens {
+    /// `None` without Icecast's admin password or when no key could be made.
+    day_key: Option<DayKey>,
+    sessions: Sessions,
+    /// Warned already: Icecast refused the list, the map was full, or every listener came
+    /// with Caddy's address.
+    refused: bool,
+    full: bool,
+    proxied: bool,
+    no_key: bool,
+}
+
+impl Listens {
+    fn new() -> Listens {
+        Listens { day_key: None, sessions: Sessions::new(MAX_OPEN), refused: false, full: false, proxied: false, no_key: false }
+    }
+
+    /// One turn: the streams on air now (`None` when Icecast did not answer), then each
+    /// one's listeners; the listens that ended are saved. Without an answer only the
+    /// listens unheard of for too long are closed.
+    async fn follow(&mut self, state: &WebState, on_air: Option<Vec<String>>) {
+        let (Some(host), Some(password)) = (state.0.icecast.clone(), state.0.icecast_admin.clone()) else {
+            return;
+        };
+        let now = state.now();
+        let mut closed = self.sessions.expire(now);
+        if let Some(on_air) = on_air {
+            closed.extend(self.listen(state, now, on_air, host, password).await);
+        }
+        if !closed.is_empty() {
+            if let Err(e) = state.with_store(move |store| store.record_sessions(&closed)).await {
+                log::warn!("{e}");
+            }
+        }
+    }
+
+    /// The day's key, made or renewed; tried again next turn when there are no random
+    /// numbers, keeping no key meanwhile.
+    fn key(&mut self, now: i64) -> Option<&DayKey> {
+        let made = match self.day_key.take() {
+            Some(mut key) => key.roll(now).map(|()| key),
+            None => DayKey::new(now.div_euclid(86_400)),
+        };
+        match made {
+            Ok(key) => {
+                self.no_key = false;
+                self.day_key = Some(key);
+            }
+            Err(e) => {
+                if !self.no_key {
+                    self.no_key = true;
+                    log::warn!("Listeners are not counted: {e}");
+                }
+            }
+        }
+        self.day_key.as_ref()
+    }
+
+    async fn listen(&mut self, state: &WebState, now: i64, on_air: Vec<String>, host: String, password: String) -> Vec<Closed> {
+        let mut closed = self.sessions.on_air(&on_air);
+        if self.key(now).is_none() {
+            return closed;
+        }
+        let asked = on_air.iter().map(|slug| {
+            let (host, password, slug) = (host.clone(), password.clone(), slug.clone());
+            tokio::task::spawn_blocking(move || {
+                let list = crate::stream::icecast_listclients(&host, &password, &slug)
+                    .and_then(|xml| parse_listclients(&xml));
+                (slug, list)
+            })
+        });
+        let proxy = state.0.trusted_proxy.map(|p| p.to_canonical());
+        let (mut heard, mut via_proxy) = (0usize, 0usize);
+        for answer in join_all(asked).await {
+            let Ok((slug, list)) = answer else { continue };
+            match list {
+                Ok(listeners) => {
+                    heard += listeners.len();
+                    via_proxy += listeners.iter().filter(|l| Some(l.ip.to_canonical()) == proxy).count();
+                    let Some(key) = self.day_key.as_ref() else { continue };
+                    let (ended, full) = self.sessions.seen(&slug, &listeners, now, key);
+                    closed.extend(ended);
+                    if full && !self.full {
+                        self.full = true;
+                        log::warn!("Following {MAX_OPEN} listens already: new listeners are not counted");
+                    }
+                }
+                Err(e) => {
+                    if !self.refused {
+                        self.refused = true;
+                        log::warn!("Icecast does not list the listeners of {slug}: {e}");
+                    }
+                }
+            }
+        }
+        if heard > 0 && via_proxy == heard && !self.proxied {
+            self.proxied = true;
+            log::warn!("Every listener comes with the proxy's address: Icecast lacks <x-forwarded-for>");
+        }
+        closed
     }
 }
 
