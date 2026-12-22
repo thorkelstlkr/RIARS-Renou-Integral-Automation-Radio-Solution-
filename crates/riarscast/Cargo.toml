@@ -42,7 +42,7 @@ symphonia = { version = "0.5", features = ["mp3", "flac", "ogg", "wav", "aac", "
 quick-xml = "0.42"
 # The country of each listen (docs/riarscast-stats-3.md): reads DB-IP's free base and
 # downloads it once a month.
-maxminddb = "0.26"
+maxminddb = "0.27"
 flate2 = "1"
 ureq = "3"
 
