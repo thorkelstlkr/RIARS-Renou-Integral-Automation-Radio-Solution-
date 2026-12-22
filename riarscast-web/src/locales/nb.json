@@ -107,6 +107,7 @@
   },
   "account": {
     "title": "Min konto",
+    "password": "Passord",
     "current": "Nåværende passord",
     "new": "Nytt passord",
     "repeat": "Gjenta det nye passordet",

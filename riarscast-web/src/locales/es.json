@@ -107,6 +107,7 @@
   },
   "account": {
     "title": "Mi cuenta",
+    "password": "Contraseña",
     "current": "Contraseña actual",
     "new": "Contraseña nueva",
     "repeat": "Repite la contraseña nueva",

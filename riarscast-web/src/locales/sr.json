@@ -107,6 +107,7 @@
   },
   "account": {
     "title": "Moj nalog",
+    "password": "Lozinka",
     "current": "Trenutna lozinka",
     "new": "Nova lozinka",
     "repeat": "Ponovite novu lozinku",

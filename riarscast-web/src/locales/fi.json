@@ -107,6 +107,7 @@
   },
   "account": {
     "title": "Oma tili",
+    "password": "Salasana",
     "current": "Nykyinen salasana",
     "new": "Uusi salasana",
     "repeat": "Toista uusi salasana",

@@ -679,3 +679,10 @@ span.tile-logo { background: var(--bg-panel); }
 @media (max-width: 900px) {
   .dash { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* My account: password and authenticator side by side on wide screens. */
+.account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.account-col { display: flex; flex-direction: column; gap: 16px; }
+@media (max-width: 900px) {
+  .account-grid { grid-template-columns: minmax(0, 1fr); }
+}
