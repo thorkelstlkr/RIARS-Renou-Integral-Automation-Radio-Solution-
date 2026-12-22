@@ -251,6 +251,9 @@ pub async fn serve(listener: tokio::net::TcpListener, state: WebState, mut shutd
                 if let Err(e) = state.with_store(move |store| store.prune_sessions(now).map(|_| ())).await {
                     log::warn!("{e}");
                 }
+                if let Err(e) = state.with_store(move |store| store.prune_plays(now).map(|_| ())).await {
+                    log::warn!("{e}");
+                }
                 match state.with_store(move |store| store.delete_expired(now)).await {
                     Ok(n) if n > 0 => log::debug!("Removed {n} ran-out sessions and delays"),
                     Ok(_) => {}
