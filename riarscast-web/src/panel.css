@@ -26,7 +26,8 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: 0 16px;
-  padding: 8px 16px 0;
+  /* The bar spans the window; what is in it lines up with the page column below. */
+  padding: 8px max(32px, calc((100% - 1200px) / 2 + 32px)) 0;
   background: var(--bg-primary);
   border-bottom: 1px solid var(--border);
 }
@@ -114,7 +115,7 @@ body {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
+  padding: 32px 32px 48px;
 }
 
 .screen {
@@ -700,3 +701,10 @@ span.tile-logo { background: var(--bg-panel); }
 .stats-song-artist { display: block; font-size: 12px; }
 .stats-credit { font-size: 12px; }
 .stats-credit a { color: inherit; }
+
+/* My account: password and authenticator side by side on wide screens. */
+.account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.account-col { display: flex; flex-direction: column; gap: 16px; }
+@media (max-width: 900px) {
+  .account-grid { grid-template-columns: minmax(0, 1fr); }
+}

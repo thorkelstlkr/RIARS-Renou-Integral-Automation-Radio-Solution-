@@ -108,6 +108,7 @@
   },
   "account": {
     "title": "El meu compte",
+    "password": "Contrasenya",
     "current": "Contrasenya actual",
     "new": "Contrasenya nova",
     "repeat": "Repeteix la contrasenya nova",

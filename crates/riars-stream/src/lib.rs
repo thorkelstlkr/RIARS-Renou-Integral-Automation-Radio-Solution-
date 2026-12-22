@@ -289,6 +289,27 @@ fn current_generation(inner: &Inner) -> u64 {
     inner.control.lock().map(|c| c.generation).unwrap_or(0)
 }
 
+/// Audio piled up while the network was stuck (more than half a second) is dropped, all
+/// but the last 200 ms, rather than sent in a burst: a burst goes over the bitrate, and
+/// some hosts (Caster.fm) cut a source that sends more than it said. The listeners had the
+/// gap anyway. Returns the frames dropped.
+fn skip_backlog(tap: &mut StreamTap) -> usize {
+    let channels = tap.channels.max(1) as usize;
+    let frames = tap.consumer.slots() / channels;
+    let keep = tap.sample_rate as usize / 5;
+    if frames <= tap.sample_rate as usize / 2 {
+        return 0;
+    }
+    let skip = frames - keep;
+    match tap.consumer.read_chunk(skip * channels) {
+        Ok(chunk) => {
+            chunk.commit_all();
+            skip
+        }
+        Err(_) => 0,
+    }
+}
+
 fn drain(tap: &mut StreamTap) {
     let available = tap.consumer.slots();
     if let Ok(chunk) = tap.consumer.read_chunk(available) {
@@ -414,6 +435,9 @@ fn stream(
     let mut mp3: Vec<u8> = Vec::new();
     let mut sent_title: Option<String> = None;
     let mut encoded_any = false;
+    // Audio skipped to stay in real time, and when that was last said.
+    let mut dropped = 0u64;
+    let mut dropped_logged: Option<std::time::Instant> = None;
     loop {
         let (wanted, title) = match inner.control.lock() {
             Ok(c) => (c.generation == generation, c.title.clone()),
@@ -440,10 +464,24 @@ fn stream(
         }
 
         // Encode about 100 ms at a time: fewer wakeups, and listeners buffer seconds anyway.
-        let frames = tap.consumer.slots() / channels;
+        let mut frames = tap.consumer.slots() / channels;
         if frames < tap.sample_rate as usize / 10 {
             std::thread::sleep(Duration::from_millis(40));
             continue;
+        }
+        let skipped = skip_backlog(tap);
+        if skipped > 0 {
+            frames = tap.consumer.slots() / channels;
+            dropped += skipped as u64;
+            if dropped_logged.is_none_or(|at| at.elapsed() > Duration::from_secs(60)) {
+                log::warn!(
+                    "The stream fell behind (network): skipped {:.1} s of audio to stay at {} kbps",
+                    dropped as f64 / tap.sample_rate as f64,
+                    config.bitrate
+                );
+                dropped = 0;
+                dropped_logged = Some(std::time::Instant::now());
+            }
         }
         let chunk = tap
             .consumer
@@ -595,6 +633,30 @@ mod tests {
         assert!(fill_password(Some(&saved_secure), secure).is_ok());
         assert!(fill_password(Some(&saved_secure), form.clone()).is_err());
         assert!(fill_password(None, form).is_err());
+    }
+
+    #[test]
+    fn a_backlog_is_skipped_but_normal_audio_is_not() {
+        let rate = 48_000usize;
+        let (mut producer, consumer) = rtrb::RingBuffer::<f32>::new(rate * 2 * 2);
+        let mut tap = StreamTap { consumer, sample_rate: rate as u32, channels: 2 };
+        // 140 ms, what a normal turn finds: nothing skipped.
+        for i in 0..(rate * 14 / 100 * 2) {
+            producer.push(i as f32).unwrap();
+        }
+        assert_eq!(skip_backlog(&mut tap), 0);
+        assert_eq!(tap.consumer.slots(), rate * 14 / 100 * 2);
+        // 1.5 s after the network was stuck: only the newest 200 ms stay.
+        while tap.consumer.slots() < rate * 3 {
+            producer.push(0.0).unwrap();
+        }
+        let last = rate as f32 * 9.0;
+        producer.push(last).unwrap();
+        producer.push(last).unwrap();
+        assert_eq!(skip_backlog(&mut tap), rate * 3 / 2 + 1 - rate / 5);
+        assert_eq!(tap.consumer.slots(), rate / 5 * 2);
+        let kept: Vec<f32> = tap.consumer.read_chunk(rate / 5 * 2).unwrap().into_iter().collect();
+        assert_eq!(*kept.last().unwrap(), last);
     }
 
     #[test]

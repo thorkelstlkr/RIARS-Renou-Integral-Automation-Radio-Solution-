@@ -108,6 +108,7 @@
   },
   "account": {
     "title": "Mijn account",
+    "password": "Wachtwoord",
     "current": "Huidig wachtwoord",
     "new": "Nieuw wachtwoord",
     "repeat": "Herhaal het nieuwe wachtwoord",

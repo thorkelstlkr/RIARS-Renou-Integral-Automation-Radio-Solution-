@@ -108,6 +108,7 @@
   },
   "account": {
     "title": "Mano paskyra",
+    "password": "Slaptažodis",
     "current": "Dabartinis slaptažodis",
     "new": "Naujas slaptažodis",
     "repeat": "Pakartokite naują slaptažodį",

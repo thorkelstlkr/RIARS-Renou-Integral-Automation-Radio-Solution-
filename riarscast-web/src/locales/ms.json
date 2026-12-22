@@ -108,6 +108,7 @@
   },
   "account": {
     "title": "Akaun saya",
+    "password": "Kata laluan",
     "current": "Kata laluan semasa",
     "new": "Kata laluan baharu",
     "repeat": "Ulang kata laluan baharu",

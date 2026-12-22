@@ -108,6 +108,7 @@
   },
   "account": {
     "title": "내 계정",
+    "password": "비밀번호",
     "current": "현재 비밀번호",
     "new": "새 비밀번호",
     "repeat": "새 비밀번호 다시 입력",

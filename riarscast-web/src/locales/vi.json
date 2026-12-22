@@ -108,6 +108,7 @@
   },
   "account": {
     "title": "Tài khoản của tôi",
+    "password": "Mật khẩu",
     "current": "Mật khẩu hiện tại",
     "new": "Mật khẩu mới",
     "repeat": "Nhập lại mật khẩu mới",

@@ -108,6 +108,7 @@
   },
   "account": {
     "title": "Contul meu",
+    "password": "Parolă",
     "current": "Parola actuală",
     "new": "Parola nouă",
     "repeat": "Repetați parola nouă",

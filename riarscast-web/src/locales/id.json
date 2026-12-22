@@ -108,6 +108,7 @@
   },
   "account": {
     "title": "Akun saya",
+    "password": "Kata sandi",
     "current": "Kata sandi saat ini",
     "new": "Kata sandi baru",
     "repeat": "Ulangi kata sandi baru",

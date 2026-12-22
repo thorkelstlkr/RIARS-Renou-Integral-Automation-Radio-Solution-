@@ -4256,7 +4256,7 @@ dependencies = [
 
 [[package]]
 name = "riars-android"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "jni",
  "riars-core",
@@ -4268,7 +4268,7 @@ dependencies = [
 
 [[package]]
 name = "riars-api"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "axum",
  "chrono",
@@ -4287,7 +4287,7 @@ dependencies = [
 
 [[package]]
 name = "riars-core"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "chrono",
  "cpal",
@@ -4305,7 +4305,7 @@ dependencies = [
 
 [[package]]
 name = "riars-desktop"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "chrono",
  "env_logger",
@@ -4322,11 +4322,13 @@ dependencies = [
  "tauri-plugin-dialog",
  "tokio",
  "uuid",
+ "webview2-com",
+ "windows-core 0.62.2",
 ]
 
 [[package]]
 name = "riars-mcp"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "axum",
  "chrono",
@@ -4342,7 +4344,7 @@ dependencies = [
 
 [[package]]
 name = "riars-meta"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "log",
  "riars-core",
@@ -4354,14 +4356,14 @@ dependencies = [
 
 [[package]]
 name = "riars-opus"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "cc",
 ]
 
 [[package]]
 name = "riars-rds"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "log",
  "riars-core",
@@ -4371,7 +4373,7 @@ dependencies = [
 
 [[package]]
 name = "riars-server"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "clap",
  "env_logger",
@@ -4387,14 +4389,14 @@ dependencies = [
 
 [[package]]
 name = "riars-source"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "data-encoding",
 ]
 
 [[package]]
 name = "riars-stream"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "chacha20poly1305",
  "data-encoding",
@@ -4417,7 +4419,7 @@ dependencies = [
 
 [[package]]
 name = "riarscast"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "age",
  "argon2",

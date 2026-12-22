@@ -108,6 +108,7 @@
   },
   "account": {
     "title": "Fiókom",
+    "password": "Jelszó",
     "current": "Jelenlegi jelszó",
     "new": "Új jelszó",
     "repeat": "Az új jelszó ismét",

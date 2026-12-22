@@ -108,6 +108,7 @@
   },
   "account": {
     "title": "我的帳號",
+    "password": "密碼",
     "current": "目前密碼",
     "new": "新密碼",
     "repeat": "再次輸入新密碼",

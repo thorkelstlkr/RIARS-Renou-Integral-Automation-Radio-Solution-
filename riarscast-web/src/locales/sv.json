@@ -108,6 +108,7 @@
   },
   "account": {
     "title": "Mitt konto",
+    "password": "Lösenord",
     "current": "Nuvarande lösenord",
     "new": "Nytt lösenord",
     "repeat": "Upprepa det nya lösenordet",
