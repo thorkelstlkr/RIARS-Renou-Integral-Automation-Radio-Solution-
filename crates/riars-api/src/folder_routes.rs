@@ -87,8 +87,13 @@ struct TrackIdsRequest {
 /// Where the folder tree starts: the library folders and the media roots, never the
 /// rest of the disk.
 async fn fs_roots(State(state): State<Arc<AppState>>) -> Result<Json<Vec<DirEntry>>, ApiError> {
-    let guard = state.library.lock().map_err(ApiError::internal)?.media_guard()?;
-    Ok(Json(guard.roots().unwrap_or_default()))
+    let library = state.library.lock().map_err(ApiError::internal)?;
+    let mut roots = library.media_guard()?.roots().unwrap_or_default();
+    // Spelled as `/fs/list` spells what is inside.
+    for root in &mut roots {
+        root.path = library.stored_path(&root.path)?;
+    }
+    Ok(Json(roots))
 }
 
 /// The subfolders and audio files of an allowed folder.

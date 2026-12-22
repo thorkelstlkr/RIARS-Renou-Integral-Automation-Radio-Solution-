@@ -1,6 +1,7 @@
 /** Requests to riars-server's API (`/api/v1`), with the token of this browser; in RIARSCast,
  *  to the station's (`/api/stations/<short-name>/v1`), with the session's cookie. */
 import { folderHeader } from "../../src/web/uploadFiles";
+import type { Answer } from "../../src/web/uploadQueue";
 import { csrf, readSession, slug } from "./hosted";
 
 type Query = Record<string, string | number | boolean | null | undefined>;
@@ -128,8 +129,8 @@ export async function download(path: string, query: Query, name: string): Promis
 }
 
 /** Upload one file; XMLHttpRequest, because fetch does not report upload progress. */
-export function upload(folder: string, inside: string, file: File, onProgress: (fraction: number) => void): Promise<unknown> {
-  return new Promise((resolve, reject) => {
+export function upload(folder: string, inside: string, file: File, onProgress: (fraction: number) => void): Promise<Answer> {
+  return new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", url("/library/upload", { folder }));
     xhr.setRequestHeader("Authorization", `Bearer ${token ?? ""}`);
@@ -137,11 +138,11 @@ export function upload(folder: string, inside: string, file: File, onProgress: (
     xhr.setRequestHeader("X-Folder", folderHeader(inside));
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
     xhr.onload = () => {
-      if (xhr.status === 201) { resolve(null); return; }
+      if (xhr.status === 201) { resolve({ status: xhr.status, body: {} }); return; }
       refused(xhr.status);
-      reject(errorText(xhr.status, xhr.responseText));
+      resolve({ status: xhr.status, body: { error: errorText(xhr.status, xhr.responseText) } });
     };
-    xhr.onerror = () => reject("The upload was interrupted");
+    xhr.onerror = () => resolve({ status: 0, body: { error: "The upload was interrupted" } });
     xhr.send(file);
   });
 }
