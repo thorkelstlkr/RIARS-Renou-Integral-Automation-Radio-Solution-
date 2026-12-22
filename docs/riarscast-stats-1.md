@@ -14,7 +14,7 @@ Por cada escucha que termina se guarda una fila:
 | `country` | Vacío en este paso. Lo rellenará el paso del país |
 | `visitor` | 16 bytes: HMAC-SHA256 de la IP con una clave del día, truncado. Sirve para contar oyentes únicos en un día |
 
-**La IP no se guarda nunca**, ni en la base de datos ni en el registro. Solo está en memoria mientras dura la escucha, para calcular `visitor` y, en el paso del país, para buscarlo.
+**La IP no se guarda nunca**, ni en la base de datos ni en el registro. En Docker, el `access.log` de Icecast va a `/dev/null` (`icecast-entrypoint.sh`), porque llevaría la IP de cada oyente. Solo está en memoria mientras dura la escucha, para calcular `visitor` y, en el paso del país, para buscarlo.
 
 La clave del día son 32 bytes aleatorios (`getrandom`) que viven solo en memoria y cambian a las 00:00 UTC. La clave del día anterior se descarta. Sin ella, `visitor` no se puede volver a ligar a una IP, ni comparar entre dos días. Si RIARSCast se reinicia, la clave es otra: ese día, un mismo oyente puede contar dos veces. Se acepta a cambio de no escribir la clave en disco.
 
@@ -26,7 +26,7 @@ Las filas se guardan 90 días, como `station_hours`, y se borran en la misma lim
 
 Cada 15 s, el bucle que ya pregunta a Icecast por `status-json.xsl` (`web/dashboard.rs`, `watch`) pide también, por cada montaje en emisión, `GET /admin/listclients?mount=/<slug>.mp3`. Usa el usuario `admin` y la contraseña de administrador de Icecast, que RIARSCast ya tiene en el archivo de secretos. Con los roles actuales, Icecast 2.5.0 acepta esa petición con la contraseña y responde 401 sin ella o con otra (probado en mediaserver). La petición va por la red interna, a `--stream-host`, sin pasar por Caddy. La contraseña se lee una vez al arrancar, vive en `WebState` y no se escribe en el registro ni aparece en los errores.
 
-De la respuesta se toma, por cada oyente: el `ID` de Icecast, `IP`, `UserAgent` y `Connected` (segundos). Icecast 2.5 escribe estas etiquetas en minúsculas (`<listener id="8"><id>8</id><ip>…</ip><useragent>…</useragent><connected>4</connected>…<history><mount>…</mount></history></listener>`), y 2.4 con mayúsculas. Solo cuentan las etiquetas que son hijas directas de `<listener>`. La respuesta se lee con `quick-xml` (ya está en `Cargo.lock`, 0.42), sin distinguir mayúsculas en los nombres de las etiquetas y deshaciendo las entidades. El cuerpo tiene un tope de 4 MiB; si lo pasa, la respuesta se descarta entera. Una IP que no se puede leer como `IpAddr` descarta solo a ese oyente.
+De la respuesta se toma, por cada oyente: el `ID` de Icecast, `IP`, `UserAgent` y `Connected` (segundos). Icecast 2.5 escribe estas etiquetas en minúsculas (`<listener id="8"><id>8</id><ip>…</ip><useragent>…</useragent><connected>4</connected>…<history><mount>…</mount></history></listener>`), y 2.4 con mayúsculas. Solo cuentan las etiquetas que son hijas directas de `<listener>`. La respuesta se lee con `quick-xml` (ya está en `Cargo.lock`, 0.42), sin distinguir mayúsculas en los nombres de las etiquetas y deshaciendo las entidades. Cada texto se corta a 512 bytes mientras se lee, porque el user agent lo elige el oyente. Con los textos cortados, el tope es de 32 MiB; si lo pasa, la respuesta se descarta entera. Una IP que no se puede leer como `IpAddr` descarta solo a ese oyente.
 
 ### Las escuchas en memoria
 
@@ -35,17 +35,17 @@ De la respuesta se toma, por cada oyente: el `ID` de Icecast, `IP`, `UserAgent` 
 En cada pasada en la que Icecast responde:
 
 - Un `ID` nuevo abre una escucha con `started = ahora − Connected`.
-- Si un `ID` conocido trae un `started` calculado que se aleja más de 30 s del guardado, Icecast se ha reiniciado y ha reutilizado el número: la escucha vieja se cierra en su `last_seen` y se abre una nueva.
+- Si un `ID` conocido trae un `started` calculado que se aleja más de 30 s del guardado, Icecast se ha reiniciado y ha reutilizado el número: la escucha vieja se cierra en su `last_seen` y se abre una nueva. La nueva no empieza antes de ese `last_seen`: si era el mismo oyente y lo que cambió fue el reloj, ese tiempo no cuenta dos veces.
 - Un `ID` que ya no aparece en un montaje que sí respondió se cierra con `ended = last_seen`.
 - Si el montaje entero desaparece de `status-json.xsl` (la emisora deja de emitir), sus escuchas se cierran en su `last_seen`.
 
-Las escuchas viven solo en la tarea que pregunta a Icecast, sin cerrojo. Si Icecast no responde, o un `listclients` falla, no se cierra nada: se espera a la siguiente pasada. Si pasan más de 5 minutos sin respuesta para un montaje, sus escuchas se cierran en su `last_seen`, para que un fallo largo no deje escuchas abiertas para siempre.
+Las escuchas viven solo en la tarea que pregunta a Icecast, sin cerrojo. Si Icecast no responde, o un `listclients` falla, no se cierra nada: se espera a la siguiente pasada. Si pasan más de 5 minutos sin respuesta para un montaje, sus escuchas se cierran en su `last_seen`, para que un fallo largo no deje escuchas abiertas para siempre. Si el oyente seguía ahí, su escucha nueva empieza donde acabó la anterior.
 
 Las escuchas cerradas se escriben juntas en una sola transacción. Una escucha que dura menos de 1 s (`ended − started < 1`) no se guarda.
 
 El mapa tiene un tope de 100 000 escuchas, el máximo de oyentes que admite `icecast-config`. Si se llega al tope, los oyentes nuevos no se abren hasta que haya sitio, y se avisa en el registro una sola vez.
 
-Al parar RIARSCast, las escuchas abiertas no se escriben. Al arrancar, los oyentes que sigan conectados vuelven a aparecer con su inicio real (`ahora − Connected`). Solo se pierden las escuchas que empezaron y acabaron mientras RIARSCast estaba parado.
+Al parar RIARSCast, las escuchas y las piezas abiertas se cierran en su `last_seen` y se escriben. Las emisoras paran con él, así que Icecast corta a los oyentes, y al volver cuentan como escuchas nuevas.
 
 ### Tipo de reproductor
 

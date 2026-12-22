@@ -114,7 +114,7 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
     } catch (e) { setNotice(String(e)); }
   }, [setNotice, t]);
 
-  const quit = useCallback(() => { getCurrentWindow().close().catch(() => {}); }, []);
+  const quit = useCallback(() => { getCurrentWindow().close().catch((e) => setNotice(String(e))); }, [setNotice]);
   const call = (cmd: string) => () => { invoke(cmd).catch((e) => setNotice(String(e))); };
 
   const menus: Menu[] = useMemo(() => {

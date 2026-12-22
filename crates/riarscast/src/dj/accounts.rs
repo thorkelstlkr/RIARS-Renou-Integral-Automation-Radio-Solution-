@@ -25,6 +25,12 @@ fn db(e: rusqlite::Error) -> String {
     format!("Cannot use the DJ credentials: {e}")
 }
 
+/// Remove the DJ password of a user whose password or authenticator app changes: whoever
+/// made it from a stolen session must not stay. Whoever is live with it is cut.
+pub(crate) fn revoke(conn: &rusqlite::Connection, user_id: i64) -> Result<(), String> {
+    conn.execute("DELETE FROM dj_credentials WHERE user_id = ?1", [user_id]).map(drop).map_err(db)
+}
+
 impl Store {
     /// A new DJ password for `user_id`; the earlier one stops working.
     pub fn new_dj_password(&self, user_id: i64, now: i64) -> Result<String, String> {
@@ -116,6 +122,20 @@ pub(crate) mod tests {
 
     pub(crate) fn id(store: &Store, name: &str) -> i64 {
         store.get_user(name).unwrap().unwrap().id
+    }
+
+    #[test]
+    fn a_new_password_or_authenticator_ends_the_dj_password() {
+        let mut store = store();
+        let (ana, bob) = (id(&store, "ana"), id(&store, "bob"));
+        store.new_dj_password(bob, 5).unwrap();
+        store.new_dj_password(ana, 5).unwrap();
+        store.set_password("ana", "$argon2id$new").unwrap();
+        assert_eq!(store.dj_credential(ana).unwrap(), None);
+        store.new_dj_password(ana, 6).unwrap();
+        store.set_totp("ana", "SECRET", 1, &[]).unwrap();
+        assert_eq!(store.dj_credential(ana).unwrap(), None);
+        assert_eq!(store.dj_credential(bob).unwrap(), Some(5), "only theirs");
     }
 
     #[test]

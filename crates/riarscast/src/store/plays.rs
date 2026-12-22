@@ -22,7 +22,9 @@ impl Store {
                 .prepare_cached(
                     "INSERT INTO song_plays (station_id, started, ended, kind, artist, title, \
                      listeners_start, listeners_end, listeners_peak) \
-                     SELECT id, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9 FROM stations WHERE slug = ?1",
+                     SELECT id, start, ?3, ?4, ?5, ?6, ?7, ?8, ?9 FROM (SELECT id, max(?2, coalesce((SELECT max(ended) FROM song_plays WHERE station_id = stations.id \
+                     AND started >= ?2 - 86400 AND started <= ?3 AND ended <= ?3), ?2)) AS start FROM stations WHERE slug = ?1) \
+                     WHERE start <> ?3",
                 )
                 .map_err(why)?;
             for p in played {
@@ -97,6 +99,21 @@ mod tests {
         store.remove("uno").unwrap();
         let left: i64 = store.conn.query_row("SELECT count(*) FROM song_plays", [], |r| r.get(0)).unwrap();
         assert_eq!(left, 0);
+    }
+
+    #[test]
+    fn a_piece_seen_again_after_a_restart_is_not_counted_twice() {
+        let mut store = Store::open(":memory:").unwrap();
+        for slug in ["uno", "dos"] {
+            store.add(&NewStation { slug: slug.into(), name: slug.into(), lang: "es".into() }, 9).unwrap();
+        }
+        store.record_plays(&[played("uno", 1000, 1100)]).unwrap();
+        store.record_plays(&[played("uno", 1000, 1200), played("dos", 1000, 1200)]).unwrap();
+        let sql = "SELECT sum(ended - started) FROM song_plays JOIN stations ON stations.id = station_id WHERE slug = ?1";
+        let seconds = |slug: &str| -> i64 { store.conn.query_row(sql, [slug], |r| r.get(0)).unwrap() };
+        assert_eq!((seconds("uno"), seconds("dos")), (200, 200));
+        store.record_plays(&[played("uno", 1000, 1200)]).unwrap();
+        assert_eq!(store.play_count("uno").unwrap(), 2, "nothing new to save");
     }
 
     #[test]

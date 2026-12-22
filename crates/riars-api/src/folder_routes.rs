@@ -87,8 +87,13 @@ struct TrackIdsRequest {
 /// Where the folder tree starts: the library folders and the media roots, never the
 /// rest of the disk.
 async fn fs_roots(State(state): State<Arc<AppState>>) -> Result<Json<Vec<DirEntry>>, ApiError> {
-    let guard = state.library.lock().map_err(ApiError::internal)?.media_guard()?;
-    Ok(Json(guard.roots().unwrap_or_default()))
+    let library = state.library.lock().map_err(ApiError::internal)?;
+    let mut roots = library.media_guard()?.roots().unwrap_or_default();
+    // Spelled as `/fs/list` spells what is inside.
+    for root in &mut roots {
+        root.path = library.stored_path(&root.path)?;
+    }
+    Ok(Json(roots))
 }
 
 /// The subfolders and audio files of an allowed folder.
@@ -97,9 +102,13 @@ async fn fs_list(
     Query(query): Query<PathQuery>,
 ) -> Result<Json<DirListing>, ApiError> {
     tokio::task::spawn_blocking(move || {
-        let guard = state.library.lock().map_err(ApiError::internal)?.media_guard()?;
-        guard.check(&query.path)?;
-        let mut listing = list_dir(&query.path)?;
+        let (guard, path) = {
+            let library = state.library.lock().map_err(ApiError::internal)?;
+            let guard = library.media_guard()?;
+            guard.check(&query.path)?;
+            (guard, library.stored_path(&query.path)?)
+        };
+        let mut listing = list_dir(&path)?;
         // No way up from a root.
         listing.parent = listing.parent.filter(|p| guard.check(p).is_ok());
         state.library.lock().map_err(ApiError::internal)?.fill_tracks(&mut listing)?;
@@ -150,16 +159,7 @@ async fn manage(
 
 /// The list on air and the schedule follow what moved; the library already did.
 fn follow(state: &AppState, moved: &Moved) -> Result<(), String> {
-    {
-        let mut engine = state.engine.lock().map_err(|e| e.to_string())?;
-        if engine.playlist().items.iter().any(|i| moved.follow(&i.track_path).is_some()) {
-            for item in &mut engine.playlist_mut().items {
-                if let Some(path) = moved.follow(&item.track_path) {
-                    item.track_path = path;
-                }
-            }
-        }
-    }
+    state.engine.lock().map_err(|e| e.to_string())?.follow(moved);
     let mut scheduler = state.scheduler.lock().map_err(|e| e.to_string())?;
     if scheduler.follow(moved)? {
         scheduler.save(&state.schedule_path)?;
@@ -267,7 +267,7 @@ async fn upload_file(
     let name = upload::clean_name(&percent_decode(text("x-file-name").unwrap_or(""))?)?;
     let inside = upload::clean_folders(&percent_decode(text("x-folder").unwrap_or(""))?)?;
     state.library.lock().map_err(ApiError::internal)?.check_media_path(&query.folder)?;
-    let folder = std::path::PathBuf::from(&query.folder);
+    let folder = std::path::PathBuf::from(state.library.lock().map_err(ApiError::internal)?.stored_path(&query.folder)?);
     if !folder.is_dir() {
         return Err("The destination is not a folder".to_string().into());
     }

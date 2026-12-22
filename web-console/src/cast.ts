@@ -5,6 +5,7 @@ import type { Args } from "./commands";
 import { csrf, slug } from "./hosted";
 import { checked, http } from "./http";
 import { folderHeader } from "../../src/web/uploadFiles";
+import type { Answer } from "../../src/web/uploadQueue";
 
 /** `folder` as RIARSCast wants it: inside the station's music, with no more of the disk. */
 async function insideMedia(folder: string): Promise<string> {
@@ -21,8 +22,8 @@ async function ask<T>(method: "GET" | "POST" | "PUT" | "DELETE", path: string, b
 }
 
 /** Whether the station added it to its library. XMLHttpRequest, for the progress. */
-function upload(folder: string, file: File, onProgress: (fraction: number) => void): Promise<boolean> {
-  return new Promise((resolve, reject) => {
+function upload(folder: string, file: File, onProgress: (fraction: number) => void): Promise<Answer> {
+  return new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `/api/stations/${slug}/upload`);
     xhr.setRequestHeader("X-CSRF-Token", csrf());
@@ -31,16 +32,17 @@ function upload(folder: string, file: File, onProgress: (fraction: number) => vo
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
     xhr.onload = () => {
-      let body: { added_to_library?: boolean; error?: string } = {};
-      try { body = JSON.parse(xhr.responseText) as typeof body; } catch { /* not JSON */ }
-      if (xhr.status === 201) { resolve(body.added_to_library === true); return; }
+      let body: Record<string, unknown> = {};
+      try { body = JSON.parse(xhr.responseText) as Record<string, unknown>; } catch { /* not JSON */ }
+      if (xhr.status === 201) { resolve({ status: xhr.status, body }); return; }
       const known: Record<number, string> = {
         400: "web.upload.rejected", 413: "web.upload.too_large", 422: "web.upload.not_audio", 507: "cast.quota",
       };
       const key = known[xhr.status];
-      reject(key ? i18n.t(key) : body.error ?? `HTTP ${xhr.status}`);
+      const error = key ? i18n.t(key) : typeof body.error === "string" ? body.error : `HTTP ${xhr.status}`;
+      resolve({ status: xhr.status, body: { ...body, error } });
     };
-    xhr.onerror = () => reject(i18n.t("web.lost"));
+    xhr.onerror = () => resolve({ status: 0, body: { error: i18n.t("web.lost") } });
     xhr.send(file);
   });
 }

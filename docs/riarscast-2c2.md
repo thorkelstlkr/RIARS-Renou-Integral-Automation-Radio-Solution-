@@ -22,7 +22,7 @@ DJ ──TLS──▶ Caddy :8010 ──PROXY v1──▶ RIARSCast --dj-listen 
 - La cabecera se lee con límite de 8 KiB y 10 s. Se rechazan `Content-Length` (una emisión no tiene fin anunciado) y las cabeceras repetidas que deciden algo. El cuerpo por trozos (`chunked`) se decodifica.
 - Formatos: MP3 y Ogg Vorbis. Otro tipo, 415. Un Ogg que no es Vorbis se corta.
 - Orden: límite por IP, credenciales, emisora y permiso, montaje libre. Emisora que no existe y emisora sin permiso responden lo mismo (403).
-- Como mucho 64 conexiones a la vez, y 16 de una misma IP (o /64). Sin datos durante 10 s, la conexión se da por perdida.
+- Como mucho 512 conexiones a la vez, y 16 de una misma IP (o /48 en IPv6), para que nadie solo deje fuera a los DJ. Sin datos durante 10 s, la conexión se da por perdida.
 - Un solo DJ por emisora. Si la conexión del DJ lleva 3 s sin enviar nada, una conexión nueva **del mismo DJ** la sustituye: se cierra la vieja y entra la nueva. Es el caso del móvil que cambia de wifi a datos. Otro DJ nunca puede quitarle el sitio.
 - Cada 5 s se comprueba otra vez que la credencial es la misma, que el usuario conserva el permiso `Dj` y que la emisora está activa. Si no, se corta.
 

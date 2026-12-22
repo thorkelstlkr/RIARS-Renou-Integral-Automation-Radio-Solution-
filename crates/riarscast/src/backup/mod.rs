@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::accounts::password;
 use crate::paths::DataDir;
-use crate::store::{now_secs, Store, SCHEMA_VERSION};
+use crate::store::{now_secs, Store, PORT_MAX, PORT_MIN, SCHEMA_VERSION};
 use frames::{Reader, Writer};
 use station::{remove_database, remove_database_extras, send, snapshot_database};
 
@@ -59,12 +59,13 @@ pub fn check_passphrase(passphrase: &str) -> Result<String, String> {
 /// binary. Returns `out`, with everything in it.
 pub fn create<W: Write>(data: &DataDir, helper: &Path, passphrase: &str, out: W) -> Result<(W, Summary), String> {
     let _lock = lock(&data.backup_lock())?.ok_or(BUSY)?;
-    create_locked(data, helper, passphrase, out)
+    create_locked(data, helper, passphrase, out, &[])
 }
 
-fn create_locked<W: Write>(data: &DataDir, helper: &Path, passphrase: &str, out: W) -> Result<(W, Summary), String> {
+/// `removed`: stations that only have their folder left, packed too and listed disabled.
+fn create_locked<W: Write>(data: &DataDir, helper: &Path, passphrase: &str, out: W, removed: &[String]) -> Result<(W, Summary), String> {
     let snapshot = data.root().join(".backup.db");
-    let result = write_backup(data, helper, passphrase, out, &snapshot);
+    let result = write_backup(data, helper, passphrase, out, &snapshot, removed);
     let cleaned = remove_database(&snapshot);
     let made = result?;
     cleaned?;
@@ -77,6 +78,7 @@ fn write_backup<W: Write>(
     passphrase: &str,
     out: W,
     snapshot: &Path,
+    removed: &[String],
 ) -> Result<(W, Summary), String> {
     // Opening it brings an older schema up to date.
     drop(Store::open(&data.database().to_string_lossy())?);
@@ -84,6 +86,7 @@ fn write_backup<W: Write>(
     let slugs = {
         let conn = Connection::open(snapshot).map_err(|e| format!("Cannot open the copy of {DATABASE}: {e}"))?;
         forget_visitors(&conn)?;
+        list_removed(&conn, removed)?;
         slugs(&conn)?
     };
 
@@ -127,7 +130,7 @@ pub fn restore(data: &DataDir, helper: &Path, passphrase: &str, input: impl Read
     let staging = data.root().join(".restore");
     remove_folder(&staging)?;
     create_private_dir(&staging)?;
-    let result = restore_from(data, helper, &password::normalize(passphrase), input, in_use, &staging);
+    let result = restore_from(data, helper, &password::normalize(passphrase), input, in_use, replace, &staging);
     let cleaned = remove_folder(&staging);
     let summary = result?;
     cleaned?;
@@ -140,13 +143,22 @@ fn restore_from(
     passphrase: &str,
     input: impl Read,
     in_use: bool,
+    replace: bool,
     staging: &Path,
 ) -> Result<Summary, String> {
     let database = staging.join(DATABASE);
     let slugs = read_backup(data, passphrase, input, staging, &database)?;
+    let removed = only_on_disk(data, &slugs)?;
+    if !removed.is_empty() && !replace {
+        return Err(format!(
+            "There are already files here of the stations {}: add --replace to replace them",
+            removed.join(", ")
+        ));
+    }
     keep_station_users(data, &database)?;
 
-    let previous = in_use.then(|| keep_current(data, helper, passphrase)).transpose()?;
+    let keep = in_use || !removed.is_empty();
+    let previous = keep.then(|| keep_current(data, helper, passphrase, &removed)).transpose()?;
     let half = |e: String| match &previous {
         Some(path) => format!("{e}. The restore is half done: run it again. The state before it is in {}", path.display()),
         None => format!("{e}. The restore is half done: run it again"),
@@ -164,11 +176,46 @@ fn restore_from(
     Ok(Summary { stations: slugs.len(), previous })
 }
 
+/// The stations of `slugs` whose folder is here although `riarscast.db` does not list
+/// them: `station remove` keeps it, and the database may have been lost.
+fn only_on_disk(data: &DataDir, slugs: &[String]) -> Result<Vec<String>, String> {
+    let listed: HashSet<String> = if data.database().exists() {
+        self::slugs(&Store::open(&data.database().to_string_lossy())?.conn)?.into_iter().collect()
+    } else {
+        HashSet::new()
+    };
+    let mut found = Vec::new();
+    for slug in slugs.iter().filter(|slug| !listed.contains(*slug)) {
+        if std::fs::symlink_metadata(data.station(slug)?.path()).is_ok() {
+            found.push(slug.clone());
+        }
+    }
+    Ok(found)
+}
+
+/// List `removed` in the copy of the database, disabled, so that a restore takes their files.
+fn list_removed(conn: &Connection, removed: &[String]) -> Result<(), String> {
+    for slug in removed {
+        let added = conn
+            .execute(
+                "WITH RECURSIVE ports(p) AS (SELECT ?1 UNION ALL SELECT p + 1 FROM ports WHERE p < ?2) \
+                 INSERT INTO stations (slug, name, lang, port, enabled, created_at) \
+                 SELECT ?3, ?3, 'en', p, 0, ?4 FROM ports WHERE p NOT IN (SELECT port FROM stations) ORDER BY p LIMIT 1",
+                params![PORT_MIN, PORT_MAX, slug, now_secs()?],
+            )
+            .map_err(|e| format!("Cannot list the station {slug} in the copy: {e}"))?;
+        if added != 1 {
+            return Err(format!("No free port for the station {slug}"));
+        }
+    }
+    Ok(())
+}
+
 /// The state before a restore, in a backup of its own.
-fn keep_current(data: &DataDir, helper: &Path, passphrase: &str) -> Result<PathBuf, String> {
+fn keep_current(data: &DataDir, helper: &Path, passphrase: &str, removed: &[String]) -> Result<PathBuf, String> {
     let path = data.root().join(format!("before-restore-{}.age", now_secs()?));
     let file = create_private(&path)?;
-    let kept = create_locked(data, helper, passphrase, file)
+    let kept = create_locked(data, helper, passphrase, file, removed)
         .and_then(|(file, _)| file.sync_all().map_err(|e| format!("Cannot write {}: {e}", path.display())));
     match kept {
         Ok(()) => Ok(path),

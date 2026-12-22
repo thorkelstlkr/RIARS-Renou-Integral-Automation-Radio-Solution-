@@ -5,7 +5,7 @@
 
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::station::Station;
 
@@ -16,8 +16,10 @@ const IO_TIMEOUT: Duration = Duration::from_secs(5);
 const SCAN_TIMEOUT: Duration = Duration::from_secs(300);
 /// The most read of an answer in JSON.
 const MAX_STATUS: u64 = 512 * 1024;
-/// The most read of Icecast's list of a stream's listeners; a longer one is dropped whole.
-const MAX_LISTCLIENTS: u64 = 4 * 1024 * 1024;
+/// The most kept of Icecast's list of a stream's listeners; a longer one is dropped whole.
+const MAX_LISTCLIENTS: usize = 32 * 1024 * 1024;
+/// The most kept of one text of that list: a listener chooses their user agent.
+const MAX_LIST_TEXT: usize = 512;
 
 /// Split `host:port` (as given to `--stream-host`).
 pub fn split_host(stream_host: &str) -> Result<(String, u16), String> {
@@ -70,8 +72,9 @@ pub fn probe(port: u16, token: &str) -> Result<(), String> {
 
 /// The answer of `GET /api/v1/status`, for the listeners' page: what is on air.
 pub fn status(port: u16, token: &str) -> Result<serde_json::Value, String> {
+    let deadline = Instant::now() + Duration::from_secs(2);
     let mut socket = send(port, token, "GET", "/api/v1/status", "", Duration::from_secs(2))?;
-    read_json(&mut socket)
+    read_json(&mut socket, deadline)
 }
 
 /// Icecast's own list of its streams, for the panel's front page. It asks for no password
@@ -82,8 +85,9 @@ pub fn icecast_status(host: &str) -> Result<serde_json::Value, String> {
     socket.set_read_timeout(Some(IO_TIMEOUT)).map_err(|e| e.to_string())?;
     socket.set_write_timeout(Some(IO_TIMEOUT)).map_err(|e| e.to_string())?;
     let request = format!("GET /status-json.xsl HTTP/1.0\r\nHost: {host}\r\nConnection: close\r\n\r\n");
+    let deadline = Instant::now() + IO_TIMEOUT;
     socket.write_all(request.as_bytes()).map_err(|e| e.to_string())?;
-    read_json(&mut socket)
+    read_json(&mut socket, deadline)
 }
 
 /// Icecast's list of the listeners of `/<slug>.mp3` (docs/riarscast-stats-1.md), as XML.
@@ -101,34 +105,91 @@ pub fn icecast_listclients(host: &str, admin_password: &str, slug: &str) -> Resu
         "GET /admin/listclients?mount=/{slug}.mp3 HTTP/1.0\r\nHost: {host}\r\nAuthorization: Basic {credentials}\r\nConnection: close\r\n\r\n"
     );
     socket.write_all(request.as_bytes()).map_err(|e| e.to_string())?;
-    // The whole answer within IO_TIMEOUT, not only each read: a slow trickle is dropped.
-    let deadline = std::time::Instant::now() + IO_TIMEOUT;
+    let deadline = Instant::now() + IO_TIMEOUT;
     let mut answer = Vec::new();
     let mut chunk = [0u8; 16 * 1024];
+    let mut texts = ShortTexts::default();
     loop {
-        let n = socket.read(&mut chunk).map_err(|e| e.to_string())?;
+        let n = read_by(&mut socket, &mut chunk, deadline)?;
         if n == 0 {
             break;
         }
-        answer.extend_from_slice(&chunk[..n]);
-        if answer.len() as u64 > MAX_LISTCLIENTS {
+        texts.push(&chunk[..n], &mut answer);
+        if answer.len() > MAX_LISTCLIENTS {
             return Err("the list of listeners is too long".to_string());
-        }
-        if std::time::Instant::now() > deadline {
-            return Err("the list of listeners came too slowly".to_string());
         }
     }
     let split = answer.windows(4).position(|w| w == b"\r\n\r\n").ok_or("no answer")?;
     if answer.get(..7) != Some(b"HTTP/1.") || answer.get(8..13) != Some(b" 200 ") {
         return Err("it refused".to_string());
     }
-    String::from_utf8(answer.split_off(split + 4)).map_err(|_| "the list is not UTF-8".to_string())
+    Ok(String::from_utf8_lossy(&answer[split + 4..]).into_owned())
+}
+
+/// Copies XML shortening each text to `MAX_LIST_TEXT` bytes, never in the middle of an
+/// entity. The headers before the first tag are copied whole up to that same length per line.
+#[derive(Default)]
+struct ShortTexts {
+    /// Bytes copied since the last `<`, `>` or end of line.
+    run: usize,
+    /// The entity being read: copied whole or not at all.
+    entity: Vec<u8>,
+}
+
+impl ShortTexts {
+    fn push(&mut self, bytes: &[u8], out: &mut Vec<u8>) {
+        for &b in bytes {
+            if matches!(b, b'<' | b'>' | b'\n') {
+                self.run = 0;
+                self.entity.clear();
+                out.push(b);
+            } else if b == b'&' || !self.entity.is_empty() {
+                if b == b'&' {
+                    self.entity.clear();
+                }
+                self.entity.push(b);
+                if b == b';' || self.entity.len() > 12 {
+                    if self.run + self.entity.len() <= MAX_LIST_TEXT {
+                        self.run += self.entity.len();
+                        out.append(&mut self.entity);
+                    } else {
+                        self.run = MAX_LIST_TEXT;
+                        self.entity.clear();
+                    }
+                }
+            } else if self.run < MAX_LIST_TEXT {
+                self.run += 1;
+                out.push(b);
+            }
+        }
+    }
+}
+
+/// One read that ends by `deadline`. Each read alone with its own time would let an answer
+/// sent byte by byte last for ever.
+fn read_by(socket: &mut TcpStream, buffer: &mut [u8], deadline: Instant) -> Result<usize, String> {
+    let left = deadline.saturating_duration_since(Instant::now());
+    if left.is_zero() {
+        return Err("the answer came too slowly".to_string());
+    }
+    socket.set_read_timeout(Some(left)).map_err(|e| e.to_string())?;
+    socket.read(buffer).map_err(|e| e.to_string())
 }
 
 /// The JSON of a 200 answer sent whole on a connection that then closes.
-fn read_json(socket: &mut TcpStream) -> Result<serde_json::Value, String> {
+fn read_json(socket: &mut TcpStream, deadline: Instant) -> Result<serde_json::Value, String> {
     let mut answer = Vec::new();
-    socket.take(MAX_STATUS).read_to_end(&mut answer).map_err(|e| e.to_string())?;
+    let mut chunk = [0u8; 16 * 1024];
+    loop {
+        let n = read_by(socket, &mut chunk, deadline)?;
+        if n == 0 {
+            break;
+        }
+        answer.extend_from_slice(&chunk[..n]);
+        if answer.len() as u64 > MAX_STATUS {
+            return Err("the answer is too long".to_string());
+        }
+    }
     let split = answer.windows(4).position(|w| w == b"\r\n\r\n").ok_or("no answer")?;
     if answer.get(..7) != Some(b"HTTP/1.") || answer.get(8..13) != Some(b" 200 ") {
         return Err("it refused".to_string());
@@ -160,7 +221,7 @@ fn send(port: u16, token: &str, method: &str, path: &str, body: &str, timeout: D
 /// One request to the station on 127.0.0.1; `Ok` on a 2xx answer.
 fn request(port: u16, token: &str, method: &str, path: &str, body: &str, timeout: Duration) -> Result<(), String> {
     let mut socket = send(port, token, method, path, body, timeout)?;
-    let status = read_status_line(&mut socket)?;
+    let status = read_status_line(&mut socket, Instant::now() + timeout)?;
     let code = status.split(' ').nth(1).unwrap_or("");
     if code.len() == 3 && code.starts_with('2') {
         Ok(())
@@ -170,15 +231,14 @@ fn request(port: u16, token: &str, method: &str, path: &str, body: &str, timeout
 }
 
 /// The first line of the response, at most 256 bytes.
-fn read_status_line(socket: &mut TcpStream) -> Result<String, String> {
+fn read_status_line(socket: &mut TcpStream, deadline: Instant) -> Result<String, String> {
     let mut line = Vec::new();
     let mut byte = [0u8; 1];
     while line.len() < 256 {
-        match socket.read(&mut byte) {
-            Ok(0) => break,
-            Ok(_) if byte[0] == b'\n' => break,
-            Ok(_) => line.push(byte[0]),
-            Err(e) => return Err(e.to_string()),
+        match read_by(socket, &mut byte, deadline)? {
+            0 => break,
+            _ if byte[0] == b'\n' => break,
+            _ => line.push(byte[0]),
         }
     }
     let line = String::from_utf8_lossy(&line).trim().to_string();
@@ -260,6 +320,45 @@ mod tests {
         assert!(request.contains("Authorization: Bearer tok\r\n"));
         assert!(request.contains("Content-Length: 7\r\n"));
         assert!(request.ends_with("{\"a\":1}"));
+    }
+
+    #[test]
+    fn long_texts_of_the_list_are_cut_between_entities() {
+        let list = |ua: &str| format!("<a><useragent>{ua}</useragent><ip>10.0.0.1</ip></a>");
+        for ua in ["&amp;".repeat(5000), "x".repeat(9000), format!("{}&quot;", "y".repeat(MAX_LIST_TEXT - 2))] {
+            // However the reads fall.
+            for size in [1, 7, 4096] {
+                let (mut texts, mut out) = (ShortTexts::default(), Vec::new());
+                for part in list(&ua).as_bytes().chunks(size) {
+                    texts.push(part, &mut out);
+                }
+                let out = String::from_utf8(out).unwrap();
+                let kept = out.strip_prefix("<a><useragent>").unwrap().strip_suffix("</useragent><ip>10.0.0.1</ip></a>").unwrap();
+                assert!(kept.len() <= MAX_LIST_TEXT && ua.starts_with(kept), "{kept}");
+                assert_eq!(kept.matches('&').count(), kept.matches(';').count());
+            }
+        }
+        let (mut texts, mut out) = (ShortTexts::default(), Vec::new());
+        texts.push(list("VLC &amp; more").as_bytes(), &mut out);
+        assert_eq!(String::from_utf8(out).unwrap(), list("VLC &amp; more"));
+    }
+
+    #[test]
+    fn an_answer_sent_byte_by_byte_ends_at_the_deadline() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let slow = std::thread::spawn(move || {
+            let (mut socket, _) = listener.accept().unwrap();
+            while socket.write_all(b"x").is_ok() {
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        });
+        let mut socket = TcpStream::connect(addr).unwrap();
+        let begun = Instant::now();
+        assert!(read_json(&mut socket, begun + Duration::from_millis(300)).is_err());
+        assert!(begun.elapsed() < Duration::from_secs(3));
+        drop(socket);
+        slow.join().unwrap();
     }
 
     #[test]

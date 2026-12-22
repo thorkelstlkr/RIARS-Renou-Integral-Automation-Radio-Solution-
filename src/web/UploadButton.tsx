@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
+import i18n from "i18next";
 import { ChevronDown, ChevronUp, Folder } from "lucide-react";
 import { IconClose } from "../components/icons";
-import { ACCEPT, askBeforeLeaving, canChooseFolder, droppedFiles, FOLDER_INPUT, isAudio, looseFiles, pickedFolder, type Picked } from "./uploadFiles";
+import { ACCEPT, canChooseFolder, droppedFiles, FOLDER_INPUT, isAudio, looseFiles, pickedFolder, type Picked } from "./uploadFiles";
+import { UploadQueue, type Answer, type Job } from "./uploadQueue";
 
 interface Item {
   id: number;
@@ -43,21 +45,50 @@ const S: Record<string, React.CSSProperties> = {
   name: { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
 };
 
-let nextId = 1;
-
 /** A whole folder can be thousands: first what is being sent and what failed. */
 const ORDER = { sending: 0, error: 1, waiting: 2, done: 3 };
 const shownItems = (items: Item[]): Item[] =>
   items.length <= 20 ? items : [...items].sort((a, b) => ORDER[a.state] - ORDER[b.state] || a.id - b.id).slice(0, 200);
 
-interface Queued {
-  id: number;
-  file: File;
-  /** The folders it came in. */
-  inside: string;
-  /** The destination chosen when it was added. */
+interface ConsoleFolder {
   to: string | null;
+  inside: string;
 }
+
+let currentFolder: string | null = null;
+const folderWaiters: (() => void)[] = [];
+
+function waitForFolder(): Promise<string> {
+  if (currentFolder !== null) return Promise.resolve(currentFolder);
+  return new Promise((resolve) => {
+    folderWaiters.push(() => resolve(currentFolder as string));
+  });
+}
+
+function releaseFolder(): void {
+  if (currentFolder === null) return;
+  for (const waiter of folderWaiters.splice(0)) waiter();
+}
+
+async function send(job: Job<ConsoleFolder>, onProgress: (fraction: number) => void): Promise<Answer> {
+  if (!isAudio(job.file.name)) {
+    return { status: 400, body: { error: i18n.t("web.upload.rejected") } };
+  }
+  const folder = job.folder.to ?? await waitForFolder();
+  const result = await invoke<Answer | boolean | null>("library_upload", {
+    folder,
+    inside: job.folder.inside,
+    file: job.file,
+    progress: onProgress,
+  });
+  if (typeof result === "object" && result !== null && "status" in result) return result;
+  return { status: 201, body: { added_to_library: result } };
+}
+
+const queue = new UploadQueue<ConsoleFolder>(
+  (job, onProgress) => send(job, onProgress),
+  () => { window.dispatchEvent(new Event("library-changed")); },
+);
 
 /**
  * Web console only: upload music from this browser to a folder of the server. Files
@@ -73,61 +104,53 @@ export default function UploadButton({ style }: { style: React.CSSProperties }) 
   // For `add`, which outlives a render.
   const destination = useRef(folder);
   destination.current = folder;
-  const [items, setItems] = useState<Item[]>([]);
-  const queue = useRef<Queued[]>([]);
-  const busy = useRef(false);
   const input = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
 
-  const update = useCallback((id: number, change: Partial<Item>) => {
-    setItems((all) => all.map((item) => (item.id === id ? { ...item, ...change } : item)));
-  }, []);
+  useEffect(() => {
+    currentFolder = folder;
+    if (folder !== null) releaseFolder();
+  }, [folder]);
+
+  const failure = (answer: Answer): string => {
+    const text = typeof answer.body.error === "string" ? answer.body.error : String(answer.status);
+    return text.startsWith("Not an audio") ? t("web.upload.not_audio") : text.startsWith("The file is larger") ? t("web.upload.too_large") : text;
+  };
+
+  const queued = useSyncExternalStore(queue.subscribe, queue.getSnapshot);
+  const items: Item[] = queued.map((item) => {
+    switch (item.status.kind) {
+      case "waiting":
+        return { id: item.id, name: item.name, state: "waiting" };
+      case "sending":
+        return { id: item.id, name: item.name, state: "sending", text: t("web.upload.sending", { percent: item.status.percent }) };
+      case "done":
+        return {
+          id: item.id,
+          name: item.name,
+          state: "done",
+          text: item.status.answer.body.added_to_library === false ? t("cast.notScanned") : t("web.upload.done"),
+        };
+      case "failed":
+        return { id: item.id, name: item.name, state: "error", text: item.status.message ?? failure(item.status.answer) };
+    }
+  });
 
   useEffect(() => {
     if (!shown || folder !== null) return;
     invoke<{ path: string }[]>("fs_roots").then((roots) => setFolder(roots[0]?.path ?? null)).catch(() => {});
   }, [shown, folder]);
 
-  // Send what is waiting once there is a folder for it.
-  const work = useCallback(async () => {
-    if (busy.current || folder === null) return;
-    busy.current = true;
-    window.addEventListener("beforeunload", askBeforeLeaving);
-    let added = false;
-    for (let next = queue.current.shift(); next; next = queue.current.shift()) {
-      const { id, file, inside, to } = next;
-      if (!isAudio(file.name)) { update(id, { state: "error", text: t("web.upload.rejected") }); continue; }
-      const progress = (part: number) => update(id, { state: "sending", text: t("web.upload.sending", { percent: Math.round(part * 100) }) });
-      progress(0);
-      try {
-        const inLibrary = await invoke<boolean | null>("library_upload", { folder: to ?? folder, inside, file, progress });
-        update(id, { state: "done", text: inLibrary === false ? t("cast.notScanned") : t("web.upload.done") });
-        added = true;
-      } catch (e) {
-        const text = String(e);
-        update(id, {
-          state: "error",
-          text: text.startsWith("Not an audio") ? t("web.upload.not_audio") : text.startsWith("The file is larger") ? t("web.upload.too_large") : text,
-        });
-      }
-    }
-    busy.current = false;
-    window.removeEventListener("beforeunload", askBeforeLeaving);
-    if (added) window.dispatchEvent(new Event("library-changed"));
-  }, [folder, t, update]);
-
-  const newest = items[items.length - 1]?.id;
-  useEffect(() => { void work(); }, [work, newest]);
-
   const add = useCallback(({ files, empty }: Picked) => {
-    const fresh = files.map(({ file, folder: inside }) => ({ id: nextId++, file, inside, to: destination.current }));
-    const none = empty.map((name) => ({ id: nextId++, name, state: "error" as const, text: t("web.upload.no_audio") }));
-    if (fresh.length + none.length === 0) return;
-    // Those already uploaded leave the list once there is nothing else to count them with.
-    const going = busy.current;
-    queue.current.push(...fresh);
-    setItems((all) => [...(going ? all : all.filter((item) => item.state !== "done")), ...none,
-      ...fresh.map(({ id, file, inside }) => ({ id, name: inside ? `${inside}/${file.name}` : file.name, state: "waiting" as const }))]);
+    if (files.length + empty.length === 0) return;
+    const going = queue.getSnapshot().some((item) => item.status.kind === "waiting" || item.status.kind === "sending");
+    if (!going) queue.clearDone();
+    queue.reject(empty, t("web.upload.no_audio"));
+    queue.add(files.map(({ file, folder: inside }) => ({
+      folder: { to: destination.current, inside },
+      file,
+      name: inside ? `${inside}/${file.name}` : file.name,
+    })));
     setView("open");
   }, [t]);
 

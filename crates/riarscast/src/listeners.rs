@@ -296,6 +296,9 @@ pub struct Closed {
 /// The listening sessions open in memory, keyed by station and Icecast listener id.
 pub struct Sessions {
     open: HashMap<(String, u64), Open>,
+    /// When the listens closed while their listener may still be there ended: if they come
+    /// back, that time is not counted again.
+    ended: HashMap<(String, u64), i64>,
     last_answer: HashMap<String, i64>,
     cap: usize,
     warned: bool,
@@ -303,6 +306,8 @@ pub struct Sessions {
 
 struct Open {
     started: i64,
+    /// The start by Icecast's count, to know the listener again; `started` may be later.
+    counted: i64,
     last_seen: i64,
     client: Client,
     visitor: [u8; 16],
@@ -330,6 +335,7 @@ impl Sessions {
     pub fn new(cap: usize) -> Sessions {
         Sessions {
             open: HashMap::new(),
+            ended: HashMap::new(),
             last_answer: HashMap::new(),
             cap: cap.clamp(1, 100_000),
             warned: false,
@@ -361,12 +367,13 @@ impl Sessions {
             let started = now.saturating_sub(listener.connected.clamp(0, MAX_CONNECTED));
             let map_key = (station.to_string(), listener.id);
             match self.open.get(&map_key) {
-                Some(open) if (started - open.started).abs() <= 30 => {
+                Some(open) if (started - open.counted).abs() <= 30 => {
                     if let Some(open) = self.open.get_mut(&map_key) {
                         open.last_seen = now;
                     }
                 }
-                Some(_) => {
+                Some(open) => {
+                    self.ended.insert(map_key.clone(), open.last_seen);
                     self.close(&map_key, &mut closed);
                     warn |= self.open_new(station, listener, started, now, key, country);
                 }
@@ -384,6 +391,7 @@ impl Sessions {
         for key in stale {
             self.close(&key, &mut closed);
         }
+        self.ended.retain(|k, _| k.0 != station || present.contains(&k.1));
         (closed, warn)
     }
 
@@ -397,6 +405,7 @@ impl Sessions {
             self.close(&key, &mut closed);
         }
         self.last_answer.retain(|station, _| on.contains(station.as_str()));
+        self.ended.retain(|k, _| on.contains(k.0.as_str()));
         closed
     }
 
@@ -413,11 +422,19 @@ impl Sessions {
             let keys: Vec<(String, u64)> =
                 self.open.keys().filter(|k| k.0 == station).cloned().collect();
             for key in keys {
+                if let Some(open) = self.open.get(&key) {
+                    self.ended.insert(key.clone(), open.last_seen);
+                }
                 self.close(&key, &mut closed);
             }
             self.last_answer.remove(&station);
         }
         closed
+    }
+
+    /// Closes every session where last seen: RIARSCast stops.
+    pub fn close_all(&mut self) -> Vec<Closed> {
+        self.on_air(&[])
     }
 
     /// The number of open sessions.
@@ -453,10 +470,14 @@ impl Sessions {
             }
             return false;
         }
+        let map_key = (station.to_string(), listener.id);
+        let counted = started;
+        let started = self.ended.get(&map_key).map_or(started, |ended| started.max(*ended));
         self.open.insert(
-            (station.to_string(), listener.id),
+            map_key,
             Open {
                 started,
+                counted,
                 last_seen: now,
                 client: classify(&listener.user_agent),
                 visitor: key.visitor(listener.ip),
@@ -715,7 +736,8 @@ mod tests {
         assert_eq!(sessions.len(), 1);
         let (closed, _) = sessions.seen("a", &[], 1110, &k, &none);
         assert_eq!(closed.len(), 1);
-        assert_eq!((closed[0].started, closed[0].ended), (600, 1100));
+        // Its start was 600, but until 1000 it is counted already.
+        assert_eq!((closed[0].started, closed[0].ended), (1000, 1100));
     }
 
     #[test]
@@ -740,6 +762,24 @@ mod tests {
         assert_eq!(closed.len(), 1);
         assert_eq!(closed[0].ended, 1000);
         assert_eq!(sessions.len(), 0);
+    }
+
+    #[test]
+    fn a_listener_seen_again_after_a_gap_is_not_counted_twice() {
+        let mut sessions = Sessions::new(10);
+        let one = |connected| [listener(1, "10.0.0.1", "vlc", connected)];
+        sessions.seen("uno", &one(1000), 2000, &key(), &none);
+        let first = sessions.expire(2400);
+        assert_eq!((first[0].started, first[0].ended), (1000, 2000));
+        // Back with the same start: only what follows is new.
+        assert!(sessions.seen("uno", &one(1500), 2500, &key(), &none).0.is_empty());
+        assert!(sessions.seen("uno", &one(1515), 2515, &key(), &none).0.is_empty(), "known the next turn");
+        // The clock jumps 40 s.
+        let second = sessions.seen("uno", &one(1530), 2570, &key(), &none).0;
+        assert_eq!((second[0].started, second[0].ended), (2000, 2515));
+        let third = sessions.close_all();
+        assert_eq!((third[0].started, third[0].ended), (2515, 2570));
+        assert!(sessions.is_empty() && sessions.ended.is_empty());
     }
 
     #[test]

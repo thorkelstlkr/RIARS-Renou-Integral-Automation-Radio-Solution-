@@ -67,6 +67,12 @@ pub(crate) struct Shared {
     pub mic: MicControls,
     pub dj: DjControls,
     pub carts: CartStatus,
+    /// Buffers rendered: it stands still when the sound card stops asking for audio.
+    buffers: AtomicU64,
+    /// The sound card reported an error.
+    card_error: AtomicBool,
+    /// The sound card went away: the internal clock plays in its place.
+    card_lost: AtomicBool,
     /// Silence the sound card only: the stream and the FM encoder still get everything.
     pub monitor_muted: AtomicBool,
 }
@@ -111,6 +117,9 @@ impl Shared {
             mic: MicControls::new(),
             dj: DjControls::new(),
             carts: CartStatus::new(),
+            buffers: AtomicU64::new(0),
+            card_error: AtomicBool::new(false),
+            card_lost: AtomicBool::new(false),
             monitor_muted: AtomicBool::new(false),
         }
     }
@@ -232,10 +241,19 @@ impl AudioOutput {
             .spawn(move || {
                 if use_device {
                     match start_stream(parts.clone(), name.as_deref(), strict) {
-                        Ok((stream, device_name, tap)) => {
+                        Ok((stream, device_name, tap, back)) => {
                             let _ = ready_tx.send(Ok((device_name, tap)));
-                            let _ = shutdown_rx.recv();
+                            let shared = Arc::clone(&parts.shared);
+                            let lost = wait_for_loss(&shared, &shutdown_rx);
+                            // The callback ends and gives the renderer back.
                             drop(stream);
+                            if lost {
+                                if let Ok(renderer) = back.recv_timeout(Duration::from_secs(2)) {
+                                    log::error!("The sound card went away; the internal clock goes on in its place");
+                                    shared.card_lost.store(true, Ordering::Relaxed);
+                                    run_clock(*renderer, shutdown_rx);
+                                }
+                            }
                             return;
                         }
                         Err(e) if strict => {
@@ -270,7 +288,7 @@ impl AudioOutput {
     }
 
     pub fn device_name(&self) -> &str {
-        &self.device_name
+        if self.shared.card_lost.load(Ordering::Relaxed) { NO_DEVICE } else { &self.device_name }
     }
 
     pub fn take_tap(&mut self) -> Option<StreamTap> {
@@ -321,7 +339,48 @@ pub fn default_output_device() -> Option<String> {
     cpal::default_host().default_output_device().and_then(|d| d.name().ok())
 }
 
-fn start_stream(parts: Parts, name: Option<&str>, strict: bool) -> Result<(cpal::Stream, String, Taps), String> {
+/// The stream, the name of its card, the taps and where the renderer comes back when the
+/// stream is dropped.
+type OpenCard = (cpal::Stream, String, Taps, Receiver<Box<Renderer>>);
+
+/// A sound card with errors that asks for nothing for this long is gone.
+const CARD_LOST: Duration = Duration::from_secs(2);
+
+/// Wait until the output closes (`false`) or its sound card goes away (`true`). Without an
+/// error it is never lost: a suspended computer asks for no audio either.
+fn wait_for_loss(shared: &Shared, shutdown: &Receiver<()>) -> bool {
+    let (mut seen, mut since) = (0, Instant::now());
+    loop {
+        if !matches!(shutdown.recv_timeout(Duration::from_millis(250)), Err(crossbeam_channel::RecvTimeoutError::Timeout)) {
+            return false;
+        }
+        let buffers = shared.buffers.load(Ordering::Relaxed);
+        if buffers != seen {
+            // It works, whatever error there was.
+            (seen, since) = (buffers, Instant::now());
+            shared.card_error.store(false, Ordering::Relaxed);
+        } else if shared.card_error.load(Ordering::Relaxed) && since.elapsed() >= CARD_LOST {
+            return true;
+        }
+    }
+}
+
+/// The renderer inside the audio callback: it goes back when the callback is dropped, with
+/// everything it was playing.
+struct Lent {
+    renderer: Option<Box<Renderer>>,
+    back: Sender<Box<Renderer>>,
+}
+
+impl Drop for Lent {
+    fn drop(&mut self) {
+        if let Some(renderer) = self.renderer.take() {
+            let _ = self.back.try_send(renderer);
+        }
+    }
+}
+
+fn start_stream(parts: Parts, name: Option<&str>, strict: bool) -> Result<OpenCard, String> {
     let host = cpal::default_host();
     let named = name.and_then(|wanted| {
         host.output_devices().ok()?.find(|d| d.name().is_ok_and(|n| n == wanted))
@@ -343,6 +402,8 @@ fn start_stream(parts: Parts, name: Option<&str>, strict: bool) -> Result<(cpal:
     let format = supported.sample_format();
     let config: cpal::StreamConfig = supported.into();
     let (renderer, tap) = Renderer::new(parts, config.sample_rate.0, config.channels);
+    let (back_tx, back) = bounded(1);
+    let renderer = Lent { renderer: Some(Box::new(renderer)), back: back_tx };
 
     let stream = match format {
         cpal::SampleFormat::F32 => build_stream::<f32>(&device, &config, renderer),
@@ -360,7 +421,7 @@ fn start_stream(parts: Parts, name: Option<&str>, strict: bool) -> Result<(cpal:
         config.sample_rate.0,
         config.channels
     );
-    Ok((stream, device_name, tap))
+    Ok((stream, device_name, tap, back))
 }
 
 /// Copy `len` samples, `sample(i)` for each, into the stream tap; what does not fit
@@ -468,6 +529,7 @@ impl Renderer {
         f32: FromSample<T>,
     {
         let Parts { commands, garbage, mic_garbage, dj_garbage, shared } = &self.parts;
+        shared.buffers.fetch_add(1, Ordering::Relaxed);
         let decks = &mut self.decks;
         while let Ok(command) = commands.try_recv() {
             match command {
@@ -741,17 +803,29 @@ impl Renderer {
 fn build_stream<T>(
     device: &cpal::Device,
     config: &cpal::StreamConfig,
-    mut renderer: Renderer,
+    mut lent: Lent,
 ) -> Result<cpal::Stream, String>
 where
     T: SizedSample + FromSample<f32>,
     f32: FromSample<T>,
 {
+    let shared = lent.renderer.as_ref().map(|r| Arc::clone(&r.parts.shared));
     device
         .build_output_stream(
             config,
-            move |data: &mut [T], _| renderer.process(data),
-            |err| log::error!("Audio output error: {err}"),
+            move |data: &mut [T], _| {
+                // Whole, so that its `Drop` goes with the callback.
+                let lent = &mut lent;
+                if let Some(renderer) = &mut lent.renderer {
+                    renderer.process(data);
+                }
+            },
+            move |err| {
+                let first = shared.as_ref().is_some_and(|s| !s.card_error.swap(true, Ordering::Relaxed));
+                if first {
+                    log::error!("Audio output error: {err}");
+                }
+            },
             None,
         )
         .map_err(|e| format!("Cannot build output stream: {e}"))
@@ -764,14 +838,16 @@ const CLOCK_RATE: u32 = 44_100;
 /// auto-advance and streaming work on headless machines. Paced against the start time,
 /// so sleep jitter does not accumulate as drift.
 fn run_clock(mut renderer: Renderer, shutdown: Receiver<()>) {
-    const FRAMES: usize = CLOCK_RATE as usize / 100; // 10 ms
-    let mut buffer = vec![0.0f32; FRAMES * 2];
+    // Its own rate: a renderer that comes from a lost sound card keeps the card's.
+    let rate = renderer.out_rate;
+    let frames = rate as usize / 100; // 10 ms
+    let mut buffer = vec![0.0f32; frames * renderer.out_channels];
     let start = Instant::now();
     let mut frames_done: u64 = 0;
     while !matches!(shutdown.try_recv(), Err(crossbeam_channel::TryRecvError::Disconnected)) {
         renderer.process(&mut buffer);
-        frames_done += FRAMES as u64;
-        let due = start + Duration::from_secs_f64(frames_done as f64 / CLOCK_RATE as f64);
+        frames_done += frames as u64;
+        let due = start + Duration::from_secs_f64(frames_done as f64 / rate);
         if let Some(wait) = due.checked_duration_since(Instant::now()) {
             std::thread::sleep(wait);
         }
@@ -970,6 +1046,42 @@ mod tests {
 
     fn linear(ms: u64) -> CrossfadeConfig {
         CrossfadeConfig { duration: Duration::from_millis(ms), curve: FadeCurve::Linear, enabled: true }
+    }
+
+    #[test]
+    fn a_lost_sound_card_leaves_its_sound_to_the_clock() {
+        let (cmd_tx, commands) = bounded::<Command>(16);
+        let shared = Arc::new(Shared::new(1.0));
+        let parts = Parts {
+            commands,
+            garbage: bounded(32).0,
+            mic_garbage: bounded(4).0,
+            dj_garbage: bounded(16).0,
+            shared: Arc::clone(&shared),
+        };
+        let (mut renderer, _taps) = Renderer::new(parts, 48_000, 6);
+        renderer.decks.current = Some(track(0.5, 60_000));
+        let (back_tx, back) = bounded(1);
+        let lent = Lent { renderer: Some(Box::new(renderer)), back: back_tx };
+        let (shutdown_tx, shutdown) = bounded::<()>(0);
+
+        // Quiet without an error is not a loss; an error with sound neither.
+        shared.card_error.store(true, Ordering::Relaxed);
+        let begun = Instant::now();
+        assert!(wait_for_loss(&shared, &shutdown));
+        assert!(begun.elapsed() >= CARD_LOST);
+        drop(lent);
+        let renderer = back.try_recv().expect("the renderer comes back");
+        assert!(renderer.decks.current.is_some(), "with what it was playing");
+
+        let clock = std::thread::spawn(move || run_clock(*renderer, shutdown));
+        // More than the channel holds: someone reads it again.
+        for _ in 0..40 {
+            cmd_tx.send_timeout(Command::Dj(None), Duration::from_secs(2)).expect("the commands are read");
+        }
+        assert!(shared.buffers.load(Ordering::Relaxed) > 0);
+        drop(shutdown_tx);
+        clock.join().unwrap();
     }
 
     #[test]

@@ -171,6 +171,8 @@ pub(crate) fn login(ctx: Ctx) -> BoxResponse {
 
 enum CodeOutcome {
     Bad,
+    /// The pending session was closed in the meantime.
+    Gone,
     Done { cookie: String, session: Session, device: Option<String>, recovery: bool },
 }
 
@@ -222,6 +224,11 @@ pub(crate) fn login_totp(ctx: Ctx) -> BoxResponse {
         let outcome = state
             .with_store(move |store| {
                 let session = pending;
+                // Closed while the code was on its way, by a new password for example: what
+                // that session proved is no longer worth anything, and the code is not used up.
+                if !store.session_exists(&session.id_hash)? {
+                    return Ok(CodeOutcome::Gone);
+                }
                 let user = store.get_user(&session.username)?.filter(|u| u.id == session.user_id);
                 let mut recovery = false;
                 let ok = match &user {
@@ -265,6 +272,7 @@ pub(crate) fn login_totp(ctx: Ctx) -> BoxResponse {
             })
             .await;
         match outcome {
+            Ok(CodeOutcome::Gone) => json_error(StatusCode::UNAUTHORIZED, "Not signed in"),
             Ok(CodeOutcome::Bad) => {
                 log::info!("Sign-in: wrong code for {} from {}", session.username, ctx.ip);
                 let actor = Actor::User { id: session.user_id, name: session.username.clone() };

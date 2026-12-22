@@ -191,6 +191,32 @@ fn a_restore_over_other_data_needs_replace_keeps_the_music_and_the_old_state() {
 }
 
 #[test]
+fn a_station_that_only_has_its_folder_left_is_kept_before_a_restore() {
+    let (_a, data) = folder("removed");
+    fill(&data);
+    let bytes = backup(&data);
+    let dir = data.station("uno").unwrap();
+    library(&dir.library_db(), "later");
+    // The database is lost and the folders are not.
+    std::fs::remove_file(data.database()).unwrap();
+    for extra in ["riarscast.db-wal", "riarscast.db-shm"] {
+        let _ = std::fs::remove_file(data.root().join(extra));
+    }
+
+    let err = restore(&data, helper(), PASSPHRASE, bytes.as_slice(), false).unwrap_err();
+    assert!(err.contains("uno") && err.contains("--replace"), "{err}");
+    assert_eq!(query::<String>(&dir.library_db(), "SELECT title FROM tracks"), "later");
+
+    let done = restore(&data, helper(), PASSPHRASE, bytes.as_slice(), true).unwrap();
+    assert_eq!(query::<String>(&dir.library_db(), "SELECT title FROM tracks"), "song");
+    let previous = std::fs::read(done.previous.unwrap()).unwrap();
+    restore(&data, helper(), PASSPHRASE, previous.as_slice(), true).unwrap();
+    assert_eq!(query::<String>(&dir.library_db(), "SELECT title FROM tracks"), "later");
+    let uno = open(&data).get("uno").unwrap().unwrap();
+    assert!(!uno.enabled);
+}
+
+#[test]
 fn a_bad_backup_changes_nothing() {
     let (_a, from) = folder("good");
     fill(&from);

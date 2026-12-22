@@ -747,6 +747,23 @@ impl MediaLibrary {
         Ok(MediaGuard(Some(bases)))
     }
 
+    /// `path` spelled as the library stores it. A library folder added through a link keeps
+    /// the name it was added with, but a client may arrive by its real path: what it moves
+    /// or adds there must match the tracks stored.
+    pub fn stored_path(&self, path: &str) -> Result<String, String> {
+        let folders = self.folder_paths()?;
+        if folders.iter().any(|folder| is_within(path, folder)) {
+            return Ok(path.to_string());
+        }
+        let Ok(real) = resolved(path) else { return Ok(path.to_string()) };
+        let inside = |folder: &String| {
+            let base = resolved(folder).ok()?;
+            let rest = if real == base { "" } else { real.strip_prefix(&prefix_of(&base))? };
+            Some((base.len(), if rest.is_empty() { folder.clone() } else { prefix_of(folder) + rest }))
+        };
+        Ok(folders.iter().filter_map(inside).max().map_or_else(|| path.to_string(), |(_, stored)| stored))
+    }
+
     /// [`MediaGuard::check`] for one path.
     pub fn check_media_path(&self, path: &str) -> Result<(), String> {
         self.media_guard()?.check(path)
