@@ -6,6 +6,7 @@ pub mod http;
 pub mod live_tools;
 pub mod metadata_tools;
 pub mod rds_tools;
+pub mod request_tools;
 pub mod tab_tools;
 pub mod tools;
 

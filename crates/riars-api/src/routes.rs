@@ -25,6 +25,8 @@ struct StatusResponse {
     engine: EngineStateInfo,
     library_tracks: usize,
     scheduled_events: usize,
+    /// Whether listeners may ask for songs.
+    requests: bool,
 }
 
 #[derive(Deserialize)]
@@ -96,6 +98,7 @@ pub fn api_routes() -> Router<Arc<AppState>> {
         .merge(crate::live_routes::router())
         .merge(crate::metadata_routes::router())
         .merge(crate::rds_routes::router())
+        .merge(crate::request_routes::router())
         .merge(crate::tab_routes::router())
 }
 
@@ -456,6 +459,7 @@ async fn status(State(state): State<Arc<AppState>>) -> Result<Json<StatusRespons
         engine: engine.state_info(),
         library_tracks: library.track_count().unwrap_or(0),
         scheduled_events: scheduler.events().len(),
+        requests: library.request_config().is_ok_and(|c| c.enabled),
     }))
 }
 

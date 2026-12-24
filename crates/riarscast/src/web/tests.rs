@@ -1378,3 +1378,41 @@ async fn djs_get_the_recordings_and_whoever_manages_users_says_if_there_are_any(
     assert_eq!(world.call("PUT", path, r#"{"on":false}"#, &boss).await.status, StatusCode::NO_CONTENT);
     assert_eq!(kept(), None);
 }
+
+#[tokio::test]
+async fn listeners_ask_for_songs_from_the_page_and_not_too_often() {
+    let w = world("requests", 4, None);
+    let guest = Call { headers: vec![("content-type", "application/json".into())], ..Call::default() };
+    let (song, path) = (r#"{"id":1}"#, "/listen/uno/request");
+    let other_page = Call { origin: Some("https://elsewhere.example"), ..guest.clone() };
+    assert_eq!(w.call("POST", path, song, &other_page).await.status, StatusCode::FORBIDDEN);
+    // Not running.
+    assert_eq!(w.call("POST", path, song, &guest).await.status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(w.call("GET", "/listen/uno/songs?q=mar", "", &guest).await.status, StatusCode::SERVICE_UNAVAILABLE);
+    // Whoever is signed in may ask too; the page has no CSRF token of theirs.
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let signed_in = Call { csrf: None, headers: guest.headers.clone(), ..ana };
+    assert_eq!(w.call("POST", path, song, &signed_in).await.status, StatusCode::SERVICE_UNAVAILABLE);
+    w.store.lock().unwrap().set_enabled("dos", false).unwrap();
+    for path in ["/listen/dos/songs", "/listen/nope/songs", "/listen/Bad_Name/songs"] {
+        assert_eq!(w.call("GET", path, "", &guest).await.status, StatusCode::NOT_FOUND, "{path}");
+    }
+    assert!(w.call("POST", path, &"x".repeat(2000), &guest).await.status.is_client_error());
+
+    // One listener asking all the time is stopped; another is not.
+    let mut last = StatusCode::OK;
+    for _ in 0..40 {
+        last = w.call("GET", "/listen/uno/songs?q=mar", "", &guest).await.status;
+    }
+    assert_eq!(last, StatusCode::TOO_MANY_REQUESTS);
+    let other = Call { ip: Some("10.0.0.2"), ..guest.clone() };
+    assert_eq!(w.call("GET", "/listen/uno/songs?q=mar", "", &other).await.status, StatusCode::SERVICE_UNAVAILABLE);
+    advance(61);
+    assert_eq!(w.call("GET", "/listen/uno/songs?q=mar", "", &guest).await.status, StatusCode::SERVICE_UNAVAILABLE);
+
+    w.state.0.asking.songs.lock().unwrap().hit("uno 10.0.0.1", clock()).unwrap();
+    assert_eq!(w.call("POST", path, song, &guest).await.status, StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(w.call("POST", path, song, &other).await.status, StatusCode::SERVICE_UNAVAILABLE);
+    advance(600);
+    assert_eq!(w.call("POST", path, song, &guest).await.status, StatusCode::SERVICE_UNAVAILABLE);
+}

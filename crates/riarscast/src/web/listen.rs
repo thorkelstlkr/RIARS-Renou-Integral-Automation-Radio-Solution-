@@ -25,7 +25,7 @@ use crate::store::pages::{Look, LOGO_MAX};
 /// station is asked once in this time.
 const FRESH: Duration = Duration::from_secs(4);
 /// The longest artist or title shown.
-const MAX_TEXT: usize = 200;
+pub(crate) const MAX_TEXT: usize = 200;
 
 /// An answer may go in a frame of another website: `finish` sends no `X-Frame-Options`.
 #[derive(Clone)]
@@ -73,7 +73,7 @@ impl OnAirCache {
 }
 
 fn silence() -> serde_json::Value {
-    serde_json::json!({ "playing": false, "artist": "", "title": "" })
+    serde_json::json!({ "playing": false, "artist": "", "title": "", "requests": false })
 }
 
 /// What a listener may know of a station's `GET /api/v1/status`.
@@ -82,11 +82,14 @@ fn on_air(status: &serde_json::Value) -> serde_json::Value {
     let item = &engine["on_air"];
     // A remote DJ is on air whatever the station's own list does.
     let playing = item.is_object() && (engine["state"] == "Playing" || engine["remote_dj"].is_string());
+    let requests = status["requests"] == true;
     if !playing {
-        return silence();
+        let mut answer = silence();
+        answer["requests"] = requests.into();
+        return answer;
     }
     let text = |name: &str| item[name].as_str().unwrap_or("").chars().take(MAX_TEXT).collect::<String>();
-    serde_json::json!({ "playing": true, "artist": text("artist"), "title": text("title") })
+    serde_json::json!({ "playing": true, "artist": text("artist"), "title": text("title"), "requests": requests })
 }
 
 async fn ask_station(state: &WebState, slug: &str) -> serde_json::Value {
@@ -277,7 +280,9 @@ mod tests {
         let shown = on_air(&status("Playing", serde_json::Value::Null, item.clone()));
         assert_eq!(shown["artist"], "Ana");
         assert_eq!(shown["title"].as_str().unwrap().len(), MAX_TEXT);
-        assert_eq!(shown.as_object().unwrap().len(), 3);
+        assert_eq!(shown.as_object().unwrap().len(), 4);
+        assert_eq!(shown["requests"], false);
+        assert_eq!(on_air(&serde_json::json!({ "requests": true }))["requests"], true);
         assert_eq!(on_air(&status("Paused", serde_json::Value::Null, item.clone())), silence());
         assert_eq!(on_air(&status("Paused", "Eva".into(), item))["playing"], true);
         assert_eq!(on_air(&status("Playing", serde_json::Value::Null, serde_json::Value::Null)), silence());

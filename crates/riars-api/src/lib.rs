@@ -7,6 +7,7 @@ mod dj_routes;
 mod live_routes;
 mod metadata_routes;
 mod rds_routes;
+mod request_routes;
 mod tab_routes;
 pub mod routes;
 pub mod ws;

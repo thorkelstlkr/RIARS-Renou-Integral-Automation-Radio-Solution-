@@ -206,8 +206,13 @@ pub fn scan_media(port: u16, token: &str, media: &std::path::Path) -> Result<(),
 
 /// One request to the station on 127.0.0.1, with the JSON it answers.
 pub fn ask(port: u16, token: &str, method: &str, path: &str, body: &serde_json::Value) -> Result<serde_json::Value, String> {
-    let deadline = Instant::now() + SCAN_TIMEOUT;
-    let mut socket = send(port, token, method, path, &body.to_string(), SCAN_TIMEOUT)?;
+    ask_within(port, token, method, path, body, SCAN_TIMEOUT)
+}
+
+/// `ask`, waiting at most `timeout`.
+pub fn ask_within(port: u16, token: &str, method: &str, path: &str, body: &serde_json::Value, timeout: Duration) -> Result<serde_json::Value, String> {
+    let deadline = Instant::now() + timeout;
+    let mut socket = send(port, token, method, path, &body.to_string(), timeout)?;
     read_json(&mut socket, deadline)
 }
 
