@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api";
 
-const BITRATES = [320, 256, 192, 160, 128, 96, 64];
+export const BITRATES = [320, 256, 192, 160, 128, 96, 64];
 const MAX_MORE = 3;
 
 interface Bitrates {

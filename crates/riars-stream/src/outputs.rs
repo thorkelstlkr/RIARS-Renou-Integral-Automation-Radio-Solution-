@@ -9,7 +9,7 @@ use riars_core::audio::StreamTap;
 use riars_core::streaming::icecast::IcecastConfig;
 use serde::Serialize;
 
-use crate::{StreamService, StreamStatus};
+use crate::{host_allowed, StreamService, StreamStatus};
 
 /// The most outputs at once: each one encodes MP3 on its own.
 pub const MAX_OUTPUTS: usize = 16;
@@ -35,6 +35,8 @@ struct Inner {
     sample_rate: u32,
     channels: u16,
     capacity: usize,
+    /// The servers this program may reach whatever their address is, as `--stream-host`.
+    own: Vec<String>,
 }
 
 #[derive(Default)]
@@ -55,8 +57,10 @@ impl Drop for Outputs {
 }
 
 impl Outputs {
-    /// Split `tap`: what comes back first is for the station's own stream.
-    pub fn split(mut tap: StreamTap) -> (StreamTap, Outputs) {
+    /// Split `tap`: what comes back first is for the station's own stream. The servers
+    /// that are not in `ours` (`host` or `host:port`) were chosen by a user: never this
+    /// server, nor its network through a name.
+    pub fn split(mut tap: StreamTap, ours: &[String]) -> (StreamTap, Outputs) {
         let capacity = tap.consumer.buffer().capacity();
         let (mut main, consumer) = rtrb::RingBuffer::new(capacity);
         let own = StreamTap { consumer, sample_rate: tap.sample_rate, channels: tap.channels };
@@ -65,6 +69,7 @@ impl Outputs {
             sample_rate: tap.sample_rate,
             channels: tap.channels,
             capacity,
+            own: ours.iter().map(|h| h.trim().to_lowercase()).filter(|h| !h.is_empty()).collect(),
         });
         let shared = Arc::clone(&inner);
         std::thread::Builder::new()
@@ -93,7 +98,9 @@ impl Outputs {
         let mut fresh = Vec::new();
         for config in configs.iter().filter(|c| !list.outputs.iter().any(|o| o.config == **c)) {
             let (sound, consumer) = rtrb::RingBuffer::new(self.inner.capacity);
-            let service = StreamService::new(StreamTap { consumer, sample_rate: self.inner.sample_rate, channels: self.inner.channels });
+            let tap = StreamTap { consumer, sample_rate: self.inner.sample_rate, channels: self.inner.channels };
+            let ours = !self.inner.own.is_empty() && host_allowed(&self.inner.own, &config.host, config.port);
+            let service = StreamService::reaching(tap, !ours);
             if let Some(title) = &list.title {
                 service.set_title(title);
             }
@@ -206,7 +213,7 @@ mod tests {
         });
         let next = || events.recv_timeout(Duration::from_secs(10)).unwrap();
         let (_engine, consumer) = rtrb::RingBuffer::new(48_000);
-        let (_own, outputs) = Outputs::split(StreamTap { consumer, sample_rate: 48_000, channels: 2 });
+        let (_own, outputs) = Outputs::split(StreamTap { consumer, sample_rate: 48_000, channels: 2 }, &[format!("127.0.0.1:{port}")]);
         outputs.set(vec![config(port, "/a", 64)]).unwrap();
         assert_eq!(next(), "PUT /a HTTP/1.1");
         // A bad one changes nothing.
@@ -221,5 +228,18 @@ mod tests {
         assert_eq!(next(), "end PUT /a HTTP/1.1");
         drop(outputs);
         assert_eq!(next(), "end PUT /b HTTP/1.1");
+    }
+
+    #[test]
+    fn a_server_that_is_not_ours_is_never_this_one() {
+        let icecast = TcpListener::bind("127.0.0.1:0").unwrap();
+        icecast.set_nonblocking(true).unwrap();
+        let port = icecast.local_addr().unwrap().port();
+        let (_engine, consumer) = rtrb::RingBuffer::new(48_000);
+        let (_own, outputs) = Outputs::split(StreamTap { consumer, sample_rate: 48_000, channels: 2 }, &["icecast:8000".into()]);
+        let named = IcecastConfig { host: "localhost".into(), ..config(port, "/b", 64) };
+        outputs.set(vec![config(port, "/a", 64), named]).unwrap();
+        until("both refused", || outputs.status().iter().all(|o| o.status.last_error.as_ref().is_some_and(|e| e.contains("may not use"))));
+        assert!(icecast.accept().is_err(), "nothing connected");
     }
 }

@@ -444,6 +444,13 @@
     "hint": "Setiap kualitas tambahan punya alamat sendiri dan memakai lebih banyak prosesor dan jaringan server.",
     "cut": "Mengubah siaran utama memutus suara beberapa detik.",
     "saved": "Tersimpan",
-    "quality": "Kualitas"
+    "quality": "Kualitas",
+    "relays": "Server lain",
+    "relays_hint": "Stasiun juga menyiarkan ke server Icecast ini.",
+    "relay_add": "Tambah server",
+    "mount": "Titik mount",
+    "tls": "Koneksi terenkripsi (TLS)",
+    "on": "Menyiarkan",
+    "failed": "Tidak terhubung"
   }
 }

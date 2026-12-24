@@ -444,6 +444,13 @@
     "hint": "Katrai papildu kvalitātei ir sava adrese, un tā vairāk noslogo servera procesoru un tīklu.",
     "cut": "Mainot galveno straumi, skaņa uz dažām sekundēm pārtrūkst.",
     "saved": "Saglabāts",
-    "quality": "Kvalitāte"
+    "quality": "Kvalitāte",
+    "relays": "Citi serveri",
+    "relays_hint": "Stacija raida arī uz šiem Icecast serveriem.",
+    "relay_add": "Pievienot serveri",
+    "mount": "Montēšanas punkts",
+    "tls": "Šifrēts savienojums (TLS)",
+    "on": "Raida",
+    "failed": "Nav savienojuma"
   }
 }

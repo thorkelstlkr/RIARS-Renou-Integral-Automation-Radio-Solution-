@@ -142,7 +142,7 @@ Lista hecha a partir de las funciones que AzuraCast anuncia; se revisará contra
 | Varias calidades por emisora (bitrates) | 5 | `docs/riarscast-5a.md` |
 | HLS | 5 | |
 | Podcasts con RSS | 5 | |
-| Retransmitir a servidores externos (relays) | 5 | |
+| Retransmitir a servidores externos (relays) | 5 | `docs/riarscast-5b.md` |
 | Acceso SFTP para subir música | Fuera | Superficie de ataque grande; la subida web lo cubre |
 
 ## 6. Seguridad

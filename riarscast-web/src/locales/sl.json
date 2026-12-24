@@ -444,6 +444,13 @@
     "hint": "Vsaka dodatna kakovost ima svoj naslov in bolj obremeni procesor in omrežje strežnika.",
     "cut": "Sprememba glavnega toka za nekaj sekund prekine zvok.",
     "saved": "Shranjeno",
-    "quality": "Kakovost"
+    "quality": "Kakovost",
+    "relays": "Drugi strežniki",
+    "relays_hint": "Postaja oddaja tudi na te strežnike Icecast.",
+    "relay_add": "Dodaj strežnik",
+    "mount": "Priklopna točka",
+    "tls": "Šifrirana povezava (TLS)",
+    "on": "Oddaja",
+    "failed": "Ni povezave"
   }
 }

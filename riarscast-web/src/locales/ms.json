@@ -444,6 +444,13 @@
     "hint": "Setiap kualiti tambahan ada alamat sendiri dan menggunakan lebih banyak pemproses dan rangkaian pelayan.",
     "cut": "Menukar strim utama memutuskan bunyi beberapa saat.",
     "saved": "Disimpan",
-    "quality": "Kualiti"
+    "quality": "Kualiti",
+    "relays": "Pelayan lain",
+    "relays_hint": "Stesen juga menstrim ke pelayan Icecast ini.",
+    "relay_add": "Tambah pelayan",
+    "mount": "Titik lekap",
+    "tls": "Sambungan disulitkan (TLS)",
+    "on": "Sedang menstrim",
+    "failed": "Tidak bersambung"
   }
 }

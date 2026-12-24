@@ -444,6 +444,13 @@
     "hint": "Jede weitere Qualität hat eine eigene Adresse und belastet Prozessor und Netz des Servers stärker.",
     "cut": "Eine Änderung des Hauptstreams unterbricht den Ton für einige Sekunden.",
     "saved": "Gespeichert",
-    "quality": "Qualität"
+    "quality": "Qualität",
+    "relays": "Weitere Server",
+    "relays_hint": "Der Sender streamt auch an diese Icecast-Server.",
+    "relay_add": "Server hinzufügen",
+    "mount": "Mountpoint",
+    "tls": "Verschlüsselte Verbindung (TLS)",
+    "on": "Streamt",
+    "failed": "Nicht verbunden"
   }
 }

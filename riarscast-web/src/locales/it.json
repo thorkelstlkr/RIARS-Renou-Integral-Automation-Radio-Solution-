@@ -444,6 +444,13 @@
     "hint": "Ogni qualità in più ha un suo indirizzo e usa di più il processore e la rete del server.",
     "cut": "Cambiare il flusso principale interrompe il suono per qualche secondo.",
     "saved": "Salvato",
-    "quality": "Qualità"
+    "quality": "Qualità",
+    "relays": "Altri server",
+    "relays_hint": "La stazione trasmette anche a questi server Icecast.",
+    "relay_add": "Aggiungi un server",
+    "mount": "Punto di mount",
+    "tls": "Connessione cifrata (TLS)",
+    "on": "In trasmissione",
+    "failed": "Non connesso"
   }
 }

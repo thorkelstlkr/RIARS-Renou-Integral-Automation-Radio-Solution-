@@ -62,6 +62,8 @@ struct Control {
 }
 
 struct Inner {
+    /// The server was chosen by a user of a shared server (`Socket::open_outside`).
+    outside: bool,
     control: Mutex<Control>,
     status: Mutex<StreamStatus>,
 }
@@ -83,7 +85,13 @@ impl Drop for StreamService {
 
 impl StreamService {
     pub fn new(tap: StreamTap) -> Self {
+        Self::reaching(tap, false)
+    }
+
+    /// With `outside`, only to servers `Socket::open_outside` allows.
+    pub(crate) fn reaching(tap: StreamTap, outside: bool) -> Self {
         let inner = Arc::new(Inner {
+            outside,
             control: Mutex::new(Control::default()),
             status: Mutex::new(StreamStatus {
                 state: StreamState::Disconnected,
@@ -252,6 +260,7 @@ fn set_status(inner: &Inner, f: impl FnOnce(&mut StreamStatus)) {
 /// retrying with backoff on errors.
 fn run(inner: Arc<Inner>, mut tap: StreamTap) {
     let mut backoff = Duration::from_secs(1);
+    let titles = Titles::new(inner.outside);
     loop {
         let (config, generation) = match inner.control.lock() {
             Ok(c) if c.closed => return,
@@ -273,9 +282,9 @@ fn run(inner: Arc<Inner>, mut tap: StreamTap) {
             s.state = StreamState::Connecting;
             s.url = Some(public_url(&config));
         });
-        let result = connect(&config).and_then(|socket| {
+        let result = connect(&config, inner.outside).and_then(|socket| {
             backoff = Duration::from_secs(1);
-            stream(&inner, &mut tap, socket, &config, generation)
+            stream(&inner, &mut tap, socket, &config, generation, titles.as_ref())
         });
         match result {
             Ok(()) => {} // stopped or reconfigured
@@ -341,8 +350,13 @@ fn public_url(config: &IcecastConfig) -> String {
     format!("{scheme}://{}:{}{}", config.host, config.port, config.mount)
 }
 
-fn connect(config: &IcecastConfig) -> Result<Socket, String> {
-    let mut socket = Socket::open(&config.host, config.port, config.tls, config.fingerprint.as_deref())?;
+fn open(config: &IcecastConfig, outside: bool) -> Result<Socket, String> {
+    let open = if outside { Socket::open_outside } else { Socket::open };
+    open(&config.host, config.port, config.tls, config.fingerprint.as_deref())
+}
+
+fn connect(config: &IcecastConfig, outside: bool) -> Result<Socket, String> {
+    let mut socket = open(config, outside)?;
     socket.set_timeouts(Duration::from_secs(5), Duration::from_secs(10))?;
 
     let auth = base64_encode(format!("{}:{}", config.username, config.password).as_bytes());
@@ -431,6 +445,7 @@ fn stream(
     mut socket: Socket,
     config: &IcecastConfig,
     generation: u64,
+    titles: Option<&Titles>,
 ) -> Result<(), String> {
     // Start from live audio, not from what piled up while connecting.
     drain(tap);
@@ -472,7 +487,12 @@ fn stream(
         }
         if title.is_some() && title != sent_title {
             sent_title = title.clone();
-            send_metadata(config, title.unwrap_or_default());
+            match titles {
+                Some(titles) => {
+                    let _ = titles.0.send((config.clone(), title.unwrap_or_default()));
+                }
+                None => log::warn!("Cannot update the stream title: no worker thread"),
+            }
             set_status(inner, |s| s.title = sent_title.clone());
         }
 
@@ -541,12 +561,13 @@ fn host_allowed(allowed: &[String], host: &str, port: u16) -> bool {
     allowed.iter().any(|a| *a == host || *a == with_port)
 }
 
-/// Update the song title through Icecast's admin endpoint, off the streaming thread.
-/// One worker sends them all; titles replaced while it was busy are skipped.
-fn send_metadata(config: &IcecastConfig, title: String) {
-    type TitleSender = Mutex<std::sync::mpsc::Sender<(IcecastConfig, String)>>;
-    static WORKER: std::sync::OnceLock<Option<TitleSender>> = std::sync::OnceLock::new();
-    let worker = WORKER.get_or_init(|| {
+/// Updates the song title through Icecast's admin endpoint, off the streaming thread. One
+/// for each stream: titles replaced while it was busy are skipped, and a server that does
+/// not answer holds up no other stream's.
+struct Titles(std::sync::mpsc::Sender<(IcecastConfig, String)>);
+
+impl Titles {
+    fn new(outside: bool) -> Option<Titles> {
         let (sender, receiver) = std::sync::mpsc::channel::<(IcecastConfig, String)>();
         std::thread::Builder::new()
             .name("riars-icecast-title".into())
@@ -556,23 +577,17 @@ fn send_metadata(config: &IcecastConfig, title: String) {
                         latest = newer;
                     }
                     let (config, title) = latest;
-                    post_title(&config, &title);
+                    post_title(&config, outside, &title);
                 }
             })
             .ok()
-            .map(|_| Mutex::new(sender))
-    });
-    match worker.as_ref().and_then(|w| w.lock().ok()) {
-        Some(sender) => {
-            let _ = sender.send((config.clone(), title));
-        }
-        None => log::warn!("Cannot update the stream title: no worker thread"),
+            .map(|_| Titles(sender))
     }
 }
 
-fn post_title(config: &IcecastConfig, title: &str) {
+fn post_title(config: &IcecastConfig, outside: bool, title: &str) {
     let result = (|| -> Result<String, String> {
-        let mut socket = Socket::open(&config.host, config.port, config.tls, config.fingerprint.as_deref())?;
+        let mut socket = open(config, outside)?;
         socket.set_timeouts(Duration::from_secs(5), Duration::from_secs(5))?;
         let auth = base64_encode(format!("{}:{}", config.username, config.password).as_bytes());
         let request = format!(

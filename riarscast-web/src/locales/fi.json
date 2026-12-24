@@ -444,6 +444,13 @@
     "hint": "Jokaisella lisälaadulla on oma osoite, ja se kuormittaa enemmän palvelimen suoritinta ja verkkoa.",
     "cut": "Päästriimin vaihtaminen katkaisee äänen muutamaksi sekunniksi.",
     "saved": "Tallennettu",
-    "quality": "Laatu"
+    "quality": "Laatu",
+    "relays": "Muut palvelimet",
+    "relays_hint": "Asema striimaa myös näille Icecast-palvelimille.",
+    "relay_add": "Lisää palvelin",
+    "mount": "Liitospiste",
+    "tls": "Salattu yhteys (TLS)",
+    "on": "Striimaa",
+    "failed": "Ei yhteyttä"
   }
 }

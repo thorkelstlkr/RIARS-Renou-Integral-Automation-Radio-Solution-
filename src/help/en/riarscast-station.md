@@ -131,6 +131,16 @@ A station can stream at several qualities at once, so that listeners with a poor
 
 The addresses are shown below, such as `https://radio.example.com/uno.64.mp3`. The listeners' page shows a selector to choose one. Each quality uses more of the server's processor and network. The statistics add up the listeners of all of them.
 
+## Other servers
+
+The station can also stream to Icecast servers elsewhere, such as a radio directory's. An administrator opens the **simple view** and, in **Other servers**:
+
+1. Presses **Add a server**.
+2. Writes the address with its port, such as `radio.example.com:8000`, the mount point, and the user and password they were given.
+3. Chooses the quality, ticks **Encrypted connection (TLS)** if that server has it, and presses **Save**.
+
+The list shows whether it is streaming, or why not. The checkbox stops it and starts it again without cutting the station. A lost connection is made again by itself. There are five at most for each station, and their listeners are not in the statistics.
+
 ## RDS
 
 With the **RDS** permission, open **Broadcast ▸ RDS…** in the console to send the station's name and the songs to an [RDS encoder](topic:rds) over the network.

@@ -444,6 +444,13 @@
     "hint": "Cada qualitat afegida té la seva adreça i gasta més processador i xarxa del servidor.",
     "cut": "Canviar l'emissió principal talla el so uns segons.",
     "saved": "Desat",
-    "quality": "Qualitat"
+    "quality": "Qualitat",
+    "relays": "Altres servidors",
+    "relays_hint": "L'emissora emet també a aquests servidors Icecast.",
+    "relay_add": "Afegeix un servidor",
+    "mount": "Punt de muntatge",
+    "tls": "Connexió xifrada (TLS)",
+    "on": "Emetent",
+    "failed": "Sense connexió"
   }
 }

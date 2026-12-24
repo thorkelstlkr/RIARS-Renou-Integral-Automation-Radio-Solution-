@@ -444,6 +444,13 @@
     "hint": "Fiecare calitate în plus are propria adresă și folosește mai mult procesorul și rețeaua serverului.",
     "cut": "Schimbarea fluxului principal întrerupe sunetul câteva secunde.",
     "saved": "Salvat",
-    "quality": "Calitate"
+    "quality": "Calitate",
+    "relays": "Alte servere",
+    "relays_hint": "Postul transmite și către aceste servere Icecast.",
+    "relay_add": "Adaugă un server",
+    "mount": "Punct de montare",
+    "tls": "Conexiune criptată (TLS)",
+    "on": "Transmite",
+    "failed": "Neconectat"
   }
 }

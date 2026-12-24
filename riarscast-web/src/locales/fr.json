@@ -444,6 +444,13 @@
     "hint": "Chaque qualité ajoutée a sa propre adresse et utilise davantage le processeur et le réseau du serveur.",
     "cut": "Changer le flux principal coupe le son quelques secondes.",
     "saved": "Enregistré",
-    "quality": "Qualité"
+    "quality": "Qualité",
+    "relays": "Autres serveurs",
+    "relays_hint": "La station diffuse aussi vers ces serveurs Icecast.",
+    "relay_add": "Ajouter un serveur",
+    "mount": "Point de montage",
+    "tls": "Connexion chiffrée (TLS)",
+    "on": "En diffusion",
+    "failed": "Non connecté"
   }
 }

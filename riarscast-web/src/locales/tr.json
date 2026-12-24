@@ -444,6 +444,13 @@
     "hint": "Her ek kalitenin kendi adresi vardır ve sunucunun işlemcisini ve ağını daha çok kullanır.",
     "cut": "Ana yayını değiştirmek sesi birkaç saniye keser.",
     "saved": "Kaydedildi",
-    "quality": "Kalite"
+    "quality": "Kalite",
+    "relays": "Diğer sunucular",
+    "relays_hint": "İstasyon bu Icecast sunucularına da yayın yapar.",
+    "relay_add": "Sunucu ekle",
+    "mount": "Bağlama noktası",
+    "tls": "Şifreli bağlantı (TLS)",
+    "on": "Yayında",
+    "failed": "Bağlı değil"
   }
 }

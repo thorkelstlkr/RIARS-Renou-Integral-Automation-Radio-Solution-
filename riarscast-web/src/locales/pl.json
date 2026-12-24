@@ -444,6 +444,13 @@
     "hint": "Każda dodatkowa jakość ma własny adres i bardziej obciąża procesor oraz sieć serwera.",
     "cut": "Zmiana głównego strumienia przerywa dźwięk na kilka sekund.",
     "saved": "Zapisano",
-    "quality": "Jakość"
+    "quality": "Jakość",
+    "relays": "Inne serwery",
+    "relays_hint": "Stacja nadaje też na te serwery Icecast.",
+    "relay_add": "Dodaj serwer",
+    "mount": "Punkt montowania",
+    "tls": "Połączenie szyfrowane (TLS)",
+    "on": "Nadaje",
+    "failed": "Brak połączenia"
   }
 }

@@ -93,6 +93,8 @@ actions! {
     DjRecordingDelete => "dj.recording_delete",
     WebhookSet => "webhook.set",
     WebhookDelete => "webhook.delete",
+    RelaySet => "relay.set",
+    RelayDelete => "relay.delete",
     DjCredential => "dj.credential",
     DjConnect => "dj.connect",
     DjDisconnect => "dj.disconnect",
