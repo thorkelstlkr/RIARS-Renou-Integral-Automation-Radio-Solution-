@@ -8,6 +8,7 @@ pub mod relays;
 pub mod stats;
 pub mod streams;
 pub mod pages;
+pub mod podcasts;
 pub mod webhooks;
 
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
@@ -19,7 +20,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 23;
+pub const SCHEMA_VERSION: i64 = 24;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -281,6 +282,45 @@ CREATE TABLE relays (
   UNIQUE (station_id, host, mount)
 );";
 
+/// The podcasts (docs/riarscast-podcasts.md). An episode without `published_at` is a
+/// draft. `day` counts from 1970.
+const SCHEMA_24: &str = "\
+CREATE TABLE podcasts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  station_id INTEGER NOT NULL REFERENCES stations(id) ON DELETE CASCADE,
+  slug TEXT NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  author TEXT NOT NULL,
+  email TEXT NOT NULL,
+  lang TEXT NOT NULL,
+  category TEXT NOT NULL,
+  explicit INTEGER NOT NULL CHECK (explicit IN (0, 1)),
+  cover BLOB,
+  cover_at INTEGER,
+  created_at INTEGER NOT NULL,
+  UNIQUE (station_id, slug)
+);
+CREATE TABLE episodes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  podcast_id INTEGER NOT NULL REFERENCES podcasts(id) ON DELETE CASCADE,
+  guid TEXT NOT NULL UNIQUE,
+  ext TEXT NOT NULL,
+  size INTEGER NOT NULL,
+  duration_ms INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  published_at INTEGER,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX episodes_podcast ON episodes (podcast_id, published_at);
+CREATE TABLE episode_downloads (
+  episode_id INTEGER NOT NULL REFERENCES episodes(id) ON DELETE CASCADE,
+  day INTEGER NOT NULL,
+  count INTEGER NOT NULL,
+  PRIMARY KEY (episode_id, day)
+) WITHOUT ROWID;";
+
 /// Whether it is also served by HLS (docs/riarscast-5c.md).
 const SCHEMA_23: &str = "ALTER TABLE station_bitrates ADD COLUMN hls INTEGER NOT NULL DEFAULT 0;";
 
@@ -494,6 +534,10 @@ impl Store {
             if version == 22 {
                 tx.execute_batch(SCHEMA_23).map_err(|e| format!("Cannot add HLS to {path}: {e}"))?;
                 version = 23;
+            }
+            if version == 23 {
+                tx.execute_batch(SCHEMA_24).map_err(|e| format!("Cannot add the podcasts to {path}: {e}"))?;
+                version = 24;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))

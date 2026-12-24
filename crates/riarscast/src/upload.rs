@@ -242,11 +242,7 @@ pub fn receive(input: &mut impl Read, job: &Job) -> Result<String, Refusal> {
         Ok(_) => std::fs::remove_file(&temp).map_err(io)?,
         Err(_) => {}
     }
-    let mut used = usage(&media, 0)?;
-    // The recorded shows share the space (docs/riarscast-3b.md).
-    if let Ok(recordings) = plain_folder(&media.with_file_name(crate::recordings::FOLDER)) {
-        used = used.saturating_add(usage(&recordings, 0)?);
-    }
+    let used = station_usage(&media)?;
     if used.checked_add(job.size).is_none_or(|total| total > job.quota) {
         return Err(Refusal::Quota);
     }
@@ -292,6 +288,21 @@ fn make_folders(media: &Path, names: &[String]) -> Result<PathBuf, Refusal> {
         }
     }
     Ok(folder)
+}
+
+/// Bytes the station has in `folder` and in the others that share its space: music,
+/// recorded shows and podcasts.
+pub(crate) fn station_usage(folder: &Path) -> Result<u64, Refusal> {
+    let mut used = usage(folder, 0)?;
+    for name in ["media", crate::recordings::FOLDER, crate::podcasts::FOLDER] {
+        let other = folder.with_file_name(name);
+        if other != folder {
+            if let Ok(other) = plain_folder(&other) {
+                used = used.saturating_add(usage(&other, 0)?);
+            }
+        }
+    }
+    Ok(used)
 }
 
 /// Bytes in the regular files under `dir`, links not followed.
@@ -387,6 +398,41 @@ pub fn check_audio(path: &Path, ext: &str) -> Result<(), String> {
         return Err("no audio decoded".to_string());
     }
     Ok(())
+}
+
+/// How long the file plays, from the packets it has and not from what it says.
+pub fn duration_ms(path: &Path, ext: &str) -> Result<u64, String> {
+    use symphonia::core::codecs::CODEC_TYPE_NULL;
+    use symphonia::core::errors::Error;
+    use symphonia::core::io::MediaSourceStream;
+
+    let file = File::open(path).map_err(|e| e.to_string())?;
+    let stream = MediaSourceStream::new(Box::new(file), Default::default());
+    let mut hint = symphonia::core::probe::Hint::new();
+    hint.with_extension(ext);
+    let probed = symphonia::default::get_probe()
+        .format(&hint, stream, &Default::default(), &Default::default())
+        .map_err(|e| e.to_string())?;
+    let mut format = probed.format;
+    let track = format.tracks().iter().find(|t| t.codec_params.codec != CODEC_TYPE_NULL).ok_or("no audio track")?;
+    let id = track.id;
+    let base = match (track.codec_params.time_base, track.codec_params.sample_rate) {
+        (Some(base), _) => base,
+        (None, Some(rate)) => symphonia::core::units::TimeBase::new(1, rate),
+        (None, None) => return Err("no sample rate".to_string()),
+    };
+    let mut ticks = 0u64;
+    loop {
+        match format.next_packet() {
+            Ok(packet) if packet.track_id() == id => ticks = ticks.saturating_add(packet.dur),
+            Ok(_) => {}
+            Err(Error::IoError(e)) if e.kind() == std::io::ErrorKind::UnexpectedEof => break,
+            Err(Error::ResetRequired) => break,
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+    let time = base.calc_time(ticks);
+    Ok(time.seconds.saturating_mul(1000).saturating_add((time.frac * 1000.0) as u64))
 }
 
 /// Give the checked file its name, never over another file: `hard_link` fails on an

@@ -18,6 +18,7 @@ pub mod listeners;
 pub mod paths;
 pub mod plays;
 pub mod proxy;
+pub mod podcasts;
 pub mod recordings;
 pub mod station;
 pub mod store;

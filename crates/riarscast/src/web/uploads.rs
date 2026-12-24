@@ -10,6 +10,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use axum::http::{header, StatusCode};
+use axum::response::Response;
 use futures_util::StreamExt;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -48,6 +49,36 @@ impl Uploads {
     pub fn new(helper: PathBuf, data: DataDir, station_users: Option<StationUsers>, max_file: u64, quota: u64) -> Self {
         Self { helper, data, station_users, max_file, quota, busy: Mutex::new(HashSet::new()), permits: tokio::sync::Semaphore::new(MAX_AT_ONCE) }
     }
+
+    /// The length of the body the request announces, if it may be taken.
+    pub(super) fn announced(&self, ctx: &Ctx) -> Result<u64, Response> {
+        let size = ctx.headers.get(header::CONTENT_LENGTH).and_then(|v| v.to_str().ok()).and_then(|v| v.parse::<u64>().ok());
+        match size {
+            None => Err(json_error(StatusCode::LENGTH_REQUIRED, "Content-Length is required")),
+            Some(size) if size > self.max_file => {
+                Err(json_error(StatusCode::PAYLOAD_TOO_LARGE, &format!("The file is larger than {} MB", self.max_file / MB)))
+            }
+            Some(0) => Err(json_error(StatusCode::BAD_REQUEST, "The file is empty")),
+            Some(size) => Ok(size),
+        }
+    }
+
+    /// The right to write in the station's folder, until dropped: one at a time.
+    pub(super) fn turn(&self, slug: &str) -> Result<impl Drop + Send + '_, Response> {
+        let busy = Busy::take(&self.busy, slug)
+            .ok_or_else(|| json_error(StatusCode::CONFLICT, "Another upload to this station is in progress"))?;
+        let permit = self.permits.try_acquire().map_err(|_| json_error(StatusCode::SERVICE_UNAVAILABLE, "Too many uploads at once"))?;
+        Ok(Turn { _busy: busy, _permit: permit })
+    }
+}
+
+struct Turn<'a> {
+    _busy: Busy<'a>,
+    _permit: tokio::sync::SemaphorePermit<'a>,
+}
+
+impl Drop for Turn<'_> {
+    fn drop(&mut self) {}
 }
 
 /// The one upload of a station in progress; freed when dropped.
@@ -85,16 +116,10 @@ fn take(mut ctx: Ctx) -> BoxResponse {
         let Some(uploads) = state.0.uploads.as_ref() else {
             return json_error(StatusCode::SERVICE_UNAVAILABLE, "Uploads are off");
         };
-        let size = ctx.headers.get(header::CONTENT_LENGTH).and_then(|v| v.to_str().ok()).and_then(|v| v.parse::<u64>().ok());
-        let Some(size) = size else {
-            return json_error(StatusCode::LENGTH_REQUIRED, "Content-Length is required");
+        let size = match uploads.announced(&ctx) {
+            Ok(size) => size,
+            Err(response) => return response,
         };
-        if size > uploads.max_file {
-            return json_error(StatusCode::PAYLOAD_TOO_LARGE, &format!("The file is larger than {} MB", uploads.max_file / MB));
-        }
-        if size == 0 {
-            return json_error(StatusCode::BAD_REQUEST, "The file is empty");
-        }
         let header = ctx.headers.get("x-file-name").and_then(|v| v.to_str().ok()).unwrap_or("");
         let name = match crate::upload::clean_name(header) {
             Ok(name) => name,
@@ -110,11 +135,9 @@ fn take(mut ctx: Ctx) -> BoxResponse {
         let Some(addr) = state.0.running.get(&slug) else {
             return json_error(StatusCode::CONFLICT, "The station is not running");
         };
-        let Some(_busy) = Busy::take(&uploads.busy, &slug) else {
-            return json_error(StatusCode::CONFLICT, "Another upload to this station is in progress");
-        };
-        let Ok(_permit) = uploads.permits.try_acquire() else {
-            return json_error(StatusCode::SERVICE_UNAVAILABLE, "Too many uploads at once");
+        let _turn = match uploads.turn(&slug) {
+            Ok(turn) => turn,
+            Err(response) => return response,
         };
         let user = match uploads.station_users {
             Some(users) => {
@@ -137,91 +160,27 @@ fn take(mut ctx: Ctx) -> BoxResponse {
 
         let job = crate::upload::Job { media: dir.media(), name: name.clone(), folders, size, quota: uploads.quota, import: false };
         let mut command = crate::upload::check_command(&uploads.helper, &job);
-        command.stdin(Stdio::piped());
         if let Err(e) = crate::users::confine(&mut command, user, dir.path()) {
             return internal(e);
         }
-        let mut command = tokio::process::Command::from(command);
-        command.kill_on_drop(true);
-        let mut child = match command.spawn() {
-            Ok(child) => child,
-            Err(e) => return internal(format!("Cannot start the upload check: {e}")),
+        let answer = match feed(&mut ctx, command, size).await {
+            Ok(answer) => answer,
+            Err(response) => return response,
         };
-        let (Some(mut stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
-            return internal("The upload check has no pipes".to_string());
-        };
-
-        // The body goes to the check as it arrives. If the check stops reading (it
-        // refused), the rest is read and dropped, so the browser gets the answer.
-        let raw = ctx.stream.get_mut().unwrap_or_else(|e| e.into_inner()).take();
-        let mut body = raw.unwrap_or_default().into_data_stream();
-        let mut open = true;
-        let last = tokio::time::Instant::now() + IDLE + Duration::from_secs(size / SLOWEST);
-        let mut cut = None;
-        loop {
-            let until = last.min(tokio::time::Instant::now() + IDLE);
-            let chunk = match tokio::time::timeout_at(until, body.next()).await {
-                Ok(None) => break,
-                Ok(Some(Ok(chunk))) => chunk,
-                Ok(Some(Err(_))) => {
-                    cut = Some(json_error(StatusCode::BAD_REQUEST, "The upload was interrupted"));
-                    break;
-                }
-                Err(_) => {
-                    cut = Some(json_error(StatusCode::REQUEST_TIMEOUT, "The upload stalled"));
-                    break;
-                }
-            };
-            if open && !matches!(tokio::time::timeout(IDLE, stdin.write_all(&chunk)).await, Ok(Ok(()))) {
-                open = false;
-            }
-        }
-        drop(stdin);
-
-        let mut out = Vec::new();
-        let finished = tokio::time::timeout(CHECK, async {
-            stdout.take(MAX_OUTPUT).read_to_end(&mut out).await?;
-            child.wait().await
-        })
-        .await;
-        if let Some(response) = cut {
-            return response;
-        }
-        let status = match finished {
-            Ok(Ok(status)) => status,
-            Ok(Err(e)) => return internal(format!("The upload check failed: {e}")),
-            Err(_) => {
-                log::warn!("Upload: {username} -> {slug}: {name}: the check took too long");
-                return json_error(StatusCode::UNPROCESSABLE_ENTITY, "Not an audio file the station can play");
-            }
-        };
-        let answer: serde_json::Value = String::from_utf8_lossy(&out)
-            .lines()
-            .next()
-            .and_then(|line| serde_json::from_str(line).ok())
-            .unwrap_or_default();
         // The check runs as the station's user: what it says is checked like any input.
         let kept = answer
             .get("name")
             .and_then(|n| n.as_str())
-            .filter(|n| status.success() && crate::upload::sanitize(n).as_deref() == Ok(*n))
+            .filter(|n| crate::upload::sanitize(n).as_deref() == Ok(*n))
             .map(str::to_string);
         let Some(kept) = kept else {
             let error = answer.get("error").and_then(|e| e.as_str()).unwrap_or("");
-            log::info!("Upload: {username} -> {slug}: {name:?} ({size} bytes) refused: {error:?} ({status})");
+            log::info!("Upload: {username} -> {slug}: {name:?} ({size} bytes) refused: {error:?}");
             let outcome = if error == "io" { Outcome::Failed } else { Outcome::Denied };
             let shown = if error.is_empty() { "not_audio" } else { error };
             let detail = serde_json::json!({ "name": name, "folder": folder, "size": size, "error": shown, "key": caller.key() });
             ctx.state.audit(audit_entry(&ctx, Action::Upload, outcome).station(&slug).detail(detail)).await;
-            return match error {
-                "quota" => json_error(StatusCode::INSUFFICIENT_STORAGE, "The station's music space is full"),
-                "disk" => json_error(StatusCode::INSUFFICIENT_STORAGE, "The server's disk is full"),
-                "short" => json_error(StatusCode::BAD_REQUEST, "The file was not as long as announced"),
-                "exists" => json_error(StatusCode::CONFLICT, "Too many files with that name"),
-                "io" => internal(format!("The upload check failed: {:?}", answer.get("detail").and_then(|d| d.as_str()).unwrap_or(""))),
-                // "not_audio", or the check died on the file (a limit, a crash).
-                _ => json_error(StatusCode::UNPROCESSABLE_ENTITY, "Not an audio file the station can play"),
-            };
+            return refused(error, &answer);
         };
         log::info!("Upload: {username} -> {slug}: {folder:?} {kept:?} ({size} bytes)");
         let detail = serde_json::json!({ "name": kept, "folder": folder, "size": size, "key": caller.key() });
@@ -246,4 +205,81 @@ fn take(mut ctx: Ctx) -> BoxResponse {
         };
         json(StatusCode::CREATED, &serde_json::json!({ "name": kept, "added_to_library": added }))
     })
+}
+
+/// Give the body of the request, `size` bytes, to the process of `command`, and return the
+/// line it answers; null when it gave none, or died on the file (a limit, a crash).
+pub(super) async fn feed(ctx: &mut Ctx, mut command: std::process::Command, size: u64) -> Result<serde_json::Value, Response> {
+    command.stdin(Stdio::piped());
+    let mut command = tokio::process::Command::from(command);
+    command.kill_on_drop(true);
+    let mut child = command.spawn().map_err(|e| internal(format!("Cannot start the upload check: {e}")))?;
+    let (Some(mut stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
+        return Err(internal("The upload check has no pipes".to_string()));
+    };
+
+    // The body goes to the check as it arrives. If the check stops reading (it
+    // refused), the rest is read and dropped, so the browser gets the answer.
+    let raw = ctx.stream.get_mut().unwrap_or_else(|e| e.into_inner()).take();
+    let mut body = raw.unwrap_or_default().into_data_stream();
+    let mut open = true;
+    let last = tokio::time::Instant::now() + IDLE + Duration::from_secs(size / SLOWEST);
+    let mut cut = None;
+    loop {
+        let until = last.min(tokio::time::Instant::now() + IDLE);
+        let chunk = match tokio::time::timeout_at(until, body.next()).await {
+            Ok(None) => break,
+            Ok(Some(Ok(chunk))) => chunk,
+            Ok(Some(Err(_))) => {
+                cut = Some(json_error(StatusCode::BAD_REQUEST, "The upload was interrupted"));
+                break;
+            }
+            Err(_) => {
+                cut = Some(json_error(StatusCode::REQUEST_TIMEOUT, "The upload stalled"));
+                break;
+            }
+        };
+        if open && !matches!(tokio::time::timeout(IDLE, stdin.write_all(&chunk)).await, Ok(Ok(()))) {
+            open = false;
+        }
+    }
+    drop(stdin);
+
+    let mut out = Vec::new();
+    let finished = tokio::time::timeout(CHECK, async {
+        stdout.take(MAX_OUTPUT).read_to_end(&mut out).await?;
+        child.wait().await
+    })
+    .await;
+    if let Some(response) = cut {
+        return Err(response);
+    }
+    let status = match finished {
+        Ok(Ok(status)) => status,
+        Ok(Err(e)) => return Err(internal(format!("The upload check failed: {e}"))),
+        Err(_) => {
+            log::warn!("Upload: the check took too long");
+            return Err(refused("not_audio", &serde_json::Value::Null));
+        }
+    };
+    let answer: serde_json::Value =
+        String::from_utf8_lossy(&out).lines().next().and_then(|line| serde_json::from_str(line).ok()).unwrap_or_default();
+    if !status.success() && answer["error"].is_null() {
+        log::info!("Upload: the check ended with {status}");
+        return Ok(serde_json::Value::Null);
+    }
+    Ok(answer)
+}
+
+/// What to tell whoever sent a file that the check refused.
+pub(super) fn refused(error: &str, answer: &serde_json::Value) -> Response {
+    match error {
+        "quota" => json_error(StatusCode::INSUFFICIENT_STORAGE, "The station's music space is full"),
+        "disk" => json_error(StatusCode::INSUFFICIENT_STORAGE, "The server's disk is full"),
+        "short" => json_error(StatusCode::BAD_REQUEST, "The file was not as long as announced"),
+        "exists" => json_error(StatusCode::CONFLICT, "Too many files with that name"),
+        "io" => internal(format!("The upload check failed: {:?}", answer["detail"].as_str().unwrap_or(""))),
+        // "not_audio", or the check died on the file (a limit, a crash).
+        _ => json_error(StatusCode::UNPROCESSABLE_ENTITY, "Not an audio file the station can play"),
+    }
 }

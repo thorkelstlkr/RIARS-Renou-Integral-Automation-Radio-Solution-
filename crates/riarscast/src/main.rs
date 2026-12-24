@@ -134,6 +134,15 @@ enum Command {
         #[command(subcommand)]
         task: riarscast::recordings::Task,
     },
+    /// Keep, read or delete the audio of a station's podcasts (run by `run`, as the
+    /// station's user; docs/riarscast-podcasts.md)
+    #[command(hide = true)]
+    Podcasts {
+        /// The station's folder
+        dir: PathBuf,
+        #[command(subcommand)]
+        task: riarscast::podcasts::Task,
+    },
     /// Write an encrypted backup of the accounts and the stations, without their music,
     /// while they run (docs/riarscast-2e.md)
     Backup {
@@ -287,6 +296,7 @@ fn main() {
     }
     match &cli.command {
         Command::Recordings { dir, task } => std::process::exit(riarscast::recordings::run_helper(dir, task)),
+        Command::Podcasts { dir, task } => std::process::exit(riarscast::podcasts::run_helper(dir, task)),
         Command::PackStation { dir } => std::process::exit(riarscast::backup::station::run_helper(dir, false)),
         Command::UnpackStation { dir } => std::process::exit(riarscast::backup::station::run_helper(dir, true)),
         _ => {}
@@ -341,7 +351,11 @@ fn run(cli: Cli) -> Result<(), String> {
         Command::Restore { file, replace, passphrase_file } => {
             console::restore(&data, &file, passphrase_file.as_deref(), replace)
         }
-        Command::CheckUpload { .. } | Command::Recordings { .. } | Command::PackStation { .. } | Command::UnpackStation { .. } => {
+        Command::CheckUpload { .. }
+        | Command::Recordings { .. }
+        | Command::Podcasts { .. }
+        | Command::PackStation { .. }
+        | Command::UnpackStation { .. } => {
             Err("This command runs before the data folder is opened".to_string())
         }
         Command::IcecastConfig {
