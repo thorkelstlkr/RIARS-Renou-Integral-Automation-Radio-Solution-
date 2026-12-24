@@ -451,6 +451,8 @@
     "mount": "Ponto de montagem",
     "tls": "Ligação cifrada (TLS)",
     "on": "A emitir",
-    "failed": "Sem ligação"
+    "failed": "Sem ligação",
+    "hls": "Oferecer também HLS",
+    "hls_hint": "Continua a tocar quando um telemóvel muda de rede. Ouve-se cerca de 20 segundos mais tarde."
   }
 }

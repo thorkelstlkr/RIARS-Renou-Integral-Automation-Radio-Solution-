@@ -451,6 +451,8 @@
     "mount": "Přípojný bod",
     "tls": "Šifrované spojení (TLS)",
     "on": "Vysílá",
-    "failed": "Nepřipojeno"
+    "failed": "Nepřipojeno",
+    "hls": "Nabízet také HLS",
+    "hls_hint": "Hraje dál, i když telefon změní síť. Je slyšet asi o 20 sekund později."
   }
 }

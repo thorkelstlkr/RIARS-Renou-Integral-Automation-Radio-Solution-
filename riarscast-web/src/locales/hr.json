@@ -451,6 +451,8 @@
     "mount": "Točka montiranja",
     "tls": "Šifrirana veza (TLS)",
     "on": "Emitira",
-    "failed": "Nije povezano"
+    "failed": "Nije povezano",
+    "hls": "Ponudi i HLS",
+    "hls_hint": "Nastavlja svirati kad telefon promijeni mrežu. Čuje se oko 20 sekundi kasnije."
   }
 }

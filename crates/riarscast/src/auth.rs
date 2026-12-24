@@ -280,7 +280,7 @@ mod tests {
         let store = Store::open(&f.data.database().to_string_lossy()).unwrap();
         let light = request("/radio-a.64.mp3", "radio-a", &f.pass_a);
         assert!(check(&f, &light).is_err());
-        store.set_bitrates("radio-a", &crate::store::streams::Bitrates { main: 128, more: vec![64] }).unwrap();
+        store.set_bitrates("radio-a", &crate::store::streams::Bitrates { main: 128, more: vec![64], hls: false }).unwrap();
         assert_eq!(check(&f, &light).unwrap(), "radio-a");
         assert!(check(&f, &request("/radio-a.96.mp3", "radio-a", &f.pass_a)).is_err());
         assert!(check(&f, &request("/radio-b.64.mp3", "radio-b", &f.pass_b)).is_err());

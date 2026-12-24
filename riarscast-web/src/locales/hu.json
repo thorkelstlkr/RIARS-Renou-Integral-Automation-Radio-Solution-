@@ -451,6 +451,8 @@
     "mount": "Csatolási pont",
     "tls": "Titkosított kapcsolat (TLS)",
     "on": "Sugároz",
-    "failed": "Nincs kapcsolat"
+    "failed": "Nincs kapcsolat",
+    "hls": "HLS is legyen",
+    "hls_hint": "Akkor is szól tovább, ha a telefon hálózatot vált. Körülbelül 20 másodperccel később hallható."
   }
 }

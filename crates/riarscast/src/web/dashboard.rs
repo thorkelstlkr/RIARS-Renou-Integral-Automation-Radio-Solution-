@@ -98,7 +98,14 @@ async fn follow(state: &WebState, listens: &mut Listens, plays: &mut Playing) {
         let host = icecast.clone();
         let status = tokio::task::spawn_blocking(move || crate::stream::icecast_status(&host)).await;
         let live = match status {
-            Ok(Ok(status)) => streams(&status),
+            Ok(Ok(status)) => streams(&status).map(|mut live| {
+                // Those of HLS ask RIARSCast, which is itself one of Icecast's listeners.
+                for (slug, station) in &mut live {
+                    let hls = &state.0.hls;
+                    station.listeners = (station.listeners - hls.own(slug)).max(0) + hls.listeners(slug, state.now()).len() as i64;
+                }
+                live
+            }),
             Ok(Err(e)) => {
                 if answered {
                     log::warn!("Icecast does not say who listens: {e}");
@@ -272,7 +279,9 @@ impl Listens {
         for answer in join_all(asked).await {
             let Ok((slug, list)) = answer else { continue };
             match list {
-                Ok(listeners) => {
+                Ok(mut listeners) => {
+                    listeners.retain(|l| !state.0.hls.is_own(&l.user_agent));
+                    listeners.extend(state.0.hls.listeners(&slug, now));
                     self.refused.remove(&slug);
                     heard += listeners.len();
                     via_proxy += listeners.iter().filter(|l| Some(l.ip.to_canonical()) == proxy).count();

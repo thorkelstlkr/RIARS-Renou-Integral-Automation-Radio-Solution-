@@ -451,6 +451,8 @@
     "mount": "Priklopna točka",
     "tls": "Šifrirana povezava (TLS)",
     "on": "Oddaja",
-    "failed": "Ni povezave"
+    "failed": "Ni povezave",
+    "hls": "Ponudi tudi HLS",
+    "hls_hint": "Igra naprej, ko telefon zamenja omrežje. Sliši se približno 20 sekund pozneje."
   }
 }

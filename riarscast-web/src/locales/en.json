@@ -451,6 +451,8 @@
     "mount": "Mount point",
     "tls": "Encrypted connection (TLS)",
     "on": "Streaming",
-    "failed": "Not connected"
+    "failed": "Not connected",
+    "hls": "Also offer HLS",
+    "hls_hint": "It keeps playing when a phone changes network. It is heard about 20 seconds later."
   }
 }

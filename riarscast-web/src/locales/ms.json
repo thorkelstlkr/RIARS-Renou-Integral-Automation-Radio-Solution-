@@ -451,6 +451,8 @@
     "mount": "Titik lekap",
     "tls": "Sambungan disulitkan (TLS)",
     "on": "Sedang menstrim",
-    "failed": "Tidak bersambung"
+    "failed": "Tidak bersambung",
+    "hls": "Tawarkan HLS juga",
+    "hls_hint": "Terus berbunyi apabila telefon bertukar rangkaian. Didengar kira-kira 20 saat lewat."
   }
 }

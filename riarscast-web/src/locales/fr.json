@@ -451,6 +451,8 @@
     "mount": "Point de montage",
     "tls": "Connexion chiffrée (TLS)",
     "on": "En diffusion",
-    "failed": "Non connecté"
+    "failed": "Non connecté",
+    "hls": "Proposer aussi HLS",
+    "hls_hint": "La lecture continue quand un téléphone change de réseau. On l'entend environ 20 secondes plus tard."
   }
 }

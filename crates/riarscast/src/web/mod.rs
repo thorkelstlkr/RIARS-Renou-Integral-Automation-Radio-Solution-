@@ -16,6 +16,7 @@ pub mod backups;
 pub mod console;
 pub mod dashboard;
 pub mod djs;
+mod hls;
 pub mod keys;
 pub mod listen;
 pub mod login;
@@ -99,6 +100,7 @@ pub(crate) struct WebInner {
     /// The country of each listen (docs/riarscast-stats-3.md), unless turned off.
     pub countries: Option<(Arc<crate::country::CountryDb>, crate::country::Source)>,
     pub streams: dashboard::Streams,
+    pub hls: crate::hls::Hls,
     /// One long read of the statistics at a time.
     pub reports: Arc<tokio::sync::Semaphore>,
     /// What each station plays, for its listeners' page.
@@ -150,6 +152,7 @@ impl WebState {
             icecast_admin: None,
             countries: None,
             streams: dashboard::Streams::default(),
+            hls: crate::hls::Hls::default(),
             reports: Arc::new(tokio::sync::Semaphore::new(1)),
             on_air: listen::OnAirCache::default(),
             asking: requests::Asking::default(),
@@ -271,6 +274,7 @@ pub fn router(state: WebState) -> Router {
         .merge(files)
         .merge(listen::router(state.clone()))
         .merge(requests::router(state.clone()))
+        .merge(hls::router(state.clone()))
         .merge(console)
         .merge(api::router(state.clone()))
         .merge(crate::proxy::router(state.0.proxy.clone()))
@@ -318,6 +322,7 @@ pub async fn serve(listener: tokio::net::TcpListener, state: WebState, mut shutd
         })
     };
     let watcher = tokio::spawn(dashboard::watch(state.clone(), shutdown.clone()));
+    let hls = tokio::spawn(hls::keep(state.clone(), shutdown.clone()));
     let countries = state.0.countries.clone().map(|(db, source)| {
         let clock = state.clone();
         tokio::spawn(crate::country::keep(db, source, move || clock.now()))
@@ -334,6 +339,7 @@ pub async fn serve(listener: tokio::net::TcpListener, state: WebState, mut shutd
         .await
         .map_err(|e| format!("The panel server failed: {e}"));
     cleaner.abort();
+    hls.abort();
     // It stops with the same signal and saves the listens still open.
     let _ = tokio::time::timeout(Duration::from_secs(5), watcher).await;
     if let Some(countries) = countries {

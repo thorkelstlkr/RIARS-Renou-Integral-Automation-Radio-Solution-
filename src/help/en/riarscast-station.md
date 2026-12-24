@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: using a station
 section: remote
 order: 5
-keywords: riarscast, sound quality, bitrate, kbps, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, mcp, ai agent, claude, remote dj, dj password, dj schedule, time zone, go live from the browser, web dj, microphone, record dj, recordings, song requests, ask for a song, listener requests, webhook, webhooks, discord, telegram, mastodon, notices, bot
+keywords: riarscast, sound quality, bitrate, kbps, hls, m3u8, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, mcp, ai agent, claude, remote dj, dj password, dj schedule, time zone, go live from the browser, web dj, microphone, record dj, recordings, song requests, ask for a song, listener requests, webhook, webhooks, discord, telegram, mastodon, notices, bot
 ---
 
 # RIARSCast: using a station
@@ -134,6 +134,8 @@ A station can stream at several qualities at once, so that listeners with a poor
 2. In **Also at**, ticks up to three more and presses **Save**.
 
 The addresses are shown below, such as `https://radio.example.com/uno.64.mp3`. The listeners' page shows a selector to choose one. Each quality uses more of the server's processor and network. The statistics add up the listeners of all of them.
+
+Tick **Also offer HLS** to give the station in pieces of six seconds as well, at `https://radio.example.com/hls/uno/live.m3u8`. It is better on the move: the sound goes on when a phone changes network, and the player picks the quality that the connection allows. In return, it is heard about 20 seconds later. That address works in radio apps and on other websites. On the listeners' page, **HLS** is in the quality selector if the browser can play it. Those who listen this way count in the statistics too.
 
 ## Other servers
 

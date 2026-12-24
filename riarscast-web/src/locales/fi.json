@@ -451,6 +451,8 @@
     "mount": "Liitospiste",
     "tls": "Salattu yhteys (TLS)",
     "on": "Striimaa",
-    "failed": "Ei yhteyttä"
+    "failed": "Ei yhteyttä",
+    "hls": "Tarjoa myös HLS",
+    "hls_hint": "Soitto jatkuu, kun puhelin vaihtaa verkkoa. Ääni kuuluu noin 20 sekuntia myöhemmin."
   }
 }

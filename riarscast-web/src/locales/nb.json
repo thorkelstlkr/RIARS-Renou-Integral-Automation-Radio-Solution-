@@ -451,6 +451,8 @@
     "mount": "Monteringspunkt",
     "tls": "Kryptert tilkobling (TLS)",
     "on": "Strømmer",
-    "failed": "Ikke tilkoblet"
+    "failed": "Ikke tilkoblet",
+    "hls": "Tilby også HLS",
+    "hls_hint": "Den spiller videre når en telefon bytter nett. Den høres omtrent 20 sekunder senere."
   }
 }

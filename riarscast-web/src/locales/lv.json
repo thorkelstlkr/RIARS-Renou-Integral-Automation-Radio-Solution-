@@ -451,6 +451,8 @@
     "mount": "Montēšanas punkts",
     "tls": "Šifrēts savienojums (TLS)",
     "on": "Raida",
-    "failed": "Nav savienojuma"
+    "failed": "Nav savienojuma",
+    "hls": "Piedāvāt arī HLS",
+    "hls_hint": "Turpina skanēt, kad tālrunis maina tīklu. Dzirdams aptuveni 20 sekundes vēlāk."
   }
 }

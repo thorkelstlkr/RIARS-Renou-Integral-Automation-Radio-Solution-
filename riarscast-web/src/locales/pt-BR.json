@@ -451,6 +451,8 @@
     "mount": "Ponto de montagem",
     "tls": "Conexão criptografada (TLS)",
     "on": "Transmitindo",
-    "failed": "Sem conexão"
+    "failed": "Sem conexão",
+    "hls": "Oferecer também HLS",
+    "hls_hint": "Continua tocando quando o celular muda de rede. É ouvido cerca de 20 segundos depois."
   }
 }

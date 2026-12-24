@@ -451,6 +451,8 @@
     "mount": "Titik mount",
     "tls": "Koneksi terenkripsi (TLS)",
     "on": "Menyiarkan",
-    "failed": "Tidak terhubung"
+    "failed": "Tidak terhubung",
+    "hls": "Sediakan juga HLS",
+    "hls_hint": "Tetap berbunyi saat ponsel berganti jaringan. Terdengar sekitar 20 detik lebih lambat."
   }
 }

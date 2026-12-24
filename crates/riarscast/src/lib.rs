@@ -10,6 +10,7 @@ pub mod auth;
 pub mod authz;
 pub mod backup;
 pub mod dj;
+mod hls;
 pub mod icecast;
 pub mod import;
 pub mod country;

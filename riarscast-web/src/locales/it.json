@@ -451,6 +451,8 @@
     "mount": "Punto di mount",
     "tls": "Connessione cifrata (TLS)",
     "on": "In trasmissione",
-    "failed": "Non connesso"
+    "failed": "Non connesso",
+    "hls": "Offri anche HLS",
+    "hls_hint": "Continua a suonare quando un telefono cambia rete. Si sente circa 20 secondi dopo."
   }
 }
