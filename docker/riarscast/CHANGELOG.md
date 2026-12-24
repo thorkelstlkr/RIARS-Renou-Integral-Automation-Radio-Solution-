@@ -2,6 +2,12 @@
 
 RIARSCast has its own versions, apart from those of RIARS. How to install and update: [README](README.md).
 
+## 0.10.1
+
+Arreglo de seguridad.
+
+- **serde_json** actualizado a 1.0.157 (RUSTSEC-2026-0650): un JSON muy anidado podía desbordar la pila al analizarse y tumbar el proceso entero. Era alcanzable por el punto MCP de una emisora y por la conexión de DJ con un usuario autenticado; una sola petición podía dejar sin servicio a todas las emisoras del servidor. No cambia tus datos ni tus ajustes.
+
 ## 0.10.0
 
 The first version of RIARSCast with a download of its own. It is in development: try it, but do not rely on it yet for a station on air.
