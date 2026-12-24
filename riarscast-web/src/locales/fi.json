@@ -374,7 +374,8 @@
     "once": "Kopioi avain nyt: sitä ei näytetä uudelleen",
     "revoke": "Kumoa",
     "revoke_all": "Kumoa kaikki",
-    "exists": "Sinulla on jo samanniminen avain"
+    "exists": "Sinulla on jo samanniminen avain",
+    "agents": "Osoite tekoälyagenteille (MCP)"
   },
   "stats": {
     "title": "Tilastot",

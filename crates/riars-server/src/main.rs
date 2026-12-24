@@ -263,17 +263,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
         let state = Arc::new(AppState {
             api_token,
-            stream,
+            stream: stream.map(Arc::new),
             dj: Some(dj),
-            rds,
+            rds: Arc::new(rds),
             schedule_path,
-            session,
-            engine: Mutex::new(engine),
-            library: Mutex::new(library),
-            scheduler: Mutex::new(scheduler),
-            automation: Mutex::new(riars_core::automation::Automation::new()),
+            session: Arc::new(session),
+            engine: Arc::new(Mutex::new(engine)),
+            library: Arc::new(Mutex::new(library)),
+            scheduler: Arc::new(Mutex::new(scheduler)),
+            automation: Arc::new(Mutex::new(riars_core::automation::Automation::new())),
             automation_events: tokio::sync::broadcast::channel(64).0,
-            analysis: riars_core::analysis::BatchAnalyzer::new(),
+            analysis: Arc::new(riars_core::analysis::BatchAnalyzer::new()),
         });
         {
             let lookup_state = Arc::downgrade(&state);
@@ -301,7 +301,23 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
         }
-        riars_api::serve(state, addr, &cli.cors_origins, cli.remote_profile).await?;
+        // A remote server also answers MCP, at /mcp behind the same token: the tools act on
+        // the API's own engine, library and services, and the API runs the loops.
+        let mcp = cli.remote_profile.then(|| {
+            riars_mcp::http::remote_router(Arc::new(riars_mcp::McpState {
+                engine: Arc::clone(&state.engine),
+                library: Arc::clone(&state.library),
+                scheduler: Arc::clone(&state.scheduler),
+                stream: state.stream.clone(),
+                rds: Arc::clone(&state.rds),
+                schedule_path: state.schedule_path.clone(),
+                session: Arc::clone(&state.session),
+                automation: Arc::clone(&state.automation),
+                analysis: Arc::clone(&state.analysis),
+                on_change: None,
+            }))
+        });
+        riars_api::serve(state, addr, &cli.cors_origins, cli.remote_profile, mcp).await?;
         // The session is saved. Exit now rather than wait for blocking work still running
         // (a library scan, a metadata lookup): that would stretch the stop past its grace.
         std::process::exit(0);

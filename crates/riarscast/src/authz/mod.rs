@@ -1,10 +1,11 @@
 //! Who may call which route of a station's API (docs/riarscast-1d.md). `allows` is the
 //! one decision, pure so it is tested alone; `routes` gives every route of riars-api
-//! its rule; `roles` keeps the custom roles and each user's role per station in
+//! its rule and `tools` every tool of its MCP; `roles` keeps the custom roles and each user's role per station in
 //! `riarscast.db` (docs/riarscast-2b.md).
 
 pub mod roles;
 pub mod routes;
+pub mod tools;
 
 /// Station permissions, stored by name (`as_str`) in `role_permissions`. `Upload` is
 /// for the own API's upload route (1g) and for making folders in the station; `Dj` for

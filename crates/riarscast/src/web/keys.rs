@@ -25,11 +25,11 @@ pub(super) fn sent_key(headers: &HeaderMap) -> Option<String> {
     Some(if keys.next().is_some() { String::new() } else { key })
 }
 
-/// The stations' own routes: the proxy, its events and the upload.
+/// The stations' own routes: the proxy, its events, its MCP and the upload.
 fn is_station_route(path: &str) -> bool {
     path.strip_prefix("/api/stations/")
         .and_then(|rest| rest.split_once('/'))
-        .is_some_and(|(_, after)| after.starts_with("v1/") || matches!(after, "ws/events" | "upload"))
+        .is_some_and(|(_, after)| after.starts_with("v1/") || matches!(after, "ws/events" | "mcp" | "upload"))
 }
 
 /// The owner of `key`, or the answer to give: 401 for a wrong key, 429 for too many of

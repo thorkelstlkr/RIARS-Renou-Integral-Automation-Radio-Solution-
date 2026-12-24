@@ -374,7 +374,8 @@
     "once": "Anahtarı şimdi kopyalayın: bir daha gösterilmez",
     "revoke": "İptal et",
     "revoke_all": "Tümünü iptal et",
-    "exists": "Bu adda bir anahtarınız zaten var"
+    "exists": "Bu adda bir anahtarınız zaten var",
+    "agents": "Yapay zekâ ajanları için adres (MCP)"
   },
   "stats": {
     "title": "İstatistikler",

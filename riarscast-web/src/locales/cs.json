@@ -374,7 +374,8 @@
     "once": "Zkopírujte klíč hned: znovu se nezobrazí",
     "revoke": "Zneplatnit",
     "revoke_all": "Zneplatnit všechny",
-    "exists": "Klíč s tímto názvem už máte"
+    "exists": "Klíč s tímto názvem už máte",
+    "agents": "Adresa pro agenty AI (MCP)"
   },
   "stats": {
     "title": "Statistiky",

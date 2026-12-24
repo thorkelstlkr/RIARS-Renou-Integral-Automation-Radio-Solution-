@@ -374,7 +374,8 @@
     "once": "Copia la clau ara: no es tornarà a mostrar",
     "revoke": "Revoca",
     "revoke_all": "Revoca-les totes",
-    "exists": "Ja tens una clau amb aquest nom"
+    "exists": "Ja tens una clau amb aquest nom",
+    "agents": "Adreça per a agents d'IA (MCP)"
   },
   "stats": {
     "title": "Estadístiques",

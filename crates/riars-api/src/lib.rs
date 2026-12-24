@@ -22,29 +22,31 @@ use axum::{Json, Router};
 use riars_core::{AudioEngine, MediaLibrary, Scheduler};
 use tower_http::cors::{AllowOrigin, Any, CorsLayer};
 
+/// The parts are shared (`Arc`), so `riars-server` can hand the MCP tools of a remote
+/// server the very same engine, library and services.
 pub struct AppState {
-    pub engine: Mutex<AudioEngine>,
-    pub library: Mutex<MediaLibrary>,
-    pub scheduler: Mutex<Scheduler>,
+    pub engine: Arc<Mutex<AudioEngine>>,
+    pub library: Arc<Mutex<MediaLibrary>>,
+    pub scheduler: Arc<Mutex<Scheduler>>,
     /// Where the schedule is saved after every change.
     pub schedule_path: std::path::PathBuf,
     /// Every request must carry it as `Authorization: Bearer <token>`
     /// (or `?token=` on the WebSocket, where browsers cannot set headers).
     pub api_token: String,
     /// Icecast streaming; `None` without a sound card (nothing to stream).
-    pub stream: Option<riars_stream::StreamService>,
+    pub stream: Option<Arc<riars_stream::StreamService>>,
     /// Receives a remote DJ; `None` in tests.
     pub dj: Option<riars_stream::receive::DjInputService>,
     /// RDS texts for external encoders, following what is on air.
-    pub rds: riars_rds::RdsService,
+    pub rds: Arc<riars_rds::RdsService>,
     /// Saves playlist, position, volume, crossfade and streaming for restarts.
-    pub session: Mutex<riars_core::session::SessionSaver>,
+    pub session: Arc<Mutex<riars_core::session::SessionSaver>>,
     /// Long-term automation: playlist generator and proof-of-play log.
-    pub automation: Mutex<riars_core::automation::Automation>,
+    pub automation: Arc<Mutex<riars_core::automation::Automation>>,
     /// Automation events (JSON with `"type": "automation"`) for WebSocket clients.
     pub automation_events: tokio::sync::broadcast::Sender<String>,
     #[cfg(not(test))]
-    pub analysis: riars_core::analysis::BatchAnalyzer,
+    pub analysis: Arc<riars_core::analysis::BatchAnalyzer>,
 }
 
 impl AppState {
@@ -90,9 +92,17 @@ pub const LOCAL_ONLY_ROUTES: &[&str] = &[
 /// The router; with `remote_profile` (`riars-server --remote-profile`) without the
 /// routes in `LOCAL_ONLY_ROUTES`.
 pub fn create_router_with(state: Arc<AppState>, remote_profile: bool) -> Router {
+    build_router(state, remote_profile, None)
+}
+
+/// The router with the routes of `extra` beside the API's, behind the same token.
+fn build_router(state: Arc<AppState>, remote_profile: bool, extra: Option<Router>) -> Router {
     let mut router = Router::new()
         .nest("/api/v1", routes::api_routes())
         .nest("/ws", ws::ws_routes());
+    if let Some(extra) = extra {
+        router = router.merge(extra.with_state(()));
+    }
     if remote_profile {
         router = router
             .layer(axum::Extension(RemoteProfile))
@@ -213,14 +223,16 @@ fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
 
 /// Serve the API on `addr`. The panel is served from the same origin, so browsers
 /// from other origins get no CORS access unless listed in `cors_origins`.
-/// `remote_profile` hides the routes that need hardware (`create_router_with`).
+/// `remote_profile` hides the routes that need hardware (`create_router_with`). `extra`
+/// is served beside the API and asks for the same token: the MCP of a remote server.
 pub async fn serve(
     state: Arc<AppState>,
     addr: std::net::SocketAddr,
     cors_origins: &[String],
     remote_profile: bool,
+    extra: Option<Router>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let mut app = create_router_with(Arc::clone(&state), remote_profile);
+    let mut app = build_router(Arc::clone(&state), remote_profile, extra);
     if !cors_origins.is_empty() {
         let origins = cors_origins
             .iter()
@@ -413,7 +425,7 @@ async fn run_automation(state: &Arc<AppState>) {
 
 /// Scheduled events, on a blocking thread because an action may decode a track.
 fn run_scheduler(state: &AppState) {
-    let mut stream = |command| stream_command(state.stream.as_ref(), command);
+    let mut stream = |command| stream_command(state.stream.as_deref(), command);
     riars_core::automation::scheduler_loop(&state.engine, &state.library, &state.scheduler, &state.schedule_path, &mut stream)
 }
 

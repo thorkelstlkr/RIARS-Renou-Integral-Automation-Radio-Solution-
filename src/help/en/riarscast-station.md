@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: using a station
 section: remote
 order: 5
-keywords: riarscast, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, remote dj, dj password, dj schedule, time zone, record dj, recordings, song requests, ask for a song, listener requests, webhook, webhooks, discord, telegram, mastodon, notices, bot
+keywords: riarscast, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, mcp, ai agent, claude, remote dj, dj password, dj schedule, time zone, record dj, recordings, song requests, ask for a song, listener requests, webhook, webhooks, discord, telegram, mastodon, notices, bot
 ---
 
 # RIARSCast: using a station
@@ -149,6 +149,23 @@ A key lets a program use the stations you choose, with your permissions and with
 - **Revoke** cancels it at once. Changing the password or the authenticator app revokes them all.
 
 > Warning: whoever has the key can do the same as you in those stations. Keep it like a password.
+
+### AI agents
+
+With a key, an AI agent such as Claude Code can run a station over MCP: search for music, build playlists, prepare the schedule and see what is playing. When the key is made, the address of each station is shown:
+
+`https://radio.example.com/api/stations/<short-name>/mcp`
+
+In Claude Code, add it like this:
+
+```
+claude mcp add --transport http my-radio https://radio.example.com/api/stations/<short-name>/mcp --header "Authorization: Bearer <key>"
+```
+
+- The agent sees and uses only what your permissions allow. To let it only look, give it the key of a user who can only view.
+- It cannot stop the stream, open a microphone or leave the station's folder.
+- What it changes is in the **Audit log** with the key's name.
+- Any agent that speaks MCP over HTTP and can send that header will do.
 
 ## Remote DJ
 

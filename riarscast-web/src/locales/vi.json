@@ -374,7 +374,8 @@
     "once": "Sao chép khóa ngay: khóa sẽ không hiện lại",
     "revoke": "Thu hồi",
     "revoke_all": "Thu hồi tất cả",
-    "exists": "Bạn đã có khóa với tên đó"
+    "exists": "Bạn đã có khóa với tên đó",
+    "agents": "Địa chỉ cho tác nhân AI (MCP)"
   },
   "stats": {
     "title": "Thống kê",

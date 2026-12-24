@@ -59,6 +59,7 @@ age = { version = "0.13", default-features = false }
 tower = { version = "0.5", features = ["util"] }
 riars-api = { path = "../riars-api" }
 riars-core = { path = "../riars-core" }
+riars-mcp = { path = "../riars-mcp" }
 regex = "1"
 
 [target.'cfg(unix)'.dependencies]

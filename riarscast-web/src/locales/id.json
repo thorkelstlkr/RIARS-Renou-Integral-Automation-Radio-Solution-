@@ -374,7 +374,8 @@
     "once": "Salin kunci sekarang: tidak akan ditampilkan lagi",
     "revoke": "Cabut",
     "revoke_all": "Cabut semua",
-    "exists": "Anda sudah punya kunci dengan nama itu"
+    "exists": "Anda sudah punya kunci dengan nama itu",
+    "agents": "Alamat untuk agen AI (MCP)"
   },
   "stats": {
     "title": "Statistik",

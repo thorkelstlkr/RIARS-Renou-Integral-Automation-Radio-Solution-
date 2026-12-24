@@ -374,7 +374,8 @@
     "once": "Kopiera nyckeln nu: den visas inte igen",
     "revoke": "Återkalla",
     "revoke_all": "Återkalla alla",
-    "exists": "Du har redan en nyckel med det namnet"
+    "exists": "Du har redan en nyckel med det namnet",
+    "agents": "Adress för AI-agenter (MCP)"
   },
   "stats": {
     "title": "Statistik",

@@ -169,6 +169,17 @@
 <div class="callout">
 <p>Advertencia: quien tenga la clave puede hacer en esas emisoras lo mismo que tú. Guárdala como una contraseña.</p>
 </div>
+<h3 id="agentes-de-ia">Agentes de IA</h3>
+<p>Con una clave, un agente de IA como Claude Code puede llevar una emisora por MCP: buscar música, montar listas, preparar la programación y ver qué suena. Al crear la clave se enseña la dirección de cada emisora:</p>
+<p><code>https://radio.ejemplo.com/api/stations/&lt;nombre-corto&gt;/mcp</code></p>
+<p>En Claude Code se añade así:</p>
+<pre><code>claude mcp add --transport http mi-radio https://radio.ejemplo.com/api/stations/&lt;nombre-corto&gt;/mcp --header &quot;Authorization: Bearer &lt;clave&gt;&quot;</code></pre>
+<ul>
+<li>El agente ve y usa solo lo que permiten tus permisos. Para que solo mire, dale la clave de un usuario que solo pueda ver.</li>
+<li>No puede parar la emisión, abrir un micrófono ni salir de la carpeta de la emisora.</li>
+<li>Lo que cambia queda en el <strong>Registro</strong> con el nombre de la clave.</li>
+<li>Sirve cualquier agente que admita MCP por HTTP y pueda enviar esa cabecera.</li>
+</ul>
 <h2 id="dj-remoto">DJ remoto</h2>
 <p>Un DJ puede emitir desde su casa si tiene el permiso <strong>Emitir en directo</strong>:</p>
 <ol>

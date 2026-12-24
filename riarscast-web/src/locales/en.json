@@ -374,7 +374,8 @@
     "once": "Copy the key now: it is not shown again",
     "revoke": "Revoke",
     "revoke_all": "Revoke all",
-    "exists": "You already have a key with that name"
+    "exists": "You already have a key with that name",
+    "agents": "Address for AI agents (MCP)"
   },
   "stats": {
     "title": "Statistics",

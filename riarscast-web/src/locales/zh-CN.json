@@ -374,7 +374,8 @@
     "once": "请立即复制密钥：之后不再显示",
     "revoke": "撤销",
     "revoke_all": "全部撤销",
-    "exists": "您已有同名密钥"
+    "exists": "您已有同名密钥",
+    "agents": "AI 智能体地址 (MCP)"
   },
   "stats": {
     "title": "统计",

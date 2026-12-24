@@ -374,7 +374,8 @@
     "once": "Skopiuj klucz teraz: nie będzie pokazany ponownie",
     "revoke": "Unieważnij",
     "revoke_all": "Unieważnij wszystkie",
-    "exists": "Masz już klucz o tej nazwie"
+    "exists": "Masz już klucz o tej nazwie",
+    "agents": "Adres dla agentów AI (MCP)"
   },
   "stats": {
     "title": "Statystyki",

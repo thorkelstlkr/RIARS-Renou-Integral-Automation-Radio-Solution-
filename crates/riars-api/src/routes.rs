@@ -242,7 +242,7 @@ fn stream_info(service: &StreamService) -> StreamResponse {
 }
 
 fn stream_service(state: &AppState) -> Result<&StreamService, ApiError> {
-    state.stream.as_ref().ok_or(ApiError::from("Streaming needs an audio output device".to_string()))
+    state.stream.as_deref().ok_or(ApiError::from("Streaming needs an audio output device".to_string()))
 }
 
 async fn stream_get(State(state): State<Arc<AppState>>) -> Result<Json<StreamResponse>, ApiError> {
