@@ -12,7 +12,7 @@ pub const COVER_MAX: usize = 2 * 1024 * 1024;
 const COVER_SIDES: std::ops::RangeInclusive<u16> = 1400..=3000;
 pub const MAX_PODCASTS: usize = 50;
 pub const MAX_EPISODES: usize = 2000;
-const TITLE_MAX: usize = 150;
+pub const TITLE_MAX: usize = 150;
 const LONG_MAX: usize = 4000;
 
 /// The categories of the podcast directories, by the names they use.

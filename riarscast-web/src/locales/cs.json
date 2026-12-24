@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Nahrávání hudby",
     "users": "Uživatelé",
-    "dj": "Živé vysílání"
+    "dj": "Živé vysílání",
+    "podcasts": "Podcasty"
   },
   "permhint": {
     "view": "Vidět stanici, co hraje, a playlist",
@@ -238,7 +239,8 @@
     "rds": "Vidět RDS a poslat RadioText",
     "upload": "Nahrávat hudbu z prohlížeče",
     "users": "Dávat a odebírat role ve stanici a vidět její záznam",
-    "dj": "Vysílat živě do streamu stanice"
+    "dj": "Vysílat živě do streamu stanice",
+    "podcasts": "Vytvářet podcasty a zveřejňovat jejich epizody"
   },
   "rolesadmin": {
     "title": "Role",
@@ -454,5 +456,40 @@
     "failed": "Nepřipojeno",
     "hls": "Nabízet také HLS",
     "hls_hint": "Hraje dál, i když telefon změní síť. Je slyšet asi o 20 sekund později."
+  },
+  "pod": {
+    "title": "Podcasty",
+    "hint": "Každý podcast má veřejnou stránku a adresu RSS pro podcastové aplikace.",
+    "none": "Zatím žádné podcasty",
+    "new": "Nový podcast",
+    "name": "Název",
+    "address": "Adresa",
+    "address_hint": "Malá písmena, číslice a spojovníky. Později ji nelze změnit.",
+    "about": "Popis",
+    "author": "Autor",
+    "email": "E-mail",
+    "email_hint": "V RSS je veřejný. Katalogy podcastů na něj píší, aby ověřily, komu podcast patří.",
+    "category": "Kategorie",
+    "explicit": "Explicitní obsah",
+    "cover": "Obal",
+    "cover_hint": "Libovolný obrázek: ořízne se do čtverce",
+    "page": "Veřejná stránka",
+    "feed": "Adresa RSS",
+    "episodes": "Epizody",
+    "no_episodes": "Zatím žádné epizody",
+    "upload": "Nahrát zvuk (MP3, M4A)",
+    "recording": "Z nahrávky DJ",
+    "draft": "Koncept",
+    "scheduled": "Naplánováno",
+    "publish": "Zveřejnit nyní",
+    "date": "Datum zveřejnění",
+    "date_hint": "Prázdné: koncept, který posluchači nevidí",
+    "downloads": "Stažení: {{total}} ({{recent}} za 30 dní)",
+    "downloads_hint": "Každý posluchač se počítá jednou denně, po minutě zvuku.",
+    "follow": "Sledovat přes RSS",
+    "missing": "Tady žádný podcast není",
+    "all": "Všechny podcasty",
+    "back": "O 15 sekund zpět",
+    "ahead": "O 30 sekund vpřed"
   }
 }

@@ -14,7 +14,7 @@ use super::{internal, json, json_error, uploads, WebState};
 use crate::audit::{Action, Outcome};
 use crate::podcasts::{command, valid_name, Task, EXTENSIONS};
 use crate::station::validate_slug;
-use crate::store::podcasts::{is_cover, About, Episode, EpisodeText, Podcast, CATEGORIES, COVER_MAX, MAX_EPISODES};
+use crate::store::podcasts::{is_cover, About, Episode, EpisodeText, Podcast, CATEGORIES, COVER_MAX, MAX_EPISODES, TITLE_MAX};
 
 /// How far back the downloads of each day go in the panel.
 const DAYS: i64 = 30;
@@ -318,7 +318,7 @@ async fn keep(ctx: &Ctx, podcast: Podcast, name: String, title: String, answer: 
         };
     };
     let (guid, ext) = name.split_once('.').unwrap_or((&name, ""));
-    let text = EpisodeText { title, description: String::new(), published_at: None };
+    let text = EpisodeText { title: title.chars().take(TITLE_MAX).collect(), description: String::new(), published_at: None };
     let episode = Episode { guid: guid.to_string(), ext: ext.to_string(), size, duration_ms, text };
     let (new, now) = (episode.clone(), ctx.state.now());
     let kept = ctx.state.with_store(move |store| store.add_episode(podcast.id, &new, now)).await;

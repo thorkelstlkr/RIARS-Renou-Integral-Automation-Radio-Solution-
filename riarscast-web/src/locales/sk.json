@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Nahrávanie hudby",
     "users": "Používatelia",
-    "dj": "Živé vysielanie"
+    "dj": "Živé vysielanie",
+    "podcasts": "Podcasty"
   },
   "permhint": {
     "view": "Vidieť stanicu, čo hrá, a playlist",
@@ -238,7 +239,8 @@
     "rds": "Vidieť RDS a poslať RadioText",
     "upload": "Nahrávať hudbu z prehliadača",
     "users": "Dávať a odoberať roly v stanici a vidieť jej záznam",
-    "dj": "Vysielať naživo do streamu stanice"
+    "dj": "Vysielať naživo do streamu stanice",
+    "podcasts": "Vytvárať podcasty a zverejňovať ich epizódy"
   },
   "rolesadmin": {
     "title": "Roly",
@@ -454,5 +456,40 @@
     "failed": "Nepripojené",
     "hls": "Ponúkať aj HLS",
     "hls_hint": "Hrá ďalej, aj keď telefón zmení sieť. Počuť ho asi o 20 sekúnd neskôr."
+  },
+  "pod": {
+    "title": "Podcasty",
+    "hint": "Každý podcast má verejnú stránku a adresu RSS pre podcastové aplikácie.",
+    "none": "Zatiaľ žiadne podcasty",
+    "new": "Nový podcast",
+    "name": "Názov",
+    "address": "Adresa",
+    "address_hint": "Malé písmená, číslice a spojovníky. Neskôr sa nedá zmeniť.",
+    "about": "Popis",
+    "author": "Autor",
+    "email": "E-mail",
+    "email_hint": "V RSS je verejný. Katalógy podcastov naň píšu, aby overili, komu podcast patrí.",
+    "category": "Kategória",
+    "explicit": "Explicitný obsah",
+    "cover": "Obal",
+    "cover_hint": "Ľubovoľný obrázok: oreže sa do štvorca",
+    "page": "Verejná stránka",
+    "feed": "Adresa RSS",
+    "episodes": "Epizódy",
+    "no_episodes": "Zatiaľ žiadne epizódy",
+    "upload": "Nahrať zvuk (MP3, M4A)",
+    "recording": "Z nahrávky DJ",
+    "draft": "Koncept",
+    "scheduled": "Naplánované",
+    "publish": "Zverejniť teraz",
+    "date": "Dátum zverejnenia",
+    "date_hint": "Prázdne: koncept, ktorý poslucháči nevidia",
+    "downloads": "Stiahnutia: {{total}} ({{recent}} za 30 dní)",
+    "downloads_hint": "Každý poslucháč sa počíta raz denne, po minúte zvuku.",
+    "follow": "Sledovať cez RSS",
+    "missing": "Nie je tu žiadny podcast",
+    "all": "Všetky podcasty",
+    "back": "O 15 sekúnd späť",
+    "ahead": "O 30 sekúnd vpred"
   }
 }

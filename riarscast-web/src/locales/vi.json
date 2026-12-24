@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Tải nhạc lên",
     "users": "Người dùng",
-    "dj": "Phát trực tiếp"
+    "dj": "Phát trực tiếp",
+    "podcasts": "Podcast"
   },
   "permhint": {
     "view": "Xem đài, nội dung đang phát và danh sách phát",
@@ -238,7 +239,8 @@
     "rds": "Xem RDS và gửi RadioText",
     "upload": "Tải nhạc lên từ trình duyệt",
     "users": "Cấp và thu hồi vai trò trong đài, và xem nhật ký của đài",
-    "dj": "Phát trực tiếp trên luồng của đài"
+    "dj": "Phát trực tiếp trên luồng của đài",
+    "podcasts": "Tạo podcast và đăng các tập"
   },
   "rolesadmin": {
     "title": "Vai trò",
@@ -454,5 +456,40 @@
     "failed": "Chưa kết nối",
     "hls": "Cung cấp cả HLS",
     "hls_hint": "Vẫn phát tiếp khi điện thoại đổi mạng. Nghe chậm hơn khoảng 20 giây."
+  },
+  "pod": {
+    "title": "Podcast",
+    "hint": "Mỗi podcast có một trang công khai và một địa chỉ RSS cho các ứng dụng podcast.",
+    "none": "Chưa có podcast nào",
+    "new": "Podcast mới",
+    "name": "Tiêu đề",
+    "address": "Địa chỉ",
+    "address_hint": "Chữ thường, chữ số và dấu gạch nối. Sau này không đổi được.",
+    "about": "Mô tả",
+    "author": "Tác giả",
+    "email": "Email",
+    "email_hint": "Email này công khai trong RSS. Các danh mục podcast gửi thư tới đó để kiểm tra podcast là của ai.",
+    "category": "Thể loại",
+    "explicit": "Nội dung nhạy cảm",
+    "cover": "Ảnh bìa",
+    "cover_hint": "Ảnh bất kỳ: ảnh được cắt thành hình vuông",
+    "page": "Trang công khai",
+    "feed": "Địa chỉ RSS",
+    "episodes": "Các tập",
+    "no_episodes": "Chưa có tập nào",
+    "upload": "Tải âm thanh lên (MP3, M4A)",
+    "recording": "Từ bản ghi của DJ",
+    "draft": "Bản nháp",
+    "scheduled": "Đã lên lịch",
+    "publish": "Đăng ngay",
+    "date": "Ngày đăng",
+    "date_hint": "Để trống: bản nháp mà người nghe không thấy",
+    "downloads": "Lượt tải: {{total}} ({{recent}} trong 30 ngày)",
+    "downloads_hint": "Mỗi người nghe được tính một lần mỗi ngày, sau một phút âm thanh.",
+    "follow": "Theo dõi qua RSS",
+    "missing": "Không có podcast nào ở đây",
+    "all": "Tất cả podcast",
+    "back": "Lùi 15 giây",
+    "ahead": "Tới 30 giây"
   }
 }

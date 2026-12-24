@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "上传音乐",
     "users": "用户",
-    "dj": "直播"
+    "dj": "直播",
+    "podcasts": "播客"
   },
   "permhint": {
     "view": "查看电台、正在播出的内容和播放列表",
@@ -238,7 +239,8 @@
     "rds": "查看 RDS 并发送 RadioText",
     "upload": "从浏览器上传音乐",
     "users": "在电台中授予和收回角色，并查看其日志",
-    "dj": "在电台的流上直播"
+    "dj": "在电台的流上直播",
+    "podcasts": "创建播客并发布单集"
   },
   "rolesadmin": {
     "title": "角色",
@@ -454,5 +456,40 @@
     "failed": "未连接",
     "hls": "同时提供 HLS",
     "hls_hint": "手机切换网络时会继续播放。声音大约晚 20 秒。"
+  },
+  "pod": {
+    "title": "播客",
+    "hint": "每个播客都有一个公开页面和一个供播客应用使用的 RSS 地址。",
+    "none": "还没有播客",
+    "new": "新建播客",
+    "name": "标题",
+    "address": "地址",
+    "address_hint": "小写字母、数字和连字符。之后不能更改。",
+    "about": "简介",
+    "author": "作者",
+    "email": "电子邮件",
+    "email_hint": "它会在 RSS 中公开。播客目录会写信到这里，以确认播客归谁所有。",
+    "category": "类别",
+    "explicit": "露骨内容",
+    "cover": "封面",
+    "cover_hint": "任意图片：会裁剪成正方形",
+    "page": "公开页面",
+    "feed": "RSS 地址",
+    "episodes": "单集",
+    "no_episodes": "还没有单集",
+    "upload": "上传音频 (MP3, M4A)",
+    "recording": "来自 DJ 录音",
+    "draft": "草稿",
+    "scheduled": "已定时",
+    "publish": "立即发布",
+    "date": "发布日期",
+    "date_hint": "留空：听众看不到的草稿",
+    "downloads": "下载：{{total}}（30 天内 {{recent}}）",
+    "downloads_hint": "每位听众收听满一分钟后，每天计一次。",
+    "follow": "通过 RSS 订阅",
+    "missing": "这里没有播客",
+    "all": "所有播客",
+    "back": "后退 15 秒",
+    "ahead": "前进 30 秒"
   }
 }

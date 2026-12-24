@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Mūzikas augšupielāde",
     "users": "Lietotāji",
-    "dj": "Tiešraide"
+    "dj": "Tiešraide",
+    "podcasts": "Podkāsti"
   },
   "permhint": {
     "view": "Redzēt staciju, kas skan, un sarakstu",
@@ -238,7 +239,8 @@
     "rds": "Redzēt RDS un sūtīt RadioText",
     "upload": "Augšupielādēt mūziku no pārlūka",
     "users": "Piešķirt un atņemt lomas stacijā un redzēt tās žurnālu",
-    "dj": "Raidīt tiešraidē stacijas straumē"
+    "dj": "Raidīt tiešraidē stacijas straumē",
+    "podcasts": "Veidot podkāstus un publicēt to epizodes"
   },
   "rolesadmin": {
     "title": "Lomas",
@@ -454,5 +456,40 @@
     "failed": "Nav savienojuma",
     "hls": "Piedāvāt arī HLS",
     "hls_hint": "Turpina skanēt, kad tālrunis maina tīklu. Dzirdams aptuveni 20 sekundes vēlāk."
+  },
+  "pod": {
+    "title": "Podkāsti",
+    "hint": "Katram podkāstam ir publiska lapa un RSS adrese podkāstu lietotnēm.",
+    "none": "Podkāstu vēl nav",
+    "new": "Jauns podkāsts",
+    "name": "Nosaukums",
+    "address": "Adrese",
+    "address_hint": "Mazie burti, cipari un defises. Vēlāk to nevar mainīt.",
+    "about": "Apraksts",
+    "author": "Autors",
+    "email": "E-pasts",
+    "email_hint": "Tas ir publisks RSS plūsmā. Podkāstu katalogi uz to raksta, lai pārbaudītu, kam pieder podkāsts.",
+    "category": "Kategorija",
+    "explicit": "Nepiedienīgs saturs",
+    "cover": "Vāks",
+    "cover_hint": "Jebkurš attēls: tas tiek apgriezts kvadrātā",
+    "page": "Publiskā lapa",
+    "feed": "RSS adrese",
+    "episodes": "Epizodes",
+    "no_episodes": "Epizožu vēl nav",
+    "upload": "Augšupielādēt audio (MP3, M4A)",
+    "recording": "No dīdžeja ieraksta",
+    "draft": "Melnraksts",
+    "scheduled": "Ieplānots",
+    "publish": "Publicēt tagad",
+    "date": "Publicēšanas datums",
+    "date_hint": "Tukšs: melnraksts, ko klausītāji neredz",
+    "downloads": "Lejupielādes: {{total}} ({{recent}} 30 dienās)",
+    "downloads_hint": "Katrs klausītājs tiek skaitīts reizi dienā, pēc minūtes audio.",
+    "follow": "Sekot ar RSS",
+    "missing": "Šeit nav podkāsta",
+    "all": "Visi podkāsti",
+    "back": "15 sekundes atpakaļ",
+    "ahead": "30 sekundes uz priekšu"
   }
 }

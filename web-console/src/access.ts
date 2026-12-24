@@ -5,7 +5,7 @@
  */
 import type { Permission } from "../../src/platform";
 
-const NEEDS: Record<Exclude<Permission, "users" | "dj"> | "none", string> = {
+const NEEDS: Record<Exclude<Permission, "users" | "dj" | "podcasts"> | "none", string> = {
   upload: "fs_new_folder",
   view: `
     set_locale engine_get_state dead_air_get crossfade_get normalization_get

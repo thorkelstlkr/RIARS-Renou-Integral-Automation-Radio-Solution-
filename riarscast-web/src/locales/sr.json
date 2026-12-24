@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Otpremanje muzike",
     "users": "Korisnici",
-    "dj": "Emitovanje uživo"
+    "dj": "Emitovanje uživo",
+    "podcasts": "Podkasti"
   },
   "permhint": {
     "view": "Videti stanicu, šta se pušta i listu",
@@ -238,7 +239,8 @@
     "rds": "Videti RDS i poslati RadioText",
     "upload": "Otpremati muziku iz pregledača",
     "users": "Davati i oduzimati uloge na stanici i videti njen dnevnik",
-    "dj": "Emitovati uživo na strim stanice"
+    "dj": "Emitovati uživo na strim stanice",
+    "podcasts": "Pravljenje podkasta i objavljivanje njihovih epizoda"
   },
   "rolesadmin": {
     "title": "Uloge",
@@ -454,5 +456,40 @@
     "failed": "Nije povezano",
     "hls": "Ponudi i HLS",
     "hls_hint": "Nastavlja da svira kad telefon promeni mrežu. Čuje se oko 20 sekundi kasnije."
+  },
+  "pod": {
+    "title": "Podkasti",
+    "hint": "Svaki podkast ima javnu stranicu i RSS adresu za aplikacije za podkaste.",
+    "none": "Još nema podkasta",
+    "new": "Novi podkast",
+    "name": "Naslov",
+    "address": "Adresa",
+    "address_hint": "Mala slova, cifre i crtice. Kasnije ne može da se promeni.",
+    "about": "Opis",
+    "author": "Autor",
+    "email": "E-pošta",
+    "email_hint": "Javna je u RSS-u. Katalozi podkasta pišu na nju da provere čiji je podkast.",
+    "category": "Kategorija",
+    "explicit": "Eksplicitan sadržaj",
+    "cover": "Omot",
+    "cover_hint": "Bilo koja slika: iseca se u kvadrat",
+    "page": "Javna stranica",
+    "feed": "RSS adresa",
+    "episodes": "Epizode",
+    "no_episodes": "Još nema epizoda",
+    "upload": "Otpremi zvuk (MP3, M4A)",
+    "recording": "Iz snimka DJ-a",
+    "draft": "Nacrt",
+    "scheduled": "Zakazano",
+    "publish": "Objavi sada",
+    "date": "Datum objave",
+    "date_hint": "Prazno: nacrt koji slušaoci ne vide",
+    "downloads": "Preuzimanja: {{total}} ({{recent}} za 30 dana)",
+    "downloads_hint": "Svaki slušalac se broji jednom dnevno, posle minuta zvuka.",
+    "follow": "Prati preko RSS-a",
+    "missing": "Ovde nema podkasta",
+    "all": "Svi podkasti",
+    "back": "15 sekundi nazad",
+    "ahead": "30 sekundi napred"
   }
 }

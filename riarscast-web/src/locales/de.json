@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Musik hochladen",
     "users": "Benutzer",
-    "dj": "Live senden"
+    "dj": "Live senden",
+    "podcasts": "Podcasts"
   },
   "permhint": {
     "view": "Den Sender, das laufende Programm und die Playlist sehen",
@@ -238,7 +239,8 @@
     "rds": "RDS sehen und einen RadioText senden",
     "upload": "Musik im Browser hochladen",
     "users": "Rollen im Sender vergeben und entziehen und sein Protokoll sehen",
-    "dj": "Live über den Stream des Senders senden"
+    "dj": "Live über den Stream des Senders senden",
+    "podcasts": "Podcasts anlegen und Folgen veröffentlichen"
   },
   "rolesadmin": {
     "title": "Rollen",
@@ -454,5 +456,40 @@
     "failed": "Nicht verbunden",
     "hls": "Auch HLS anbieten",
     "hls_hint": "Läuft weiter, wenn ein Handy das Netz wechselt. Man hört es etwa 20 Sekunden später."
+  },
+  "pod": {
+    "title": "Podcasts",
+    "hint": "Jeder Podcast hat eine öffentliche Seite und eine RSS-Adresse für Podcast-Apps.",
+    "none": "Noch keine Podcasts",
+    "new": "Neuer Podcast",
+    "name": "Titel",
+    "address": "Adresse",
+    "address_hint": "Kleinbuchstaben, Ziffern und Bindestriche. Sie lässt sich später nicht ändern.",
+    "about": "Beschreibung",
+    "author": "Autor",
+    "email": "E-Mail",
+    "email_hint": "Sie steht öffentlich im RSS. Podcast-Verzeichnisse schreiben dorthin, um zu prüfen, wem der Podcast gehört.",
+    "category": "Kategorie",
+    "explicit": "Expliziter Inhalt",
+    "cover": "Cover",
+    "cover_hint": "Ein beliebiges Bild: Es wird quadratisch zugeschnitten",
+    "page": "Öffentliche Seite",
+    "feed": "RSS-Adresse",
+    "episodes": "Folgen",
+    "no_episodes": "Noch keine Folgen",
+    "upload": "Audio hochladen (MP3, M4A)",
+    "recording": "Aus einer DJ-Aufnahme",
+    "draft": "Entwurf",
+    "scheduled": "Geplant",
+    "publish": "Jetzt veröffentlichen",
+    "date": "Veröffentlichungsdatum",
+    "date_hint": "Leer: ein Entwurf, den Hörer nicht sehen",
+    "downloads": "Downloads: {{total}} ({{recent}} in 30 Tagen)",
+    "downloads_hint": "Jeder Hörer zählt einmal am Tag, nach einer Minute Audio.",
+    "follow": "Per RSS folgen",
+    "missing": "Hier gibt es keinen Podcast",
+    "all": "Alle Podcasts",
+    "back": "15 Sekunden zurück",
+    "ahead": "30 Sekunden vor"
   }
 }

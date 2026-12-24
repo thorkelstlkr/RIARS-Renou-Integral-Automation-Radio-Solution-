@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Pujar música",
     "users": "Usuaris",
-    "dj": "Emetre en directe"
+    "dj": "Emetre en directe",
+    "podcasts": "Podcasts"
   },
   "permhint": {
     "view": "Veure l'emissora, el que sona i la llista",
@@ -238,7 +239,8 @@
     "rds": "Veure l'RDS i enviar un RadioText",
     "upload": "Pujar música des del navegador",
     "users": "Donar i treure rols a l'emissora, i veure'n el registre",
-    "dj": "Emetre en directe pel stream de l'emissora"
+    "dj": "Emetre en directe pel stream de l'emissora",
+    "podcasts": "Crear podcasts i publicar-ne els episodis"
   },
   "rolesadmin": {
     "title": "Rols",
@@ -454,5 +456,40 @@
     "failed": "Sense connexió",
     "hls": "Ofereix també HLS",
     "hls_hint": "Continua sonant quan un mòbil canvia de xarxa. Se sent uns 20 segons més tard."
+  },
+  "pod": {
+    "title": "Podcasts",
+    "hint": "Cada podcast té una pàgina pública i una adreça RSS per a les aplicacions de podcasts.",
+    "none": "Encara no hi ha podcasts",
+    "new": "Podcast nou",
+    "name": "Títol",
+    "address": "Adreça",
+    "address_hint": "Lletres minúscules, xifres i guions. Després no es pot canviar.",
+    "about": "Descripció",
+    "author": "Autor",
+    "email": "Correu electrònic",
+    "email_hint": "És públic a l'RSS. Els directoris de podcasts hi escriuen per comprovar de qui és.",
+    "category": "Categoria",
+    "explicit": "Contingut explícit",
+    "cover": "Portada",
+    "cover_hint": "Qualsevol imatge: es retalla en quadrat",
+    "page": "Pàgina pública",
+    "feed": "Adreça RSS",
+    "episodes": "Episodis",
+    "no_episodes": "Encara no hi ha episodis",
+    "upload": "Pujar àudio (MP3, M4A)",
+    "recording": "D'un enregistrament de DJ",
+    "draft": "Esborrany",
+    "scheduled": "Programat",
+    "publish": "Publicar ara",
+    "date": "Data de publicació",
+    "date_hint": "Buida: un esborrany que els oients no veuen",
+    "downloads": "Descàrregues: {{total}} ({{recent}} en 30 dies)",
+    "downloads_hint": "Cada oient compta un cop al dia, després d'un minut d'àudio.",
+    "follow": "Seguir per RSS",
+    "missing": "Aquí no hi ha cap podcast",
+    "all": "Tots els podcasts",
+    "back": "Enrere 15 segons",
+    "ahead": "Endavant 30 segons"
   }
 }

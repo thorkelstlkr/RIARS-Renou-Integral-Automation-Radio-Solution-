@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Učitavanje glazbe",
     "users": "Korisnici",
-    "dj": "Emitiranje uživo"
+    "dj": "Emitiranje uživo",
+    "podcasts": "Podcasti"
   },
   "permhint": {
     "view": "Vidjeti postaju, što svira i popis",
@@ -238,7 +239,8 @@
     "rds": "Vidjeti RDS i poslati RadioText",
     "upload": "Učitavati glazbu iz preglednika",
     "users": "Davati i oduzimati uloge na postaji te vidjeti njezin zapisnik",
-    "dj": "Emitirati uživo na stream postaje"
+    "dj": "Emitirati uživo na stream postaje",
+    "podcasts": "Stvaranje podcasta i objavljivanje njihovih epizoda"
   },
   "rolesadmin": {
     "title": "Uloge",
@@ -454,5 +456,40 @@
     "failed": "Nije povezano",
     "hls": "Ponudi i HLS",
     "hls_hint": "Nastavlja svirati kad telefon promijeni mrežu. Čuje se oko 20 sekundi kasnije."
+  },
+  "pod": {
+    "title": "Podcasti",
+    "hint": "Svaki podcast ima javnu stranicu i RSS adresu za aplikacije za podcaste.",
+    "none": "Još nema podcasta",
+    "new": "Novi podcast",
+    "name": "Naslov",
+    "address": "Adresa",
+    "address_hint": "Mala slova, brojke i crtice. Poslije se ne može promijeniti.",
+    "about": "Opis",
+    "author": "Autor",
+    "email": "E-pošta",
+    "email_hint": "Javna je u RSS-u. Imenici podcasta pišu na nju kako bi provjerili čiji je podcast.",
+    "category": "Kategorija",
+    "explicit": "Eksplicitan sadržaj",
+    "cover": "Naslovnica",
+    "cover_hint": "Bilo koja slika: izrezuje se u kvadrat",
+    "page": "Javna stranica",
+    "feed": "RSS adresa",
+    "episodes": "Epizode",
+    "no_episodes": "Još nema epizoda",
+    "upload": "Prenesi zvuk (MP3, M4A)",
+    "recording": "Iz snimke DJ-a",
+    "draft": "Skica",
+    "scheduled": "Zakazano",
+    "publish": "Objavi sada",
+    "date": "Datum objave",
+    "date_hint": "Prazno: skica koju slušatelji ne vide",
+    "downloads": "Preuzimanja: {{total}} ({{recent}} u 30 dana)",
+    "downloads_hint": "Svaki slušatelj broji se jednom dnevno, nakon minute zvuka.",
+    "follow": "Prati putem RSS-a",
+    "missing": "Ovdje nema podcasta",
+    "all": "Svi podcasti",
+    "back": "15 sekundi natrag",
+    "ahead": "30 sekundi naprijed"
   }
 }

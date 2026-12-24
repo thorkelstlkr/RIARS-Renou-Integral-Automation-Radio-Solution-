@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Muziek uploaden",
     "users": "Gebruikers",
-    "dj": "Live gaan"
+    "dj": "Live gaan",
+    "podcasts": "Podcasts"
   },
   "permhint": {
     "view": "De zender, wat er speelt en de playlist zien",
@@ -238,7 +239,8 @@
     "rds": "De RDS zien en een RadioText sturen",
     "upload": "Muziek uploaden vanuit de browser",
     "users": "Rollen in de zender geven en afnemen, en het logboek zien",
-    "dj": "Live uitzenden op de stream van de zender"
+    "dj": "Live uitzenden op de stream van de zender",
+    "podcasts": "Podcasts maken en afleveringen publiceren"
   },
   "rolesadmin": {
     "title": "Rollen",
@@ -454,5 +456,40 @@
     "failed": "Niet verbonden",
     "hls": "Ook HLS aanbieden",
     "hls_hint": "Het blijft spelen als een telefoon van netwerk wisselt. Je hoort het ongeveer 20 seconden later."
+  },
+  "pod": {
+    "title": "Podcasts",
+    "hint": "Elke podcast heeft een openbare pagina en een RSS-adres voor podcast-apps.",
+    "none": "Nog geen podcasts",
+    "new": "Nieuwe podcast",
+    "name": "Titel",
+    "address": "Adres",
+    "address_hint": "Kleine letters, cijfers en koppeltekens. Het kan later niet worden gewijzigd.",
+    "about": "Beschrijving",
+    "author": "Auteur",
+    "email": "E-mail",
+    "email_hint": "Het staat openbaar in de RSS. Podcastgidsen schrijven ernaar om te controleren van wie de podcast is.",
+    "category": "Categorie",
+    "explicit": "Expliciete inhoud",
+    "cover": "Omslag",
+    "cover_hint": "Elke afbeelding: ze wordt vierkant bijgesneden",
+    "page": "Openbare pagina",
+    "feed": "RSS-adres",
+    "episodes": "Afleveringen",
+    "no_episodes": "Nog geen afleveringen",
+    "upload": "Audio uploaden (MP3, M4A)",
+    "recording": "Uit een dj-opname",
+    "draft": "Concept",
+    "scheduled": "Gepland",
+    "publish": "Nu publiceren",
+    "date": "Publicatiedatum",
+    "date_hint": "Leeg: een concept dat luisteraars niet zien",
+    "downloads": "Downloads: {{total}} ({{recent}} in 30 dagen)",
+    "downloads_hint": "Elke luisteraar telt één keer per dag, na een minuut audio.",
+    "follow": "Volgen via RSS",
+    "missing": "Hier is geen podcast",
+    "all": "Alle podcasts",
+    "back": "15 seconden terug",
+    "ahead": "30 seconden vooruit"
   }
 }

@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Muzikos įkėlimas",
     "users": "Naudotojai",
-    "dj": "Tiesioginis eteris"
+    "dj": "Tiesioginis eteris",
+    "podcasts": "Tinklalaidės"
   },
   "permhint": {
     "view": "Matyti stotį, kas groja, ir grojaraštį",
@@ -238,7 +239,8 @@
     "rds": "Matyti RDS ir siųsti RadioText",
     "upload": "Įkelti muziką iš naršyklės",
     "users": "Skirti ir atimti vaidmenis stotyje ir matyti jos žurnalą",
-    "dj": "Transliuoti tiesiogiai į stoties srautą"
+    "dj": "Transliuoti tiesiogiai į stoties srautą",
+    "podcasts": "Kurti tinklalaides ir skelbti jų epizodus"
   },
   "rolesadmin": {
     "title": "Vaidmenys",
@@ -454,5 +456,40 @@
     "failed": "Neprisijungta",
     "hls": "Siūlyti ir HLS",
     "hls_hint": "Groja toliau, kai telefonas pakeičia tinklą. Girdima maždaug 20 sekundžių vėliau."
+  },
+  "pod": {
+    "title": "Tinklalaidės",
+    "hint": "Kiekviena tinklalaidė turi viešą puslapį ir RSS adresą tinklalaidžių programėlėms.",
+    "none": "Tinklalaidžių dar nėra",
+    "new": "Nauja tinklalaidė",
+    "name": "Pavadinimas",
+    "address": "Adresas",
+    "address_hint": "Mažosios raidės, skaitmenys ir brūkšneliai. Vėliau pakeisti negalima.",
+    "about": "Aprašymas",
+    "author": "Autorius",
+    "email": "El. paštas",
+    "email_hint": "Jis viešas RSS sraute. Tinklalaidžių katalogai juo rašo, kad patikrintų, kieno tinklalaidė.",
+    "category": "Kategorija",
+    "explicit": "Necenzūrinis turinys",
+    "cover": "Viršelis",
+    "cover_hint": "Bet koks paveikslėlis: jis apkarpomas kvadratu",
+    "page": "Viešas puslapis",
+    "feed": "RSS adresas",
+    "episodes": "Epizodai",
+    "no_episodes": "Epizodų dar nėra",
+    "upload": "Įkelti garso įrašą (MP3, M4A)",
+    "recording": "Iš didžėjaus įrašo",
+    "draft": "Juodraštis",
+    "scheduled": "Suplanuota",
+    "publish": "Skelbti dabar",
+    "date": "Paskelbimo data",
+    "date_hint": "Tuščia: juodraštis, kurio klausytojai nemato",
+    "downloads": "Atsisiuntimai: {{total}} ({{recent}} per 30 dienų)",
+    "downloads_hint": "Kiekvienas klausytojas skaičiuojamas kartą per dieną, po minutės garso.",
+    "follow": "Sekti per RSS",
+    "missing": "Čia nėra tinklalaidės",
+    "all": "Visos tinklalaidės",
+    "back": "15 sekundžių atgal",
+    "ahead": "30 sekundžių pirmyn"
   }
 }
