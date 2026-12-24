@@ -1099,6 +1099,10 @@
     "copy": "Kopioi",
     "copied": "Kopioitu",
     "dj": {
+      "current": "Nykyinen salasana",
+      "wrongCurrent": "Nykyinen salasana on väärä",
+      "wait": "Liian monta yritystä. Yritä uudelleen {{seconds}} s kuluttua",
+      "busy": "Palvelin on varattu. Yritä hetken kuluttua uudelleen",
       "title": "Etä-DJ",
       "waiting": "Odotetaan DJ:tä",
       "held": "DJ yhdistetty, ei lähetyksessä",

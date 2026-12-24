@@ -1099,6 +1099,10 @@
     "copy": "Kopiera",
     "copied": "Kopierat",
     "dj": {
+      "current": "Nuvarande lösenord",
+      "wrongCurrent": "Det nuvarande lösenordet är fel",
+      "wait": "För många försök. Försök igen om {{seconds}} s",
+      "busy": "Servern är upptagen. Försök igen om en stund",
       "title": "Fjärr-DJ",
       "waiting": "Väntar på DJ:n",
       "held": "DJ ansluten, inte i sändning",

@@ -1123,6 +1123,10 @@
     "copy": "Kopiraj",
     "copied": "Kopirano",
     "dj": {
+      "current": "Trenutna lozinka",
+      "wrongCurrent": "Trenutna lozinka nije tačna",
+      "wait": "Previše pokušaja. Pokušajte ponovo za {{seconds}} s",
+      "busy": "Server je zauzet. Pokušajte ponovo za trenutak",
       "title": "Udaljeni DJ",
       "waiting": "Čeka se di-džej",
       "held": "Di-džej povezan, nije u etru",

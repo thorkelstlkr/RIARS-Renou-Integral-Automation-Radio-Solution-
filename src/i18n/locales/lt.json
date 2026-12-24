@@ -1147,6 +1147,10 @@
     "copy": "Kopijuoti",
     "copied": "Nukopijuota",
     "dj": {
+      "current": "Dabartinis slaptažodis",
+      "wrongCurrent": "Dabartinis slaptažodis neteisingas",
+      "wait": "Per daug bandymų. Bandykite vėl po {{seconds}} s",
+      "busy": "Serveris užimtas. Bandykite vėl netrukus",
       "title": "Nuotolinis DJ",
       "waiting": "Laukiama DJ",
       "held": "DJ prisijungęs, ne eteryje",

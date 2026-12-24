@@ -1075,6 +1075,10 @@
     "copy": "複製",
     "copied": "已複製",
     "dj": {
+      "current": "目前密碼",
+      "wrongCurrent": "目前密碼不正確",
+      "wait": "嘗試次數過多。請於 {{seconds}} 秒後再試",
+      "busy": "伺服器忙碌中。請稍後再試",
       "title": "遠端 DJ",
       "waiting": "正在等待 DJ",
       "held": "DJ 已連線，未播出",

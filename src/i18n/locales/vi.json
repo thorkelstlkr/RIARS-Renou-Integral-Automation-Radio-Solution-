@@ -1075,6 +1075,10 @@
     "copy": "Sao chép",
     "copied": "Đã sao chép",
     "dj": {
+      "current": "Mật khẩu hiện tại",
+      "wrongCurrent": "Mật khẩu hiện tại không đúng",
+      "wait": "Quá nhiều lần thử. Hãy thử lại sau {{seconds}} giây",
+      "busy": "Máy chủ đang bận. Hãy thử lại sau giây lát",
       "title": "DJ từ xa",
       "waiting": "Đang chờ DJ",
       "held": "DJ đã kết nối, chưa lên sóng",

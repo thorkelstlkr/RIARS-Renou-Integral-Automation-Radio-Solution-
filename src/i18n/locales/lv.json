@@ -1095,6 +1095,10 @@
     "copy": "Kopēt",
     "copied": "Nokopēts",
     "dj": {
+      "current": "Pašreizējā parole",
+      "wrongCurrent": "Pašreizējā parole ir nepareiza",
+      "wait": "Pārāk daudz mēģinājumu. Mēģiniet vēlreiz pēc {{seconds}} s",
+      "busy": "Serveris ir aizņemts. Mēģiniet vēlreiz pēc brīža",
       "title": "Attālais DJ",
       "waiting": "Gaida DJ",
       "held": "DJ pieslēdzies, nav ēterā",

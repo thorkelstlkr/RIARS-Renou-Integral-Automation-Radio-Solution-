@@ -6,13 +6,14 @@ use axum::response::{IntoResponse, Response};
 
 use super::api::{BoxResponse, Ctx};
 use super::{internal, json, json_error};
-use crate::store::stats::{date_of, ListenRow, PlayRow, MAX_SPAN};
+use crate::store::stats::{date_of, ListenRow, PlayRow, Zone, MAX_SPAN};
 
 /// The most rows in one CSV file.
 const MAX_ROWS: usize = 200_000;
 
-/// `from`, `to` and `tz` (minutes, as seconds) of the query, or the 400 to answer.
-fn span(ctx: &Ctx) -> Result<(i64, i64, i64), Response> {
+/// `from`, `to` and the time zone (`tz` in minutes, and `tz_change` with `tz_before` when
+/// the clocks changed in between) of the query, or the 400 to answer.
+fn span(ctx: &Ctx) -> Result<(i64, i64, Zone), Response> {
     let number = |name: &str| -> Result<Option<i64>, Response> {
         match ctx.query.get(name) {
             None => Ok(None),
@@ -26,10 +27,15 @@ fn span(ctx: &Ctx) -> Result<(i64, i64, i64), Response> {
         return Err(json_error(StatusCode::BAD_REQUEST, "Bad range: at most 92 days, from before to"));
     }
     let tz = number("tz")?.unwrap_or(0);
-    if !(-840..=840).contains(&tz) {
+    let before = match (number("tz_change")?, number("tz_before")?) {
+        (None, None) => None,
+        (Some(change), Some(old)) => Some((change, old)),
+        _ => return Err(json_error(StatusCode::BAD_REQUEST, "tz_change and tz_before go together")),
+    };
+    if [Some(tz), before.map(|(_, old)| old)].into_iter().flatten().any(|tz| !(-840..=840).contains(&tz)) {
         return Err(json_error(StatusCode::BAD_REQUEST, "Bad tz"));
     }
-    Ok((from, to, tz * 60))
+    Ok((from, to, Zone { offset: tz * 60, before: before.map(|(change, old)| (change, old * 60)) }))
 }
 
 fn slug(ctx: &Ctx) -> String {

@@ -1105,6 +1105,10 @@
     "copy": "Kopiuj",
     "copied": "Skopiowano",
     "dj": {
+      "current": "Obecne hasło",
+      "wrongCurrent": "Obecne hasło jest nieprawidłowe",
+      "wait": "Zbyt wiele prób. Spróbuj ponownie za {{seconds}} s",
+      "busy": "Serwer jest zajęty. Spróbuj ponownie za chwilę",
       "title": "Zdalny DJ",
       "waiting": "Oczekiwanie na DJ-a",
       "held": "DJ połączony, poza anteną",

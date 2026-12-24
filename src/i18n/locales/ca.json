@@ -1085,6 +1085,10 @@
     "copy": "Copia",
     "copied": "Copiat",
     "dj": {
+      "current": "Contrasenya actual",
+      "wrongCurrent": "La contrasenya actual no és correcta",
+      "wait": "Massa intents. Torna a provar d'ací a {{seconds}} s",
+      "busy": "El servidor està ocupat. Prova de nou d'ací a un moment",
       "title": "DJ remot",
       "waiting": "Esperant el DJ",
       "held": "DJ connectat, fora d'antena",

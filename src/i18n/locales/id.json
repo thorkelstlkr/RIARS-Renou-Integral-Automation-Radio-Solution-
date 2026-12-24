@@ -1075,6 +1075,10 @@
     "copy": "Salin",
     "copied": "Disalin",
     "dj": {
+      "current": "Kata sandi saat ini",
+      "wrongCurrent": "Kata sandi saat ini salah",
+      "wait": "Terlalu banyak percobaan. Coba lagi dalam {{seconds}} dtk",
+      "busy": "Server sedang sibuk. Coba lagi sebentar lagi",
       "title": "DJ jarak jauh",
       "waiting": "Menunggu DJ",
       "held": "DJ terhubung, tidak mengudara",

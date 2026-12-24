@@ -47,11 +47,25 @@ function upload(folder: string, file: File, onProgress: (fraction: number) => vo
   });
 }
 
+/** A new DJ password, with the account's one. Here a 401 can be a wrong password, and then
+ *  the session is still good. */
+async function newDjPassword(current: string): Promise<unknown> {
+  const headers = { "X-CSRF-Token": csrf(), "Content-Type": "application/json" };
+  const res = await fetch("/api/account/dj", { method: "POST", headers, body: JSON.stringify({ current }) });
+  if (res.status === 401) {
+    const body = await res.clone().json().catch(() => null) as { error?: unknown } | null;
+    if (body?.error === "Incorrect password") throw i18n.t("cast.dj.wrongCurrent");
+  }
+  if (res.status === 429) throw i18n.t("cast.dj.wait", { seconds: res.headers.get("Retry-After") ?? 1 });
+  if (res.status === 503) throw i18n.t("cast.dj.busy");
+  return (await checked(Promise.resolve(res))).json();
+}
+
 export const castCommands: Record<string, (args: Args) => Promise<unknown>> = {
   cast_stations: () => ask("GET", "/api/stations"),
   cast_dj: () => ask("GET", `/api/stations/${slug}/dj`),
   cast_dj_login: () => ask("GET", "/api/account/dj"),
-  cast_dj_new: () => ask("POST", "/api/account/dj"),
+  cast_dj_new: (args) => newDjPassword(args.current as string),
   cast_dj_remove: () => ask("DELETE", "/api/account/dj"),
   cast_page: () => ask("GET", `/listen/${slug}/now`),
   cast_page_save: (args) => ask("PUT", `/api/stations/${slug}/page`, JSON.stringify(args)),

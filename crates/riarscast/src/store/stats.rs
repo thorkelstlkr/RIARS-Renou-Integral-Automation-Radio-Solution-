@@ -101,26 +101,42 @@ const LISTENS: &str = "FROM listener_sessions s JOIN stations st ON st.id = s.st
 const PLAYS: &str = "FROM song_plays p JOIN stations st ON st.id = p.station_id \
      WHERE st.slug = ?1 AND p.started >= ?2 AND p.started < ?3";
 
+/// The local time to split the days with, in seconds from UTC.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Zone {
+    pub offset: i64,
+    /// The clocks changed at this time; before it the offset was the second one.
+    pub before: Option<(i64, i64)>,
+}
+
+impl Zone {
+    fn day(&self, at: i64) -> i64 {
+        let offset = self.before.filter(|(change, _)| at < *change).map_or(self.offset, |(_, old)| old);
+        (at + offset).div_euclid(86_400)
+    }
+}
+
 impl Store {
-    /// The sums of `slug` for listens that started in [from, to); `tz` is the local
-    /// offset in seconds, to split the days. The caller checks the span.
-    pub fn station_stats(&self, slug: &str, from: i64, to: i64, tz: i64) -> Result<Stats, String> {
+    /// The sums of `slug` for listens that started in [from, to). The caller checks the
+    /// span.
+    pub fn station_stats(&self, slug: &str, from: i64, to: i64, tz: Zone) -> Result<Stats, String> {
         let why = |e: rusqlite::Error| format!("Cannot read the statistics: {e}");
         let conn = &self.conn;
 
         let mut days: Vec<Day> = Vec::new();
-        let (first, last) = ((from + tz).div_euclid(86_400), (to - 1 + tz).div_euclid(86_400));
+        let (first, last) = (tz.day(from), tz.day(to - 1));
         for day in first..=last {
             days.push(Day { day: date_of(day), listens: 0, visitors: 0, seconds: 0 });
         }
         let mut by_day = conn
             .prepare_cached(&format!(
-                "SELECT (s.started + ?4) / 86400, count(*), count(DISTINCT s.visitor), total(s.ended - s.started) \
+                "SELECT (s.started + CASE WHEN s.started < ?5 THEN ?6 ELSE ?4 END) / 86400, count(*), count(DISTINCT s.visitor), total(s.ended - s.started) \
                  {LISTENS} AND s.client != 'bot' GROUP BY 1"
             ))
             .map_err(why)?;
+        let (change, old) = tz.before.unwrap_or((from, tz.offset));
         let rows = by_day
-            .query_map(params![slug, from, to, tz], |r| Ok((r.get::<_, i64>(0)?, r.get(1)?, r.get(2)?, r.get::<_, f64>(3)? as i64)))
+            .query_map(params![slug, from, to, tz.offset, change, old], |r| Ok((r.get::<_, i64>(0)?, r.get(1)?, r.get(2)?, r.get::<_, f64>(3)? as i64)))
             .map_err(why)?;
         for row in rows {
             let (day, listens, visitors, seconds) = row.map_err(why)?;
@@ -293,6 +309,10 @@ mod tests {
         }
     }
 
+    fn zone(offset: i64) -> Zone {
+        Zone { offset, before: None }
+    }
+
     #[test]
     fn sums_by_day_without_robots() {
         let mut s = store();
@@ -307,7 +327,7 @@ mod tests {
             listen("uno", T0 + 3 * DAY, 50, Client::Player, 5, Some(b"ES")),
         ])
         .unwrap();
-        let stats = s.station_stats("uno", T0, T0 + 3 * DAY, 0).unwrap();
+        let stats = s.station_stats("uno", T0, T0 + 3 * DAY, zone(0)).unwrap();
         assert_eq!(stats.totals, Totals { listens: 3, visitors: 2, seconds: 460, average: 153, peak: 0 });
         let days: Vec<(&str, i64, i64, i64)> = stats.days.iter().map(|d| (d.day.as_str(), d.listens, d.visitors, d.seconds)).collect();
         assert_eq!(days, vec![("2026-12-20", 2, 1, 400), ("2026-12-21", 1, 1, 60), ("2026-12-22", 0, 0, 0)]);
@@ -326,11 +346,28 @@ mod tests {
         let mut s = store();
         // 23:30 UTC is the next day an hour east.
         s.record_sessions(&[listen("uno", T0 + DAY - 1800, 60, Client::Player, 1, None)]).unwrap();
-        let utc = s.station_stats("uno", T0, T0 + 2 * DAY, 0).unwrap();
+        let utc = s.station_stats("uno", T0, T0 + 2 * DAY, zone(0)).unwrap();
         assert_eq!(utc.days.iter().map(|d| d.listens).collect::<Vec<_>>(), vec![1, 0]);
-        let east = s.station_stats("uno", T0, T0 + 2 * DAY, 3600).unwrap();
+        let east = s.station_stats("uno", T0, T0 + 2 * DAY, zone(3600)).unwrap();
         assert_eq!(east.days[0].day, "2026-12-20");
         assert_eq!(east.days.iter().map(|d| d.listens).collect::<Vec<_>>(), vec![0, 1, 0]);
+    }
+
+    #[test]
+    fn a_clock_change_keeps_the_days_before_it() {
+        let mut s = store();
+        // 22:30 UTC on both days; the clocks go back an hour between them.
+        let late = T0 + DAY - 5400;
+        s.record_sessions(&[
+            listen("uno", late, 60, Client::Player, 1, None),
+            listen("uno", late + DAY, 60, Client::Player, 1, None),
+        ])
+        .unwrap();
+        let zone = Zone { offset: 3600, before: Some((T0 + DAY + 3600, 7200)) };
+        let stats = s.station_stats("uno", T0, T0 + 2 * DAY, zone).unwrap();
+        // The first at 00:30 of the 21st, the second at 23:30 of the same day.
+        let days: Vec<_> = stats.days.iter().map(|d| (d.day.as_str(), d.listens)).collect();
+        assert_eq!(days, vec![("2026-12-20", 0), ("2026-12-21", 2), ("2026-12-22", 0)]);
     }
 
     #[test]
@@ -345,7 +382,7 @@ mod tests {
         }
         closed.push(listen("uno", T0, 10, Client::Player, 0, None));
         s.record_sessions(&closed).unwrap();
-        let stats = s.station_stats("uno", T0, T0 + DAY, 0).unwrap();
+        let stats = s.station_stats("uno", T0, T0 + DAY, zone(0)).unwrap();
         assert_eq!(stats.countries.len(), 21);
         assert_eq!(stats.countries[0].code.as_deref(), Some("YA"));
         assert_eq!(stats.countries[19].code.as_deref(), Some("FA"));
@@ -364,7 +401,7 @@ mod tests {
             played("dos", T0, Kind::Music, "Otra", 1, 1, 1),
         ])
         .unwrap();
-        let stats = s.station_stats("uno", T0, T0 + DAY, 0).unwrap();
+        let stats = s.station_stats("uno", T0, T0 + DAY, zone(0)).unwrap();
         assert_eq!(
             stats.songs,
             vec![

@@ -31,7 +31,7 @@ DJ ──TLS──▶ Caddy :8010 ──PROXY v1──▶ RIARSCast --dj-listen 
 - Una por usuario del panel, para todas las emisoras donde su rol tiene `Dj`: el montaje dice cuál. Usuario `dj-<usuario>`; contraseña de 160 bits generada por RIARSCast, en Base32, mostrada una vez.
 - Se guarda su SHA-256 y no Argon2id, como decía el plan. Argon2id protege contraseñas que alguien puede adivinar; esta no se puede. En cambio, cada intento costaría 19 MiB en un puerto abierto a Internet. Es el mismo criterio que las sesiones y las claves de la 2d.
 - Fallos: 10 por minuto y por IP (o /64), como el inicio de sesión.
-- La crea, la cambia y la quita su dueño en el panel: `GET`, `POST` y `DELETE /api/account/dj`. Cambiarla o quitarla corta la conexión que la usa.
+- La crea, la cambia y la quita su dueño en el panel: `GET`, `POST` y `DELETE /api/account/dj`. Crearla pide la contraseña de la cuenta (`current`), como las claves de API, porque sigue valiendo cuando la sesión termina. Cambiarla o quitarla corta la conexión que la usa.
 
 ## Entrega a la emisora (`dj/relay.rs`, `dj/feed.rs`)
 

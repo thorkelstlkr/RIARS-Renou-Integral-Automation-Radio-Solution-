@@ -25,6 +25,8 @@ const MAX_FOLDER_BYTES: usize = 200;
 const MAX_FOLDERS: usize = 8;
 /// How far down `media` is walked to add up its size.
 const MAX_DEPTH: usize = 16;
+/// Left free on the disk for the databases, the logs and the system.
+const DISK_RESERVE: u64 = 512 * 1024 * 1024;
 /// How much audio the check decodes.
 const CHECK_SECONDS: u64 = 60;
 /// How many free names are tried: `name.ext`, `name (2).ext` … `name (99).ext`.
@@ -35,6 +37,8 @@ const MAX_COPIES: u32 = 99;
 pub enum Refusal {
     /// The station's quota would be passed.
     Quota,
+    /// The disk would be left almost full.
+    Disk,
     /// The body was not as long as announced.
     Short,
     /// The decoder cannot open it, or finds no audio.
@@ -49,6 +53,7 @@ impl Refusal {
     pub fn code(&self) -> &'static str {
         match self {
             Refusal::Quota => "quota",
+            Refusal::Disk => "disk",
             Refusal::Short => "short",
             Refusal::NotAudio => "not_audio",
             Refusal::Exists => "exists",
@@ -174,6 +179,10 @@ pub fn receive(input: &mut impl Read, job: &Job) -> Result<String, Refusal> {
     let used = usage(&media, 0)?;
     if used.checked_add(job.size).is_none_or(|total| total > job.quota) {
         return Err(Refusal::Quota);
+    }
+    // When the system does not say how much is free, writing will.
+    if fs4::available_space(&media).is_ok_and(|free| free < job.size.saturating_add(DISK_RESERVE)) {
+        return Err(Refusal::Disk);
     }
     let result = write_and_check(input, job, &temp)
         .and_then(|()| make_folders(&media, &job.folders))
