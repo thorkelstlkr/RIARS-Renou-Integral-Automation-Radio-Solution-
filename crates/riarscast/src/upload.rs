@@ -251,6 +251,11 @@ pub fn receive(input: &mut impl Read, job: &Job) -> Result<String, Refusal> {
         return Err(Refusal::Disk);
     }
     let result = write_and_check(input, job, &temp)
+        // Others may have written at the same time, each with room when it started.
+        .and_then(|()| match fs4::available_space(&media) {
+            Ok(free) if free < DISK_RESERVE => Err(Refusal::Disk),
+            _ => Ok(()),
+        })
         .and_then(|()| make_folders(&media, &job.folders))
         .and_then(|folder| keep(&folder, &temp, &job.name));
     if result.is_err() {
