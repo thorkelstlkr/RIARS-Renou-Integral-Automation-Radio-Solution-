@@ -3,6 +3,7 @@
 pub mod dashboard;
 pub mod listeners;
 pub mod plays;
+pub mod rds;
 pub mod stats;
 pub mod pages;
 
@@ -15,7 +16,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 15;
+pub const SCHEMA_VERSION: i64 = 16;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -254,6 +255,14 @@ CREATE TABLE song_plays (
 CREATE INDEX song_plays_by_station ON song_plays (station_id, started);
 CREATE INDEX song_plays_by_end ON song_plays (ended);";
 
+/// Where each station may send RDS, as `host:port` (docs/riarscast-2g.md).
+const SCHEMA_16: &str = "\
+CREATE TABLE station_rds_hosts (
+  station_id INTEGER NOT NULL REFERENCES stations(id) ON DELETE CASCADE,
+  host TEXT NOT NULL CHECK (length(host) BETWEEN 3 AND 262),
+  PRIMARY KEY (station_id, host)
+) WITHOUT ROWID;";
+
 const SCHEMA: &str = "\
 CREATE TABLE stations (
   id INTEGER PRIMARY KEY,
@@ -374,6 +383,10 @@ impl Store {
             if version == 14 {
                 tx.execute_batch(SCHEMA_15).map_err(|e| format!("Cannot add the history of what played to {path}: {e}"))?;
                 version = 15;
+            }
+            if version == 15 {
+                tx.execute_batch(SCHEMA_16).map_err(|e| format!("Cannot add the RDS destinations to {path}: {e}"))?;
+                version = 16;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))

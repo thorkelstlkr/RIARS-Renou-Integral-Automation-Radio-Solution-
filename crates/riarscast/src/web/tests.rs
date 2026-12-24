@@ -1284,3 +1284,29 @@ async fn statistics_need_view_in_the_station_and_files_are_csv() {
     let with = with_key(&key);
     assert_eq!(w.call("GET", &format!("/api/stations/uno/stats?{range}"), "", &with).await.status, StatusCode::FORBIDDEN);
 }
+
+#[tokio::test]
+async fn only_administrators_say_where_rds_may_go() {
+    let world = world("rds-hosts", 4, None);
+    let (root, _) = world.sign_in("root", &Call::default()).await;
+    let (boss, _) = world.sign_in("boss", &Call::default()).await;
+    let path = "/api/stations/uno/rds-hosts";
+    let list = r#"{"hosts":["Enc.example.com:7000","192.168.1.20:7000"]}"#;
+    assert_eq!(world.call("GET", path, "", &boss).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(world.call("PUT", path, list, &boss).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(world.call("GET", path, "", &root).await.body, serde_json::json!({ "hosts": [] }));
+
+    let saved = world.call("PUT", path, list, &root).await;
+    assert_eq!(saved.status, StatusCode::OK);
+    assert_eq!(saved.body, serde_json::json!({ "hosts": ["192.168.1.20:7000", "enc.example.com:7000"] }));
+    assert_eq!(world.call("GET", path, "", &root).await.body, saved.body);
+    for bad in [r#"{"hosts":["127.0.0.1:3100"]}"#, r#"{"hosts":["enc.example.com"]}"#, r#"{"hosts":"x"}"#, "{}"] {
+        assert_eq!(world.call("PUT", path, bad, &root).await.status, StatusCode::BAD_REQUEST, "{bad}");
+    }
+    assert_eq!(world.call("PUT", "/api/stations/nope/rds-hosts", list, &root).await.status, StatusCode::NOT_FOUND);
+
+    let store = world.store.lock().unwrap();
+    assert_eq!(store.get("uno").unwrap().unwrap().start_request, 1);
+    let lines = store.audit_page(&Default::default(), None, 50).unwrap();
+    assert_eq!(lines.iter().filter(|l| l.action == "station.rds_hosts").count(), 1);
+}

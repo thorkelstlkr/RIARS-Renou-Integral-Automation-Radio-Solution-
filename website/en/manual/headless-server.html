@@ -93,6 +93,8 @@ journalctl -u riars-server -f</code></pre>
 <tr><td><code>--media-root</code></td><td>library folders only</td><td>Folder API and agent clients may play, add, scan and tag files from; repeatable. Library folders always count</td></tr>
 <tr><td><code>--dj-bind</code></td><td>the one of <code>--bind</code></td><td>Address the direct entrance for a <a href="receive-dj.html">remote DJ</a> listens on, once it is switched on in the console (port 3102, always encrypted). It lets you open only that entrance and keep the API closed. Not with <code>--remote-profile</code> or <code>--mcp-stdio</code></td></tr>
 <tr><td><code>--stream-host</code></td><td>any</td><td>Icecast server that streaming and <a href="receive-dj.html">receiving a DJ</a> may connect to, as <code>host</code> or <code>host:port</code>; repeatable</td></tr>
+<tr><td><code>--rds-restrict</code></td><td>off</td><td>Send <a href="rds.html">RDS</a> over the network only to the encoders given with <code>--rds-host</code></td></tr>
+<tr><td><code>--rds-host</code></td><td>none</td><td>With <code>--rds-restrict</code>, an encoder RDS may be sent to, as <code>address</code> or <code>address:port</code>; repeatable. A private address has to be given itself, not by name</td></tr>
 <tr><td><code>--cors-origin</code></td><td>none</td><td>Browser origin on another site allowed to call the API, e.g. <code>https://panel.example.com</code>; repeatable. The built-in panel needs none</td></tr>
 <tr><td><code>--db-path</code></td><td><code>riars_library.db</code></td><td>Path to the library database</td></tr>
 <tr><td><code>--scan</code></td><td>none</td><td>Folder to add to the library; every library folder is rescanned in the background at startup</td></tr>

@@ -400,6 +400,11 @@ fn start(config: &Config, store: &mut Store, station: &Station) -> Result<Child,
     if let Some(hub) = &config.dj {
         command.arg("--stream-host").arg(hub.feed_addr().to_string());
     }
+    // Always restricted: with an empty list the station sends RDS nowhere.
+    command.arg("--rds-restrict");
+    for host in store.rds_hosts(&station.slug)?.unwrap_or_default() {
+        command.arg("--rds-host").arg(host);
+    }
     command
         .arg("--lang")
         .arg(&station.lang)

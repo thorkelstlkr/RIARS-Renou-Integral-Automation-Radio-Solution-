@@ -94,7 +94,11 @@
     "not_running": "Stacija nedarbojas",
     "users": "Lietotāji",
     "back": "Atpakaļ uz stacijām",
-    "audit": "Žurnāls"
+    "audit": "Žurnāls",
+    "rds_hosts": "RDS galamērķi",
+    "rds_hosts_hint": "Kodētāji, kuriem šī stacija drīkst sūtīt RDS, pa vienam rindā, kā adrese:ports. Ja nav neviena, RDS nekur netiek sūtīts.",
+    "rds_hosts_restart": "Saglabājot stacija tiek restartēta: skaņa uz dažām sekundēm pazūd.",
+    "rds_hosts_saved": "Saglabāts. Stacija tiek restartēta."
   },
   "users": {
     "title": "Stacijas lietotāji",

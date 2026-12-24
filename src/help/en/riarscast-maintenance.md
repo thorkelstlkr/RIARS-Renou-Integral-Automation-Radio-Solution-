@@ -61,6 +61,7 @@ They all begin with `docker compose exec riarscast riarscast`:
 | `station list` | See the stations |
 | `station enable <short-name>` | Start again one that was left stopped |
 | `station remove <short-name>` | Take it off the list; its folder and music are kept |
+| `station rds-hosts <short-name> <address:port>…` | The encoders it may send RDS to; with no address, shows the list |
 | `reset-password <user>` | Set another password for somebody who forgot it |
 | `reset-totp <user>` | Give them another key for the app and other recovery codes |
 | `unlock <user>` | Clear their wait after too many attempts |

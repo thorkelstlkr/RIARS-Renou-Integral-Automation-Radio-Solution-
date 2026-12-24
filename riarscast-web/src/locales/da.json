@@ -94,7 +94,11 @@
     "not_running": "Stationen kører ikke",
     "users": "Brugere",
     "back": "Tilbage til stationerne",
-    "audit": "Log"
+    "audit": "Log",
+    "rds_hosts": "RDS-modtagere",
+    "rds_hosts_hint": "Kodere, som denne station må sende RDS til, én pr. linje, som adresse:port. Uden nogen sendes RDS ingen steder hen.",
+    "rds_hosts_restart": "Når du gemmer, genstarter stationen: lyden forsvinder i nogle sekunder.",
+    "rds_hosts_saved": "Gemt. Stationen genstarter."
   },
   "users": {
     "title": "Stationens brugere",

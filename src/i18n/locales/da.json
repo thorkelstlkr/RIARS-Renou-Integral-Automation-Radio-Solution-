@@ -177,6 +177,8 @@
     "textsHint": "RadioText har højst 64 tegn; længere tekster afkortes. Kunstner og titel sendes også som RT+-tags.",
     "outputs": "Encodere",
     "noOutputs": "Ingen encodere endnu. Tilføj en for at begynde at sende.",
+    "destination": "Modtager",
+    "noDestinations": "Serverens administrator har endnu ikke tilladt nogen RDS-modtager for denne station.",
     "outputName": "Encoder {{n}}",
     "name": "Navn",
     "outputOn": "Til",

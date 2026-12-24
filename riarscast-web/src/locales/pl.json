@@ -94,7 +94,11 @@
     "not_running": "Stacja nie działa",
     "users": "Użytkownicy",
     "back": "Powrót do stacji",
-    "audit": "Dziennik"
+    "audit": "Dziennik",
+    "rds_hosts": "Cele RDS",
+    "rds_hosts_hint": "Kodery, do których ta stacja może wysyłać RDS, po jednym w wierszu, jako adres:port. Bez żadnego RDS nie jest nigdzie wysyłany.",
+    "rds_hosts_restart": "Zapisanie uruchamia stację ponownie: dźwięk zaniknie na kilka sekund.",
+    "rds_hosts_saved": "Zapisano. Stacja uruchamia się ponownie."
   },
   "users": {
     "title": "Użytkownicy stacji",

@@ -12,6 +12,7 @@ path = "src/main.rs"
 [dependencies]
 riars-stream = { path = "../riars-stream" }
 riars-rds = { path = "../riars-rds" }
+riars-source = { path = "../riars-source" }
 uuid = { workspace = true }
 riars-core = { path = "../riars-core" }
 riars-api = { path = "../riars-api" }

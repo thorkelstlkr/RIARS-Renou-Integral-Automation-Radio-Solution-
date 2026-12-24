@@ -94,7 +94,11 @@
     "not_running": "L'emissora no està en marxa",
     "users": "Usuaris",
     "back": "Torna a les emissores",
-    "audit": "Registre"
+    "audit": "Registre",
+    "rds_hosts": "Destinacions RDS",
+    "rds_hosts_hint": "Codificadors als quals aquesta emissora pot enviar RDS, un per línia, com adreça:port. Sense cap, no envia RDS enlloc.",
+    "rds_hosts_restart": "En desar es reinicia l'emissora: el so es talla uns segons.",
+    "rds_hosts_saved": "Desat. L'emissora s'està reiniciant."
   },
   "users": {
     "title": "Usuaris de l'emissora",

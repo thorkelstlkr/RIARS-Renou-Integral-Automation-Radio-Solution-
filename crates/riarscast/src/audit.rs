@@ -77,6 +77,7 @@ actions! {
     StationDisable => "station.disable",
     StationRestart => "station.restart",
     StationPage => "station.page",
+    StationRdsHosts => "station.rds_hosts",
     Upload => "upload",
     ProxyChange => "proxy.change",
     ProxyDenied => "proxy.denied",
@@ -102,6 +103,7 @@ actions! {
     ConsoleStationRemove => "console.station_remove",
     ConsoleStationEnable => "console.station_enable",
     ConsoleStationDisable => "console.station_disable",
+    ConsoleRdsHosts => "console.rds_hosts",
     ConsoleSourcePassword => "console.source_password",
 }
 

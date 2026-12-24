@@ -84,6 +84,8 @@ Para pararlo, pulsa Ctrl+C o, en Linux y macOS, envíale SIGTERM (es lo que hace
 | `--media-root <carpeta>` | Carpeta de la que la API y los agentes pueden reproducir, añadir, escanear y etiquetar archivos. Se puede repetir. Las carpetas de la biblioteca siempre cuentan. | solo las carpetas de la biblioteca |
 | `--dj-bind <dirección>` | Dirección en la que escucha la entrada directa de un [DJ remoto](topic:receive-dj), cuando se activa en la consola (puerto 3102, siempre cifrada). Permite abrir solo esa entrada y dejar la API cerrada. No se puede combinar con `--remote-profile` ni con `--mcp-stdio`. | la de `--bind` |
 | `--stream-host <servidor>` | Servidor Icecast al que se puede emitir o del que se puede [recibir a un DJ](topic:receive-dj), como `servidor` o `servidor:puerto`. Se puede repetir. | cualquiera |
+| `--rds-restrict` | Envía [RDS](topic:rds) por la red solo a los codificadores que indique `--rds-host`. | desactivado |
+| `--rds-host <dirección>` | Con `--rds-restrict`, un codificador al que se puede enviar RDS, como `dirección` o `dirección:puerto`. Se puede repetir. Una dirección privada se escribe tal cual, no con un nombre. | ninguno |
 | `--cors-origin <origen>` | Web de otro dominio que puede usar la API desde el navegador, por ejemplo `https://panel.ejemplo.com`. Se puede repetir. El panel incluido no lo necesita. | ninguna |
 | `--db-path <ruta>` | Base de datos de la biblioteca. | `riars_library.db` |
 | `--scan <carpeta>` | Añadir una carpeta a la biblioteca. Todas las carpetas de la biblioteca se reescanean en segundo plano al arrancar. | — |

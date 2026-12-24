@@ -63,7 +63,16 @@ interface RdsInfo {
     outputs: { name: string; state: OutputState; last_sent: number | null; last_error: string | null }[];
     mpx: MpxStatus;
   };
+  /** Where the server may send RDS over the network; missing: anywhere. */
+  allowed_hosts?: string[];
 }
+
+/** `host:port` (an IPv6 address in brackets) as a transport has it. */
+function destination(text: string): { host: string; port: number } {
+  const colon = text.lastIndexOf(":");
+  return { host: text.slice(0, colon).replace(/^\[|\]$/g, ""), port: Number(text.slice(colon + 1)) };
+}
+const asText = (host: string, port: number) => (host.includes(":") ? `[${host}]:${port}` : `${host}:${port}`);
 
 const ASCII_TEMPLATE = "PS={ps}\\r\\nRT={rt}\\r\\n";
 
@@ -174,12 +183,18 @@ export default function RdsDialog({ onClose }: { onClose: () => void }) {
     } catch (e) { setError(String(e)); }
   };
 
+  // RIARSCast's administrator lists the encoders of each station: here one picks among them.
+  const destinations = isHosted ? info?.allowed_hosts ?? [] : null;
+
+  const network = (type: "Tcp" | "Udp"): Transport =>
+    ({ type, host: "", port: 7000, ...(destinations?.length ? destination(destinations[0]) : {}) });
+
   const addOutput = () => {
     if (!config) return;
     const output: RdsOutput = {
       name: t("rds.outputName", { n: config.outputs.length + 1 }),
       enabled: true,
-      transport: defaultTransport("Tcp"),
+      transport: network("Tcp"),
       protocol: { type: "Uecp", site: 0, encoder: 0 },
     };
     edit({ outputs: [...config.outputs, output] });
@@ -222,8 +237,6 @@ export default function RdsDialog({ onClose }: { onClose: () => void }) {
             )}
           </div>
 
-          {/* In RIARSCast the station's data and its encoders are not the users' to change. */}
-          {!isHosted && <>
           <div style={S.section}>
             <div style={S.title}>{t("rds.station")}</div>
             <label style={{ ...S.check, marginBottom: 8 }}>
@@ -260,7 +273,8 @@ export default function RdsDialog({ onClose }: { onClose: () => void }) {
             <div style={S.hint}>{t("rds.textsHint")}</div>
           </div>
 
-          <div style={S.section}>
+          {/* RIARSCast has no sound card for the FM signal. */}
+          {!isHosted && <div style={S.section}>
             <div style={S.title}>{t("rds.mpx.title")}</div>
             <div style={S.row}>
               <label style={S.check}>
@@ -320,7 +334,7 @@ export default function RdsDialog({ onClose }: { onClose: () => void }) {
               </div>
             )}
             <div style={S.hint}>{t("rds.mpx.hint")}</div>
-          </div>
+          </div>}
 
           <div style={S.section}>
             <div style={S.title}>{t("rds.outputs")}</div>
@@ -346,18 +360,28 @@ export default function RdsDialog({ onClose }: { onClose: () => void }) {
                       {t("rds.connection")}
                       <select style={S.input} value={tr.type}
                         onChange={(e) => {
-                          const transport = defaultTransport(e.target.value as Transport["type"]);
+                          const type = e.target.value as Transport["type"];
+                          const transport = type === "Tcp" || type === "Udp" ? network(type) : defaultTransport(type);
                           const protocol: Protocol = transport.type === "File"
                             ? { type: "Ascii", template: "{rt}", charset: "Utf8" } : pr;
                           editOutput(i, { transport, protocol });
                         }}>
                         <option value="Tcp">TCP</option>
                         <option value="Udp">UDP</option>
-                        <option value="Serial">{t("rds.serial")}</option>
-                        <option value="File">{t("rds.file")}</option>
+                        {(!isHosted || tr.type === "Serial") && <option value="Serial">{t("rds.serial")}</option>}
+                        {(!isHosted || tr.type === "File") && <option value="File">{t("rds.file")}</option>}
                       </select>
                     </label>
-                    {(tr.type === "Tcp" || tr.type === "Udp") && (
+                    {destinations && (tr.type === "Tcp" || tr.type === "Udp") && (
+                      <label style={S.field}>
+                        {t("rds.destination")}
+                        <select style={S.input} dir="ltr" value={asText(tr.host, tr.port)}
+                          onChange={(e) => editOutput(i, { transport: { ...tr, ...destination(e.target.value) } })}>
+                          {[...new Set([asText(tr.host, tr.port), ...destinations])].map((to) => <option key={to} value={to}>{to}</option>)}
+                        </select>
+                      </label>
+                    )}
+                    {!destinations && (tr.type === "Tcp" || tr.type === "Udp") && (
                       <>
                         {text("rds.host", tr.host, (host) => editOutput(i, { transport: { ...tr, host } }))}
                         {number("rds.port", tr.port, (port) => editOutput(i, { transport: { ...tr, port } }), 1, 65535)}
@@ -422,16 +446,16 @@ export default function RdsDialog({ onClose }: { onClose: () => void }) {
                 </div>
               );
             })}
-            <button style={S.btn} onClick={addOutput} disabled={config.outputs.length >= 8}>{t("rds.addOutput")}</button>
+            {destinations?.length === 0 && <div style={{ ...S.hint, marginBottom: 8 }}>{t("rds.noDestinations")}</div>}
+            <button style={S.btn} onClick={addOutput} disabled={config.outputs.length >= 8 || destinations?.length === 0}>{t("rds.addOutput")}</button>
           </div>
-          </>}
         </>
       )}
 
       {error && <div style={S.error}>{error}</div>}
 
       <div style={S.actions}>
-        {!isHosted && <button style={S.btn} onClick={save} disabled={!dirty}>{t("rds.save")}</button>}
+        <button style={S.btn} onClick={save} disabled={!dirty}>{t("rds.save")}</button>
         <button style={S.btn} onClick={onClose}>{t("menu.close")}</button>
       </div>
     </Dialog>

@@ -15,7 +15,8 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use riars_core::audio::StreamTap;
-use riars_core::rds::{self, charset, OnAirInfo, RdsConfig, RdsInput, RdsProtocol, RdsTexts, RT_LEN};
+use riars_core::rds::{self, charset, OnAirInfo, RdsConfig, RdsInput, RdsProtocol, RdsTexts, RdsTransport, RT_LEN};
+use riars_source::hosts::{self, AllowedHost};
 use serde::{Deserialize, Serialize};
 
 use mpx::Mpx;
@@ -91,12 +92,27 @@ struct Inner {
     path: Option<PathBuf>,
     /// A remote server: network outputs only, no FM stereo encoder. Fixed at start.
     remote: bool,
+    /// The only destinations over the network; `None` for any. Fixed at start.
+    allowed: Option<Vec<AllowedHost>>,
 }
 
 /// Owns the RDS thread. Update it from the control loops; set it from any thread.
 pub struct RdsService {
     inner: Arc<Inner>,
     _thread: Option<JoinHandle<()>>,
+}
+
+/// Every network output that is on must be in the list. Those that are off may stay, to be
+/// switched on when the list has them.
+fn validate_hosts(config: &RdsConfig, allowed: &[AllowedHost]) -> Result<(), String> {
+    for output in config.outputs.iter().filter(|o| o.enabled) {
+        if let RdsTransport::Tcp { host, port } | RdsTransport::Udp { host, port } = &output.transport {
+            if !hosts::is_listed(allowed, host, *port) {
+                return Err(format!("Output \"{}\": this server may not send RDS to {host}:{port}", output.name));
+            }
+        }
+    }
+    Ok(())
 }
 
 fn unix(time: SystemTime) -> u64 {
@@ -106,7 +122,7 @@ fn unix(time: SystemTime) -> u64 {
 impl RdsService {
     /// Start with the settings saved at `path` (defaults when there are none).
     pub fn new(path: Option<PathBuf>) -> Self {
-        Self::start(path, false)
+        Self::start(path, false, None)
     }
 
     /// For a remote server (`riars-server --remote-profile`): only TCP and UDP outputs
@@ -114,10 +130,22 @@ impl RdsService {
     /// settings that use more are switched off before the worker starts, so nothing local
     /// is ever opened; the file is rewritten only when a client saves new settings.
     pub fn new_remote(path: Option<PathBuf>) -> Self {
-        Self::start(path, true)
+        Self::start(path, true, None)
     }
 
-    fn start(path: Option<PathBuf>, remote: bool) -> Self {
+    /// As `new` or `new_remote`, sending over the network only to `allowed` (nowhere when
+    /// it is empty). Every connection is checked, so saved settings with another
+    /// destination show an error on that output and send nothing.
+    pub fn with_hosts(path: Option<PathBuf>, remote: bool, allowed: Vec<AllowedHost>) -> Self {
+        Self::start(path, remote, Some(allowed))
+    }
+
+    /// The destinations allowed over the network, as `host` or `host:port`; `None` for any.
+    pub fn allowed_hosts(&self) -> Option<Vec<String>> {
+        self.inner.allowed.as_ref().map(|list| list.iter().map(ToString::to_string).collect())
+    }
+
+    fn start(path: Option<PathBuf>, remote: bool, allowed: Option<Vec<AllowedHost>>) -> Self {
         let mut config = path.as_deref().map_or_else(RdsConfig::default, |p| {
             rds::load(p).unwrap_or_else(|e| {
                 log::warn!("{e}; RDS starts with default settings");
@@ -154,6 +182,7 @@ impl RdsService {
             status: Mutex::new(status),
             path,
             remote,
+            allowed,
         });
         let worker = Arc::clone(&inner);
         let thread = std::thread::Builder::new()
@@ -173,6 +202,9 @@ impl RdsService {
         config.validate()?;
         if self.inner.remote {
             config.validate_remote()?;
+        }
+        if let Some(allowed) = &self.inner.allowed {
+            validate_hosts(&config, allowed)?;
         }
         if let Some(path) = &self.inner.path {
             rds::save(&config, path)?;
@@ -354,7 +386,7 @@ fn run(inner: &Inner) {
             let payload = payload(&output.protocol, &config, &texts, toggle);
             let result = match &mut sender.link {
                 Some(link) => link.send(&payload),
-                None => Link::open(&output.transport).and_then(|mut link| {
+                None => Link::open(&output.transport, inner.allowed.as_deref()).and_then(|mut link| {
                     let sent = link.send(&payload);
                     sender.link = Some(link);
                     sent
@@ -412,7 +444,7 @@ mod tests {
     use std::net::{TcpListener, UdpSocket};
 
     use riars_core::playlist::playlist::ItemKind;
-    use riars_core::rds::{RdsCharset, RdsOutput, RdsTransport, DEFAULT_ASCII_TEMPLATE};
+    use riars_core::rds::{RdsCharset, RdsOutput, DEFAULT_ASCII_TEMPLATE};
 
     use super::*;
 
@@ -487,6 +519,35 @@ mod tests {
         });
         service.set_config(tcp.clone()).unwrap();
         assert_eq!(rds::load(&saved_path).unwrap(), tcp);
+        let _ = std::fs::remove_file(saved_path);
+    }
+
+    #[test]
+    fn a_restricted_service_sends_only_to_its_list() {
+        let uecp = || RdsProtocol::Uecp { site: 0, encoder: 0 };
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let here = config(RdsTransport::Tcp { host: "127.0.0.1".into(), port }, uecp());
+        let saved_path = std::env::temp_dir().join(format!("riars-rds-hosts-{}.json", std::process::id()));
+        rds::save(&here, &saved_path).unwrap();
+
+        // Saved before the list was: the output fails and nothing is ever connected.
+        let service = RdsService::with_hosts(Some(saved_path.clone()), true, vec!["192.168.77.20:7000".parse().unwrap()]);
+        assert_eq!(service.allowed_hosts().unwrap(), ["192.168.77.20:7000"]);
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while service.status().outputs.first().is_none_or(|o| o.state != OutputState::Error) {
+            assert!(Instant::now() < deadline, "{:?}", service.status());
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert!(service.status().outputs[0].last_error.as_deref().unwrap().contains("may not send"));
+        assert!(listener.accept().is_err());
+
+        assert!(service.set_config(here.clone()).unwrap_err().contains("may not send"));
+        let mut off = here;
+        off.outputs[0].enabled = false;
+        service.set_config(off).unwrap();
+        assert!(RdsService::new(None).allowed_hosts().is_none());
         let _ = std::fs::remove_file(saved_path);
     }
 

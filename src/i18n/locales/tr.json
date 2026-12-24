@@ -177,6 +177,8 @@
     "textsHint": "RadioText en fazla 64 karakterdir; daha uzun metinler kesilir. Sanatçı ve başlık RT+ etiketleri olarak da gider.",
     "outputs": "Kodlayıcılar",
     "noOutputs": "Henüz kodlayıcı yok. Göndermeye başlamak için bir tane ekleyin.",
+    "destination": "Hedef",
+    "noDestinations": "Sunucu yöneticisi bu istasyon için henüz bir RDS hedefine izin vermedi.",
     "outputName": "Kodlayıcı {{n}}",
     "name": "Ad",
     "outputOn": "Açık",

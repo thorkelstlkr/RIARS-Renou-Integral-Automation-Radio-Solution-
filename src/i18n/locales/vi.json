@@ -170,6 +170,8 @@
     "textsHint": "RadioText tối đa 64 ký tự; văn bản dài hơn bị cắt. Nghệ sĩ và tên bài cũng được gửi dưới dạng thẻ RT+.",
     "outputs": "Bộ mã hóa",
     "noOutputs": "Chưa có bộ mã hóa. Thêm một cái để bắt đầu gửi.",
+    "destination": "Đích",
+    "noDestinations": "Quản trị viên máy chủ chưa cho phép đích RDS nào cho đài này.",
     "outputName": "Bộ mã hóa {{n}}",
     "name": "Tên",
     "outputOn": "Bật",

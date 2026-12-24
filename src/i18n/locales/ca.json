@@ -170,6 +170,8 @@
     "textsHint": "El radiotext té 64 caràcters com a màxim; els textos més llargs es tallen. L'artista i el títol també van com a etiquetes RT+.",
     "outputs": "Codificadors",
     "noOutputs": "Encara no hi ha codificadors. Afegeix-ne un per començar a enviar.",
+    "destination": "Destinació",
+    "noDestinations": "L'administrador del servidor encara no ha permès cap destinació RDS per a aquesta emissora.",
     "outputName": "Codificador {{n}}",
     "name": "Nom",
     "outputOn": "Actiu",

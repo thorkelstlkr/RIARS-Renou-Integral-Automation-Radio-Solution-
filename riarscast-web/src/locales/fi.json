@@ -94,7 +94,11 @@
     "not_running": "Asema ei ole käynnissä",
     "users": "Käyttäjät",
     "back": "Takaisin asemiin",
-    "audit": "Loki"
+    "audit": "Loki",
+    "rds_hosts": "RDS-kohteet",
+    "rds_hosts_hint": "Kooderit, joihin tämä asema saa lähettää RDS:ää, yksi riviä kohti muodossa osoite:portti. Ilman kohteita RDS:ää ei lähetetä minnekään.",
+    "rds_hosts_restart": "Tallennus käynnistää aseman uudelleen: ääni katkeaa muutamaksi sekunniksi.",
+    "rds_hosts_saved": "Tallennettu. Asema käynnistyy uudelleen."
   },
   "users": {
     "title": "Aseman käyttäjät",

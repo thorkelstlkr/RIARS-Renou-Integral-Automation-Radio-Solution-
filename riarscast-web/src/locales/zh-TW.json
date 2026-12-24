@@ -94,7 +94,11 @@
     "not_running": "電台未執行",
     "users": "使用者",
     "back": "返回電台列表",
-    "audit": "日誌"
+    "audit": "日誌",
+    "rds_hosts": "RDS 目的地",
+    "rds_hosts_hint": "本電台可以傳送 RDS 的編碼器，每行一個，格式為 位址:連接埠。留空則不會傳送 RDS 到任何地方。",
+    "rds_hosts_restart": "儲存後電台會重新啟動：聲音會中斷幾秒鐘。",
+    "rds_hosts_saved": "已儲存。電台正在重新啟動。"
   },
   "users": {
     "title": "電台使用者",

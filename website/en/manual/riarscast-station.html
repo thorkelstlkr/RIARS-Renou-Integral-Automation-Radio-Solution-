@@ -111,6 +111,18 @@
 <li>Press <strong>Play</strong>.</li>
 </ol>
 <p>For something more elaborate, set up <a href="clocks.html">clocks</a> and a <a href="grid.html">grid</a>.</p>
+<h2 id="rds">RDS</h2>
+<p>With the <strong>RDS</strong> permission, open <strong>Broadcast ▸ RDS…</strong> in the console to send the station's name and the songs to an <a href="rds.html">RDS encoder</a> over the network.</p>
+<ol>
+<li>An administrator signs in to RIARSCast, opens the station's <strong>simple view</strong> and writes the address and port of each encoder in <strong>RDS destinations</strong>, one per line, such as <code>192.168.1.20:7000</code>. <strong>Save</strong> restarts the station: the sound stops for a few seconds.</li>
+<li>In the console, press <strong>Add encoder</strong> and choose the <strong>Destination</strong>, the protocol and the station's data.</li>
+<li>Tick <strong>Send RDS to the encoders</strong> and press <strong>Save</strong>.</li>
+</ol>
+<ul>
+<li>With no destination allowed, the station sends RDS nowhere.</li>
+<li>An encoder in a private network is given by its address, not by a name.</li>
+<li>The serial port, the text file and the FM encoder are not here: they need a computer next to the transmitter.</li>
+</ul>
 <h2 id="api-keys">API keys</h2>
 <p>A key lets a program use the stations you choose, with your permissions and without your password. In <strong>My account ▸ API keys</strong>:</p>
 <ol>

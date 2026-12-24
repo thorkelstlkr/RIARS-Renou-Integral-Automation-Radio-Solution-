@@ -94,7 +94,11 @@
     "not_running": "Stationen är inte igång",
     "users": "Användare",
     "back": "Tillbaka till stationerna",
-    "audit": "Logg"
+    "audit": "Logg",
+    "rds_hosts": "RDS-mål",
+    "rds_hosts_hint": "Kodare som stationen får skicka RDS till, en per rad, som adress:port. Utan någon skickas RDS ingenstans.",
+    "rds_hosts_restart": "När du sparar startar stationen om: ljudet försvinner några sekunder.",
+    "rds_hosts_saved": "Sparat. Stationen startar om."
   },
   "users": {
     "title": "Stationens användare",

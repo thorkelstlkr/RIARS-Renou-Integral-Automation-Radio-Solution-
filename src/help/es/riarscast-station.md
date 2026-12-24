@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: usar una emisora
 section: remote
 order: 5
-keywords: riarscast, emisora, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, dj remoto, contraseña de dj
+keywords: riarscast, emisora, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, dj remoto, contraseña de dj
 ---
 
 # RIARSCast: usar una emisora
@@ -93,6 +93,18 @@ En la consola, la emisora puede elegir ella sola entre toda la música que hayas
 3. Pulsa **Reproducir**.
 
 Para algo más elaborado, monta [relojes](topic:clocks) y una [parrilla](topic:grid).
+
+## RDS
+
+Con el permiso **RDS**, abre en la consola **Emisión ▸ RDS…** para enviar el nombre de la emisora y las canciones a un [codificador RDS](topic:rds) por la red.
+
+1. Un administrador entra en RIARSCast, abre la **vista sencilla** de la emisora y escribe en **Destinos RDS** la dirección y el puerto de cada codificador, uno por línea, como `192.168.1.20:7000`. Al pulsar **Guardar** se reinicia la emisora: el sonido se corta unos segundos.
+2. En la consola, pulsa **Añadir codificador** y elige el **Destino**, el protocolo y los datos de la emisora.
+3. Marca **Enviar RDS a los codificadores** y pulsa **Guardar**.
+
+- Sin destinos permitidos, la emisora no envía RDS a ningún sitio.
+- Un codificador de una red privada se pone con su dirección, no con un nombre.
+- El puerto serie, el archivo de texto y el codificador FM no están: necesitan un equipo junto al transmisor.
 
 ## Claves de API
 

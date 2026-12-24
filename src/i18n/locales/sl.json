@@ -191,6 +191,8 @@
     "textsHint": "RadioText ima največ 64 znakov; daljša besedila se odrežejo. Izvajalec in naslov se pošljeta tudi kot oznaki RT+.",
     "outputs": "Kodirniki",
     "noOutputs": "Ni še kodirnikov. Dodajte enega, da začnete pošiljati.",
+    "destination": "Cilj",
+    "noDestinations": "Skrbnik strežnika za to postajo še ni dovolil nobenega cilja RDS.",
     "outputName": "Kodirnik {{n}}",
     "name": "Ime",
     "outputOn": "Vklopljen",

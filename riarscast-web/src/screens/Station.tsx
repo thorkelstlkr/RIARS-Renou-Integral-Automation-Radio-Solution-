@@ -10,6 +10,7 @@ import {
   Station as StationInfo,
 } from "../api";
 import Dj from "./Dj";
+import RdsHosts from "./RdsHosts";
 import Upload from "./Upload";
 import { useStream } from "../../../src/web/useStream";
 
@@ -337,6 +338,7 @@ export default function Station({ slug, hasConsole, onBack, onOpenUsers, onOpenA
       )}
 
       {can("upload") && <Upload slug={station.slug} />}
+      {station.role === "admin" && <RdsHosts slug={station.slug} />}
     </section>
   );
 }

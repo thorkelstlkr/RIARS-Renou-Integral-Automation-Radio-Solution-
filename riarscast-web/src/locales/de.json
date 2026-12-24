@@ -94,7 +94,11 @@
     "not_running": "Der Sender läuft nicht",
     "users": "Benutzer",
     "back": "Zurück zu den Sendern",
-    "audit": "Protokoll"
+    "audit": "Protokoll",
+    "rds_hosts": "RDS-Ziele",
+    "rds_hosts_hint": "Encoder, an die dieser Sender RDS senden darf, einer pro Zeile, als Adresse:Port. Ohne Eintrag wird kein RDS gesendet.",
+    "rds_hosts_restart": "Beim Speichern startet der Sender neu: Der Ton setzt einige Sekunden aus.",
+    "rds_hosts_saved": "Gespeichert. Der Sender startet neu."
   },
   "users": {
     "title": "Benutzer des Senders",

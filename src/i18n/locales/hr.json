@@ -184,6 +184,8 @@
     "textsHint": "RadioText ima najviše 64 znaka; duži se tekstovi skraćuju. Izvođač i naslov šalju se i kao RT+ oznake.",
     "outputs": "Koderi",
     "noOutputs": "Još nema kodera. Dodajte jedan za početak slanja.",
+    "destination": "Odredište",
+    "noDestinations": "Administrator poslužitelja još nije dopustio nijedno RDS odredište za ovu postaju.",
     "outputName": "Koder {{n}}",
     "name": "Naziv",
     "outputOn": "Uključeno",

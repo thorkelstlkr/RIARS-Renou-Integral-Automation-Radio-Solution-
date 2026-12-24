@@ -94,7 +94,11 @@
     "not_running": "Stanica ne radi",
     "users": "Korisnici",
     "back": "Nazad na stanice",
-    "audit": "Dnevnik"
+    "audit": "Dnevnik",
+    "rds_hosts": "RDS одредишта",
+    "rds_hosts_hint": "Кодери којима ова станица сме да шаље RDS, по један у реду, као адреса:порт. Без иједног, RDS се не шаље никуда.",
+    "rds_hosts_restart": "Чувањем се станица поново покреће: звук се прекида на неколико секунди.",
+    "rds_hosts_saved": "Сачувано. Станица се поново покреће."
   },
   "users": {
     "title": "Korisnici stanice",

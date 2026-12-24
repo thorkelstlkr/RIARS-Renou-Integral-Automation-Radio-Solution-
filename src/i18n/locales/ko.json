@@ -170,6 +170,8 @@
     "textsHint": "RadioText는 최대 64자이며 더 긴 텍스트는 잘립니다. 아티스트와 제목은 RT+ 태그로도 전송됩니다.",
     "outputs": "인코더",
     "noOutputs": "인코더가 아직 없습니다. 하나를 추가하면 전송을 시작합니다.",
+    "destination": "대상",
+    "noDestinations": "서버 관리자가 이 방송국에 아직 RDS 대상을 허용하지 않았습니다.",
     "outputName": "인코더 {{n}}",
     "name": "이름",
     "outputOn": "켜짐",

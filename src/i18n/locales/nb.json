@@ -177,6 +177,8 @@
     "textsHint": "RadioText har høyst 64 tegn; lengre tekster kuttes. Artist og tittel sendes også som RT+-tagger.",
     "outputs": "Kodere",
     "noOutputs": "Ingen kodere ennå. Legg til en for å begynne å sende.",
+    "destination": "Mål",
+    "noDestinations": "Serveradministratoren har ikke tillatt noe RDS-mål for denne stasjonen ennå.",
     "outputName": "Koder {{n}}",
     "name": "Navn",
     "outputOn": "På",

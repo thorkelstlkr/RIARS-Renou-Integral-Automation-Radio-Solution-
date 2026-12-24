@@ -94,7 +94,11 @@
     "not_running": "Stasiun tidak berjalan",
     "users": "Pengguna",
     "back": "Kembali ke stasiun",
-    "audit": "Log"
+    "audit": "Log",
+    "rds_hosts": "Tujuan RDS",
+    "rds_hosts_hint": "Encoder yang boleh menerima RDS dari stasiun ini, satu per baris, dengan format alamat:port. Jika kosong, RDS tidak dikirim ke mana pun.",
+    "rds_hosts_restart": "Menyimpan akan memulai ulang stasiun: suara terputus beberapa detik.",
+    "rds_hosts_saved": "Tersimpan. Stasiun sedang dimulai ulang."
   },
   "users": {
     "title": "Pengguna stasiun",

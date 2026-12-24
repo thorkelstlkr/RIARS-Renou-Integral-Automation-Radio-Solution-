@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use riars_core::rds::RdsTransport;
+use riars_source::hosts::{self, AllowedHost};
 
 const TIMEOUT: Duration = Duration::from_secs(3);
 
@@ -17,24 +18,37 @@ pub(crate) enum Link {
     File(PathBuf),
 }
 
-fn resolve(host: &str, port: u16) -> io::Result<SocketAddr> {
-    (host, port)
-        .to_socket_addrs()?
-        .next()
-        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, format!("{host} has no address")))
+/// The address to connect to. With a list of allowed destinations, the answer is checked
+/// here and the caller connects to that address, never to the name again: a name that
+/// points somewhere else a moment later changes nothing.
+fn resolve(host: &str, port: u16, allowed: Option<&[AllowedHost]>) -> io::Result<SocketAddr> {
+    let refused = |why: String| io::Error::new(io::ErrorKind::PermissionDenied, why);
+    if allowed.is_some_and(|list| !hosts::is_listed(list, host, port)) {
+        return Err(refused(format!("this server may not send RDS to {host}:{port}")));
+    }
+    let mut found = (host, port).to_socket_addrs()?.peekable();
+    if found.peek().is_none() {
+        return Err(io::Error::new(io::ErrorKind::NotFound, format!("{host} has no address")));
+    }
+    match allowed {
+        None => found.next(),
+        Some(_) => found.find(|to| hosts::address_allowed(host, to.ip())),
+    }
+    .ok_or_else(|| refused(format!("{host} points to a private address: list the address itself")))
 }
 
 impl Link {
-    pub(crate) fn open(transport: &RdsTransport) -> io::Result<Self> {
+    /// `allowed`: the destinations over the network; `None` for any.
+    pub(crate) fn open(transport: &RdsTransport, allowed: Option<&[AllowedHost]>) -> io::Result<Self> {
         match transport {
             RdsTransport::Tcp { host, port } => {
-                let stream = TcpStream::connect_timeout(&resolve(host, *port)?, TIMEOUT)?;
+                let stream = TcpStream::connect_timeout(&resolve(host, *port, allowed)?, TIMEOUT)?;
                 stream.set_write_timeout(Some(TIMEOUT))?;
                 stream.set_nodelay(true)?;
                 Ok(Link::Tcp(stream))
             }
             RdsTransport::Udp { host, port } => {
-                let to = resolve(host, *port)?;
+                let to = resolve(host, *port, allowed)?;
                 let local: SocketAddr = if to.is_ipv6() { "[::]:0".parse() } else { "0.0.0.0:0".parse() }
                     .map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
                 Ok(Link::Udp(UdpSocket::bind(local)?, to))
@@ -99,4 +113,25 @@ fn write_file(path: &PathBuf, bytes: &[u8]) -> io::Result<()> {
     let tmp = path.with_extension("txt.tmp");
     std::fs::write(&tmp, bytes)?;
     std::fs::rename(&tmp, path)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_listed_destinations_are_resolved() {
+        let list: Vec<AllowedHost> = ["192.168.1.20:7000", "localhost:7000"].iter().map(|h| h.parse().unwrap()).collect();
+        let open = |host: &str, port| resolve(host, port, Some(&list)).map_err(|e| e.kind());
+        assert_eq!(open("192.168.1.20", 7000).unwrap().to_string(), "192.168.1.20:7000");
+        for (host, port) in [("192.168.1.20", 7001), ("192.168.1.21", 7000), ("127.0.0.1", 7000), ("127.1", 7000)] {
+            assert_eq!(open(host, port).unwrap_err(), io::ErrorKind::PermissionDenied, "{host}:{port}");
+        }
+        // A listed name that leads to this server is refused by its address.
+        assert_eq!(open("localhost", 7000).unwrap_err(), io::ErrorKind::PermissionDenied);
+        // Without a list, anything goes, as always.
+        assert!(resolve("127.0.0.1", 9, None).is_ok());
+        // An empty list lets nothing out.
+        assert!(resolve("192.168.1.20", 7000, Some(&[])).is_err());
+    }
 }

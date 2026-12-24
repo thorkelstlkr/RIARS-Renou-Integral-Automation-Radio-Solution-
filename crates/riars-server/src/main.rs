@@ -27,6 +27,15 @@ struct Cli {
     #[arg(long = "stream-host", value_name = "HOST[:PORT]")]
     stream_hosts: Vec<String>,
 
+    /// Send RDS over TCP or UDP only to the --rds-host given; to nowhere without any.
+    #[arg(long)]
+    rds_restrict: bool,
+
+    /// Encoder RDS may be sent to with --rds-restrict, as host or host:port (repeatable).
+    /// Give a private address itself, not a name that points to it.
+    #[arg(long = "rds-host", value_name = "HOST[:PORT]", requires = "rds_restrict")]
+    rds_hosts: Vec<riars_source::hosts::AllowedHost>,
+
     /// Browser origin allowed to call the API from another site (repeatable), e.g.
     /// https://panel.example.com. The built-in panel needs none.
     #[arg(long = "cors-origin", value_name = "ORIGIN")]
@@ -157,9 +166,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let rds_path = std::path::Path::new(&cli.db_path).with_file_name("riars_rds.json");
     let rds = if cli.remote_profile {
         log::info!("Remote profile: no sound card, microphone or FM stereo encoder; RDS over TCP or UDP only");
-        riars_rds::RdsService::new_remote(Some(rds_path))
+        if cli.rds_restrict {
+            riars_rds::RdsService::with_hosts(Some(rds_path), true, cli.rds_hosts.clone())
+        } else {
+            riars_rds::RdsService::new_remote(Some(rds_path))
+        }
     } else {
-        let rds = riars_rds::RdsService::new(Some(rds_path));
+        let rds = if cli.rds_restrict {
+            riars_rds::RdsService::with_hosts(Some(rds_path), false, cli.rds_hosts.clone())
+        } else {
+            riars_rds::RdsService::new(Some(rds_path))
+        };
         if let Some(tap) = engine.take_mpx_tap() {
             rds.set_mpx_tap(tap);
         }

@@ -94,7 +94,11 @@
     "not_running": "Đài không chạy",
     "users": "Người dùng",
     "back": "Quay lại danh sách đài",
-    "audit": "Nhật ký"
+    "audit": "Nhật ký",
+    "rds_hosts": "Đích RDS",
+    "rds_hosts_hint": "Các bộ mã hóa mà đài này được phép gửi RDS, mỗi dòng một địa chỉ, dạng địa chỉ:cổng. Nếu để trống, đài không gửi RDS đi đâu.",
+    "rds_hosts_restart": "Khi lưu, đài sẽ khởi động lại: âm thanh ngắt vài giây.",
+    "rds_hosts_saved": "Đã lưu. Đài đang khởi động lại."
   },
   "users": {
     "title": "Người dùng của đài",

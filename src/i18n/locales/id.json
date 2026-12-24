@@ -170,6 +170,8 @@
     "textsHint": "RadioText maksimal 64 karakter; teks yang lebih panjang dipotong. Artis dan judul juga dikirim sebagai tag RT+.",
     "outputs": "Encoder",
     "noOutputs": "Belum ada encoder. Tambahkan satu untuk mulai mengirim.",
+    "destination": "Tujuan",
+    "noDestinations": "Administrator server belum mengizinkan tujuan RDS apa pun untuk stasiun ini.",
     "outputName": "Encoder {{n}}",
     "name": "Nama",
     "outputOn": "Aktif",

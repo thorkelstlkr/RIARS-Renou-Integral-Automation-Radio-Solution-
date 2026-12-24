@@ -94,7 +94,11 @@
     "not_running": "Stotis neveikia",
     "users": "Naudotojai",
     "back": "Atgal į stotis",
-    "audit": "Žurnalas"
+    "audit": "Žurnalas",
+    "rds_hosts": "RDS paskirties vietos",
+    "rds_hosts_hint": "Koduotuvai, kuriems ši stotis gali siųsti RDS, po vieną eilutėje, kaip adresas:prievadas. Jei nėra nė vieno, RDS niekur nesiunčiamas.",
+    "rds_hosts_restart": "Įrašius stotis paleidžiama iš naujo: garsas kelioms sekundėms nutrūksta.",
+    "rds_hosts_saved": "Įrašyta. Stotis paleidžiama iš naujo."
   },
   "users": {
     "title": "Stoties naudotojai",

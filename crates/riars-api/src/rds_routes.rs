@@ -25,6 +25,9 @@ pub fn router() -> Router<Arc<AppState>> {
 struct RdsResponse {
     config: RdsConfig,
     status: RdsStatus,
+    /// Where this server may send RDS over the network; missing for anywhere.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    allowed_hosts: Option<Vec<String>>,
 }
 
 #[derive(Deserialize)]
@@ -36,7 +39,7 @@ struct TextRequest {
 }
 
 fn response(state: &AppState) -> Json<RdsResponse> {
-    Json(RdsResponse { config: state.rds.config(), status: state.rds.status() })
+    Json(RdsResponse { config: state.rds.config(), status: state.rds.status(), allowed_hosts: state.rds.allowed_hosts() })
 }
 
 async fn get_rds(State(state): State<Arc<AppState>>) -> Json<RdsResponse> {

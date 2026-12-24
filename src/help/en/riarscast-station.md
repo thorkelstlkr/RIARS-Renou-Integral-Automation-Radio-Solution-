@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: using a station
 section: remote
 order: 5
-keywords: riarscast, station, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, remote dj, dj password
+keywords: riarscast, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, remote dj, dj password
 ---
 
 # RIARSCast: using a station
@@ -93,6 +93,18 @@ In the console, the station can choose by itself among all the music you have up
 3. Press **Play**.
 
 For something more elaborate, set up [clocks](topic:clocks) and a [grid](topic:grid).
+
+## RDS
+
+With the **RDS** permission, open **Broadcast ▸ RDS…** in the console to send the station's name and the songs to an [RDS encoder](topic:rds) over the network.
+
+1. An administrator signs in to RIARSCast, opens the station's **simple view** and writes the address and port of each encoder in **RDS destinations**, one per line, such as `192.168.1.20:7000`. **Save** restarts the station: the sound stops for a few seconds.
+2. In the console, press **Add encoder** and choose the **Destination**, the protocol and the station's data.
+3. Tick **Send RDS to the encoders** and press **Save**.
+
+- With no destination allowed, the station sends RDS nowhere.
+- An encoder in a private network is given by its address, not by a name.
+- The serial port, the text file and the FM encoder are not here: they need a computer next to the transmitter.
 
 ## API keys
 

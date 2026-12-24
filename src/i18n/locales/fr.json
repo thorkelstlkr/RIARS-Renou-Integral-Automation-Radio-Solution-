@@ -170,6 +170,8 @@
     "textsHint": "Le RadioText fait 64 caractères au maximum ; les textes plus longs sont coupés. L'artiste et le titre partent aussi en balises RT+.",
     "outputs": "Codeurs",
     "noOutputs": "Aucun codeur pour l'instant. Ajoutez-en un pour commencer l'envoi.",
+    "destination": "Destination",
+    "noDestinations": "L'administrateur du serveur n'a encore autorisé aucune destination RDS pour cette station.",
     "outputName": "Codeur {{n}}",
     "name": "Nom",
     "outputOn": "Actif",

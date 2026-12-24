@@ -170,6 +170,8 @@
     "textsHint": "RadioText ma najwyżej 64 znaki; dłuższe teksty są obcinane. Wykonawca i tytuł idą też jako znaczniki RT+.",
     "outputs": "Kodery",
     "noOutputs": "Brak koderów. Dodaj jeden, aby zacząć wysyłanie.",
+    "destination": "Cel",
+    "noDestinations": "Administrator serwera nie dopuścił jeszcze żadnego celu RDS dla tej stacji.",
     "outputName": "Koder {{n}}",
     "name": "Nazwa",
     "outputOn": "Wł.",

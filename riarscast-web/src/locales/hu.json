@@ -94,7 +94,11 @@
     "not_running": "Az állomás nem fut",
     "users": "Felhasználók",
     "back": "Vissza az állomásokhoz",
-    "audit": "Napló"
+    "audit": "Napló",
+    "rds_hosts": "RDS-célok",
+    "rds_hosts_hint": "Kódolók, amelyeknek ez az állomás RDS-t küldhet, soronként egy, cím:port alakban. Ha nincs egy sem, sehová nem küld RDS-t.",
+    "rds_hosts_restart": "Mentéskor az állomás újraindul: a hang néhány másodpercre megszakad.",
+    "rds_hosts_saved": "Mentve. Az állomás újraindul."
   },
   "users": {
     "title": "Az állomás felhasználói",

@@ -191,6 +191,8 @@
     "textsHint": "RadioText turi ne daugiau kaip 64 simbolius; ilgesni tekstai nukerpami. Atlikėjas ir pavadinimas taip pat siunčiami kaip RT+ žymos.",
     "outputs": "Koduotuvai",
     "noOutputs": "Koduotuvų dar nėra. Pridėkite vieną, kad pradėtumėte siųsti.",
+    "destination": "Paskirties vieta",
+    "noDestinations": "Serverio administratorius šiai stočiai dar neleido jokios RDS paskirties vietos.",
     "outputName": "Koduotuvas {{n}}",
     "name": "Pavadinimas",
     "outputOn": "Įjungta",

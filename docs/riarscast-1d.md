@@ -46,7 +46,7 @@ pub fn allows(access: Access, rule: Rule) -> bool
 | `Schedule` | Eventos programados |
 | `Ads` | Anunciantes, campañas e informes de emisión, también su lectura |
 | ~~`Carts`~~ | Quitado el 2026-12-17: el banco de sonidos va con el micrófono, y en RIARSCast el micrófono está en el RIARS del DJ remoto. Sus rutas están ocultas |
-| `Rds` | Ver la configuración RDS y cambiar el texto dinámico |
+| `Rds` | Ver y cambiar la configuración RDS, hacia los destinos permitidos (2g), y el texto dinámico |
 | `Users` | Dar y quitar los roles de esa emisora (lo usa la 1e) |
 
 `upload` (1g) y `dj` (fase 2) se añadirán cuando tengan rutas.
@@ -103,7 +103,7 @@ El borrado de sesiones de `set_password`, `set_totp` y estos dos métodos pasa a
 - las de `LOCAL_ONLY_ROUTES` (hardware): `GET …/audio/devices`, `POST …/player/monitor-mute`, `POST …/live/mic`, `GET …/live/mic/config`, `PUT …/live/mic/config`, `GET …/live/mic/devices`, `GET …/rds/mpx/devices`;
 - el stream, que lleva RIARSCast con la contraseña de Icecast de la emisora: `GET …/stream` (la devuelve), `POST …/stream/start`, `POST …/stream/stop`;
 - el detector externo de puntos de entrada y salida (un programa del servidor): `GET …/analysis/detector`, `PUT …/analysis/detector`;
-- `PUT …/rds`: el plan (apartado 6, "Salidas") no deja cambiar el RDS por el reenvío hasta que `riars-server` tenga su lista de destinos permitidos (fase 2); hoy acepta TCP y UDP a cualquier dirección;
+- (`PUT …/rds` estuvo aquí hasta la 2g: `docs/riarscast-2g.md`);
 - la recepción de un DJ remoto, que configura RIARSCast (2c-2): `GET …/dj`, `PUT …/dj`, `POST …/dj/code`. `POST …/dj/hold` pide `playback`.
 
 **`View`:** `GET …/`, `GET …/status`, `GET …/player/dead-air`, `GET …/player/crossfade`, `GET …/player/normalization`, `GET …/playlist`, `GET …/playlist/tabs`, `GET …/playlist/tabs/{id}`, `GET …/playlists`, `GET …/library/tracks`, `GET …/library/query`, `POST …/library/search`, `GET …/library/folders`, `GET …/library/metadata/lookup`, `POST …/tracks/cues` (lectura de varios a la vez), `GET …/tracks/{id}/cues`, `GET …/tracks/{id}/metadata`, `GET …/analysis/status`, `GET …/analysis/stats`, `GET …/analysis/review`, `GET …/schedule`, `GET …/live/status`, `GET …/live/banks`, `GET …/live/banks/{id}`, `GET …/automation/status`, `GET …/automation/config`, `GET …/automation/categories`, `GET …/automation/tracks/{id}/categories`, `GET …/automation/codes`, `GET …/automation/rules`, `GET …/automation/clocks`, `GET …/automation/grid`, `GET …/automation/preview`, `GET …/automation/log`, `GET …/automation/log.csv`, `GET /ws/events`.
@@ -122,7 +122,7 @@ El borrado de sesiones de `set_password`, `set_totp` y estos dos métodos pasa a
 
 **Antes `Carts`, hoy ocultas:** `POST …/live/banks`, `DELETE …/live/banks/{id}`, `POST …/live/banks/{id}/active`, `PUT …/live/banks/{id}/buttons`, `DELETE …/live/banks/{id}/buttons/{page}/{slot}`, `POST …/live/fire`, `POST …/live/stop`.
 
-**`Rds`:** `GET …/rds` (lleva las direcciones de los codificadores), `POST …/rds/text`, `DELETE …/rds/text`.
+**`Rds`:** `GET …/rds` (lleva las direcciones de los codificadores), `PUT …/rds` (desde la 2g), `POST …/rds/text`, `DELETE …/rds/text`.
 
 Lo que ve quien tiene `View` incluye rutas absolutas de archivos de la emisora (biblioteca, registro) y títulos de anuncios en el registro y la vista previa. Se acepta: son de su emisora, y el registro de emisión es lo que un oyente oye.
 

@@ -170,6 +170,8 @@
     "textsHint": "RadioText has 64 characters at most; longer texts are cut. Artist and title also go as RT+ tags.",
     "outputs": "Encoders",
     "noOutputs": "No encoders yet. Add one to start sending.",
+    "destination": "Destination",
+    "noDestinations": "The server's administrator has not allowed any RDS destination for this station yet.",
     "outputName": "Encoder {{n}}",
     "name": "Name",
     "outputOn": "On",
