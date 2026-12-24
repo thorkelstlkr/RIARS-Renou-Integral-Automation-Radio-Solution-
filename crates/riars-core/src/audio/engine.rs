@@ -1499,6 +1499,12 @@ impl AudioEngine {
         }
     }
 
+    /// Put `items` in the playlist as soon as they can play between songs.
+    pub fn insert_next(&mut self, items: Vec<PlaylistItem>) {
+        let at = self.id_insert_position();
+        self.playlist_mut().insert_items(at, items);
+    }
+
     /// Fade out the bank sounds of `button`, or all of them.
     pub fn stop_carts(&mut self, button: Option<u32>) {
         if let Some(output) = &self.output {
@@ -1740,9 +1746,7 @@ pub fn insert_ids_next_unlocked(engine: &Mutex<AudioEngine>, files: &[std::path:
         let player = TrackPlayer::from_file(path, 44100).map_err(|e| format!("{}: {e}", path.display()))?;
         items.push(station_id_item(path, player.duration().as_millis() as u64));
     }
-    let mut engine = engine.lock().map_err(|e| e.to_string())?;
-    let at = engine.id_insert_position();
-    engine.playlist_mut().insert_items(at, items);
+    engine.lock().map_err(|e| e.to_string())?.insert_next(items);
     Ok(())
 }
 

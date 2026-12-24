@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: using a station
 section: remote
 order: 5
-keywords: riarscast, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, remote dj, dj password, dj schedule, time zone, record dj, recordings
+keywords: riarscast, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, remote dj, dj password, dj schedule, time zone, record dj, recordings, song requests, ask for a song, listener requests
 ---
 
 # RIARSCast: using a station
@@ -54,6 +54,17 @@ Each station has a page with its name, its logo, what is playing and the player:
 In **Broadcast ▸ Page and widgets**, whoever can manage the station's users changes the logo, the theme, the colour and the text. The logo is saved when you choose it; the rest, with **Save**.
 
 To put the station on another website, choose **Player**, **Bar** or **Now playing**, copy the code and paste it there. Only people who can reach the server see it: if it is on a private network, others do not.
+
+### Song requests
+
+In the console, **RIARSCast ▸ Song requests**; in the simple view, the link with the same name.
+
+- Whoever has the permission **Automation** ticks **Take requests from listeners** and saves. **Ask for a song** then appears on the listeners' page and in the card widget.
+- A request plays right after the song on air, while the station is in **automatic** mode. It never cuts anything. One that has not played in 6 hours is dropped.
+- **Someone at the station accepts each one**: nothing plays until somebody with the permission **Playlists** presses **Accept**.
+- The minutes keep requests apart, and keep the same song or artist from coming back too soon.
+- **Songs that can be asked for**: tick categories to offer only those. Songs shorter than 1 minute or longer than 20 are never offered.
+- Each listener can ask for one song every 10 minutes.
 
 ## Uploading music
 

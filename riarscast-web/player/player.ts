@@ -2,18 +2,20 @@
 // other websites, `/embed/<station>?view=card|bar|now`. It knows nothing of the panel.
 import "./player.css";
 import { isRtl, preferredLanguage } from "../../src/i18n/languages";
+import { askForSongs } from "./ask";
 import { liveStream, type StreamState } from "../../src/web/stream";
 
 interface Now {
   name: string;
   playing: boolean;
+  requests: boolean;
   artist: string;
   title: string;
   look: { theme: string; accent: string; text: string; logo: number | null };
 }
 
 /** From the panel's own texts, put here by vite.config.ts. */
-declare const __TEXTS__: Record<string, Record<"listen" | "stop_listening" | "connecting" | "no_signal" | "nothing", string>>;
+declare const __TEXTS__: Record<string, Record<string, string>>;
 
 const PLAY = "M8 5v14l11-7z";
 const STOP = "M6 6h12v12H6z";
@@ -28,6 +30,9 @@ root.lang = lang;
 root.dir = isRtl(lang) ? "rtl" : "ltr";
 root.classList.add(view === "card" || view === "page" ? view : "bar");
 el("listen").hidden = view === "now";
+
+// The bar has no room for it.
+const showAsk = view === "page" || view === "card" ? askForSongs(slug, texts) : () => {};
 
 let state: StreamState = "off";
 let shownLogo: string | null = null;
@@ -82,6 +87,7 @@ function draw(now: Now): void {
       artwork: logo ? [{ src: logo, type: "image/png" }] : [],
     });
   }
+  showAsk(now.requests);
   el("player").hidden = false;
 }
 

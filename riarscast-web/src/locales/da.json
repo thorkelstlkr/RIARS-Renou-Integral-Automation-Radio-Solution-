@@ -296,6 +296,34 @@
     "download": "Download",
     "confirm": "Slet {{name}}? Det kan ikke fortrydes."
   },
+  "ask": {
+    "ask": "Ønsk en sang",
+    "search": "Titel eller kunstner",
+    "none": "Den sang findes ikke",
+    "queued": "Den spilles snart",
+    "waiting": "Stationen bestemmer",
+    "already": "Nogen har allerede ønsket den",
+    "recent": "Den er lige blevet spillet. Prøv en anden",
+    "full": "For mange ønsker. Prøv senere",
+    "refused": "Den kan ikke ønskes nu",
+    "wait": "Du har lige ønsket en. Vent et par minutter"
+  },
+  "requests": {
+    "title": "Sangønsker",
+    "none": "Ingen ønsker venter",
+    "accept": "Godkend",
+    "remove": "Fjern",
+    "enabled": "Tag imod ønsker fra lyttere",
+    "hint": "Lyttere ønsker sange på stationens side. De spilles mellem de andre, mens stationen er i automatisk tilstand.",
+    "approve": "Nogen på stationen godkender hvert ønske",
+    "gap_minutes": "Minutter mellem to ønsker",
+    "song_minutes": "Minutter før en sang kan ønskes igen",
+    "artist_minutes": "Minutter før en kunstner kan ønskes igen",
+    "max_waiting": "Højeste antal ventende ønsker",
+    "categories": "Sange, der kan ønskes",
+    "categories_hint": "Uden valg: alle sange, der ikke er i en kategori med jingler, reklamer eller programmer.",
+    "saved": "Gemt"
+  },
   "backup": {
     "title": "Sikkerhedskopier",
     "hint": "En krypteret fil med konti samt indstillinger, programplan og bibliotek for hver station, lavet mens de kører. Musikken er ikke med. Uden adgangssætningen kan filen ikke åbnes: gem den et andet sted",

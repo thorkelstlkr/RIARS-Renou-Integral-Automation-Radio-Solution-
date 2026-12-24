@@ -296,6 +296,34 @@
     "download": "Baixar",
     "confirm": "Excluir {{name}}? Não é possível desfazer."
   },
+  "ask": {
+    "ask": "Pedir uma música",
+    "search": "Título ou artista",
+    "none": "Essa música não está aqui",
+    "queued": "Vai tocar em breve",
+    "waiting": "A emissora vai decidir",
+    "already": "Alguém já pediu",
+    "recent": "Acabou de tocar. Tente outra",
+    "full": "Há pedidos demais. Tente mais tarde",
+    "refused": "Agora não dá para pedir",
+    "wait": "Você acabou de pedir uma. Espere alguns minutos"
+  },
+  "requests": {
+    "title": "Pedidos de músicas",
+    "none": "Nenhum pedido em espera",
+    "accept": "Aceitar",
+    "remove": "Remover",
+    "enabled": "Aceitar pedidos dos ouvintes",
+    "hint": "Os ouvintes pedem músicas na página da emissora. Elas tocam entre as outras enquanto a emissora está no modo automático.",
+    "approve": "Alguém da emissora aceita cada um",
+    "gap_minutes": "Minutos entre dois pedidos",
+    "song_minutes": "Minutos até poder pedir uma música de novo",
+    "artist_minutes": "Minutos até poder pedir um artista de novo",
+    "max_waiting": "Máximo de pedidos em espera",
+    "categories": "Músicas que podem ser pedidas",
+    "categories_hint": "Sem marcar nenhuma: todas as que não estão em uma categoria de vinhetas, comerciais ou programas.",
+    "saved": "Salvo"
+  },
   "backup": {
     "title": "Backups",
     "hint": "Um arquivo criptografado com as contas e as configurações, a programação e a biblioteca de cada emissora, feito sem pará-las. A música não está incluída. Sem a frase não é possível abri-lo: guarde-a em outro lugar",

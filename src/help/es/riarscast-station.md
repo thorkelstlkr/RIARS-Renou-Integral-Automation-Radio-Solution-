@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: usar una emisora
 section: remote
 order: 5
-keywords: riarscast, emisora, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, dj remoto, contraseña de dj, horario de dj, zona horaria, grabar dj, grabaciones
+keywords: riarscast, emisora, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, dj remoto, contraseña de dj, horario de dj, zona horaria, grabar dj, grabaciones, peticiones, pedir una canción, peticiones de oyentes
 ---
 
 # RIARSCast: usar una emisora
@@ -54,6 +54,17 @@ Cada emisora tiene una página con su nombre, su logotipo, lo que suena y el rep
 En **Emisión ▸ Página y widgets**, quien puede gestionar los usuarios de la emisora cambia el logotipo, el tema, el color y el texto. El logotipo se guarda al elegirlo; lo demás, con **Guardar**.
 
 Para poner la emisora en otra web, elige **Reproductor**, **Barra** o **Sonando ahora**, copia el código y pégalo en esa web. Solo lo verá quien llegue al servidor: si está en una red privada, los demás no.
+
+### Peticiones de canciones
+
+En la consola, **RIARSCast ▸ Peticiones de canciones**; en la vista simple, el enlace del mismo nombre.
+
+- Quien tiene el permiso **Automatización** marca **Admitir peticiones de los oyentes** y guarda. Entonces aparece **Pedir una canción** en la página de los oyentes y en el widget de tarjeta.
+- La petición suena justo después de la canción que está en el aire, mientras la emisora está en modo **automático**. Nunca corta nada. Si en 6 horas no ha sonado, se descarta.
+- **Alguien de la emisora acepta cada una**: no suena nada hasta que alguien con el permiso **Listas** pulsa **Aceptar**.
+- Los minutos separan unas peticiones de otras y evitan que la misma canción o el mismo artista vuelvan demasiado pronto.
+- **Canciones que se pueden pedir**: marca categorías para ofrecer solo esas. Las canciones de menos de 1 minuto o de más de 20 no se ofrecen nunca.
+- Cada oyente puede pedir una canción cada 10 minutos.
 
 ## Subir música
 

@@ -296,6 +296,34 @@
     "download": "Preuzmi",
     "confirm": "Izbrisati {{name}}? To se ne može poništiti."
   },
+  "ask": {
+    "ask": "Zaželi pjesmu",
+    "search": "Naslov ili izvođač",
+    "none": "Te pjesme nema",
+    "queued": "Uskoro će svirati",
+    "waiting": "Odlučit će postaja",
+    "already": "Netko ju je već zaželio",
+    "recent": "Upravo je svirala. Pokušajte drugu",
+    "full": "Previše želja. Pokušajte kasnije",
+    "refused": "Sada se ne može zaželjeti",
+    "wait": "Upravo ste zaželjeli jednu. Pričekajte nekoliko minuta"
+  },
+  "requests": {
+    "title": "Glazbene želje",
+    "none": "Nema želja na čekanju",
+    "accept": "Prihvati",
+    "remove": "Ukloni",
+    "enabled": "Primaj želje slušatelja",
+    "hint": "Slušatelji žele pjesme na stranici postaje. Sviraju između ostalih dok je postaja u automatskom načinu.",
+    "approve": "Svaku želju prihvaća netko s postaje",
+    "gap_minutes": "Minute između dvije želje",
+    "song_minutes": "Minute dok se pjesma opet može zaželjeti",
+    "artist_minutes": "Minute dok se izvođač opet može zaželjeti",
+    "max_waiting": "Najviše želja na čekanju",
+    "categories": "Pjesme koje se mogu zaželjeti",
+    "categories_hint": "Bez odabira: sve koje nisu u kategoriji džinglova, reklama ili emisija.",
+    "saved": "Spremljeno"
+  },
   "backup": {
     "title": "Sigurnosne kopije",
     "hint": "Šifrirana datoteka s računima te postavkama, rasporedom i bibliotekom svake postaje, napravljena dok rade. Glazba nije uključena. Bez zaporne fraze ne može se otvoriti: čuvajte je na drugom mjestu",

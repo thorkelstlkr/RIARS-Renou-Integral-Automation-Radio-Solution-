@@ -296,6 +296,34 @@
     "download": "Pobierz",
     "confirm": "Usunąć {{name}}? Nie można tego cofnąć."
   },
+  "ask": {
+    "ask": "Poproś o piosenkę",
+    "search": "Tytuł lub wykonawca",
+    "none": "Nie ma takiej piosenki",
+    "queued": "Zabrzmi wkrótce",
+    "waiting": "Stacja zdecyduje",
+    "already": "Ktoś już o nią poprosił",
+    "recent": "Właśnie była grana. Spróbuj innej",
+    "full": "Za dużo próśb. Spróbuj później",
+    "refused": "Teraz nie można o nią poprosić",
+    "wait": "Dopiero co o coś proszono. Poczekaj kilka minut"
+  },
+  "requests": {
+    "title": "Prośby o piosenki",
+    "none": "Brak oczekujących próśb",
+    "accept": "Zaakceptuj",
+    "remove": "Usuń",
+    "enabled": "Przyjmuj prośby słuchaczy",
+    "hint": "Słuchacze proszą o piosenki na stronie stacji. Grane są między innymi, gdy stacja działa w trybie automatycznym.",
+    "approve": "Ktoś ze stacji akceptuje każdą",
+    "gap_minutes": "Minuty między dwiema prośbami",
+    "song_minutes": "Minuty, po których można znów poprosić o piosenkę",
+    "artist_minutes": "Minuty, po których można znów poprosić o wykonawcę",
+    "max_waiting": "Najwięcej oczekujących próśb",
+    "categories": "Piosenki, o które można prosić",
+    "categories_hint": "Bez zaznaczenia: wszystkie, które nie są w kategorii dżingli, reklam ani audycji.",
+    "saved": "Zapisano"
+  },
   "backup": {
     "title": "Kopie zapasowe",
     "hint": "Zaszyfrowany plik z kontami oraz ustawieniami, harmonogramem i biblioteką każdej stacji, tworzony bez ich zatrzymywania. Nie zawiera muzyki. Bez hasła frazowego nie da się go otworzyć: przechowuj je w innym miejscu",

@@ -296,6 +296,34 @@
     "download": "Lataa",
     "confirm": "Poistetaanko {{name}}? Tätä ei voi kumota."
   },
+  "ask": {
+    "ask": "Toivo kappaletta",
+    "search": "Nimi tai esittäjä",
+    "none": "Kappaletta ei löydy",
+    "queued": "Se soi pian",
+    "waiting": "Asema päättää",
+    "already": "Joku on jo toivonut sitä",
+    "recent": "Se soi juuri. Kokeile toista",
+    "full": "Liikaa toiveita. Yritä myöhemmin",
+    "refused": "Sitä ei voi nyt toivoa",
+    "wait": "Toivoit juuri yhtä. Odota muutama minuutti"
+  },
+  "requests": {
+    "title": "Kappaletoiveet",
+    "none": "Ei odottavia toiveita",
+    "accept": "Hyväksy",
+    "remove": "Poista",
+    "enabled": "Ota vastaan kuuntelijoiden toiveita",
+    "hint": "Kuuntelijat toivovat kappaleita aseman sivulla. Ne soivat muiden välissä, kun asema on automaattitilassa.",
+    "approve": "Joku asemalta hyväksyy jokaisen",
+    "gap_minutes": "Minuutteja kahden toiveen välillä",
+    "song_minutes": "Minuutteja, ennen kuin kappaletta voi toivoa uudelleen",
+    "artist_minutes": "Minuutteja, ennen kuin esittäjää voi toivoa uudelleen",
+    "max_waiting": "Odottavia toiveita enintään",
+    "categories": "Kappaleet, joita voi toivoa",
+    "categories_hint": "Ilman valintaa: kaikki kappaleet, jotka eivät ole tunnusten, mainosten tai ohjelmien luokassa.",
+    "saved": "Tallennettu"
+  },
   "backup": {
     "title": "Varmuuskopiot",
     "hint": "Salattu tiedosto, jossa ovat tilit sekä jokaisen aseman asetukset, ohjelma-aikataulu ja kirjasto; se tehdään asemien ollessa käynnissä. Musiikki ei sisälly siihen. Ilman tunnuslausetta tiedostoa ei voi avata: säilytä se muualla",

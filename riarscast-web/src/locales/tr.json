@@ -296,6 +296,34 @@
     "download": "İndir",
     "confirm": "{{name}} silinsin mi? Geri alınamaz."
   },
+  "ask": {
+    "ask": "Şarkı iste",
+    "search": "Ad veya sanatçı",
+    "none": "Böyle bir şarkı yok",
+    "queued": "Yakında çalacak",
+    "waiting": "İstasyon karar verecek",
+    "already": "Birisi zaten istedi",
+    "recent": "Az önce çaldı. Başka birini deneyin",
+    "full": "Çok fazla istek var. Daha sonra deneyin",
+    "refused": "Şu anda istenemez",
+    "wait": "Az önce bir şarkı istediniz. Birkaç dakika bekleyin"
+  },
+  "requests": {
+    "title": "Şarkı istekleri",
+    "none": "Bekleyen istek yok",
+    "accept": "Kabul et",
+    "remove": "Kaldır",
+    "enabled": "Dinleyicilerden istek al",
+    "hint": "Dinleyiciler istasyonun sayfasında şarkı ister. İstasyon otomatik moddayken diğerlerinin arasında çalar.",
+    "approve": "Her isteği istasyondan biri kabul eder",
+    "gap_minutes": "İki istek arasındaki dakika",
+    "song_minutes": "Bir şarkının yeniden istenebilmesi için dakika",
+    "artist_minutes": "Bir sanatçının yeniden istenebilmesi için dakika",
+    "max_waiting": "Bekleyen en fazla istek",
+    "categories": "İstenebilecek şarkılar",
+    "categories_hint": "Hiçbiri işaretlenmezse: cıngıl, reklam veya program kategorisinde olmayan tüm şarkılar.",
+    "saved": "Kaydedildi"
+  },
   "backup": {
     "title": "Yedekler",
     "hint": "Hesapları ve her istasyonun ayarlarını, yayın planını ve kitaplığını içeren şifreli bir dosya; istasyonlar çalışırken oluşturulur. Müzik dahil değildir. Parola ifadesi olmadan açılamaz: onu başka bir yerde saklayın",

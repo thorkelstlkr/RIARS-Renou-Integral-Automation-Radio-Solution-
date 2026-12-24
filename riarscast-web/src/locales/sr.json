@@ -296,6 +296,34 @@
     "download": "Преузми",
     "confirm": "Обрисати {{name}}? То се не може опозвати."
   },
+  "ask": {
+    "ask": "Пожели песму",
+    "search": "Наслов или извођач",
+    "none": "Те песме нема",
+    "queued": "Ускоро ће свирати",
+    "waiting": "Одлучиће станица",
+    "already": "Неко ју је већ пожелео",
+    "recent": "Управо је свирала. Покушајте другу",
+    "full": "Превише жеља. Покушајте касније",
+    "refused": "Сада не може да се пожели",
+    "wait": "Управо сте пожелели једну. Сачекајте неколико минута"
+  },
+  "requests": {
+    "title": "Музичке жеље",
+    "none": "Нема жеља на чекању",
+    "accept": "Прихвати",
+    "remove": "Уклони",
+    "enabled": "Примај жеље слушалаца",
+    "hint": "Слушаоци желе песме на страници станице. Свирају између осталих док је станица у аутоматском режиму.",
+    "approve": "Сваку жељу прихвата неко са станице",
+    "gap_minutes": "Минути између две жеље",
+    "song_minutes": "Минути док песма поново може да се пожели",
+    "artist_minutes": "Минути док извођач поново може да се пожели",
+    "max_waiting": "Највише жеља на чекању",
+    "categories": "Песме које могу да се пожеле",
+    "categories_hint": "Без избора: све које нису у категорији џинглова, реклама или емисија.",
+    "saved": "Сачувано"
+  },
   "backup": {
     "title": "Rezervne kopije",
     "hint": "Šifrovana datoteka sa nalozima i podešavanjima, rasporedom i bibliotekom svake stanice, napravljena dok rade. Muzika nije uključena. Bez pristupne fraze ne može da se otvori: čuvajte je na drugom mestu",
