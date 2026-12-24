@@ -1,0 +1,17 @@
+{
+  "name": "Lo-fi",
+  "ground": "#2a3c3c",
+  "accent": "#da9b81",
+  "second": "#70a9a7",
+  "layout": "card",
+  "pattern": "lines",
+  "title": "typewriter",
+  "text": "typewriter",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "round",
+  "border": "none",
+  "logo": "plain",
+  "button": "solid",
+  "motion": "bars"
+}

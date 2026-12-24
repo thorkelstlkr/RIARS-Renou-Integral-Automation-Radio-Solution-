@@ -37,8 +37,8 @@ struct ConsoleEvents {
 
 impl ConsoleEvents {
     fn next(&mut self, state: &AppState) -> Vec<String> {
-        let Ok(engine) = state.engine.lock() else { return Vec::new() };
-        let (revision, levels) = (engine.playlist_revision(), engine.take_levels());
+        let Ok(mut engine) = state.engine.lock() else { return Vec::new() };
+        let (revision, levels) = (engine.playlist_revision(), engine.shared_levels());
         drop(engine);
         let mut out = Vec::new();
         if revision != self.revision {

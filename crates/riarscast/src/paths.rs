@@ -46,6 +46,11 @@ impl DataDir {
         self.root.join("riarscast.lock")
     }
 
+    /// Held by `station import`: one at a time (docs/riarscast-2f.md).
+    pub fn import_lock(&self) -> PathBuf {
+        self.root.join("import.lock")
+    }
+
     /// Held while a backup is made or restored: one at a time (docs/riarscast-2e.md).
     pub fn backup_lock(&self) -> PathBuf {
         self.root.join("backup.lock")

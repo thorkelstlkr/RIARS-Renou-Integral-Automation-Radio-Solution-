@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError, type EngineState, type Permission } from "../api";
+import { clock, dayNames, type Slot } from "../djTimes";
 import { CopyButton } from "./Secrets";
 
 interface DjProps {
@@ -18,6 +19,9 @@ interface StationDj {
   port?: number;
   mount?: string;
   live?: { username: string; since: number } | null;
+  /** This user's times (docs/riarscast-3a.md); empty: always. */
+  times?: Slot[];
+  zone?: string | null;
 }
 
 interface Credential {
@@ -29,11 +33,13 @@ interface Credential {
 
 /** The station's remote DJ: who is live, the air, and what this user types to go live. */
 export default function Dj({ slug, engine, can, onChange }: DjProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [dj, setDj] = useState<StationDj | null>(null);
   const [credential, setCredential] = useState<Credential | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** The account's password, asked for before making a DJ password; `null` when not asking. */
+  const [current, setCurrent] = useState<string | null>(null);
   const isDj = can("dj");
   const onAir = engine?.remote_dj != null;
   const held = engine?.dj_held_back ?? false;
@@ -93,7 +99,25 @@ export default function Dj({ slug, engine, can, onChange }: DjProps) {
       onChange();
     });
 
-  const newPassword = () => run(async () => setCredential((await api<Credential>("POST", "/api/account/dj")) ?? null));
+  const newPassword = async (event: FormEvent) => {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      setCredential((await api<Credential>("POST", "/api/account/dj", { current })) ?? null);
+      setCurrent(null);
+    } catch (caught) {
+      setCurrent("");
+      if (!(caught instanceof ApiError)) setError(t("common.error"));
+      else if (caught.status === 401) setError(t("account.wrong_current"));
+      else if (caught.status === 429 && caught.retryAfter) setError(t("login.wait", { seconds: caught.retryAfter }));
+      else if (caught.status === 503) setError(t("login.busy"));
+      else setError(caught.message);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const removePassword = () =>
     run(async () => {
@@ -126,7 +150,18 @@ export default function Dj({ slug, engine, can, onChange }: DjProps) {
         )}
         {isDj && (
           <>
+            <div className="actions">
+              <a className="btn btn-primary" href={`#/s/${encodeURIComponent(slug)}/live`}>
+                {t("webdj.title")}
+              </a>
+            </div>
             <p className="muted">{t("dj.hint")}</p>
+            {(dj.times?.length ?? 0) > 0 && (
+              <p>
+                {t("djtimes.title")} ({dj.zone}):{" "}
+                {dj.times?.map((slot) => `${dayNames(i18n.language)[slot.day]} ${clock(slot.start)}–${clock(slot.end)}`).join(" · ")}
+              </p>
+            )}
             <dl className="dj-fields">
               {fields.map(([label, value]) => (
                 <div key={label}>
@@ -140,11 +175,36 @@ export default function Dj({ slug, engine, can, onChange }: DjProps) {
               </div>
             </dl>
             {credential?.password && <p className="notice">{t("dj.once")}</p>}
+            {current !== null && (
+              <form className="form" onSubmit={(event) => void newPassword(event)}>
+                <label className="field">
+                  <span className="label">{t("account.current")}</span>
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    autoFocus
+                    value={current}
+                    onChange={(event) => setCurrent(event.target.value)}
+                    required
+                  />
+                </label>
+                <div className="actions">
+                  <button type="submit" className="btn btn-primary" disabled={busy}>
+                    {t("account.new")}
+                  </button>
+                  <button type="button" className="btn" disabled={busy} onClick={() => setCurrent(null)}>
+                    {t("login.back")}
+                  </button>
+                </div>
+              </form>
+            )}
             <div className="actions">
               {credential?.password && <CopyButton text={credential.password} label={t("secrets.copy")} />}
-              <button type="button" className="btn" disabled={busy} onClick={() => void newPassword()}>
-                {t("account.new")}
-              </button>
+              {current === null && (
+                <button type="button" className="btn" disabled={busy} onClick={() => setCurrent("")}>
+                  {t("account.new")}
+                </button>
+              )}
               {credential?.created_at != null && (
                 <button type="button" className="btn" disabled={busy} onClick={() => void removePassword()}>
                   {t("rolesadmin.delete")}

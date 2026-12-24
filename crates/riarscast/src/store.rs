@@ -3,8 +3,12 @@
 pub mod dashboard;
 pub mod listeners;
 pub mod plays;
+pub mod rds;
+pub mod relays;
 pub mod stats;
+pub mod streams;
 pub mod pages;
+pub mod webhooks;
 
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 
@@ -15,7 +19,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 15;
+pub const SCHEMA_VERSION: i64 = 23;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -254,6 +258,90 @@ CREATE TABLE song_plays (
 CREATE INDEX song_plays_by_station ON song_plays (station_id, started);
 CREATE INDEX song_plays_by_end ON song_plays (ended);";
 
+/// Where each station may send RDS, as `host:port` (docs/riarscast-2g.md).
+const SCHEMA_16: &str = "\
+CREATE TABLE station_rds_hosts (
+  station_id INTEGER NOT NULL REFERENCES stations(id) ON DELETE CASCADE,
+  host TEXT NOT NULL CHECK (length(host) BETWEEN 3 AND 262),
+  PRIMARY KEY (station_id, host)
+) WITHOUT ROWID;";
+
+/// The servers of others each station also streams to (docs/riarscast-5b.md).
+const SCHEMA_21: &str = "\
+CREATE TABLE relays (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  station_id INTEGER NOT NULL REFERENCES stations(id) ON DELETE CASCADE,
+  host TEXT NOT NULL,
+  tls INTEGER NOT NULL CHECK (tls IN (0, 1)),
+  mount TEXT NOT NULL,
+  username TEXT NOT NULL,
+  password TEXT NOT NULL,
+  bitrate INTEGER NOT NULL,
+  enabled INTEGER NOT NULL CHECK (enabled IN (0, 1)),
+  UNIQUE (station_id, host, mount)
+);";
+
+/// Whether it is also served by HLS (docs/riarscast-5c.md).
+const SCHEMA_23: &str = "ALTER TABLE station_bitrates ADD COLUMN hls INTEGER NOT NULL DEFAULT 0;";
+
+/// The look of each page as JSON (docs/riarscast-templates.md); without one, the `theme`
+/// and `accent` it had.
+const SCHEMA_22: &str = "ALTER TABLE station_pages ADD COLUMN style TEXT;";
+
+/// What each station streams at, when it is not the usual (docs/riarscast-5a.md): `more`
+/// holds bitrates apart from each other by a space.
+const SCHEMA_20: &str = "\
+CREATE TABLE station_bitrates (
+  station_id INTEGER PRIMARY KEY REFERENCES stations(id) ON DELETE CASCADE,
+  main INTEGER NOT NULL,
+  more TEXT NOT NULL
+);";
+
+/// What each station tells other services (docs/riarscast-4b.md). `url` and `secret` may
+/// hold a password.
+const SCHEMA_19: &str = "\
+CREATE TABLE webhooks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  station_id INTEGER NOT NULL REFERENCES stations(id) ON DELETE CASCADE,
+  service TEXT NOT NULL CHECK (service IN ('discord', 'telegram', 'mastodon', 'generic')),
+  name TEXT NOT NULL,
+  url TEXT NOT NULL,
+  secret TEXT NOT NULL,
+  chat TEXT NOT NULL,
+  texts TEXT NOT NULL,
+  gap_minutes INTEGER NOT NULL CHECK (gap_minutes BETWEEN 0 AND 1440),
+  enabled INTEGER NOT NULL CHECK (enabled IN (0, 1)),
+  last_at INTEGER,
+  last_error TEXT NOT NULL DEFAULT '',
+  failures INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX webhooks_station ON webhooks (station_id);";
+
+/// The stations that record their DJs, and for how many days they keep each show; 0 is
+/// until somebody deletes it (docs/riarscast-3b.md).
+const SCHEMA_18: &str = "\
+CREATE TABLE dj_recording (
+  station_id INTEGER PRIMARY KEY REFERENCES stations(id) ON DELETE CASCADE,
+  keep_days INTEGER NOT NULL CHECK (keep_days BETWEEN 0 AND 365)
+);";
+
+/// When each DJ may be live (docs/riarscast-3a.md). The times go with the DJ's role in
+/// the station.
+const SCHEMA_17: &str = "\
+CREATE TABLE dj_zones (
+  station_id INTEGER PRIMARY KEY REFERENCES stations(id) ON DELETE CASCADE,
+  zone TEXT NOT NULL CHECK (length(zone) BETWEEN 1 AND 64)
+);
+CREATE TABLE dj_slots (
+  user_id INTEGER NOT NULL,
+  station_id INTEGER NOT NULL,
+  day INTEGER NOT NULL CHECK (day BETWEEN 0 AND 6),
+  start INTEGER NOT NULL CHECK (start BETWEEN 0 AND 1439),
+  end INTEGER NOT NULL CHECK (end BETWEEN 0 AND 1439 AND end <> start),
+  PRIMARY KEY (user_id, station_id, day, start, end),
+  FOREIGN KEY (user_id, station_id) REFERENCES station_roles(user_id, station_id) ON DELETE CASCADE
+) WITHOUT ROWID;";
+
 const SCHEMA: &str = "\
 CREATE TABLE stations (
   id INTEGER PRIMARY KEY,
@@ -374,6 +462,38 @@ impl Store {
             if version == 14 {
                 tx.execute_batch(SCHEMA_15).map_err(|e| format!("Cannot add the history of what played to {path}: {e}"))?;
                 version = 15;
+            }
+            if version == 15 {
+                tx.execute_batch(SCHEMA_16).map_err(|e| format!("Cannot add the RDS destinations to {path}: {e}"))?;
+                version = 16;
+            }
+            if version == 16 {
+                tx.execute_batch(SCHEMA_17).map_err(|e| format!("Cannot add the DJ schedule to {path}: {e}"))?;
+                version = 17;
+            }
+            if version == 17 {
+                tx.execute_batch(SCHEMA_18).map_err(|e| format!("Cannot add the DJ recordings to {path}: {e}"))?;
+                version = 18;
+            }
+            if version == 18 {
+                tx.execute_batch(SCHEMA_19).map_err(|e| format!("Cannot add the webhooks to {path}: {e}"))?;
+                version = 19;
+            }
+            if version == 19 {
+                tx.execute_batch(SCHEMA_20).map_err(|e| format!("Cannot add the bitrates to {path}: {e}"))?;
+                version = 20;
+            }
+            if version == 20 {
+                tx.execute_batch(SCHEMA_21).map_err(|e| format!("Cannot add the relays to {path}: {e}"))?;
+                version = 21;
+            }
+            if version == 21 {
+                tx.execute_batch(SCHEMA_22).map_err(|e| format!("Cannot add the templates to {path}: {e}"))?;
+                version = 22;
+            }
+            if version == 22 {
+                tx.execute_batch(SCHEMA_23).map_err(|e| format!("Cannot add HLS to {path}: {e}"))?;
+                version = 23;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))

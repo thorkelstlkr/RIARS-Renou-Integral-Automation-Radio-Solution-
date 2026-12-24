@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: usar una emisora
 section: remote
 order: 5
-keywords: riarscast, emisora, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, dj remoto, contraseña de dj
+keywords: riarscast, emisora, calidad del sonido, bitrate, kbps, hls, m3u8, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, mcp, agente de ia, claude, dj remoto, contraseña de dj, horario de dj, zona horaria, emitir desde el navegador, web dj, micrófono, grabar dj, grabaciones, peticiones, pedir una canción, peticiones de oyentes, webhook, webhooks, discord, telegram, mastodon, avisos, bot
 ---
 
 # RIARSCast: usar una emisora
@@ -51,9 +51,41 @@ No se guarda la dirección IP de nadie. Para el país, RIARSCast descarga una ve
 
 Cada emisora tiene una página con su nombre, su logotipo, lo que suena y el reproductor: la dirección del servidor, seguida de `/listen/` y el nombre corto. La puede abrir cualquiera que llegue al servidor, sin cuenta. Empieza a sonar sola; si el navegador no lo permite, suena al tocar la página.
 
-En **Emisión ▸ Página y widgets**, quien puede gestionar los usuarios de la emisora cambia el logotipo, el tema, el color y el texto. El logotipo se guarda al elegirlo; lo demás, con **Guardar**.
+En **Emisión ▸ Página y widgets**, quien puede gestionar los usuarios de la emisora cambia el logotipo, el texto y el aspecto. El logotipo se guarda al elegirlo; lo demás, con **Guardar**.
 
-Para poner la emisora en otra web, elige **Reproductor**, **Barra** o **Sonando ahora**, copia el código y pégalo en esa web. Solo lo verá quien llegue al servidor: si está en una red privada, los demás no.
+- **Plantillas**: hay 50. Pulsa una y la verás en la **Vista previa**, en la página y en cada widget. Los oyentes no notan nada hasta que guardas.
+- **Personalizar**: cambia los colores, la distribución, el dibujo del fondo, la letra, las esquinas, el borde, el botón y lo que se mueve mientras suena. Con **Mantenerlos complementarios**, al cambiar un color los otros se mueven para seguir combinando. Los textos se ajustan solos para leerse bien.
+- **Guardar en un archivo** y **Abrir un archivo** llevan tu diseño a otra emisora.
+
+Para poner la emisora en otra web, elige **Página**, **Reproductor**, **Barra** o **Sonando ahora**, copia el código y pégalo en esa web. Solo lo verá quien llegue al servidor: si está en una red privada, los demás no.
+
+### Peticiones de canciones
+
+En la consola, **RIARSCast ▸ Peticiones de canciones**; en la vista simple, el enlace del mismo nombre.
+
+- Quien tiene el permiso **Automatización** marca **Admitir peticiones de los oyentes** y guarda. Entonces aparece **Pedir una canción** en la página de los oyentes y en el widget de tarjeta.
+- La petición suena justo después de la canción que está en el aire, mientras la emisora está en modo **automático**. Nunca corta nada. Si en 6 horas no ha sonado, se descarta.
+- **Alguien de la emisora acepta cada una**: no suena nada hasta que alguien con el permiso **Listas** pulsa **Aceptar**.
+- Los minutos separan unas peticiones de otras y evitan que la misma canción o el mismo artista vuelvan demasiado pronto.
+- **Canciones que se pueden pedir**: marca categorías para ofrecer solo esas. Las canciones de menos de 1 minuto o de más de 20 no se ofrecen nunca.
+- Cada oyente puede pedir una canción cada 10 minutos.
+
+### Avisos a otros servicios
+
+La emisora puede contar en Discord, Telegram, Mastodon o en cualquier dirección web lo que le pasa. Hace falta el permiso **Usuarios**. En la consola, **RIARSCast ▸ Avisos a otros servicios**; en la vista simple, el enlace del mismo nombre.
+
+1. Pulsa **Aviso nuevo** y elige el servicio.
+2. Escribe adónde va:
+   - **Discord**: la dirección del webhook, en los ajustes del canal ▸ **Integraciones ▸ Webhooks**.
+   - **Telegram**: el token que **@BotFather** te da para tu bot, y el chat. El bot tiene que estar en él, y en un canal tiene que ser administrador.
+   - **Mastodon**: la dirección de tu servidor y un token de acceso, en **Preferencias ▸ Desarrollo**, con permiso para escribir publicaciones.
+   - **Otro servicio**: su dirección, siempre con `https`. Con una clave de firma, cada mensaje lleva `X-RIARS-Signature`.
+3. Escribe un mensaje para cada cosa que quieras contar. Lo que dejes vacío no se cuenta.
+4. Guarda y pulsa **Probar**.
+
+- Un aviso puede tardar 15 segundos. **La emisora se queda en silencio** se cuenta tras 2 minutos sin nada en el aire.
+- Para Mastodon, pon unos **minutos entre dos canciones**: una publicación por canción es demasiado.
+- Los tokens no se vuelven a enseñar. Un aviso que falla 20 veces seguidas se apaga solo.
 
 ## Subir música
 
@@ -94,6 +126,39 @@ En la consola, la emisora puede elegir ella sola entre toda la música que hayas
 
 Para algo más elaborado, monta [relojes](topic:clocks) y una [parrilla](topic:grid).
 
+## Calidad del sonido
+
+Una emisora puede sonar a la vez con varias calidades, para que quien tenga mala conexión elija una más ligera. Un administrador abre la **vista sencilla** y, en **Calidad del sonido**:
+
+1. Elige la **Emisión principal**. Su dirección no cambia. Al guardar, el sonido se corta unos segundos solo si has cambiado esta.
+2. En **También a**, marca hasta tres más y pulsa **Guardar**.
+
+Debajo salen las direcciones, por ejemplo `https://radio.ejemplo.com/uno.64.mp3`. En la página de oyentes aparece un selector para elegir. Cada calidad gasta más procesador y red del servidor. Las estadísticas suman los oyentes de todas.
+
+Marca **Ofrecer también HLS** para dar además la emisora en trozos de seis segundos, en `https://radio.ejemplo.com/hls/uno/live.m3u8`. Es mejor para escuchar en la calle: el sonido sigue aunque el móvil cambie de red, y el reproductor elige la calidad según la conexión. A cambio, se oye unos 20 segundos más tarde. Esa dirección sirve en aplicaciones de radio y en otras webs. En la página de oyentes, **HLS** sale en el selector de calidad si el navegador lo admite. Quien escucha así también cuenta en las estadísticas.
+
+## Otros servidores
+
+La emisora puede sonar además en servidores Icecast de fuera, por ejemplo el de un directorio de radios. Un administrador abre la **vista sencilla** y, en **Otros servidores**:
+
+1. Pulsa **Añadir un servidor**.
+2. Escribe la dirección con el puerto, como `radio.ejemplo.com:8000`, el punto de montaje, el usuario y la contraseña que te hayan dado.
+3. Elige la calidad, marca **Conexión cifrada (TLS)** si ese servidor la admite, y pulsa **Guardar**.
+
+En la lista ves si está emitiendo o por qué no. La casilla lo detiene y lo vuelve a poner sin cortar la emisora. Si la conexión se pierde, se repite sola. Hay cinco como mucho por emisora, y sus oyentes no cuentan en las estadísticas.
+
+## RDS
+
+Con el permiso **RDS**, abre en la consola **Emisión ▸ RDS…** para enviar el nombre de la emisora y las canciones a un [codificador RDS](topic:rds) por la red.
+
+1. Un administrador entra en RIARSCast, abre la **vista sencilla** de la emisora y escribe en **Destinos RDS** la dirección y el puerto de cada codificador, uno por línea, como `192.168.1.20:7000`. Al pulsar **Guardar** se reinicia la emisora: el sonido se corta unos segundos.
+2. En la consola, pulsa **Añadir codificador** y elige el **Destino**, el protocolo y los datos de la emisora.
+3. Marca **Enviar RDS a los codificadores** y pulsa **Guardar**.
+
+- Sin destinos permitidos, la emisora no envía RDS a ningún sitio.
+- Un codificador de una red privada se pone con su dirección, no con un nombre.
+- El puerto serie, el archivo de texto y el codificador FM no están: necesitan un equipo junto al transmisor.
+
 ## Claves de API
 
 Una clave deja que un programa use las emisoras que elijas, con tus permisos y sin tu contraseña. En **Mi cuenta ▸ Claves de API**:
@@ -110,6 +175,23 @@ Una clave deja que un programa use las emisoras que elijas, con tus permisos y s
 
 > Advertencia: quien tenga la clave puede hacer en esas emisoras lo mismo que tú. Guárdala como una contraseña.
 
+### Agentes de IA
+
+Con una clave, un agente de IA como Claude Code puede llevar una emisora por MCP: buscar música, montar listas, preparar la programación y ver qué suena. Al crear la clave se enseña la dirección de cada emisora:
+
+`https://radio.ejemplo.com/api/stations/<nombre-corto>/mcp`
+
+En Claude Code se añade así:
+
+```
+claude mcp add --transport http mi-radio https://radio.ejemplo.com/api/stations/<nombre-corto>/mcp --header "Authorization: Bearer <clave>"
+```
+
+- El agente ve y usa solo lo que permiten tus permisos. Para que solo mire, dale la clave de un usuario que solo pueda ver.
+- No puede parar la emisión, abrir un micrófono ni salir de la carpeta de la emisora.
+- Lo que cambia queda en el **Registro** con el nombre de la clave.
+- Sirve cualquier agente que admita MCP por HTTP y pueda enviar esa cabecera.
+
 ## DJ remoto
 
 Un DJ puede emitir desde su casa si tiene el permiso **Emitir en directo**:
@@ -121,3 +203,39 @@ Un DJ puede emitir desde su casa si tiene el permiso **Emitir en directo**:
 También sirve cualquier programa que emita a Icecast con TLS, en MP3 u Ogg Vorbis.
 
 La emisora le da el aire en cuanto suena, y la música vuelve cuando se va. **Volver a la emisora** recupera el aire sin esperar, y **Dar el aire al DJ** se lo devuelve. Crear otra contraseña, borrarla o quitarle el rol corta en unos segundos al DJ que esté en el aire.
+
+### Emitir desde el navegador
+
+Para hablar y poner música sin instalar nada:
+
+1. En la consola, **RIARSCast ▸ Emitir desde aquí**; en la vista sencilla, el botón del mismo nombre.
+2. Ponte auriculares y pulsa **Empezar a emitir**. El navegador pide permiso para usar el micrófono.
+3. Con **Añadir canciones** eliges música de tu ordenador. Suena en la emisora sin subirse a ella, y baja sola mientras el micrófono está abierto.
+4. **Cerrar el micrófono** te calla y deja la música. **Parar** devuelve el aire a la emisora.
+
+- No hace falta la contraseña de DJ, pero sí el permiso **Emitir en directo** y, si tienes horario, que sea tu hora.
+- Los oyentes te oyen unos segundos más tarde. No te escuchas a ti mismo por los auriculares.
+- Sin auriculares, marca **Quitar ruido y eco**. Con ellos déjalo sin marcar: la voz suena mejor.
+- Puedes ir a otras páginas del panel mientras emites. Si cierras la pestaña o abres la consola, se corta.
+- Si se pierde la conexión, lo intenta solo durante cinco minutos.
+- El panel tiene que abrirse con HTTPS: sin él, los navegadores no dan el micrófono.
+
+### Horario de los DJ
+
+Quien tiene el permiso **Usuarios** puede decir cuándo emite cada DJ: en **Usuarios** de la emisora, apartado **Horario de los DJ**.
+
+1. Elige la **zona horaria** de la emisora.
+2. En cada DJ, pulsa **Añadir** y pon el día, la hora de empezar y la de acabar. Si acaba después de medianoche, pon esa hora: se entiende que es del día siguiente.
+3. Pulsa **Guardar**.
+
+Un DJ sin horas puede emitir cuando quiera. Con horas, su programa solo conecta dentro de ellas. Cuando se acaba su tiempo tiene cinco minutos más para despedirse; después se corta y vuelve la música. Cada DJ ve sus horas en la vista sencilla.
+
+### Grabar los programas de los DJ
+
+En la consola, **RIARSCast ▸ Grabaciones de los DJ**; en la vista sencilla, el enlace del mismo nombre.
+
+- Quien tiene el permiso **Usuarios** marca **Grabar los programas de los DJ** y elige cuántos días se guardan. Vale desde el próximo programa.
+- Se graba lo que envía el DJ, con su misma calidad. Si se corta y vuelve a conectar, hay dos archivos.
+- Los DJ de la emisora pueden **descargar** todas las grabaciones. **Borrar** necesita el permiso **Usuarios** y no se puede deshacer.
+- Ocupan el espacio de la emisora, junto con la música. Cuando se llena, la grabación para; el programa sigue en el aire.
+- No suenan solas ni entran en las copias de seguridad. Para volver a emitir una, descárgala y súbela como música.

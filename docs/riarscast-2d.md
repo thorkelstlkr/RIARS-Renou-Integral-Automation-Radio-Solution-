@@ -10,7 +10,7 @@ Una clave deja que un programa use la API de una o varias emisoras en nombre de 
 
 ## Dónde vale
 
-Solo en `/api/stations/<emisora>/v1/…`, `/api/stations/<emisora>/ws/events` y `/api/stations/<emisora>/upload`. En cualquier otra ruta la respuesta es 403, también para la clave de un administrador.
+Solo en `/api/stations/<emisora>/v1/…`, `/api/stations/<emisora>/ws/events`, `/api/stations/<emisora>/upload` y `/api/stations/<emisora>/mcp` (`docs/riarscast-4c.md`). En cualquier otra ruta la respuesta es 403, también para la clave de un administrador.
 
 `Store::caller_access` decide en cada petición, en un solo sitio: la clave existe, no ha caducado y nombra la emisora, y entonces vale lo que el dueño pueda hacer en ella **ahora**. Si la clave no nombra la emisora, la respuesta es el mismo 404 que si no existiera. Un WebSocket abierto se vuelve a comprobar cada 15 segundos, como el de una sesión.
 

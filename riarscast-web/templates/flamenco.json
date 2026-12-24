@@ -1,0 +1,17 @@
+{
+  "name": "Flamenco",
+  "ground": "#120d0d",
+  "accent": "#cf172d",
+  "second": "#3a6e35",
+  "layout": "split",
+  "pattern": "dots",
+  "title": "didone",
+  "text": "oldstyle",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "square",
+  "border": "none",
+  "logo": "arch",
+  "button": "outline",
+  "motion": "still"
+}

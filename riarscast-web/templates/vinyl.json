@@ -1,0 +1,17 @@
+{
+  "name": "Vinyl",
+  "ground": "#efe9dd",
+  "accent": "#ee432b",
+  "second": "#469165",
+  "layout": "side",
+  "pattern": "plain",
+  "title": "grotesque",
+  "text": "grotesque",
+  "weight": "heavy",
+  "letters": "normal",
+  "corners": "square",
+  "border": "none",
+  "logo": "vinyl",
+  "button": "solid",
+  "motion": "spin"
+}

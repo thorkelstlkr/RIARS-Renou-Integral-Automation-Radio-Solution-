@@ -25,6 +25,8 @@ struct StatusResponse {
     engine: EngineStateInfo,
     library_tracks: usize,
     scheduled_events: usize,
+    /// Whether listeners may ask for songs.
+    requests: bool,
 }
 
 #[derive(Deserialize)]
@@ -72,6 +74,7 @@ pub fn api_routes() -> Router<Arc<AppState>> {
         .route("/library/scan", post(library_scan))
         .route("/library/query", get(library_query))
         .route("/stream", get(stream_get))
+        .route("/stream/outputs", get(outputs_get).put(outputs_set))
         .route("/stream/start", post(stream_start))
         .route("/stream/stop", post(stream_stop))
         .route("/schedule", get(schedule_get))
@@ -96,6 +99,7 @@ pub fn api_routes() -> Router<Arc<AppState>> {
         .merge(crate::live_routes::router())
         .merge(crate::metadata_routes::router())
         .merge(crate::rds_routes::router())
+        .merge(crate::request_routes::router())
         .merge(crate::tab_routes::router())
 }
 
@@ -239,12 +243,27 @@ fn stream_info(service: &StreamService) -> StreamResponse {
 }
 
 fn stream_service(state: &AppState) -> Result<&StreamService, ApiError> {
-    state.stream.as_ref().ok_or(ApiError::from("Streaming needs an audio output device".to_string()))
+    state.stream.as_deref().ok_or(ApiError::from("Streaming needs an audio output device".to_string()))
 }
 
 async fn stream_get(State(state): State<Arc<AppState>>) -> Result<Json<StreamResponse>, ApiError> {
     let service = stream_service(&state)?;
     Ok(Json(stream_info(service)))
+}
+
+fn outputs(state: &AppState) -> Result<&riars_stream::outputs::Outputs, ApiError> {
+    state.outputs.as_ref().ok_or_else(|| ApiError(StatusCode::NOT_FOUND, "Not found".to_string()))
+}
+
+async fn outputs_get(State(state): State<Arc<AppState>>) -> Result<Json<Vec<riars_stream::outputs::OutputStatus>>, ApiError> {
+    Ok(Json(outputs(&state)?.status()))
+}
+
+/// Replace them all; those that do not change go on without a cut.
+async fn outputs_set(State(state): State<Arc<AppState>>, Json(configs): Json<Vec<IcecastConfig>>) -> Result<Json<Vec<riars_stream::outputs::OutputStatus>>, ApiError> {
+    let outputs = outputs(&state)?;
+    outputs.set(configs)?;
+    Ok(Json(outputs.status()))
 }
 
 async fn stream_start(State(state): State<Arc<AppState>>, Json(config): Json<IcecastConfig>) -> Result<Json<StreamResponse>, ApiError> {
@@ -386,9 +405,9 @@ impl IntoResponse for ApiError {
     }
 }
 
-/// Output peaks since the previous call (each read resets them).
+/// Output peaks since the previous reading, shared with the web consoles.
 async fn levels(State(state): State<Arc<AppState>>) -> Result<Json<riars_core::audio::Levels>, ApiError> {
-    Ok(Json(state.engine.lock().map_err(ApiError::internal)?.take_levels()))
+    Ok(Json(state.engine.lock().map_err(ApiError::internal)?.shared_levels()))
 }
 
 #[derive(Deserialize)]
@@ -456,6 +475,7 @@ async fn status(State(state): State<Arc<AppState>>) -> Result<Json<StatusRespons
         engine: engine.state_info(),
         library_tracks: library.track_count().unwrap_or(0),
         scheduled_events: scheduler.events().len(),
+        requests: library.request_config().is_ok_and(|c| c.enabled),
     }))
 }
 

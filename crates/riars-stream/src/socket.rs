@@ -7,10 +7,11 @@
 //! match exactly.
 
 use std::io::{Read, Write};
-use std::net::{Shutdown, SocketAddr, TcpStream, ToSocketAddrs};
+use std::net::{IpAddr, Shutdown, SocketAddr, TcpStream, ToSocketAddrs};
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
+use riars_source::hosts::address_allowed;
 use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
 use rustls::crypto::{verify_tls13_signature, WebPkiSupportedAlgorithms};
 use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
@@ -33,11 +34,21 @@ impl Socket {
     /// Connect, and with `tls` finish the handshake too, so nothing is sent before the
     /// certificate was checked. With a `fingerprint` it is always TLS.
     pub fn open(host: &str, port: u16, tls: bool, fingerprint: Option<&str>) -> Result<Self, String> {
+        Self::open_where(host, port, tls, fingerprint, |_| true)
+    }
+
+    /// `open` to a server that a user of a shared server chose: never this server, nor its
+    /// network through a name (`riars_source::hosts::address_allowed`).
+    pub fn open_outside(host: &str, port: u16, tls: bool, fingerprint: Option<&str>) -> Result<Self, String> {
+        Self::open_where(host, port, tls, fingerprint, |ip| address_allowed(host, ip))
+    }
+
+    fn open_where(host: &str, port: u16, tls: bool, fingerprint: Option<&str>, allowed: impl Fn(IpAddr) -> bool) -> Result<Self, String> {
         if let Some(text) = fingerprint {
             let config = pinned_config(fingerprint_bytes(text).ok_or("The fingerprint of the server is not valid")?)?;
-            return secure(connect(host, port)?, host, PINNED_NAME, config);
+            return secure(connect(host, port, allowed)?, host, PINNED_NAME, config);
         }
-        let socket = connect(host, port)?;
+        let socket = connect(host, port, allowed)?;
         if tls {
             secure(socket, host, host, client_config()?)
         } else {
@@ -98,12 +109,16 @@ impl Write for Socket {
     }
 }
 
-/// Try every address of the host.
-fn connect(host: &str, port: u16) -> Result<TcpStream, String> {
+/// Try every allowed address of the host.
+fn connect(host: &str, port: u16, allowed: impl Fn(IpAddr) -> bool) -> Result<TcpStream, String> {
     let addresses: Vec<SocketAddr> =
         (host, port).to_socket_addrs().map_err(|e| format!("Cannot resolve {host}: {e}"))?.collect();
     let mut error = format!("Cannot resolve {host}");
     for addr in addresses {
+        if !allowed(addr.ip()) {
+            error = format!("{host} is an address this server may not use");
+            continue;
+        }
         match TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT) {
             Ok(socket) => {
                 #[cfg(target_os = "android")]
@@ -285,7 +300,7 @@ pub(crate) mod tests {
             // A clean end: no error for a missing goodbye.
             assert_eq!(stream.read_to_end(&mut Vec::new()).unwrap(), 200_000);
         });
-        let mut socket = secure(connect("127.0.0.1", port).unwrap(), "localhost", "localhost", config).unwrap();
+        let mut socket = secure(connect("127.0.0.1", port, |_| true).unwrap(), "localhost", "localhost", config).unwrap();
         socket.write_all(b"hello").unwrap();
         let mut back = [0u8; 5];
         socket.read_exact(&mut back).unwrap();
@@ -303,7 +318,7 @@ pub(crate) mod tests {
             stream.write_all(b"b").unwrap();
             let _ = stream.read(&mut [0]);
         });
-        let mut socket = secure(connect("127.0.0.1", port).unwrap(), "localhost", "localhost", config).unwrap();
+        let mut socket = secure(connect("127.0.0.1", port, |_| true).unwrap(), "localhost", "localhost", config).unwrap();
         socket.set_timeouts(Duration::from_millis(50), CONNECT_TIMEOUT).unwrap();
         let (mut got, mut waits) = (Vec::new(), 0);
         while got.len() < 2 {
@@ -324,7 +339,7 @@ pub(crate) mod tests {
     fn a_certificate_nobody_vouches_for_or_of_another_host_is_refused() {
         let refused = |config: Option<Arc<ClientConfig>>, port| {
             let config = config.unwrap_or_else(|| client_config().unwrap());
-            secure(connect("127.0.0.1", port).unwrap(), "localhost", "localhost", config).err().unwrap()
+            secure(connect("127.0.0.1", port, |_| true).unwrap(), "localhost", "localhost", config).err().unwrap()
         };
         let got_nothing = |mut stream: StreamOwned<ServerConnection, TcpStream>| {
             assert!(stream.read(&mut [0u8; 1]).is_err());

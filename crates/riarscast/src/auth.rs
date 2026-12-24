@@ -23,6 +23,7 @@ use crate::audit::{self, Action, Actor, Entry, Outcome};
 use crate::icecast::{ACTION_METADATA, ACTION_SOURCE, AUTH_PATH_PREFIX};
 use crate::paths::DataDir;
 use crate::station::validate_slug;
+use crate::store::streams::read_mount;
 use crate::store::Store;
 
 /// The header Icecast waits for (`auth_header` in icecast.xml).
@@ -157,17 +158,16 @@ pub fn decide(data: &DataDir, store: &Store, request: &SourceAuth) -> Result<Str
         ACTION_METADATA => metadata_mount(&request.mount).ok_or("not a title update of one mount")?,
         _ => return Err("not a source check"),
     };
-    let slug = mount
-        .strip_prefix('/')
-        .and_then(|m| m.strip_suffix(".mp3"))
-        .ok_or("not a station mount")?;
+    let (slug, kbps) = read_mount(&mount).ok_or("not a station mount")?;
     validate_slug(slug).map_err(|_| "not a station mount")?;
     let station = store.get(slug).map_err(|_| "cannot read the station")?.ok_or("no such station")?;
     if !station.enabled {
         return Err("station disabled");
     }
-    if station.mount() != mount {
-        return Err("not a station mount");
+    if let Some(kbps) = kbps {
+        if !store.bitrates(slug).map_err(|_| "cannot read the station")?.more.contains(&kbps) {
+            return Err("not a stream of the station");
+        }
     }
     // Check the password even when the user is wrong, so both take the same time.
     let password = data.station(slug).ok().and_then(|dir| dir.read_source_password());
@@ -272,6 +272,19 @@ mod tests {
         }
         assert!(claim_minute(&clock, 1060));
         assert!(!claim_minute(&clock, 1061));
+    }
+
+    #[test]
+    fn only_the_streams_an_administrator_chose_get_in() {
+        let f = fixture("bitrates");
+        let store = Store::open(&f.data.database().to_string_lossy()).unwrap();
+        let light = request("/radio-a.64.mp3", "radio-a", &f.pass_a);
+        assert!(check(&f, &light).is_err());
+        store.set_bitrates("radio-a", &crate::store::streams::Bitrates { main: 128, more: vec![64], hls: false }).unwrap();
+        assert_eq!(check(&f, &light).unwrap(), "radio-a");
+        assert!(check(&f, &request("/radio-a.96.mp3", "radio-a", &f.pass_a)).is_err());
+        assert!(check(&f, &request("/radio-b.64.mp3", "radio-b", &f.pass_b)).is_err());
+        assert!(check(&f, &request("/radio-a.64.mp3", "radio-b", &f.pass_b)).is_err());
     }
 
     #[test]

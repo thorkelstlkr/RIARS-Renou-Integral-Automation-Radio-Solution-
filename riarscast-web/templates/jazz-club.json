@@ -1,0 +1,17 @@
+{
+  "name": "Jazz Club",
+  "ground": "#100f1f",
+  "accent": "#e2b036",
+  "second": "#39367d",
+  "layout": "side",
+  "pattern": "plain",
+  "title": "didone",
+  "text": "oldstyle",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "square",
+  "border": "line",
+  "logo": "vinyl",
+  "button": "outline",
+  "motion": "spin"
+}

@@ -23,6 +23,7 @@ use crate::authz::roles::{RoleChange, RoleEdit};
 use crate::authz::{allows, Permission, Perms, Rule};
 use crate::proxy::CurrentUser;
 use crate::station::NewStation;
+use crate::store::streams::Bitrates;
 use crate::store::AddRefused;
 
 /// Largest body of an own-API request.
@@ -104,6 +105,17 @@ pub(crate) fn api_routes() -> Vec<ApiRoute> {
         route!(DELETE, "/api/account/keys", Need::Session, super::keys::revoke_all),
         route!(DELETE, "/api/account/keys/{id}", Need::Session, super::keys::revoke),
         route!(GET, "/api/stations/{slug}/dj", Need::Station(Permission::View), super::djs::station),
+        route!(GET, "/api/stations/{slug}/dj/schedule", Need::Station(Permission::Users), super::djs::schedule),
+        route!(PUT, "/api/stations/{slug}/dj/schedule", Need::Station(Permission::Users), super::djs::set_schedule),
+        route!(GET, "/api/stations/{slug}/dj/recordings", Need::Station(Permission::Dj), super::recordings::list),
+        route!(PUT, "/api/stations/{slug}/dj/recordings", Need::Station(Permission::Users), super::recordings::set),
+        route!(GET, "/api/stations/{slug}/dj/recordings/{name}", Need::Station(Permission::Dj), super::recordings::download),
+        route!(DELETE, "/api/stations/{slug}/dj/recordings/{name}", Need::Station(Permission::Users), super::recordings::remove),
+        route!(GET, "/api/stations/{slug}/webhooks", Need::Station(Permission::Users), super::webhooks::list),
+        route!(POST, "/api/stations/{slug}/webhooks", Need::Station(Permission::Users), super::webhooks::create),
+        route!(PUT, "/api/stations/{slug}/webhooks/{hook}", Need::Station(Permission::Users), super::webhooks::update),
+        route!(DELETE, "/api/stations/{slug}/webhooks/{hook}", Need::Station(Permission::Users), super::webhooks::remove),
+        route!(POST, "/api/stations/{slug}/webhooks/{hook}/test", Need::Station(Permission::Users), super::webhooks::test),
         route!(GET, "/api/users", Need::Admin, users),
         route!(PUT, "/api/users/{username}/admin", Need::Admin, make_admin),
         route!(DELETE, "/api/users/{username}/admin", Need::Admin, unmake_admin),
@@ -119,6 +131,14 @@ pub(crate) fn api_routes() -> Vec<ApiRoute> {
         route!(POST, "/api/stations/{slug}/enable", Need::Admin, enable),
         route!(POST, "/api/stations/{slug}/disable", Need::Admin, disable),
         route!(POST, "/api/stations/{slug}/restart", Need::Admin, restart),
+        route!(GET, "/api/stations/{slug}/bitrates", Need::Admin, bitrates),
+        route!(PUT, "/api/stations/{slug}/bitrates", Need::Admin, set_bitrates),
+        route!(GET, "/api/stations/{slug}/relays", Need::Admin, super::relays::list),
+        route!(POST, "/api/stations/{slug}/relays", Need::Admin, super::relays::create),
+        route!(PUT, "/api/stations/{slug}/relays/{relay}", Need::Admin, super::relays::update),
+        route!(DELETE, "/api/stations/{slug}/relays/{relay}", Need::Admin, super::relays::remove),
+        route!(GET, "/api/stations/{slug}/rds-hosts", Need::Admin, rds_hosts),
+        route!(PUT, "/api/stations/{slug}/rds-hosts", Need::Admin, set_rds_hosts),
         route!(GET, "/api/stations/{slug}/roles", Need::Station(Permission::Users), roles),
         route!(PUT, "/api/stations/{slug}/roles/{username}", Need::Station(Permission::Users), set_role),
         route!(DELETE, "/api/stations/{slug}/roles/{username}", Need::Station(Permission::Users), remove_role),
@@ -432,6 +452,85 @@ fn restart(ctx: Ctx) -> BoxResponse {
             }
             Ok(StatusCode::CONFLICT) => json_error(StatusCode::CONFLICT, "The station is disabled"),
             Ok(_) => json_error(StatusCode::NOT_FOUND, "Not found"),
+            Err(e) => internal(e),
+        }
+    })
+}
+
+/// `GET /api/stations/{slug}/bitrates`: what the station streams at.
+fn bitrates(ctx: Ctx) -> BoxResponse {
+    Box::pin(async move {
+        let slug = slug(&ctx);
+        match ctx.state.with_store(move |store| store.bitrates(&slug)).await {
+            Ok(bitrates) => json(StatusCode::OK, &serde_json::json!(bitrates)),
+            Err(e) => internal(e),
+        }
+    })
+}
+
+/// `PUT /api/stations/{slug}/bitrates`: the supervisor starts and stops the streams.
+fn set_bitrates(ctx: Ctx) -> BoxResponse {
+    Box::pin(async move {
+        let wanted = match parse::<Bitrates>(&ctx).map(Bitrates::checked) {
+            Ok(Ok(wanted)) => wanted,
+            Ok(Err(why)) => return json_error(StatusCode::BAD_REQUEST, &why),
+            Err(response) => return response,
+        };
+        let (slug, new) = (slug(&ctx), wanted.clone());
+        let slug_db = slug.clone();
+        match ctx.state.with_store(move |store| store.set_bitrates(&slug_db, &new)).await {
+            Ok(true) => {
+                let entry = audit_entry(&ctx, Action::StationBitrates, Outcome::Ok).station(&slug);
+                let more = wanted.more.iter().map(u32::to_string).collect::<Vec<_>>().join(" ");
+                ctx.state.audit(entry.detail(serde_json::json!({ "main": wanted.main, "more": more, "hls": wanted.hls }))).await;
+                json(StatusCode::OK, &serde_json::json!(wanted))
+            }
+            Ok(false) => json_error(StatusCode::NOT_FOUND, "Not found"),
+            Err(e) => internal(e),
+        }
+    })
+}
+
+#[derive(Deserialize)]
+struct RdsHostsBody {
+    hosts: Vec<String>,
+}
+
+/// `GET /api/stations/{slug}/rds-hosts`: where the station may send RDS.
+fn rds_hosts(ctx: Ctx) -> BoxResponse {
+    Box::pin(async move {
+        let slug = slug(&ctx);
+        match ctx.state.with_store(move |store| store.rds_hosts(&slug)).await {
+            Ok(Some(hosts)) => json(StatusCode::OK, &serde_json::json!({ "hosts": hosts })),
+            Ok(None) => json_error(StatusCode::NOT_FOUND, "Not found"),
+            Err(e) => internal(e),
+        }
+    })
+}
+
+/// `PUT /api/stations/{slug}/rds-hosts`: replace the list. The station restarts with it.
+fn set_rds_hosts(ctx: Ctx) -> BoxResponse {
+    Box::pin(async move {
+        let body: RdsHostsBody = match parse(&ctx) {
+            Ok(body) => body,
+            Err(response) => return response,
+        };
+        let hosts = match crate::store::rds::read_hosts(&body.hosts) {
+            Ok(hosts) => hosts,
+            Err(why) => return json_error(StatusCode::BAD_REQUEST, &why),
+        };
+        let (slug, new) = (slug(&ctx), hosts.clone());
+        let slug_db = slug.clone();
+        match ctx.state.with_store(move |store| store.set_rds_hosts(&slug_db, &new)).await {
+            Ok(Some(changed)) => {
+                if changed {
+                    log::info!("{} changed where station {slug} may send RDS", me(&ctx).username);
+                    let entry = audit_entry(&ctx, Action::StationRdsHosts, Outcome::Ok).station(&slug);
+                    ctx.state.audit(entry.detail(serde_json::json!({ "hosts": hosts.join(" ") }))).await;
+                }
+                json(StatusCode::OK, &serde_json::json!({ "hosts": hosts }))
+            }
+            Ok(None) => json_error(StatusCode::NOT_FOUND, "Not found"),
             Err(e) => internal(e),
         }
     })

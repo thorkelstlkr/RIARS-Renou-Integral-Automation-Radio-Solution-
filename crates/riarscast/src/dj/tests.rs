@@ -2,7 +2,11 @@
 
 use super::super::accounts::tests::{id, store};
 use super::super::feed;
+use super::super::Hub;
 use super::*;
+use crate::paths::DataDir;
+use crate::store::Store;
+use crate::supervisor::Running;
 
 struct World {
     hub: Hub,
@@ -31,15 +35,16 @@ async fn world(name: &str, trusted_proxy: Option<&str>) -> World {
     tokio::spawn(feed::serve(feed, hub.clone(), stopped.clone()));
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let dj = listener.local_addr().unwrap();
-    let ingress = Ingress {
+    let studio = Studio {
         hub: hub.clone(),
         store: Arc::clone(&store),
         data: DataDir::open(&root).unwrap(),
         running: Running::default(),
-        trusted_proxy: trusted_proxy.map(|ip| ip.parse().unwrap()),
+        recorder: None,
         now: || 1_000,
         recheck: Duration::from_millis(50),
     };
+    let ingress = Ingress { studio, trusted_proxy: trusted_proxy.map(|ip| ip.parse().unwrap()) };
     tokio::spawn(serve(listener, ingress, stopped));
     World { hub, store, dj, ana, root, _stop: stop }
 }
@@ -299,4 +304,31 @@ async fn one_client_cannot_take_every_connection() {
     idle.clear();
     tokio::time::sleep(Duration::from_millis(1_500)).await;
     assert!(w.live().await.1.contains("100"), "free again");
+}
+
+#[tokio::test]
+async fn a_dj_is_live_only_at_their_times() {
+    use super::super::times::{read_zone, Slot};
+    let w = world("times", None).await;
+    // The clock of these tests stands on Thursday, 1 January 1970, 00:16:40.
+    let set = |start: u16, end: u16, day: u8| {
+        let times = std::collections::BTreeMap::from([("ana".to_string(), vec![Slot { day, start, end }])]);
+        w.store.lock().unwrap().set_dj_schedule("uno", read_zone("UTC").unwrap(), &times).unwrap();
+    };
+    set(17, 60, 3);
+    let (_, answer) = w.live().await;
+    assert!(answer.starts_with("HTTP/1.0 403") && answer.ends_with("outside the times of this DJ"), "{answer}");
+    set(10, 60, 3);
+    let (mut dj, answer) = w.live().await;
+    assert_eq!(answer, "HTTP/1.1 100 Continue\r\n\r\n");
+    // Their time ended two minutes ago: they may say goodbye, but not come in.
+    set(23 * 60, 14, 2);
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    assert!(w.hub.info("uno").is_some());
+    set(23 * 60, 10, 2);
+    w.gone().await;
+    assert_eq!(hear(&mut dj, 1_000).await, b"");
+    assert!(w.audited()[0].2.contains("their time is over"));
+    set(23 * 60, 14, 2);
+    assert!(w.live().await.1.starts_with("HTTP/1.0 403"));
 }

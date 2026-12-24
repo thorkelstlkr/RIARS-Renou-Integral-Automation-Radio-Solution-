@@ -15,6 +15,13 @@ pub const AUDIO_EXTENSIONS: [&str; 6] = ["mp3", "flac", "wav", "ogg", "aac", "m4
 /// The temporary file of the upload in progress; one per station, as only one upload
 /// per station runs at a time.
 pub const TEMP_NAME: &str = ".riarscast-upload.part";
+/// The same for `station import`, which may run during an upload.
+const IMPORT_TEMP_NAME: &str = ".riarscast-import.part";
+/// How long one check may take once it has the file; also its CPU limit.
+pub const CHECK: std::time::Duration = std::time::Duration::from_secs(120);
+/// The memory one check may use.
+#[cfg(target_os = "linux")]
+const MEMORY: u64 = 1 << 30;
 /// The longest name before the extension, in characters and in bytes: file systems allow
 /// 255 bytes with the extension.
 const MAX_STEM: usize = 150;
@@ -22,9 +29,11 @@ const MAX_STEM_BYTES: usize = 200;
 /// The longest folder name, in bytes: file systems allow 255.
 const MAX_FOLDER_BYTES: usize = 200;
 /// How many folders inside one another; well under `MAX_DEPTH`, so all of it is counted.
-const MAX_FOLDERS: usize = 8;
+pub const MAX_FOLDERS: usize = 8;
 /// How far down `media` is walked to add up its size.
 const MAX_DEPTH: usize = 16;
+/// Left free on the disk for the databases, the logs and the system.
+pub(crate) const DISK_RESERVE: u64 = 512 * 1024 * 1024;
 /// How much audio the check decodes.
 const CHECK_SECONDS: u64 = 60;
 /// How many free names are tried: `name.ext`, `name (2).ext` … `name (99).ext`.
@@ -35,6 +44,8 @@ const MAX_COPIES: u32 = 99;
 pub enum Refusal {
     /// The station's quota would be passed.
     Quota,
+    /// The disk would be left almost full.
+    Disk,
     /// The body was not as long as announced.
     Short,
     /// The decoder cannot open it, or finds no audio.
@@ -49,6 +60,7 @@ impl Refusal {
     pub fn code(&self) -> &'static str {
         match self {
             Refusal::Quota => "quota",
+            Refusal::Disk => "disk",
             Refusal::Short => "short",
             Refusal::NotAudio => "not_audio",
             Refusal::Exists => "exists",
@@ -153,29 +165,101 @@ pub struct Job {
     pub folders: Vec<String>,
     pub size: u64,
     pub quota: u64,
+    /// For `station import` (docs/riarscast-2f.md): a file already there with this name
+    /// and size is left as it is, so an import can run again.
+    pub import: bool,
 }
 
-/// Receive `job.size` bytes from `input` into `job.media` and keep them only if they are
-/// audio; returns the final name. Leaves no temporary file behind when it refuses.
-pub fn receive(input: &mut impl Read, job: &Job) -> Result<String, Refusal> {
+/// `riarscast check-upload` for `job`, under its limits; it still needs its standard
+/// input and `users::confine`.
+pub fn check_command(helper: &Path, job: &Job) -> std::process::Command {
+    use std::process::Stdio;
+    let mut command = std::process::Command::new(helper);
+    command
+        .arg("check-upload")
+        .arg("--media")
+        .arg(&job.media)
+        // With "=", so a name that starts with "-" is not read as an option.
+        .arg(format!("--name={}", job.name))
+        .args(job.folders.iter().map(|f| format!("--folder={f}")))
+        .arg("--size")
+        .arg(job.size.to_string())
+        .arg("--quota")
+        .arg(job.quota.to_string())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
+    if job.import {
+        command.arg("--import");
+    }
+    #[cfg(unix)]
+    command.env_clear();
+    #[cfg(target_os = "linux")]
+    crate::users::limit(&mut command, MEMORY, CHECK.as_secs(), job.size + 1024 * 1024, 64);
+    command
+}
+
+/// The names were cleaned before; this process checks them again.
+fn check_names(job: &Job) -> Result<(), Refusal> {
     if sanitize(&job.name).as_deref() != Ok(job.name.as_str()) {
         return Err(Refusal::Io("bad name".to_string()));
     }
     if job.folders.len() > MAX_FOLDERS || job.folders.iter().any(|f| sanitize_folder(f).as_ref() != Ok(f)) {
         return Err(Refusal::Io("bad folder".to_string()));
     }
+    Ok(())
+}
+
+/// The name under which an earlier import left this file, if it did: one of the names
+/// `keep` gives, with the same size.
+fn existing(job: &Job) -> Result<Option<String>, Refusal> {
+    check_names(job)?;
+    let mut folder = plain_folder(&job.media)?;
+    for name in &job.folders {
+        folder.push(name);
+        if !std::fs::symlink_metadata(&folder).is_ok_and(|meta| meta.is_dir()) {
+            return Ok(None);
+        }
+    }
+    for n in 1..=MAX_COPIES {
+        let candidate = copy_name(&job.name, n);
+        match std::fs::symlink_metadata(folder.join(&candidate)) {
+            Ok(meta) if meta.is_file() && meta.len() == job.size => return Ok(Some(candidate)),
+            Ok(_) => {}
+            Err(_) => return Ok(None),
+        }
+    }
+    Ok(None)
+}
+
+/// Receive `job.size` bytes from `input` into `job.media` and keep them only if they are
+/// audio; returns the final name. Leaves no temporary file behind when it refuses.
+pub fn receive(input: &mut impl Read, job: &Job) -> Result<String, Refusal> {
+    check_names(job)?;
     let media = plain_folder(&job.media)?;
-    let temp = media.join(TEMP_NAME);
+    let temp = media.join(if job.import { IMPORT_TEMP_NAME } else { TEMP_NAME });
     match std::fs::symlink_metadata(&temp) {
         Ok(meta) if meta.is_dir() => return Err(Refusal::Io("the temporary file is a folder".to_string())),
         Ok(_) => std::fs::remove_file(&temp).map_err(io)?,
         Err(_) => {}
     }
-    let used = usage(&media, 0)?;
+    let mut used = usage(&media, 0)?;
+    // The recorded shows share the space (docs/riarscast-3b.md).
+    if let Ok(recordings) = plain_folder(&media.with_file_name(crate::recordings::FOLDER)) {
+        used = used.saturating_add(usage(&recordings, 0)?);
+    }
     if used.checked_add(job.size).is_none_or(|total| total > job.quota) {
         return Err(Refusal::Quota);
     }
+    // When the system does not say how much is free, writing will.
+    if fs4::available_space(&media).is_ok_and(|free| free < job.size.saturating_add(DISK_RESERVE)) {
+        return Err(Refusal::Disk);
+    }
     let result = write_and_check(input, job, &temp)
+        // Others may have written at the same time, each with room when it started.
+        .and_then(|()| match fs4::available_space(&media) {
+            Ok(free) if free < DISK_RESERVE => Err(Refusal::Disk),
+            _ => Ok(()),
+        })
         .and_then(|()| make_folders(&media, &job.folders))
         .and_then(|folder| keep(&folder, &temp, &job.name));
     if result.is_err() {
@@ -185,7 +269,7 @@ pub fn receive(input: &mut impl Read, job: &Job) -> Result<String, Refusal> {
 }
 
 /// `media` itself as a real folder, not a link (RIARSCast made the folders above it).
-fn plain_folder(media: &Path) -> Result<PathBuf, Refusal> {
+pub(crate) fn plain_folder(media: &Path) -> Result<PathBuf, Refusal> {
     let meta = std::fs::symlink_metadata(media).map_err(io)?;
     if !meta.is_dir() {
         return Err(Refusal::Io("media is not a plain folder".to_string()));
@@ -211,7 +295,7 @@ fn make_folders(media: &Path, names: &[String]) -> Result<PathBuf, Refusal> {
 }
 
 /// Bytes in the regular files under `dir`, links not followed.
-fn usage(dir: &Path, depth: usize) -> Result<u64, Refusal> {
+pub(crate) fn usage(dir: &Path, depth: usize) -> Result<u64, Refusal> {
     let mut total = 0u64;
     for entry in std::fs::read_dir(dir).map_err(io)? {
         let entry = entry.map_err(io)?;
@@ -308,15 +392,8 @@ pub fn check_audio(path: &Path, ext: &str) -> Result<(), String> {
 /// Give the checked file its name, never over another file: `hard_link` fails on an
 /// existing name, link or not.
 fn keep(folder: &Path, temp: &Path, name: &str) -> Result<String, Refusal> {
-    let (stem, ext) = name.rsplit_once('.').unwrap_or((name, ""));
     for n in 1..=MAX_COPIES {
-        let candidate = if n == 1 {
-            name.to_string()
-        } else {
-            // Still a name `sanitize` leaves as it is: the server checks it.
-            let suffix = format!(" ({n})");
-            format!("{}{suffix}.{ext}", cut_stem(stem, suffix.len()))
-        };
+        let candidate = copy_name(name, n);
         match std::fs::hard_link(temp, folder.join(&candidate)) {
             Ok(()) => {
                 std::fs::remove_file(temp).map_err(io)?;
@@ -329,6 +406,16 @@ fn keep(folder: &Path, temp: &Path, name: &str) -> Result<String, Refusal> {
     Err(Refusal::Exists)
 }
 
+/// `name.ext`, `name (2).ext`… Still a name `sanitize` leaves as it is: the server checks it.
+fn copy_name(name: &str, n: u32) -> String {
+    if n == 1 {
+        return name.to_string();
+    }
+    let (stem, ext) = name.rsplit_once('.').unwrap_or((name, ""));
+    let suffix = format!(" ({n})");
+    format!("{}{suffix}.{ext}", cut_stem(stem, suffix.len()))
+}
+
 fn io(e: std::io::Error) -> Refusal {
     Refusal::Io(e.to_string())
 }
@@ -336,6 +423,12 @@ fn io(e: std::io::Error) -> Refusal {
 /// `riarscast check-upload`: one JSON line on standard output, and exit code 0 only when
 /// the file was kept. Its standard error goes nowhere: RIARSCast logs the `detail`.
 pub fn run_check(job: &Job) -> i32 {
+    if job.import {
+        if let Ok(Some(name)) = existing(job) {
+            println!("{}", serde_json::json!({ "name": name, "existing": true }));
+            return 0;
+        }
+    }
     let mut stdin = std::io::stdin().lock();
     let (line, code) = match receive(&mut stdin, job) {
         Ok(name) => (serde_json::json!({ "name": name }), 0),
@@ -457,7 +550,7 @@ mod tests {
     }
 
     fn job(dir: &Path, name: &str, size: usize) -> Job {
-        Job { media: dir.to_path_buf(), name: name.into(), folders: Vec::new(), size: size as u64, quota: 1 << 20 }
+        Job { media: dir.to_path_buf(), name: name.into(), folders: Vec::new(), size: size as u64, quota: 1 << 20, import: false }
     }
 
     fn files(dir: &Path) -> Vec<String> {
@@ -480,6 +573,23 @@ mod tests {
             let mode = std::fs::metadata(dir.0.join("tone.wav")).unwrap().permissions().mode();
             assert_eq!(mode & 0o777, 0o600);
         }
+    }
+
+    #[test]
+    fn an_import_knows_what_it_already_brought() {
+        let dir = media("again");
+        let body = wav();
+        let mut job = job(&dir.0, "tone.wav", body.len());
+        job.import = true;
+        job.folders = vec!["Pop".into()];
+        assert_eq!(existing(&job), Ok(None));
+        std::fs::create_dir(dir.0.join("Pop")).unwrap();
+        std::fs::write(dir.0.join("Pop").join("tone.wav"), "another file").unwrap();
+        assert_eq!(existing(&job), Ok(None));
+        assert_eq!(receive(&mut body.as_slice(), &job), Ok("tone (2).wav".into()));
+        assert_eq!(existing(&job), Ok(Some("tone (2).wav".into())));
+        job.name = "../tone.wav".into();
+        assert!(existing(&job).is_err());
     }
 
     #[test]

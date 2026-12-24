@@ -16,5 +16,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "player/player.ts"]
+  "include": ["src", "player/player.ts", "dj/worker.ts", "dj/worklet.ts"]
 }

@@ -25,6 +25,9 @@ pub fn router() -> Router<Arc<AppState>> {
 struct RdsResponse {
     config: RdsConfig,
     status: RdsStatus,
+    /// Where this server may send RDS over the network; missing for anywhere.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    allowed_hosts: Option<Vec<String>>,
 }
 
 #[derive(Deserialize)]
@@ -36,7 +39,7 @@ struct TextRequest {
 }
 
 fn response(state: &AppState) -> Json<RdsResponse> {
-    Json(RdsResponse { config: state.rds.config(), status: state.rds.status() })
+    Json(RdsResponse { config: state.rds.config(), status: state.rds.status(), allowed_hosts: state.rds.allowed_hosts() })
 }
 
 async fn get_rds(State(state): State<Arc<AppState>>) -> Json<RdsResponse> {
@@ -85,16 +88,17 @@ mod tests {
 
     fn test_state() -> Arc<AppState> {
         Arc::new(AppState {
-            engine: Mutex::new(AudioEngine::new_headless().unwrap()),
-            library: Mutex::new(MediaLibrary::open(":memory:").unwrap()),
-            scheduler: Mutex::new(Scheduler::new()),
+            engine: Arc::new(Mutex::new(AudioEngine::new_headless().unwrap())),
+            library: Arc::new(Mutex::new(MediaLibrary::open(":memory:").unwrap())),
+            scheduler: Arc::new(Mutex::new(Scheduler::new())),
             schedule_path: temp_path(".schedule.json"),
             api_token: "t".into(),
             stream: None,
+            outputs: None,
             dj: None,
-            rds: riars_rds::RdsService::new(Some(temp_path(".rds.json"))),
-            session: Mutex::new(SessionSaver::new(temp_path(".session.json"))),
-            automation: Mutex::new(Automation::new()),
+            rds: Arc::new(riars_rds::RdsService::new(Some(temp_path(".rds.json")))),
+            session: Arc::new(Mutex::new(SessionSaver::new(temp_path(".session.json")))),
+            automation: Arc::new(Mutex::new(Automation::new())),
             automation_events: tokio::sync::broadcast::channel(4).0,
         })
     }

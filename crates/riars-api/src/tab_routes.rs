@@ -252,16 +252,17 @@ mod tests {
 
     fn test_state(name: &str) -> Arc<AppState> {
         Arc::new(AppState {
-            engine: Mutex::new(AudioEngine::new_headless().unwrap()),
-            library: Mutex::new(MediaLibrary::open(":memory:").unwrap()),
-            scheduler: Mutex::new(Scheduler::new()),
+            engine: Arc::new(Mutex::new(AudioEngine::new_headless().unwrap())),
+            library: Arc::new(Mutex::new(MediaLibrary::open(":memory:").unwrap())),
+            scheduler: Arc::new(Mutex::new(Scheduler::new())),
             schedule_path: temp_path(name, ".schedule.json"),
             api_token: "t".into(),
             stream: None,
+            outputs: None,
             dj: None,
-            rds: riars_rds::RdsService::new(None),
-            session: Mutex::new(SessionSaver::new(temp_path(name, ".session.json"))),
-            automation: Mutex::new(Automation::new()),
+            rds: Arc::new(riars_rds::RdsService::new(None)),
+            session: Arc::new(Mutex::new(SessionSaver::new(temp_path(name, ".session.json")))),
+            automation: Arc::new(Mutex::new(Automation::new())),
             automation_events: tokio::sync::broadcast::channel(4).0,
         })
     }

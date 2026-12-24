@@ -40,6 +40,8 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("POST", "/api/v1/tracks/cues/by-path", VIEW),
     ("POST", "/api/v1/tracks/metadata/by-path", VIEW),
     ("GET", "/api/v1/library/metadata/missing", VIEW),
+    ("GET", "/api/v1/requests", VIEW),
+    ("GET", "/api/v1/requests/songs", VIEW),
     ("GET", "/api/v1/playlist/changes", VIEW),
     ("GET", "/api/v1/automation/categories/{id}/tracks", VIEW),
     ("POST", "/api/v1/automation/tracks/list", VIEW),
@@ -98,6 +100,9 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("POST", "/api/v1/playlist/tabs/{id}/move", PLAYLISTS),
     ("POST", "/api/v1/playlist/tabs/{id}/next", PLAYLISTS),
     ("POST", "/api/v1/playlist/remove-played", PLAYLISTS),
+    ("POST", "/api/v1/requests", PLAYLISTS),
+    ("POST", "/api/v1/requests/{id}/approve", PLAYLISTS),
+    ("DELETE", "/api/v1/requests/{id}", PLAYLISTS),
     ("POST", "/api/v1/playlists/save", PLAYLISTS),
     ("POST", "/api/v1/playlists/load", PLAYLISTS),
     ("POST", "/api/v1/playlists/delete", PLAYLISTS),
@@ -123,6 +128,7 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("POST", "/api/v1/analysis/start", LIBRARY),
     ("POST", "/api/v1/analysis/cancel", LIBRARY),
     // Automation.
+    ("PUT", "/api/v1/requests/config", AUTOMATION),
     ("POST", "/api/v1/automation/config", AUTOMATION),
     ("POST", "/api/v1/automation/enable", AUTOMATION),
     ("POST", "/api/v1/automation/categories", AUTOMATION),
@@ -154,8 +160,9 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("POST", "/api/v1/automation/campaigns/delete", ADS),
     // Uploads: the folders to sort them in. The files go through RIARSCast's own API.
     ("POST", "/api/v1/fs/folder", UPLOAD),
-    // RDS.
+    // RDS. Where it may go is the administrator's (docs/riarscast-2g.md): riars-server checks it.
     ("GET", "/api/v1/rds", RDS),
+    ("PUT", "/api/v1/rds", RDS),
     ("POST", "/api/v1/rds/text", RDS),
     ("DELETE", "/api/v1/rds/text", RDS),
     // Hidden: local-only hardware routes.
@@ -182,13 +189,13 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("POST", "/api/v1/live/preload", HIDDEN),
     // Hidden: RIARSCast owns the stream.
     ("GET", "/api/v1/stream", HIDDEN),
+    ("GET", "/api/v1/stream/outputs", HIDDEN),
+    ("PUT", "/api/v1/stream/outputs", HIDDEN),
     ("POST", "/api/v1/stream/start", HIDDEN),
     ("POST", "/api/v1/stream/stop", HIDDEN),
     // Hidden: the external cue detector is a server-side program.
     ("GET", "/api/v1/analysis/detector", HIDDEN),
     ("PUT", "/api/v1/analysis/detector", HIDDEN),
-    // Hidden: RDS settings stay on the station (no allow-list yet).
-    ("PUT", "/api/v1/rds", HIDDEN),
     // Hidden: RIARSCast says where each station hears its DJ (docs/riarscast-2c2.md).
     ("GET", "/api/v1/dj", HIDDEN),
     ("PUT", "/api/v1/dj", HIDDEN),

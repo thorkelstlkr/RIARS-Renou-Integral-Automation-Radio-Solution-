@@ -25,7 +25,7 @@ use crate::store::pages::{Look, LOGO_MAX};
 /// station is asked once in this time.
 const FRESH: Duration = Duration::from_secs(4);
 /// The longest artist or title shown.
-const MAX_TEXT: usize = 200;
+pub(crate) const MAX_TEXT: usize = 200;
 
 /// An answer may go in a frame of another website: `finish` sends no `X-Frame-Options`.
 #[derive(Clone)]
@@ -36,13 +36,15 @@ pub struct Player {
     html: Bytes,
     js: Bytes,
     css: Bytes,
+    /// The looks to choose from, for the console.
+    templates: Bytes,
 }
 
 impl Player {
-    /// `player.html`, `player.js` and `player.css` of the panel's folder.
+    /// `player.html`, `player.js`, `player.css` and `templates.json` of the panel's folder.
     pub fn load(dir: &Path) -> Result<Player, String> {
         let read = |name: &str| super::panel::read(&dir.join(name));
-        Ok(Player { html: read("player.html")?, js: read("player.js")?, css: read("player.css")? })
+        Ok(Player { html: read("player.html")?, js: read("player.js")?, css: read("player.css")?, templates: read("templates.json")? })
     }
 }
 
@@ -73,7 +75,7 @@ impl OnAirCache {
 }
 
 fn silence() -> serde_json::Value {
-    serde_json::json!({ "playing": false, "artist": "", "title": "" })
+    serde_json::json!({ "playing": false, "artist": "", "title": "", "requests": false })
 }
 
 /// What a listener may know of a station's `GET /api/v1/status`.
@@ -82,11 +84,14 @@ fn on_air(status: &serde_json::Value) -> serde_json::Value {
     let item = &engine["on_air"];
     // A remote DJ is on air whatever the station's own list does.
     let playing = item.is_object() && (engine["state"] == "Playing" || engine["remote_dj"].is_string());
+    let requests = status["requests"] == true;
     if !playing {
-        return silence();
+        let mut answer = silence();
+        answer["requests"] = requests.into();
+        return answer;
     }
     let text = |name: &str| item[name].as_str().unwrap_or("").chars().take(MAX_TEXT).collect::<String>();
-    serde_json::json!({ "playing": true, "artist": text("artist"), "title": text("title") })
+    serde_json::json!({ "playing": true, "artist": text("artist"), "title": text("title"), "requests": requests })
 }
 
 async fn ask_station(state: &WebState, slug: &str) -> serde_json::Value {
@@ -124,11 +129,11 @@ async fn now(State(state): State<WebState>, UrlPath(slug): UrlPath<String>) -> R
     let name = slug.clone();
     let found = state
         .with_store(move |store| match store.get(&name)? {
-            Some(station) if station.enabled => Ok(Some((station, store.look(&name)?))),
+            Some(station) if station.enabled => Ok(Some((station, store.look(&name)?, store.bitrates(&name)?))),
             _ => Ok(None),
         })
         .await;
-    let (station, look) = match found {
+    let (station, look, bitrates) = match found {
         Ok(Some(found)) => found,
         Ok(None) => return not_found(),
         Err(e) => return internal(e),
@@ -137,6 +142,7 @@ async fn now(State(state): State<WebState>, UrlPath(slug): UrlPath<String>) -> R
     answer["name"] = station.name.into();
     answer["lang"] = station.lang.into();
     answer["look"] = serde_json::json!(look);
+    answer["bitrates"] = serde_json::json!(bitrates);
     let mut response = json(StatusCode::OK, &answer);
     response.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
     response
@@ -191,7 +197,7 @@ pub(crate) fn router(state: WebState) -> Router {
         }
     };
     let (js, css, csp) = (player.js.clone(), player.css.clone(), closed.clone());
-    let css_csp = closed.clone();
+    let (css_csp, templates_csp, templates) = (closed.clone(), closed.clone(), player.templates.clone());
     Router::new()
         .route("/listen/{slug}", get(page(closed, false)))
         .route("/embed/{slug}", get(page(open, true)))
@@ -199,6 +205,7 @@ pub(crate) fn router(state: WebState) -> Router {
         .route("/listen/{slug}/logo", get(logo))
         .route("/player.js", get(move || async move { file(js, "text/javascript; charset=utf-8", &csp) }))
         .route("/player.css", get(move || async move { file(css, "text/css; charset=utf-8", &css_csp) }))
+        .route("/templates.json", get(move || async move { file(templates, "application/json", &templates_csp) }))
         .with_state(state)
 }
 
@@ -206,7 +213,7 @@ fn slug_of(ctx: &Ctx) -> String {
     ctx.params.get("slug").cloned().unwrap_or_default()
 }
 
-/// `PUT /api/stations/{slug}/page`: the colours and the text.
+/// `PUT /api/stations/{slug}/page`: the style and the text.
 pub(crate) fn set_look(ctx: Ctx) -> BoxResponse {
     Box::pin(async move {
         let look: Look = match parse(&ctx) {
@@ -217,7 +224,7 @@ pub(crate) fn set_look(ctx: Ctx) -> BoxResponse {
             return json_error(StatusCode::BAD_REQUEST, &e);
         }
         let slug = slug_of(&ctx);
-        let detail = serde_json::json!({ "theme": look.theme, "accent": look.accent, "text": look.text });
+        let detail = serde_json::json!({ "style": look.style, "text": look.text });
         let station = slug.clone();
         if let Err(e) = ctx.state.with_store(move |store| store.set_look(&station, &look)).await {
             return internal(e);
@@ -277,7 +284,9 @@ mod tests {
         let shown = on_air(&status("Playing", serde_json::Value::Null, item.clone()));
         assert_eq!(shown["artist"], "Ana");
         assert_eq!(shown["title"].as_str().unwrap().len(), MAX_TEXT);
-        assert_eq!(shown.as_object().unwrap().len(), 3);
+        assert_eq!(shown.as_object().unwrap().len(), 4);
+        assert_eq!(shown["requests"], false);
+        assert_eq!(on_air(&serde_json::json!({ "requests": true }))["requests"], true);
         assert_eq!(on_air(&status("Paused", serde_json::Value::Null, item.clone())), silence());
         assert_eq!(on_air(&status("Paused", "Eva".into(), item))["playing"], true);
         assert_eq!(on_air(&status("Playing", serde_json::Value::Null, serde_json::Value::Null)), silence());

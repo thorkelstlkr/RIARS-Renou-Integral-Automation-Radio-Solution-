@@ -1,0 +1,17 @@
+{
+  "name": "Sunrise",
+  "ground": "#f9d2db",
+  "accent": "#dd3c62",
+  "second": "#59b946",
+  "layout": "poster",
+  "pattern": "fade",
+  "title": "humanist",
+  "text": "humanist",
+  "weight": "medium",
+  "letters": "normal",
+  "corners": "full",
+  "border": "none",
+  "logo": "circle",
+  "button": "solid",
+  "motion": "still"
+}

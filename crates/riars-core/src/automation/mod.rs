@@ -5,6 +5,7 @@ pub mod events;
 pub mod generator;
 pub mod grid;
 pub mod model;
+pub mod requests;
 pub mod runner;
 pub mod store;
 pub mod traffic_store;

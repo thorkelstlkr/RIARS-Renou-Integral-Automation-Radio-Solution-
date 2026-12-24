@@ -1,0 +1,17 @@
+{
+  "name": "Soul",
+  "ground": "#3f2312",
+  "accent": "#dc6218",
+  "second": "#35778d",
+  "layout": "side",
+  "pattern": "rings",
+  "title": "rounded",
+  "text": "rounded",
+  "weight": "medium",
+  "letters": "normal",
+  "corners": "full",
+  "border": "none",
+  "logo": "vinyl",
+  "button": "solid",
+  "motion": "spin"
+}

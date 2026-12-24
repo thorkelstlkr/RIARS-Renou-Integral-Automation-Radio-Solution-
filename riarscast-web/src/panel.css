@@ -194,8 +194,20 @@ body {
   gap: 4px;
 }
 
-.field input {
+.field input:not([type="checkbox"]),
+.field textarea {
   width: 100%;
+}
+
+fieldset.field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field textarea {
+  resize: vertical;
+  font-family: ui-monospace, monospace;
 }
 
 .label {
@@ -397,6 +409,10 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
+.hook-state {
+  display: block;
+  font-size: 12px;
+}
 .user-row:last-child {
   border-bottom: none;
 }
@@ -598,6 +614,12 @@ body {
   user-select: all;
 }
 
+.dj-zone { max-width: 320px; }
+.dj-times { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid var(--border); }
+.dj-times legend { float: inline-start; padding: 0; font-weight: 500; overflow-wrap: anywhere; }
+.dj-time { display: flex; flex-wrap: wrap; gap: 8px; }
+.dj-time input { color-scheme: dark; }
+
 /* The front page: cards on two columns, in the order and width each user chose. */
 .dash-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .dash-head > div, .tile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -708,3 +730,27 @@ span.tile-logo { background: var(--bg-panel); }
 @media (max-width: 900px) {
   .account-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Being the DJ from the browser (docs/riarscast-4d.md) */
+.webdj { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.webdj-level { width: 100%; height: 12px; }
+.webdj-level::-webkit-meter-bar { height: 8px; border: 0; background: var(--bg-raised); }
+.webdj-level::-moz-meter-bar { border-radius: var(--radius); }
+.webdj-songs { margin: 0; padding: 0; list-style: none; max-height: 320px; overflow-y: auto; }
+.webdj-songs li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.webdj-songs .link-button { align-self: center; min-width: 0; overflow-wrap: anywhere; text-align: start; }
+.webdj-songs .is-current .link-button { color: var(--accent); }
+.webdj-title { display: flex; gap: 8px; }
+.webdj-title input { flex: 1; min-width: 0; }
+
+@media (max-width: 800px) {
+  .webdj { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Sound quality (docs/riarscast-5a.md). */
+.bitrates { flex-direction: row; flex-wrap: wrap; gap: 8px 16px; }
+.bitrates legend { float: inline-start; width: 100%; padding: 0; }
+.bitrates label { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; }
+.addresses { margin: 0; padding: 0; list-style: none; text-align: start; }
+.addresses li { overflow-wrap: anywhere; line-height: 1.8; }
+.addresses a { color: inherit; text-underline-offset: 3px; }

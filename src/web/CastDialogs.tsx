@@ -55,6 +55,8 @@ export function CastDjDialog({ onClose }: { onClose: () => void }) {
   const [login, setLogin] = useState<Login | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** The account's password, asked for before making a DJ password; `null` when not asking. */
+  const [current, setCurrent] = useState<string | null>(null);
   const isDj = can("dj");
 
   const refresh = useCallback(async () => {
@@ -79,6 +81,16 @@ export function CastDjDialog({ onClose }: { onClose: () => void }) {
     setError(null);
     try { await action(); } catch (e) { setError(String(e)); } finally { setBusy(false); }
   };
+
+  const newPassword = () => run(async () => {
+    try {
+      setLogin(await invoke<Login>("cast_dj_new", { current }));
+      setCurrent(null);
+    } catch (e) {
+      setCurrent("");
+      throw e;
+    }
+  });
 
   const onAir = air?.remote_dj != null;
   const held = air?.dj_held_back ?? false;
@@ -116,12 +128,23 @@ export function CastDjDialog({ onClose }: { onClose: () => void }) {
                 ))}
               </dl>
               {login?.password && <p style={S.once}>{t("cast.dj.once")}</p>}
+              {current !== null && (
+                <form style={S.row} onSubmit={(e) => { e.preventDefault(); if (!busy) void newPassword(); }}>
+                  <label style={S.name}>
+                    {t("cast.dj.current")}{" "}
+                    <input type="password" autoComplete="current-password" autoFocus required
+                      value={current} onChange={(e) => setCurrent(e.target.value)} />
+                  </label>
+                  <button type="submit" style={S.btn} disabled={busy}>{t("cast.newPassword")}</button>
+                </form>
+              )}
               <div style={S.row}>
                 {login?.password && <Copy key={login.password} text={login.password} />}
-                <button type="button" style={S.btn} disabled={busy}
-                  onClick={() => { void run(async () => setLogin(await invoke<Login>("cast_dj_new"))); }}>
-                  {t("cast.newPassword")}
-                </button>
+                {current === null && (
+                  <button type="button" style={S.btn} disabled={busy} onClick={() => setCurrent("")}>
+                    {t("cast.newPassword")}
+                  </button>
+                )}
                 {login?.created_at != null && (
                   <button type="button" style={S.btn} disabled={busy}
                     onClick={() => { void run(async () => { await invoke("cast_dj_remove"); setLogin(await invoke<Login>("cast_dj_login")); }); }}>

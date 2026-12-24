@@ -17,17 +17,15 @@ use super::api::{audit_entry, BoxResponse, Ctx};
 use crate::audit::{Action, Outcome};
 use super::{internal, json, json_error};
 use crate::paths::DataDir;
+use crate::upload::CHECK;
 use crate::users::StationUsers;
 
 /// The longest wait for the next piece of the body.
 const IDLE: Duration = Duration::from_secs(60);
-/// How long the check may take once the body is in; also its CPU limit.
-const CHECK: Duration = Duration::from_secs(120);
+/// The slowest upload taken, in bytes per second on average: it holds one of the places.
+const SLOWEST: u64 = 32 * 1024;
 /// Uploads in progress, all stations together.
 const MAX_AT_ONCE: usize = 4;
-/// The check's memory limit.
-#[cfg(target_os = "linux")]
-const MEMORY: u64 = 1 << 30;
 /// The most the check may print.
 const MAX_OUTPUT: u64 = 4096;
 const MB: u64 = 1024 * 1024;
@@ -70,7 +68,18 @@ impl Drop for Busy<'_> {
     }
 }
 
-pub(crate) fn upload(mut ctx: Ctx) -> BoxResponse {
+pub(crate) fn upload(ctx: Ctx) -> BoxResponse {
+    // In a task of its own: when the browser goes away this still ends in order, and the
+    // check removes what it had written before the station takes another upload.
+    Box::pin(async move {
+        match tokio::spawn(take(ctx)).await {
+            Ok(response) => response,
+            Err(e) => internal(format!("The upload failed: {e}")),
+        }
+    })
+}
+
+fn take(mut ctx: Ctx) -> BoxResponse {
     Box::pin(async move {
         let state = ctx.state.clone();
         let Some(uploads) = state.0.uploads.as_ref() else {
@@ -126,25 +135,9 @@ pub(crate) fn upload(mut ctx: Ctx) -> BoxResponse {
         };
         let username = &caller.username;
 
-        let mut command = std::process::Command::new(&uploads.helper);
-        command
-            .arg("check-upload")
-            .arg("--media")
-            .arg(dir.media())
-            // With "=", so a name that starts with "-" is not read as an option.
-            .arg(format!("--name={name}"))
-            .args(folders.iter().map(|f| format!("--folder={f}")))
-            .arg("--size")
-            .arg(size.to_string())
-            .arg("--quota")
-            .arg(uploads.quota.to_string())
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null());
-        #[cfg(unix)]
-        command.env_clear();
-        #[cfg(target_os = "linux")]
-        crate::users::limit(&mut command, MEMORY, CHECK.as_secs(), size + MB, 64);
+        let job = crate::upload::Job { media: dir.media(), name: name.clone(), folders, size, quota: uploads.quota, import: false };
+        let mut command = crate::upload::check_command(&uploads.helper, &job);
+        command.stdin(Stdio::piped());
         if let Err(e) = crate::users::confine(&mut command, user, dir.path()) {
             return internal(e);
         }
@@ -163,15 +156,21 @@ pub(crate) fn upload(mut ctx: Ctx) -> BoxResponse {
         let raw = ctx.stream.get_mut().unwrap_or_else(|e| e.into_inner()).take();
         let mut body = raw.unwrap_or_default().into_data_stream();
         let mut open = true;
+        let last = tokio::time::Instant::now() + IDLE + Duration::from_secs(size / SLOWEST);
+        let mut cut = None;
         loop {
-            let next = match tokio::time::timeout(IDLE, body.next()).await {
-                Ok(next) => next,
-                Err(_) => return json_error(StatusCode::REQUEST_TIMEOUT, "The upload stalled"),
-            };
-            let chunk = match next {
-                None => break,
-                Some(Ok(chunk)) => chunk,
-                Some(Err(_)) => return json_error(StatusCode::BAD_REQUEST, "The upload was interrupted"),
+            let until = last.min(tokio::time::Instant::now() + IDLE);
+            let chunk = match tokio::time::timeout_at(until, body.next()).await {
+                Ok(None) => break,
+                Ok(Some(Ok(chunk))) => chunk,
+                Ok(Some(Err(_))) => {
+                    cut = Some(json_error(StatusCode::BAD_REQUEST, "The upload was interrupted"));
+                    break;
+                }
+                Err(_) => {
+                    cut = Some(json_error(StatusCode::REQUEST_TIMEOUT, "The upload stalled"));
+                    break;
+                }
             };
             if open && !matches!(tokio::time::timeout(IDLE, stdin.write_all(&chunk)).await, Ok(Ok(()))) {
                 open = false;
@@ -185,6 +184,9 @@ pub(crate) fn upload(mut ctx: Ctx) -> BoxResponse {
             child.wait().await
         })
         .await;
+        if let Some(response) = cut {
+            return response;
+        }
         let status = match finished {
             Ok(Ok(status)) => status,
             Ok(Err(e)) => return internal(format!("The upload check failed: {e}")),
@@ -213,6 +215,7 @@ pub(crate) fn upload(mut ctx: Ctx) -> BoxResponse {
             ctx.state.audit(audit_entry(&ctx, Action::Upload, outcome).station(&slug).detail(detail)).await;
             return match error {
                 "quota" => json_error(StatusCode::INSUFFICIENT_STORAGE, "The station's music space is full"),
+                "disk" => json_error(StatusCode::INSUFFICIENT_STORAGE, "The server's disk is full"),
                 "short" => json_error(StatusCode::BAD_REQUEST, "The file was not as long as announced"),
                 "exists" => json_error(StatusCode::CONFLICT, "Too many files with that name"),
                 "io" => internal(format!("The upload check failed: {:?}", answer.get("detail").and_then(|d| d.as_str()).unwrap_or(""))),

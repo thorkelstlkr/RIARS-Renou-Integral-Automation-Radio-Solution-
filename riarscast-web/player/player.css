@@ -1,38 +1,152 @@
-:root { --bg: #141416; --panel: #1e1e21; --text: #f2f2f3; --soft: #a6a6ad; --accent: #e93550; --on-accent: #fff; }
-:root.light { --bg: #f5f5f4; --panel: #e6e6e4; --text: #1b1b1d; --soft: #5c5c63; }
+/* The colours, letters and shapes are in ../../src/web/look/style.css. */
 * { box-sizing: border-box; margin: 0; }
-html, body { height: 100%; }
-body { background: var(--bg); color: var(--text); font: 400 15px/1.4 system-ui, "Segoe UI", Roboto, sans-serif; }
+html { min-height: 100%; font-size: 15px; line-height: 1.4; }
+body { min-height: 100vh; }
 [hidden] { display: none !important; }
-main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 24px; text-align: center; }
-#logo { width: min(240px, 60vw); aspect-ratio: 1; flex-shrink: 0; border-radius: 16px; background: var(--panel) center / contain no-repeat; display: grid; place-items: center; overflow: hidden; color: var(--soft); font-size: 88px; font-weight: 500; }
+
+[data-border] { --edge-width: 0px; --lift: none; --edge-color: var(--line); }
+[data-border="line"] { --edge-width: 1px; }
+[data-border="thick"], [data-border="shadow"] { --edge-width: 3px; --edge-color: var(--text); }
+[data-border="shadow"] { --lift: 6px 6px 0 var(--text); }
+
+main { --along: center; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 24px; text-align: center; }
+#cover { flex-shrink: 0; max-width: 100%; }
+#logo { position: relative; width: min(var(--side, 240px), 60vw); aspect-ratio: 1; border: var(--edge-width) solid var(--edge-color); border-radius: var(--r); box-shadow: var(--lift); background: var(--panel); display: grid; place-items: center; overflow: hidden; color: var(--soft); font: 500 calc(var(--side, 240px) * 0.36) / 1 var(--title-font); }
 #logo:has(img) { background: none; }
 #logo img { width: 100%; height: 100%; object-fit: contain; }
-#texts { min-width: 0; max-width: min(560px, 100%); }
-h1 { font-size: 28px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+[data-logo="circle"] #logo { border-radius: 50%; }
+[data-logo="circle"] #logo img, [data-logo="vinyl"] #logo img, [data-logo="arch"] #logo img { object-fit: cover; }
+[data-logo="arch"] #logo { border-radius: 999px 999px var(--r) var(--r); }
+[data-logo="tilt"] #logo { transform: rotate(-4deg); }
+/* A record, with the logo as its label. */
+[data-logo="vinyl"] #logo { padding: 21%; border: 0; border-radius: 50%; box-shadow: none; background: conic-gradient(from 20deg, transparent 0 8%, #fff3 12%, transparent 16% 50%, transparent 58%, #fff3 62%, transparent 66%), repeating-radial-gradient(circle, #161616 0 2px, #262626 3px 4px); }
+[data-logo="vinyl"] #logo::before { content: ""; position: absolute; inset: 20%; border-radius: 50%; background: var(--accent); }
+[data-logo="vinyl"] #logo::after { content: ""; position: absolute; width: 5%; aspect-ratio: 1; border-radius: 50%; background: var(--ground); }
+[data-logo="vinyl"] #logo { color: var(--on-accent); font-size: calc(var(--side, 240px) * 0.2); }
+[data-logo="vinyl"] #logo > * { position: relative; border-radius: 50%; }
+
+#body { display: flex; flex-direction: column; align-items: inherit; gap: 24px; min-width: 0; max-width: 100%; }
+#texts { min-width: 0; max-width: min(640px, 100%); }
+h1 { font-family: var(--title-font); font-size: 30px; font-weight: var(--weight); line-height: 1.15; overflow-wrap: anywhere; }
+[data-letters="capitals"] h1, [data-letters="capitals"] #title, [data-letters="capitals"] #label { text-transform: uppercase; }
 #text { margin-top: 4px; color: var(--soft); overflow-wrap: anywhere; }
 #now { margin-top: 24px; min-height: 48px; }
 #title, #artist { display: block; overflow-wrap: anywhere; }
-#title { font-size: 18px; font-weight: 500; }
+#title { font-family: var(--title-font); font-size: 19px; font-weight: var(--weight); line-height: 1.25; }
+[data-weight="heavy"] #title { font-weight: 700; }
 #artist { color: var(--soft); }
-#listen { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 500; cursor: pointer; flex-shrink: 0; }
+#controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: var(--along); gap: 12px; }
+#listen { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border: max(1px, var(--edge-width)) solid var(--edge); border-radius: var(--r); box-shadow: var(--lift); background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+[data-border="thick"] #listen, [data-border="shadow"] #listen { border-color: var(--text); }
+[data-button="outline"] #listen { border: 2px solid var(--accent-text); background: var(--ground); color: var(--accent-text); }
+[data-button="circle"] #listen { width: 72px; height: 72px; padding: 0; border-radius: 50%; }
+[data-button="circle"] #listen svg { width: 32px; height: 32px; }
 #listen:hover { filter: brightness(1.08); }
-#listen:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+#listen:focus-visible, #quality:focus-visible, #open:focus-visible, #search:focus-visible, #songs button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+#quality, #search { min-height: 44px; padding: 0 12px; border: max(1px, var(--edge-width)) solid var(--edge-color); border-radius: min(var(--r), 16px); background: var(--panel); color: var(--text); font: inherit; }
+#quality { cursor: pointer; }
+
+/* Small patterns fade out behind the texts. */
+:is([data-pattern="stripes"], [data-pattern="lines"], [data-pattern="dots"], [data-pattern="grid"], [data-pattern="checks"], [data-pattern="rays"], [data-pattern="rings"], [data-pattern="scales"]) {
+  &:is([data-layout="center"], [data-layout="side"], [data-layout="poster"], [data-layout="split"]) #texts { border-radius: 24px; background: var(--ground); box-shadow: 0 0 20px 16px var(--ground); }
+  &:not([data-layout="card"]) #open { border-radius: 8px; background: var(--ground); box-shadow: 0 0 8px 8px var(--ground); }
+}
+
+/* It is on air here: the logo turns, or bars move. */
+#bars { display: none; }
+[data-motion="bars"] #bars { display: flex; align-items: flex-end; justify-content: var(--along); gap: 4px; height: 24px; margin-top: 12px; }
+#bars i { width: 5px; height: 100%; border-radius: min(var(--r), 3px); background: var(--accent); transform: scaleY(0.15); transform-origin: bottom; }
+@media (prefers-reduced-motion: no-preference) {
+  .on #bars i { animation: bar 0.9s ease-in-out infinite alternate; }
+  .on #bars i:nth-child(2) { animation-duration: 0.7s; }
+  .on #bars i:nth-child(3) { animation-duration: 1.1s; }
+  .on #bars i:nth-child(4) { animation-duration: 0.6s; }
+  .on #bars i:nth-child(5) { animation-duration: 0.8s; }
+  .on[data-motion="spin"]:is([data-logo="circle"], [data-logo="vinyl"]) #logo { animation: turn 8s linear infinite; }
+}
+@keyframes bar { to { transform: scaleY(1); } }
+@keyframes turn { to { transform: rotate(1turn); } }
+
+/* Asking for a song. */
+#ask { width: min(420px, 100%); }
+#open { min-height: 44px; padding: 0; border: 0; background: none; color: var(--soft); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+#open:hover { color: var(--text); }
+#form { margin-top: 8px; }
+#search { width: 100%; }
+#search::placeholder { color: var(--soft); opacity: 1; }
+#answer { min-height: 24px; margin-top: 8px; color: var(--soft); }
+#songs { max-height: 264px; margin-top: 4px; padding: 0; overflow-y: auto; list-style: none; text-align: start; }
+#songs li + li { border-top: 1px solid var(--line); }
+#songs button { display: block; width: 100%; min-height: 48px; padding: 4px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+#songs button:hover { background: var(--panel); }
+#songs button:focus-visible { outline-offset: -2px; }
+#songs span { display: block; color: var(--soft); }
+
+/* The page's layouts; `center` is the one above. */
+[data-layout="card"] main { gap: 24px; width: fit-content; min-height: 0; max-width: calc(100vw - 32px); margin: 0 auto; padding: 32px; border: max(1px, var(--edge-width)) solid var(--edge-color); border-radius: var(--r); box-shadow: var(--lift); background: var(--panel); }
+[data-layout="card"] body { display: grid; align-items: center; padding: 16px 0; }
+[data-layout="card"] #body { width: min(400px, 100%); }
+[data-layout="card"] #quality, [data-layout="card"] #search { background: var(--ground); }
+
+@media (min-width: 720px) {
+  [data-layout="side"] main { --along: flex-start; --side: 340px; flex-direction: row; gap: 64px; padding: 48px; text-align: start; }
+  [data-layout="side"] #body { align-items: flex-start; max-width: 520px; }
+  [data-layout="side"] h1 { font-size: 44px; }
+  [data-layout="side"] #title { font-size: 24px; }
+  [data-layout="split"] main { flex-direction: row; }
+  [data-layout="split"] #cover { width: 50%; min-height: 100vh; }
+  [data-layout="split"] #body { flex: 1; }
+}
+
+[data-layout="poster"] main { --along: flex-start; --side: 104px; align-items: flex-start; justify-content: space-between; padding: clamp(24px, 5vw, 64px); text-align: start; }
+[data-layout="poster"] #body { align-items: flex-start; width: 100%; }
+[data-layout="poster"] #texts { display: flex; flex-direction: column; max-width: 1100px; }
+[data-layout="poster"] #now { order: -1; margin: 0 0 24px; }
+[data-layout="poster"] #title { font-size: clamp(36px, 8vw, 104px); line-height: 1; }
+[data-layout="poster"] #artist { margin-top: 8px; font-size: clamp(18px, 2.4vw, 28px); }
+[data-layout="poster"] h1 { font-size: 22px; }
+
+[data-layout="split"] main { --along: flex-start; --side: 280px; justify-content: stretch; align-items: stretch; gap: 0; padding: 0; text-align: start; }
+[data-layout="split"] #cover { display: grid; place-items: center; padding: 32px; background: var(--second); }
+[data-layout="split"] #body { align-items: flex-start; justify-content: center; padding: clamp(24px, 5vw, 64px); }
+[data-layout="split"] h1 { font-size: 36px; }
+
+[data-layout="band"] main { gap: 0; padding: 24px 0; }
+[data-layout="band"] #cover { z-index: 1; margin-bottom: -48px; }
+[data-layout="band"] #body { width: 100%; }
+[data-layout="band"] #texts { width: 100%; max-width: none; padding: 72px 24px 24px; border-block: var(--edge-width) solid var(--text); background: var(--second); color: var(--on-second); }
+[data-layout="band"] :is(#text, #artist) { color: var(--soft-second); }
+[data-layout="band"] #bars i { background: var(--on-second); }
+[data-layout="band"] h1 { font-size: 36px; }
 
 /* Widgets: a card, and a bar whose texts stay on one line. */
-.card main { gap: 12px; padding: 16px; }
-.card #logo { width: 120px; border-radius: 12px; font-size: 48px; }
-.card h1 { font-size: 18px; }
+.card main { --side: 104px; gap: 8px; padding: 12px; }
+.card #body { gap: 8px; }
+.card h1 { font-size: 19px; }
 .card #now { margin-top: 8px; min-height: 44px; }
 .card #title { font-size: 15px; }
-.bar main { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 8px 12px; text-align: start; }
-.bar #logo { width: 56px; border-radius: 8px; font-size: 24px; }
-.bar #texts { flex: 1; }
-.bar h1 { font-size: 13px; font-weight: 500; color: var(--soft); }
-.bar #text { display: none; }
+.card #bars { height: 12px; margin-top: 4px; }
+.card #text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+.card #songs { max-height: 160px; }
+.card[data-button="circle"] #listen { width: 56px; height: 56px; }
+.card[data-layout="split"] main { --along: center; flex-direction: column; align-items: center; padding: 0 0 16px; text-align: center; }
+.card[data-layout="split"] #cover { width: 100%; min-height: 0; padding: 16px; }
+.card[data-layout="split"] #body { flex: none; align-items: center; padding: 0 16px; }
+.card[data-layout="band"] main { gap: 0; padding: 16px 0; }
+.card[data-layout="band"] #cover { margin-bottom: -32px; }
+.card[data-layout="band"] #texts { padding: 40px 16px 12px; }
+.bar main { --side: 56px; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 8px 12px; text-align: start; }
+.bar #logo { border-width: min(var(--edge-width), 1px); border-radius: min(var(--r), 12px); box-shadow: none; transform: none; }
+.bar:is([data-logo="circle"], [data-logo="vinyl"]) #logo { border-radius: 50%; }
+.bar[data-logo="arch"] #logo { border-radius: 999px 999px 0 0; }
+.bar #body { flex: 1; flex-direction: row; align-items: center; gap: 12px; }
+.bar #texts { flex: 0 1 auto; margin-inline-end: auto; }
+.bar h1 { font-size: 13px; color: var(--soft); }
+.bar #text, .bar #bars { display: none; }
 .bar #now { margin: 0; min-height: 0; }
 .bar #title { font-size: 15px; }
 .bar #artist { font-size: 13px; }
 .bar h1, .bar #title, .bar #artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar #listen { width: 48px; padding: 0; justify-content: center; }
-.bar #label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bar #listen { width: 48px; height: 48px; padding: 0; box-shadow: none; }
+.bar #listen svg { width: 20px; height: 20px; }
+.bar #label, [data-button="circle"] #label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

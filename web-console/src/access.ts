@@ -39,15 +39,15 @@ const NEEDS: Record<Exclude<Permission, "users" | "dj"> | "none", string> = {
   ads: `
     automation_advertisers automation_save_advertiser automation_delete_advertiser automation_campaigns
     automation_save_campaign automation_delete_campaign automation_delivery`,
-  rds: "rds_get rds_set_text",
-  // The sound card, the microphone, the stream, the DJ's connection, RDS encoders, a program
+  rds: "rds_get rds_set_text rds_set_config",
+  // The sound card, the microphone, the stream, the DJ's connection, the FM encoder's cards, a program
   // of the server and uploads without a quota.
   none: `
     engine_set_monitor_muted library_upload analysis_get_detector analysis_set_detector live_set_mic
     live_banks live_bank live_active_bank
     live_save_bank live_delete_bank live_set_active_bank live_set_button live_clear_button live_fire live_stop
     live_mic_config live_set_mic_config live_input_devices live_preload stream_get stream_start stream_stop
-    dj_input_get dj_input_set dj_input_code rds_mpx_devices rds_set_config`,
+    dj_input_get dj_input_set dj_input_code rds_mpx_devices`,
 };
 
 const table = new Map<string, Permission | "none">();

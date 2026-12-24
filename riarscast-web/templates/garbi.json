@@ -1,0 +1,17 @@
+{
+  "name": "Garbí",
+  "ground": "#e9f2eb",
+  "accent": "#257e3e",
+  "second": "#db6257",
+  "layout": "side",
+  "pattern": "scales",
+  "title": "oldstyle",
+  "text": "oldstyle",
+  "weight": "medium",
+  "letters": "normal",
+  "corners": "soft",
+  "border": "line",
+  "logo": "arch",
+  "button": "solid",
+  "motion": "still"
+}

@@ -34,7 +34,7 @@ Quien manda es el servidor, como ahora: la tabla de `authz/routes.rs` decide cad
 | Relojes, parrilla, categorías, ajustes | Automatización | Pestañas ocultas |
 | Publicidad | Publicidad | Pestaña oculta |
 | Registro de emisión | Ver | — |
-| RadioText | RDS | Opción oculta |
+| RDS | RDS | Opción oculta |
 | Subir música | Subir música | Botón oculto |
 
 Al cambiar un permiso se cierran las sesiones, así que la interfaz nunca se queda con permisos viejos.
@@ -48,7 +48,8 @@ Al cambiar un permiso se cierran las sesiones, así que la interfaz nunca se que
 | Subir música | La subida de RIARSCast, con su límite por emisora |
 | Micrófono, tarjeta de sonido, silenciar altavoces | No existen: el servidor no tiene tarjeta |
 | Pestaña **En directo** | No existe, tampoco el banco de sonidos: sin micrófono no tiene sentido. El modo de reproducción sigue en el menú **Automatización** |
-| Conexión con codificadores RDS y MPX | No, hasta la subfase 2g |
+| Codificadores RDS | Los que permite el administrador a cada emisora (`docs/riarscast-2g.md`) |
+| Codificador FM (MPX) | No existe: el servidor no tiene tarjeta |
 | Detector externo de puntos | No: ejecuta un programa del servidor |
 
 La pestaña **Carpetas** y arrastrar archivos a la lista usan `fs/roots`, `fs/list`, `playlist/drop` y `library/tracks/for-file`, hoy ocultas. `riars-server` ya limita esas rutas a las carpetas de la emisora, y cada emisora corre como su propio usuario del sistema. Se abrieron en la entrega 1: ver las carpetas pide **Ver**; arrastrar archivos, **Listas**; y buscar la pista de un archivo, **Biblioteca**. Las rutas se enseñan enteras, como en el resto de la interfaz.

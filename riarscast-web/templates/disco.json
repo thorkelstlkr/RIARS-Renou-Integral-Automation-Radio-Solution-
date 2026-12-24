@@ -1,0 +1,17 @@
+{
+  "name": "Disco",
+  "ground": "#210e2f",
+  "accent": "#a747eb",
+  "second": "#f5f53d",
+  "layout": "center",
+  "pattern": "dots",
+  "title": "poster",
+  "text": "geometric",
+  "weight": "regular",
+  "letters": "capitals",
+  "corners": "full",
+  "border": "none",
+  "logo": "vinyl",
+  "button": "circle",
+  "motion": "spin"
+}

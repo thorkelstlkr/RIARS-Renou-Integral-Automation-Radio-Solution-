@@ -16,6 +16,10 @@ clap = { version = "4", features = ["derive"] }
 uuid = { workspace = true }
 serde_json = { workspace = true }
 serde = { workspace = true }
+# The DJs' schedule in the station's time zone (docs/riarscast-3a.md): the containers
+# have no zone files, so chrono-tz brings them.
+chrono = { workspace = true }
+chrono-tz = "0.10"
 argon2 = "0.5"
 zxcvbn = "3"
 hmac = "0.12"
@@ -28,7 +32,7 @@ rpassword = "7"
 tokio = { workspace = true }
 log = { workspace = true }
 env_logger = { workspace = true }
-axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "form", "ws"] }
+axum = { version = "0.8", default-features = false, features = ["json", "query", "http1", "tokio", "form", "ws"] }
 # The proxy to each station (docs/riarscast-1d.md): a plain HTTP/1 client that follows
 # no redirects and reads no proxy settings, and the WebSocket to the station.
 hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"] }
@@ -44,6 +48,7 @@ quick-xml = "0.42"
 # downloads it once a month.
 maxminddb = "0.27"
 flate2 = "1"
+fs4 = "0.13"
 ureq = "3"
 
 # Encrypts the backups with a passphrase (docs/riarscast-2e.md): the age format, which
@@ -54,6 +59,7 @@ age = { version = "0.13", default-features = false }
 tower = { version = "0.5", features = ["util"] }
 riars-api = { path = "../riars-api" }
 riars-core = { path = "../riars-core" }
+riars-mcp = { path = "../riars-mcp" }
 regex = "1"
 
 [target.'cfg(unix)'.dependencies]

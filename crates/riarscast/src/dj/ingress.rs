@@ -19,11 +19,9 @@ use tokio::task::JoinSet;
 use super::accounts::DjUser;
 use super::chunked::Chunked;
 use super::relay::{Kind, Writer};
-use super::{slug_of, Hub, Place};
-use crate::audit::{self, Action, Actor, Entry, Outcome};
-use crate::paths::DataDir;
-use crate::store::Store;
-use crate::supervisor::Running;
+use super::slug_of;
+use super::studio::{Live, No, Studio, Who};
+use crate::audit::{Action, Actor, Entry, Outcome};
 
 const MAX_HEAD: usize = 8 * 1024;
 const HEAD_TIMEOUT: Duration = Duration::from_secs(10);
@@ -38,15 +36,9 @@ const MAX_PER_CLIENT: usize = 16;
 const MAX_PROXY_LINE: usize = 107;
 
 pub struct Ingress {
-    pub hub: Hub,
-    pub store: Arc<Mutex<Store>>,
-    pub data: DataDir,
-    pub running: Running,
+    pub studio: Studio,
     /// Only this address may connect, and it says who the DJ is (PROXY protocol v1).
     pub trusted_proxy: Option<IpAddr>,
-    pub now: fn() -> i64,
-    /// How often to look whether a live DJ may still be live.
-    pub recheck: Duration,
 }
 
 struct State {
@@ -101,7 +93,7 @@ impl Drop for Slot {
 }
 
 /// Wait until `stop` turns true (or nobody can turn it any more).
-pub(super) async fn stopped(stop: &mut watch::Receiver<bool>) {
+pub(crate) async fn stopped(stop: &mut watch::Receiver<bool>) {
     let _ = stop.wait_for(|&stop| stop).await;
 }
 
@@ -316,24 +308,6 @@ async fn answer(socket: &mut TcpStream, status: &str, body: &str) {
 }
 
 impl State {
-    /// Run `f` with the store on a blocking thread.
-    async fn with_store<T: Send + 'static>(&self, f: impl FnOnce(&mut Store) -> Result<T, String> + Send + 'static) -> Result<T, String> {
-        let store = Arc::clone(&self.ingress.store);
-        tokio::task::spawn_blocking(move || f(&mut store.lock().unwrap_or_else(|e| e.into_inner())))
-            .await
-            .map_err(|e| format!("A database task failed: {e}"))?
-    }
-
-    async fn audit(&self, entry: Entry) {
-        let now = (self.ingress.now)();
-        let _ = self
-            .with_store(move |store| {
-                audit::record(store, &entry, now);
-                Ok(())
-            })
-            .await;
-    }
-
     fn failures(&self) -> std::sync::MutexGuard<'_, Window> {
         self.failures.lock().unwrap_or_else(|e| e.into_inner())
     }
@@ -382,7 +356,7 @@ impl State {
 
     /// The DJ of the request, or the status to answer.
     async fn sign_in(&self, head: &Head, ip: IpAddr) -> Result<DjUser, &'static str> {
-        let (key, now) = (client_key(ip), (self.ingress.now)());
+        let (key, now) = (client_key(ip), (self.ingress.studio.now)());
         if self.failures().full(&key, now) {
             return Err("429 Too Many Requests");
         }
@@ -391,7 +365,7 @@ impl State {
             return Err("401 Unauthorized");
         }
         let found = match basic_auth(head) {
-            Some((login, password)) => self.with_store(move |store| store.dj_login(&login, &password)).await,
+            Some((login, password)) => self.ingress.studio.with_store(move |store| store.dj_login(&login, &password)).await,
             None => Ok(None),
         };
         match found {
@@ -400,7 +374,7 @@ impl State {
                 let _ = self.failures().hit(&key, now);
                 log::warn!("DJ: wrong user or password from {ip}");
                 let detail = serde_json::json!({ "why": "wrong user or password" });
-                self.audit(Entry::new(Actor::Anonymous, Action::DjConnect, Outcome::Denied).ip(ip).detail(detail)).await;
+                self.ingress.studio.audit(Entry::new(Actor::Anonymous, Action::DjConnect, Outcome::Denied).ip(ip).detail(detail)).await;
                 Err("401 Unauthorized")
             }
             Err(e) => {
@@ -410,16 +384,11 @@ impl State {
         }
     }
 
-    async fn allowed(&self, user: &DjUser, slug: &str) -> Result<bool, String> {
-        let (user, slug) = (user.clone(), slug.to_string());
-        self.with_store(move |store| store.dj_allowed(&user, &slug)).await
-    }
-
     async fn title(&self, mut socket: TcpStream, head: &Head, user: &DjUser) {
         let asked = title_update(head.query.as_deref().unwrap_or(""))
             .and_then(|(mount, title)| slug_of(&mount).map(|slug| (slug.to_string(), title)).ok_or("not a DJ mount"));
         match asked {
-            Ok((slug, title)) if self.ingress.hub.set_title(&slug, user.id, &title) => {
+            Ok((slug, title)) if self.ingress.studio.hub.set_title(&slug, user.id, &title) => {
                 answer(&mut socket, "200 OK", "Metadata update successful").await;
             }
             Ok(_) => answer(&mut socket, FORBIDDEN, "You are not live there with MP3").await,
@@ -428,65 +397,32 @@ impl State {
     }
 
     async fn source(&self, mut socket: TcpStream, head: &Head, rest: Vec<u8>, user: DjUser, ip: IpAddr, stop: watch::Receiver<bool>) {
-        let entry = |action, outcome| Entry::new(Actor::User { id: user.id, name: user.username.clone() }, action, outcome).ip(ip);
-        let wanted = match source(head) {
-            Ok(wanted) => match self.allowed(&user, &wanted.slug).await {
-                Ok(true) => Ok(wanted),
-                // The same for a station that does not exist.
-                Ok(false) => Err((FORBIDDEN, "no DJ permission in this station")),
-                Err(e) => {
-                    log::error!("DJ: {e}");
-                    return answer(&mut socket, "500 Internal Server Error", "Internal error").await;
-                }
-            },
-            Err(refusal) => Err(refusal),
-        };
-        let now = (self.ingress.now)();
-        let entered = match wanted {
-            Ok(wanted) => {
-                let hub = &self.ingress.hub;
-                let mut place = hub.enter(&wanted.slug, user.id, &user.username, wanted.kind, now);
-                // The same DJ again, after changing network: the old connection went quiet.
-                if place.is_none() && hub.replace(&wanted.slug, user.id).await {
-                    log::info!("DJ {} from {ip} replaces their own connection, which went quiet", user.username);
-                    place = hub.enter(&wanted.slug, user.id, &user.username, wanted.kind, now);
-                }
-                place.map(|place| (wanted, place)).ok_or((FORBIDDEN, "another DJ is live"))
-            }
-            Err(refusal) => Err(refusal),
-        };
-        let (wanted, mut place) = match entered {
-            Ok(entered) => entered,
+        let (studio, who) = (&self.ingress.studio, Who::Password(user));
+        let Source { slug, mut body, wants_continue, kind } = match source(head) {
+            Ok(wanted) => wanted,
             Err((status, why)) => {
-                log::warn!("DJ {} from {ip} refused: {why}", user.username);
-                let mut line = entry(Action::DjConnect, Outcome::Denied).detail(serde_json::json!({ "why": why }));
-                if let Some(slug) = slug_of(&head.path) {
-                    line = line.station(slug);
-                }
-                self.audit(line).await;
+                studio.refused(&who, slug_of(&head.path), Some(ip), why).await;
                 return answer(&mut socket, status, why).await;
             }
         };
-        let Source { slug, mut body, wants_continue, kind } = wanted;
-        self.name_the_dj(&slug).await;
+        let mut live = match studio.enter(&who, &slug, kind, Some(ip)).await {
+            Ok(live) => live,
+            Err(no) => {
+                let status = if no == No::Broken { "500 Internal Server Error" } else { FORBIDDEN };
+                return answer(&mut socket, status, no.why()).await;
+            }
+        };
         let welcome = if wants_continue { "HTTP/1.1 100 Continue\r\n\r\n" } else { "HTTP/1.0 200 OK\r\n\r\n" };
         if !write(&mut socket, welcome).await {
             return;
         }
-        log::info!("DJ {} from {ip} is live in {slug}", user.username);
-        let detail = serde_json::json!({ "format": kind.content_type() });
-        self.audit(entry(Action::DjConnect, Outcome::Ok).station(&slug).detail(detail)).await;
-
-        let why = match body.push(&rest, &mut place.writer) {
-            Ok(false) => self.carry(&mut socket, &mut body, &mut place, &user, &slug, stop).await,
+        studio.begin(&live, kind).await;
+        let why = match body.push(&rest, &mut live.place.writer) {
+            Ok(false) => self.carry(&mut socket, &mut body, &mut live, stop).await,
             Ok(true) => "the DJ left",
             Err(why) => why,
         };
-        drop(place);
-        let seconds = ((self.ingress.now)() - now).max(0);
-        log::info!("DJ {} left {slug} after {seconds} s: {why}", user.username);
-        let detail = serde_json::json!({ "seconds": seconds, "why": why });
-        self.audit(entry(Action::DjDisconnect, Outcome::Ok).station(&slug).detail(detail)).await;
+        studio.leave(live, why).await;
     }
 
     /// Pass the audio on until it ends; returns why it did.
@@ -494,12 +430,10 @@ impl State {
         &self,
         socket: &mut TcpStream,
         body: &mut Body,
-        place: &mut Place,
-        user: &DjUser,
-        slug: &str,
+        live: &mut Live,
         mut stop: watch::Receiver<bool>,
     ) -> &'static str {
-        let mut recheck = tokio::time::interval(self.ingress.recheck);
+        let mut recheck = tokio::time::interval(self.ingress.studio.recheck);
         let mut piece = vec![0u8; 16 * 1024];
         let mut heard = tokio::time::Instant::now();
         loop {
@@ -510,38 +444,20 @@ impl State {
                     Ok(Err(_)) => return "connection lost",
                     Ok(Ok(n)) => {
                         heard = tokio::time::Instant::now();
-                        place.heard();
-                        match body.push(&piece[..n], &mut place.writer) {
+                        live.place.heard();
+                        match body.push(&piece[..n], &mut live.place.writer) {
                             Ok(false) => {}
                             Ok(true) => return "the DJ left",
                             Err(why) => return why,
                         }
                     }
                 },
-                _ = recheck.tick() => match self.allowed(user, slug).await {
-                    Ok(true) => {}
-                    Ok(false) => return "no longer allowed",
-                    // A busy database is no reason to cut a programme.
-                    Err(e) => log::warn!("DJ: {e}"),
+                _ = recheck.tick() => if let Some(why) = self.ingress.studio.must_leave(live).await {
+                    return why;
                 },
                 _ = stopped(&mut stop) => return "RIARSCast stopped",
-                _ = place.replaced() => return "replaced by a new connection of the same DJ",
+                _ = live.place.replaced() => return "replaced by a new connection of the same DJ",
             }
-        }
-    }
-
-    /// Tell the station who is live, for when they send no titles. Without this it still
-    /// plays them.
-    async fn name_the_dj(&self, slug: &str) {
-        let Some(addr) = self.ingress.running.get(slug) else { return };
-        let (data, config, station) = (self.ingress.data.clone(), self.ingress.hub.station_config(slug), slug.to_string());
-        let told = tokio::task::spawn_blocking(move || {
-            let token = data.station(&station)?.read_token().ok_or("the station has no token")?;
-            crate::stream::put_dj(addr.port(), &token, &config)
-        })
-        .await;
-        if let Ok(Err(e)) = told {
-            log::warn!("Station {slug}: cannot say who the DJ is: {e}");
         }
     }
 }

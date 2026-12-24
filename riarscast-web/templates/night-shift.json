@@ -1,0 +1,17 @@
+{
+  "name": "Night shift",
+  "ground": "#101216",
+  "accent": "#f0ba4c",
+  "second": "#5052a5",
+  "layout": "center",
+  "pattern": "plain",
+  "title": "system",
+  "text": "system",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "round",
+  "border": "none",
+  "logo": "circle",
+  "button": "outline",
+  "motion": "still"
+}

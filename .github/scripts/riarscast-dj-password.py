@@ -1,5 +1,6 @@
 """Make an administrator on the console, sign in to the panel as it and make its DJ
-password, printed alone (riarscast-docker.sh; docs/riarscast-2c2.md). For the CI only."""
+password, printed alone (riarscast-docker.sh; docs/riarscast-2c2.md). It also turns on the
+recording of the DJs, adds a stream at 64 kbps (docs/riarscast-5a.md) and leaves the session in `dj-cookie`. For the CI only."""
 import base64, hashlib, hmac, json, ssl, struct, subprocess, sys, time, urllib.request
 
 ORIGIN, USER, PASSWORD = "https://localhost", "dora", "only-for-this-ci-run-2c2"
@@ -34,17 +35,22 @@ context = ssl._create_unverified_context()
 headers = {"Origin": ORIGIN, "Content-Type": "application/json"}
 
 
-def post(path, body):
-    request = urllib.request.Request(ORIGIN + path, json.dumps(body).encode(), headers, method="POST")
+def post(path, body, method="POST"):
+    request = urllib.request.Request(ORIGIN + path, json.dumps(body).encode(), headers, method=method)
     with urllib.request.urlopen(request, context=context, timeout=20) as answer:
         cookies = [c.split(";", 1)[0] for c in answer.headers.get_all("Set-Cookie") or []]
         if cookies:
             headers["Cookie"] = "; ".join(cookies)
-        return json.load(answer)
+        text = answer.read()
+        return json.loads(text) if text else None
 
 
 post("/api/login", {"username": USER, "password": PASSWORD})
 while step() <= used:  # a code works once
     time.sleep(1)
 headers["X-CSRF-Token"] = post("/api/login/totp", {"code": totp(secret, step())})["csrf"]
-print(post("/api/account/dj", {})["password"])
+post("/api/stations/radio-a/dj/recordings", {"on": True, "keep_days": 30}, "PUT")
+post("/api/stations/radio-a/bitrates", {"main": 128, "more": [64]}, "PUT")
+with open("dj-cookie", "w") as file:
+    file.write("Cookie: " + headers["Cookie"])
+print(post("/api/account/dj", {"current": PASSWORD})["password"])

@@ -91,12 +91,13 @@ fn world_with(name: &str, permits: usize, trusted_proxy: Option<IpAddr>, max_fil
     let files = std::env::temp_dir().join(format!("riarscast-panel-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&files).unwrap();
     for (file, text) in [("index.html", "<!doctype html><title>RIARSCast</title>"), ("app.js", "console.log(1)"), ("app.css", "body{}"),
-        ("player.html", "<!doctype html><title>Radio</title>"), ("player.js", "play()"), ("player.css", "p{}")] {
+        ("dj-worker.js", "work()"), ("dj-worklet.js", "tick()"),
+        ("player.html", "<!doctype html><title>Radio</title>"), ("player.js", "play()"), ("player.css", "p{}"), ("templates.json", "[]")] {
         std::fs::write(files.join(file), text).unwrap();
     }
     let panel = panel::Panel::load(&files).unwrap();
     // The console has a folder of its own, without these.
-    for file in ["player.html", "player.js", "player.css"] {
+    for file in ["dj-worker.js", "dj-worklet.js", "player.html", "player.js", "player.css", "templates.json"] {
         std::fs::remove_file(files.join(file)).unwrap();
     }
     std::fs::create_dir(files.join("assets")).unwrap();
@@ -166,6 +167,24 @@ impl World {
         let bytes = axum::body::to_bytes(body, usize::MAX).await.unwrap();
         let raw = String::from_utf8_lossy(&bytes).into_owned();
         Answer { status: parts.status, headers: parts.headers, body: serde_json::from_str(&raw).unwrap_or_default(), raw }
+    }
+
+    /// Turn the DJs on. They stop when what comes back turns true.
+    fn with_djs(&mut self) -> (crate::dj::Hub, tokio::sync::watch::Sender<bool>) {
+        let hub = crate::dj::Hub::new("127.0.0.1:1".parse().unwrap()).unwrap();
+        let studio = crate::dj::studio::Studio {
+            hub: hub.clone(),
+            store: Arc::clone(&self.store),
+            data: crate::paths::DataDir::open(&self.root).unwrap(),
+            running: Running::default(),
+            recorder: None,
+            now: clock,
+            recheck: Duration::from_millis(50),
+        };
+        let (stop, stopped) = tokio::sync::watch::channel(false);
+        let panel = djs::DjPanel { host: "radio.example.com".into(), port: 8010, tls: true, studio, stop: stopped };
+        Arc::get_mut(&mut self.state.0).unwrap().dj = Some(panel);
+        (hub, stop)
     }
 
     async fn password(&self, user: &str, password: &str, call: &Call) -> Answer {
@@ -474,7 +493,7 @@ async fn every_route_in_the_table_answers_and_nothing_else_does() {
         }
         let user = if route.path.starts_with("/api/invitations/") { "zoe" } else { "ana" };
         // A built-in role: changing or removing it answers 409, not 404.
-        let path = route.path.replace("{slug}", "uno").replace("{username}", user).replace("{name}", "manager").replace("{id}", &key);
+        let path = route.path.replace("{slug}", "uno").replace("{username}", user).replace("{name}", "manager").replace("{id}", &key).replace("{hook}", "x").replace("{relay}", "x");
         let answer = w.call(route.method.as_str(), &path, "{}", &root).await;
         assert!(
             answer.status != StatusCode::NOT_FOUND && answer.status != StatusCode::METHOD_NOT_ALLOWED,
@@ -529,10 +548,15 @@ async fn the_panel_files_come_with_a_strict_policy_and_nothing_else_does() {
         assert_eq!(answer.status, StatusCode::OK, "{path}");
         assert!(answer.headers["content-type"].to_str().unwrap().starts_with(kind), "{path}");
         let csp = answer.headers["content-security-policy"].to_str().unwrap();
-        assert_eq!(csp, panel::csp(ORIGIN));
+        assert_eq!(csp, format!("{}; media-src 'self' blob:", panel::csp(ORIGIN)));
         assert!(csp.contains("connect-src 'self' ws://localhost:8080;") && csp.contains("script-src 'self';"), "{csp}");
         assert_eq!(answer.headers["x-frame-options"], "DENY");
     }
+    // Only the DJ's worker runs WebAssembly, and it has nothing of the page.
+    assert_eq!(w.call("GET", "/dj-worklet.js", "", &Call::default()).await.status, StatusCode::OK);
+    let worker = w.call("GET", "/dj-worker.js", "", &Call::default()).await;
+    let csp = worker.headers["content-security-policy"].to_str().unwrap();
+    assert_eq!(csp, "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' ws://localhost:8080");
     for path in ["/app.js.map", "/src/main.tsx", "/../Cargo.toml", "/dist/app.js", "/favicon.ico"] {
         assert_eq!(w.call("GET", path, "", &Call::default()).await.status, StatusCode::NOT_FOUND, "{path}");
     }
@@ -923,13 +947,15 @@ async fn each_user_makes_their_own_dj_password() {
     assert_eq!(off.body, serde_json::json!({ "enabled": false }));
     assert_eq!(w.call("POST", "/api/account/dj", "", &ana).await.status, StatusCode::CONFLICT);
 
-    let hub = crate::dj::Hub::new("127.0.0.1:1".parse().unwrap()).unwrap();
-    let panel = djs::DjPanel { hub: hub.clone(), host: "radio.example.com".into(), port: 8010, tls: true };
-    std::sync::Arc::get_mut(&mut w.state.0).unwrap().dj = Some(panel);
+    let (hub, _stop) = w.with_djs();
 
     let none = w.call("GET", "/api/account/dj", "", &ana).await;
     assert_eq!(none.body, serde_json::json!({ "login": "dj-ana", "created_at": null }));
-    let made = w.call("POST", "/api/account/dj", "", &ana).await;
+    assert_eq!(w.call("POST", "/api/account/dj", "", &ana).await.status, StatusCode::BAD_REQUEST);
+    let wrong = w.call("POST", "/api/account/dj", r#"{"current":"not this one"}"#, &ana).await;
+    assert_eq!((wrong.status, wrong.body["error"].clone()), (StatusCode::UNAUTHORIZED, "Incorrect password".into()));
+    assert!(w.call("GET", "/api/account/dj", "", &ana).await.body["created_at"].is_null());
+    let made = w.call("POST", "/api/account/dj", &serde_json::json!({ "current": PASSWORD }).to_string(), &ana).await;
     assert_eq!((made.status, made.body["login"].clone()), (StatusCode::CREATED, "dj-ana".into()));
     let password = made.body["password"].as_str().unwrap().to_string();
     let user = w.store.lock().unwrap().dj_login("dj-ana", &password).unwrap().unwrap();
@@ -944,7 +970,7 @@ async fn each_user_makes_their_own_dj_password() {
     let station = w.call("GET", "/api/stations/uno/dj", "", &ana).await;
     let expected = serde_json::json!({
         "enabled": true, "host": "radio.example.com", "port": 8010, "tls": true, "mount": "/uno-dj",
-        "live": { "username": "ana", "since": 7 },
+        "live": { "username": "ana", "since": 7 }, "zone": null, "times": [],
     });
     assert_eq!(station.body, expected);
     drop(live);
@@ -1174,7 +1200,11 @@ async fn anyone_sees_the_listeners_page_and_only_managers_change_it() {
         assert_eq!(w.call("GET", path, "", &guest).await.status, StatusCode::NOT_FOUND, "{path}");
     }
 
-    let look = r##"{"theme":"light","accent":"#112233","text":"Hola"}"##;
+    let style: serde_json::Value = serde_json::from_str(include_str!("../../../../riarscast-web/templates/riars.json")).unwrap();
+    let mut style = style.as_object().unwrap().clone();
+    style.remove("name");
+    style["accent"] = "#112233".into();
+    let look = &serde_json::json!({ "style": style, "text": "Hola" }).to_string();
     let (boss, _) = w.sign_in("boss", &guest).await;
     let (ana, _) = w.sign_in("ana", &guest).await;
     assert_eq!(w.call("PUT", "/api/stations/uno/page", look, &guest).await.status, StatusCode::UNAUTHORIZED);
@@ -1188,7 +1218,7 @@ async fn anyone_sees_the_listeners_page_and_only_managers_change_it() {
     let large = "x".repeat(crate::store::pages::LOGO_MAX + 1);
     assert_eq!(w.call("PUT", "/api/stations/uno/logo", &large, &boss).await.status, StatusCode::PAYLOAD_TOO_LARGE);
     let now = w.call("GET", "/listen/uno/now", "", &guest).await;
-    assert_eq!(now.body["look"], serde_json::json!({ "theme": "light", "accent": "#112233", "text": "Hola", "logo": null }));
+    assert_eq!(now.body["look"], serde_json::json!({ "style": style, "text": "Hola", "logo": null }));
 }
 
 #[tokio::test]
@@ -1259,6 +1289,8 @@ async fn statistics_need_view_in_the_station_and_files_are_csv() {
         format!("from=-5&to={t0}"),
         format!("{range}&tz=900"),
         format!("{range}&tz=x"),
+        format!("{range}&tz=60&tz_before=120"),
+        format!("{range}&tz=60&tz_change={t0}&tz_before=900"),
     ] {
         let answer = w.call("GET", &format!("/api/stations/uno/stats?{query}"), "", &boss).await;
         assert_eq!(answer.status, StatusCode::BAD_REQUEST, "{query}");
@@ -1277,4 +1309,297 @@ async fn statistics_need_view_in_the_station_and_files_are_csv() {
     let key = w.new_key(&boss, "stats", &["uno"]).await.body["key"].as_str().unwrap().to_string();
     let with = with_key(&key);
     assert_eq!(w.call("GET", &format!("/api/stations/uno/stats?{range}"), "", &with).await.status, StatusCode::FORBIDDEN);
+}
+
+#[tokio::test]
+async fn only_administrators_say_where_rds_may_go() {
+    let world = world("rds-hosts", 4, None);
+    let (root, _) = world.sign_in("root", &Call::default()).await;
+    let (boss, _) = world.sign_in("boss", &Call::default()).await;
+    let path = "/api/stations/uno/rds-hosts";
+    let list = r#"{"hosts":["Enc.example.com:7000","192.168.1.20:7000"]}"#;
+    assert_eq!(world.call("GET", path, "", &boss).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(world.call("PUT", path, list, &boss).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(world.call("GET", path, "", &root).await.body, serde_json::json!({ "hosts": [] }));
+
+    let saved = world.call("PUT", path, list, &root).await;
+    assert_eq!(saved.status, StatusCode::OK);
+    assert_eq!(saved.body, serde_json::json!({ "hosts": ["192.168.1.20:7000", "enc.example.com:7000"] }));
+    assert_eq!(world.call("GET", path, "", &root).await.body, saved.body);
+    for bad in [r#"{"hosts":["127.0.0.1:3100"]}"#, r#"{"hosts":["enc.example.com"]}"#, r#"{"hosts":"x"}"#, "{}"] {
+        assert_eq!(world.call("PUT", path, bad, &root).await.status, StatusCode::BAD_REQUEST, "{bad}");
+    }
+    assert_eq!(world.call("PUT", "/api/stations/nope/rds-hosts", list, &root).await.status, StatusCode::NOT_FOUND);
+
+    let store = world.store.lock().unwrap();
+    assert_eq!(store.get("uno").unwrap().unwrap().start_request, 1);
+    let lines = store.audit_page(&Default::default(), None, 50).unwrap();
+    assert_eq!(lines.iter().filter(|l| l.action == "station.rds_hosts").count(), 1);
+}
+
+#[tokio::test]
+async fn whoever_manages_users_sets_when_the_djs_are_live() {
+    let world = world("dj-schedule", 4, None);
+    let (boss, _) = world.sign_in("boss", &Call::default()).await;
+    let (bob, _) = world.sign_in("bob", &Call::default()).await;
+    let path = "/api/stations/uno/dj/schedule";
+    world.store.lock().unwrap().set_station_role("ana", "uno", "dj").unwrap();
+    let (ana, _) = world.sign_in("ana", &Call::default()).await;
+    let times = r#"{"zone":"Europe/Madrid","djs":{"ana":[{"day":4,"start":1200,"end":1320}]}}"#;
+    for method in ["GET", "PUT"] {
+        assert_eq!(world.call(method, path, times, &ana).await.status, StatusCode::FORBIDDEN);
+        assert_eq!(world.call(method, path, times, &bob).await.status, StatusCode::NOT_FOUND);
+        assert_eq!(world.call(method, "/api/stations/dos/dj/schedule", times, &boss).await.status, StatusCode::NOT_FOUND);
+    }
+    let empty = world.call("GET", path, "", &boss).await.body;
+    assert!(empty["zone"].is_null() && empty["djs"]["ana"] == serde_json::json!([]), "{empty}");
+
+    let saved = world.call("PUT", path, times, &boss).await;
+    assert_eq!(saved.status, StatusCode::OK, "{}", saved.raw);
+    assert_eq!(saved.body, serde_json::from_str::<serde_json::Value>(times).map(|mut t| { t["djs"]["boss"] = serde_json::json!([]); t }).unwrap());
+    for bad in [
+        r#"{"zone":"Mars","djs":{}}"#,
+        r#"{"zone":"UTC","djs":{"bob":[]}}"#,
+        r#"{"zone":"UTC","djs":{"ana":[{"day":7,"start":0,"end":1}]}}"#,
+        r#"{"zone":"UTC","djs":{"ana":[{"day":1,"start":-1,"end":1}]}}"#,
+        "{}",
+    ] {
+        assert_eq!(world.call("PUT", path, bad, &boss).await.status, StatusCode::BAD_REQUEST, "{bad}");
+    }
+    assert_eq!(world.call("GET", path, "", &boss).await.body, saved.body, "a refused change changes nothing");
+    let lines = world.store.lock().unwrap().audit_page(&Default::default(), None, 50).unwrap();
+    assert_eq!(lines.iter().filter(|l| l.action == "dj.schedule").count(), 1);
+}
+
+#[tokio::test]
+async fn webhooks_never_show_their_tokens_nor_send_them_elsewhere() {
+    let w = world("webhooks", 4, None);
+    let (boss, _) = w.sign_in("boss", &Call::default()).await;
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let path = "/api/stations/uno/webhooks";
+    let make = |url: &str, secret: Option<&str>| {
+        let mut body = serde_json::json!({ "service": "mastodon", "name": "M", "texts": { "song": "{title}" }, "url": url });
+        if let Some(secret) = secret {
+            body["secret"] = secret.into();
+        }
+        body.to_string()
+    };
+    let good = make("https://m.example", Some("top-secret"));
+    assert_eq!(w.call("GET", path, "", &ana).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(w.call("POST", path, &good, &ana).await.status, StatusCode::FORBIDDEN);
+    let made = w.call("POST", path, &good, &boss).await;
+    assert_eq!(made.status, StatusCode::OK, "{}", made.raw);
+    let one = format!("{path}/{}", made.body["id"]);
+    let list = w.call("GET", path, "", &boss).await;
+    assert_eq!((&list.body["webhooks"][0]["host"], &list.body["webhooks"][0]["has_secret"]), (&"m.example".into(), &true.into()));
+    assert!(!list.raw.contains("top-secret"));
+
+    assert_eq!(w.call("PUT", &one, &make("https://m.example/x", None), &boss).await.status, StatusCode::OK);
+    let stolen = w.call("PUT", &one, &make("https://evil.example", None), &boss).await;
+    assert_eq!(stolen.status, StatusCode::BAD_REQUEST, "the token is for the server it was typed for");
+    assert_eq!(w.call("PUT", &one, &make("https://evil.example", Some("other")), &boss).await.status, StatusCode::OK);
+    for bad in [make("http://m.example", Some("x")), make("https://m.example", Some("")), "{}".into()] {
+        assert_eq!(w.call("POST", path, &bad, &boss).await.status, StatusCode::BAD_REQUEST, "{bad}");
+    }
+    let near = serde_json::json!({ "service": "generic", "name": "G", "texts": { "song": "x" }, "url": "https://127.0.0.1:9/" }).to_string();
+    let id = w.call("POST", path, &near, &boss).await.body["id"].clone();
+    let tried = w.call("POST", &format!("{path}/{id}/test"), "", &boss).await;
+    assert_eq!((tried.status, &tried.body["error"]), (StatusCode::OK, &"forbidden".into()));
+    assert_eq!(w.call("DELETE", &one, "", &ana).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(w.call("DELETE", &one, "", &boss).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(w.call("DELETE", &one, "", &boss).await.status, StatusCode::NOT_FOUND);
+    let lines = w.store.lock().unwrap().audit_page(&Default::default(), None, 50).unwrap();
+    assert!(!format!("{lines:?}").contains("top-secret"));
+    assert_eq!(lines.iter().filter(|l| l.action.starts_with("webhook.")).count(), 5);
+}
+
+#[tokio::test]
+async fn djs_get_the_recordings_and_whoever_manages_users_says_if_there_are_any() {
+    let world = world("dj-recordings", 4, None);
+    world.store.lock().unwrap().set_station_role("bob", "uno", "dj").unwrap();
+    let (boss, _) = world.sign_in("boss", &Call::default()).await;
+    let (bob, _) = world.sign_in("bob", &Call::default()).await;
+    let (ana, _) = world.sign_in("ana", &Call::default()).await;
+    let path = "/api/stations/uno/dj/recordings";
+    let file = "/api/stations/uno/dj/recordings/2027-01-15%2020-00-03%20ana.mp3";
+    let on = r#"{"on":true,"keep_days":30}"#;
+    for (method, path) in [("GET", path), ("PUT", path), ("GET", file), ("DELETE", file)] {
+        assert_eq!(world.call(method, path, on, &ana).await.status, StatusCode::FORBIDDEN, "{method} {path}");
+    }
+    assert_eq!(world.call("PUT", path, on, &bob).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(world.call("DELETE", file, "", &bob).await.status, StatusCode::FORBIDDEN);
+    // This world has no process to read the files with.
+    assert_eq!(world.call("GET", path, "", &bob).await.status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(world.call("GET", file, "", &bob).await.status, StatusCode::SERVICE_UNAVAILABLE);
+    for bad in ["x.mp3", "..%2F..%2Friars_library.db", "2027-01-15%2020-00-03%20..%2Fana.mp3"] {
+        let bad = format!("{path}/{bad}");
+        assert_eq!(world.call("GET", &bad, "", &boss).await.status, StatusCode::BAD_REQUEST, "{bad}");
+        assert_eq!(world.call("DELETE", &bad, "", &boss).await.status, StatusCode::BAD_REQUEST, "{bad}");
+    }
+
+    let kept = || world.store.lock().unwrap().dj_recording("uno").unwrap();
+    assert_eq!(kept(), None);
+    assert_eq!(world.call("PUT", path, on, &boss).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(kept(), Some(30));
+    assert_eq!(world.call("PUT", path, r#"{"on":true,"keep_days":366}"#, &boss).await.status, StatusCode::BAD_REQUEST);
+    assert_eq!(kept(), Some(30));
+    assert_eq!(world.call("PUT", path, r#"{"on":false}"#, &boss).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(kept(), None);
+}
+
+#[tokio::test]
+async fn listeners_ask_for_songs_from_the_page_and_not_too_often() {
+    let w = world("requests", 4, None);
+    let guest = Call { headers: vec![("content-type", "application/json".into())], ..Call::default() };
+    let (song, path) = (r#"{"id":1}"#, "/listen/uno/request");
+    let other_page = Call { origin: Some("https://elsewhere.example"), ..guest.clone() };
+    assert_eq!(w.call("POST", path, song, &other_page).await.status, StatusCode::FORBIDDEN);
+    // Not running.
+    assert_eq!(w.call("POST", path, song, &guest).await.status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(w.call("GET", "/listen/uno/songs?q=mar", "", &guest).await.status, StatusCode::SERVICE_UNAVAILABLE);
+    // Whoever is signed in may ask too; the page has no CSRF token of theirs.
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let signed_in = Call { csrf: None, headers: guest.headers.clone(), ..ana };
+    assert_eq!(w.call("POST", path, song, &signed_in).await.status, StatusCode::SERVICE_UNAVAILABLE);
+    w.store.lock().unwrap().set_enabled("dos", false).unwrap();
+    for path in ["/listen/dos/songs", "/listen/nope/songs", "/listen/Bad_Name/songs"] {
+        assert_eq!(w.call("GET", path, "", &guest).await.status, StatusCode::NOT_FOUND, "{path}");
+    }
+    assert!(w.call("POST", path, &"x".repeat(2000), &guest).await.status.is_client_error());
+
+    // One listener asking all the time is stopped; another is not.
+    let mut last = StatusCode::OK;
+    for _ in 0..40 {
+        last = w.call("GET", "/listen/uno/songs?q=mar", "", &guest).await.status;
+    }
+    assert_eq!(last, StatusCode::TOO_MANY_REQUESTS);
+    let other = Call { ip: Some("10.0.0.2"), ..guest.clone() };
+    assert_eq!(w.call("GET", "/listen/uno/songs?q=mar", "", &other).await.status, StatusCode::SERVICE_UNAVAILABLE);
+    advance(61);
+    assert_eq!(w.call("GET", "/listen/uno/songs?q=mar", "", &guest).await.status, StatusCode::SERVICE_UNAVAILABLE);
+
+    w.state.0.asking.songs.lock().unwrap().hit("uno 10.0.0.1", clock()).unwrap();
+    assert_eq!(w.call("POST", path, song, &guest).await.status, StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(w.call("POST", path, song, &other).await.status, StatusCode::SERVICE_UNAVAILABLE);
+    advance(600);
+    assert_eq!(w.call("POST", path, song, &guest).await.status, StatusCode::SERVICE_UNAVAILABLE);
+}
+
+type Socket = tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
+
+/// Open the live WebSocket of `uno`; the error is the HTTP status.
+async fn go_live(at: SocketAddr, call: &Call, origin: &str) -> Result<Socket, u16> {
+    use tokio_tungstenite::tungstenite::{client::IntoClientRequest, Error};
+    let mut request = format!("ws://{at}/api/stations/uno/dj/live").into_client_request().unwrap();
+    request.headers_mut().insert("origin", origin.parse().unwrap());
+    if !call.cookies.is_empty() {
+        request.headers_mut().insert("cookie", call.cookies.join("; ").parse().unwrap());
+    }
+    match tokio_tungstenite::connect_async(request).await {
+        Ok((socket, _)) => Ok(socket),
+        Err(Error::Http(answer)) => Err(answer.status().as_u16()),
+        Err(e) => panic!("{e}"),
+    }
+}
+
+/// The next thing the server says: `live`, or why it ended.
+async fn heard(socket: &mut Socket) -> String {
+    use futures_util::StreamExt;
+    let next = tokio::time::timeout(Duration::from_secs(5), socket.next()).await.expect("an answer");
+    let said: serde_json::Value = serde_json::from_str(next.unwrap().unwrap().to_text().unwrap()).unwrap();
+    said["why"].as_str().or(said["type"].as_str()).unwrap().to_string()
+}
+
+#[tokio::test]
+async fn a_dj_goes_live_from_the_panel() {
+    use futures_util::SinkExt;
+    use tokio_tungstenite::tungstenite::Message;
+    let mut w = world("webdj", 2, None);
+    let (hub, stop) = w.with_djs();
+    {
+        let mut store = w.store.lock().unwrap();
+        store.set_station_role("bob", "uno", "dj").unwrap();
+        store.set_station_role("boss", "uno", "dj").unwrap();
+    }
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let (bob, _) = w.sign_in("bob", &Call::default()).await;
+    let (boss, _) = w.sign_in("boss", &Call { ip: Some("10.0.0.2"), ..Call::default() }).await;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let at = listener.local_addr().unwrap();
+    let app = router(w.state.clone()).into_make_service_with_connect_info::<SocketAddr>();
+    let server = tokio::spawn(async move { axum::serve(listener, app).await });
+
+    // Without a session, or from the page of another site, there is no WebSocket at all.
+    assert_eq!(go_live(at, &Call::default(), ORIGIN).await.err(), Some(401));
+    assert_eq!(go_live(at, &bob, "https://evil.example").await.err(), Some(403));
+    // Ana may only look.
+    assert_eq!(heard(&mut go_live(at, &ana, ORIGIN).await.unwrap()).await, "permission");
+    assert!(hub.info("uno").is_none());
+
+    // No DJ password is needed.
+    let mut socket = go_live(at, &bob, ORIGIN).await.unwrap();
+    assert_eq!(heard(&mut socket).await, "live");
+    assert_eq!(hub.info("uno").unwrap().username, "bob");
+    assert_eq!(heard(&mut go_live(at, &boss, ORIGIN).await.unwrap()).await, "busy");
+    let relay = hub.relay("uno").unwrap();
+    let mut reader = relay.reader().unwrap();
+    let frame = [&[0xFF, 0xFB, 0x90, 0x00][..], &[7; 413]].concat();
+    socket.send(Message::Binary(frame.clone().into())).await.unwrap();
+    let passed = tokio::time::timeout(Duration::from_secs(5), reader.next()).await.unwrap().unwrap();
+    assert_eq!(passed.as_ref(), frame);
+    socket.send(Message::Text(r#"{"title":"Hello\nthere"}"#.into())).await.unwrap();
+    socket.send(Message::Text("not json".into())).await.unwrap();
+    for _ in 0..100 {
+        if !relay.title().is_empty() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert_eq!(relay.title(), "Hellothere");
+
+    // Signing out ends the show.
+    assert_eq!(w.call("POST", "/api/logout", "", &bob).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(heard(&mut socket).await, "permission");
+    assert!(hub.info("uno").is_none());
+
+    // What is not MP3 goes nowhere, and the end of the server ends the show.
+    let mut socket = go_live(at, &boss, ORIGIN).await.unwrap();
+    assert_eq!(heard(&mut socket).await, "live");
+    socket.send(Message::Binary(b"OggS and more".to_vec().into())).await.unwrap();
+    assert_eq!(heard(&mut socket).await, "error");
+    let mut socket = go_live(at, &boss, ORIGIN).await.unwrap();
+    assert_eq!(heard(&mut socket).await, "live");
+    stop.send(true).unwrap();
+    assert_eq!(heard(&mut socket).await, "stopped");
+
+    let audit = w.store.lock().unwrap().audit_page(&Default::default(), None, 50).unwrap();
+    let whys: Vec<_> = audit.iter().filter_map(|l| l.detail["why"].as_str()).collect();
+    assert_eq!(whys, ["RIARSCast stopped", "not MP3", "no longer allowed", "another DJ is live", "no DJ permission in this station"]);
+    server.abort();
+}
+
+#[tokio::test]
+async fn the_panel_too_keeps_to_the_times_of_each_dj() {
+    let mut w = world("webdjtimes", 2, None);
+    let (hub, _stop) = w.with_djs();
+    w.store.lock().unwrap().set_station_role("bob", "uno", "dj").unwrap();
+    let (root, _) = w.sign_in("root", &Call::default()).await;
+    let (bob, _) = w.sign_in("bob", &Call::default()).await;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let at = listener.local_addr().unwrap();
+    let app = router(w.state.clone()).into_make_service_with_connect_info::<SocketAddr>();
+    let server = tokio::spawn(async move { axum::serve(listener, app).await });
+    // T0 is a Wednesday, at 03:33 UTC.
+    let times = |start: u32, end: u32| format!(r#"{{"zone":"UTC","djs":{{"bob":[{{"day":2,"start":{start},"end":{end}}}]}}}}"#);
+    let path = "/api/stations/uno/dj/schedule";
+    assert_eq!(w.call("PUT", path, &times(240, 300), &root).await.status, StatusCode::OK);
+    assert_eq!(heard(&mut go_live(at, &bob, ORIGIN).await.unwrap()).await, "times");
+    assert_eq!(w.call("PUT", path, &times(180, 240), &root).await.status, StatusCode::OK);
+    let mut socket = go_live(at, &bob, ORIGIN).await.unwrap();
+    assert_eq!(heard(&mut socket).await, "live");
+    // Their time ends for good.
+    assert_eq!(w.call("PUT", path, &times(0, 60), &root).await.status, StatusCode::OK);
+    assert_eq!(heard(&mut socket).await, "times");
+    assert!(hub.info("uno").is_none());
+    server.abort();
 }

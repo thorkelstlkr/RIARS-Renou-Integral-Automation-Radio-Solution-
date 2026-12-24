@@ -1,0 +1,17 @@
+{
+  "name": "Garden",
+  "ground": "#e8f2e3",
+  "accent": "#467e2a",
+  "second": "#d8649b",
+  "layout": "card",
+  "pattern": "scales",
+  "title": "hand",
+  "text": "humanist",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "full",
+  "border": "none",
+  "logo": "arch",
+  "button": "solid",
+  "motion": "still"
+}

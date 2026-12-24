@@ -1,0 +1,17 @@
+{
+  "name": "Xaloc",
+  "ground": "#33240f",
+  "accent": "#f39316",
+  "second": "#3049a6",
+  "layout": "poster",
+  "pattern": "slope",
+  "title": "condensed",
+  "text": "humanist",
+  "weight": "heavy",
+  "letters": "capitals",
+  "corners": "square",
+  "border": "none",
+  "logo": "plain",
+  "button": "solid",
+  "motion": "bars"
+}

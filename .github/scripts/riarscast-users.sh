@@ -97,6 +97,13 @@ expect "the station's library has it" "yes" "$(grep -q 'Tono de prueba.mp3' body
 expect "the same name again gets (2)" "201" "$(up tone.mp3 'Tono%20de%20prueba.mp3')"
 expect "text called .mp3 is refused" "422" "$(up fake.mp3 fake.mp3)"
 expect "a refused file leaves nothing behind" "Tono de prueba (2).mp3|Tono de prueba.mp3|" "$(sudo ls -A "$M" | tr '\n' '|')"
+part() { sudo test -e "$M/.riarscast-upload.part" && echo yes || echo no; }
+curl -s -o /dev/null --limit-rate 8k --max-time 3 -X POST -H "$O" -H "$C" -H "$X" -H "X-File-Name: cut.mp3" \
+  -H "Content-Type: application/octet-stream" --data-binary @fake.mp3 "$P/api/stations/radio-a/upload" &
+CUT=$!; for i in $(seq 1 20); do [ "$(part)" = yes ] && break; sleep 0.1; done
+expect "an upload is written to a temporary file" "yes" "$(part)"
+wait "$CUT"; for i in $(seq 1 30); do [ "$(part)" = no ] && break; sleep 0.1; done
+expect "which goes away when the browser does" "no" "$(part)"
 expect "B's folder got nothing" "" "$(sudo ls -A data/stations/radio-b/media)"
 
 # The audit log (docs/riarscast-2a.md) has the sign-in, the uploads and the console command.
@@ -154,6 +161,24 @@ expect "the panel gives a backup" "200" "$(panel_backup "$PW" "$(oathtool --totp
 expect "in the age format" "age-encryption.org/v1" "$(head -1 body.txt)"
 capped $R restore copy.age --replace --passphrase-file phrase.txt 2>running.log
 expect "nothing is restored while riarscast runs" "yes" "$(grep -q 'stop it first' running.log && echo yes || echo no)"
+
+# An AzuraCast station from a folder (docs/riarscast-2f.md): in through B's own user.
+mkdir -p azura/media/Pop; cp tone.mp3 "azura/media/Pop/Una canción.mp3"; cp tone.mp3 azura/media/two.mp3; cp fake.mp3 azura/media/fake.mp3
+printf '#EXTM3U\nPop/Una canción.mp3\ntwo.mp3\nlost.mp3\n' > azura/Night.m3u; chmod -R go+rX azura
+$R station import radio-b azura 2>nocaps-import.log
+expect "without capabilities an import fails" "1" "$?"
+capped $R station import radio-b azura --dry-run > import.txt; expect "a trial import works" "0" "$?"
+B=data/stations/radio-b/media
+expect "and changes nothing" "" "$(sudo ls -A "$B")"
+capped $R station import radio-b azura > import.txt 2>/dev/null; expect "an import works while the stations run" "0" "$?"
+expect "the text called .mp3 is left out" "yes" "$(grep -q 'Music: 2 new, 0 already there, 1 left out' import.txt && echo yes || echo no)"
+expect "the music belongs to the station's user, owner-only" "$UB 600" "$(sudo stat -c '%u %a' "$B/Pop/Una canción.mp3")"
+capped $R station import radio-b azura > import.txt 2>/dev/null
+expect "a second import copies nothing" "yes" "$(grep -q 'Music: 0 new, 2 already there, 1 left out' import.txt && echo yes || echo no)"
+expect "nothing else is left in the folder" "Pop two.mp3 " "$(sudo ls -A "$B" | tr '\n' ' ')"
+TOKEN=$(cat data/secrets/radio-b/riarscast_token); PORT=$($R station list | awk '$1 == "radio-b" {print $3}')
+expect "the station has the playlist, once" "1" \
+  "$(curl -s -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:$PORT/api/v1/playlists" | grep -o '"name":"Night"' | wc -l)"
 
 # If riarscast dies, its stations go with it.
 sudo kill -KILL "$RPID"

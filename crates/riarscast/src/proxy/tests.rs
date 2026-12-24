@@ -19,6 +19,8 @@ use crate::station::NewStation;
 struct Fake {
     /// (method, path and query, headers) of every HTTP request.
     seen: Vec<(String, String, HeaderMap)>,
+    /// The body of the last one.
+    body: String,
     /// Status, content type and body of the next answers.
     answer: Option<(u16, String, String)>,
     /// The query of every WebSocket request.
@@ -57,8 +59,11 @@ fn user(store: &mut Store, name: &str, admin: bool) -> CurrentUser {
 
 async fn fake_http(axum::extract::State(fake): axum::extract::State<Arc<Mutex<Fake>>>, req: Request<Body>) -> Response {
     let path = req.uri().path_and_query().map(|p| p.to_string()).unwrap_or_default();
+    let (parts, body) = req.into_parts();
+    let body = axum::body::to_bytes(body, usize::MAX).await.unwrap_or_default();
     let mut fake = fake.lock().unwrap();
-    fake.seen.push((req.method().to_string(), path, req.headers().clone()));
+    fake.seen.push((parts.method.to_string(), path, parts.headers));
+    fake.body = String::from_utf8_lossy(&body).into_owned();
     let (status, content_type, body) = fake.answer.clone().unwrap_or((200, "application/json".into(), "{\"ok\":true}".into()));
     let mut response = (StatusCode::from_u16(status).unwrap(), body).into_response();
     if content_type.is_empty() {
@@ -288,6 +293,8 @@ async fn only_plain_data_comes_back() {
         w.answer(200, bad, "<script>alert(1)</script>");
         assert_eq!(w.get(&w.admin, "/api/stations/uno/v1/status").await.0, StatusCode::BAD_GATEWAY, "{bad:?}");
     }
+    w.answer(204, "", "");
+    assert_eq!(w.get(&w.admin, "/api/stations/uno/v1/status").await.0, StatusCode::NO_CONTENT);
     w.answer(400, "application/json; charset=utf-8", "{\"error\":\"x\"}");
     let (status, _, body) = w.get(&w.admin, "/api/stations/uno/v1/status").await;
     assert_eq!((status, body.as_str()), (StatusCode::BAD_REQUEST, "{\"error\":\"x\"}"));
@@ -458,4 +465,127 @@ async fn revoking_a_key_closes_its_events() {
     w.store.lock().unwrap().revoke_api_keys(w.admin.id).unwrap();
     let closed = tokio::time::timeout(Duration::from_secs(5), async { while let Some(Ok(tungstenite::Message::Text(_))) = socket.next().await {} }).await;
     assert!(closed.is_ok());
+}
+
+const MCP: &str = "/api/stations/uno/mcp";
+
+impl World {
+    /// `user` with an API key for the station.
+    fn with_key(&self, user: &CurrentUser) -> CurrentUser {
+        let store = self.store.lock().unwrap();
+        let now = crate::store::now_secs().unwrap();
+        // A new session: getting a role closed the first one.
+        let (_, session) = store.create_session(user.id, false, "c:test", false, now).unwrap();
+        let made = store.new_api_key(user.id, &session.id_hash, "agent", 1, &["uno".into()], now).unwrap();
+        let crate::accounts::keys::NewKey::Done { secret, .. } = made else { panic!("{made:?}") };
+        store.api_key_user(&secret, now).unwrap().unwrap().0
+    }
+
+    async fn mcp(&self, user: &CurrentUser, message: serde_json::Value) -> (StatusCode, serde_json::Value) {
+        let (status, _, body) = self.call(Some(user), Request::post(MCP), Body::from(message.to_string())).await;
+        (status, serde_json::from_str(&body).unwrap_or_default())
+    }
+
+    async fn tool(&self, user: &CurrentUser, name: &str) -> (StatusCode, serde_json::Value) {
+        self.mcp(user, serde_json::json!({ "jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": { "name": name, "arguments": { "a": 1 } } })).await
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_agent_uses_only_the_tools_of_its_user() {
+    let w = world("mcp", Limits::default()).await;
+    let (viewer, admin) = (w.with_key(&w.viewer), w.with_key(&w.admin));
+
+    // The list loses what the user may not use, and what nobody may.
+    let tools = ["get_status", "play", "list_advertisers", "stream_stop", "made_up"].map(|name| serde_json::json!({ "name": name }));
+    let list = serde_json::json!({ "jsonrpc": "2.0", "id": 1, "result": { "tools": tools } }).to_string();
+    w.answer(200, "application/json", &list);
+    let ask = serde_json::json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/list" });
+    let names = |v: &serde_json::Value| v["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    assert_eq!(names(&w.mcp(&viewer, ask.clone()).await.1), ["get_status"]);
+    assert_eq!(names(&w.mcp(&admin, ask).await.1), ["get_status", "play", "list_advertisers"]);
+
+    // A tool the user may use goes through, with the station's key and not the user's.
+    w.answer(200, "application/json", r#"{"jsonrpc":"2.0","id":7,"result":{"content":[]}}"#);
+    let (status, body) = w.tool(&viewer, "get_status").await;
+    assert_eq!((status, body["id"].as_i64()), (StatusCode::OK, Some(7)));
+    {
+        let fake = w.fake.lock().unwrap();
+        let (method, path, headers) = fake.seen.last().unwrap();
+        assert_eq!((method.as_str(), path.as_str()), ("POST", "/mcp"));
+        assert_eq!(headers["authorization"], format!("Bearer {}", w.token).as_str());
+        let sent: serde_json::Value = serde_json::from_str(&fake.body).unwrap();
+        assert_eq!(sent["params"], serde_json::json!({ "name": "get_status", "arguments": { "a": 1 } }));
+    }
+
+    // One they may not, one hidden and one made up never reach the station.
+    let before = w.seen();
+    let (status, body) = w.tool(&viewer, "play").await;
+    assert_eq!((status, body["result"]["isError"].as_bool()), (StatusCode::OK, Some(true)));
+    for name in ["stream_stop", "made_up", ""] {
+        assert_eq!(w.tool(&admin, name).await.1["error"]["code"], -32602, "{name}");
+    }
+    // The name written twice: only the one checked is the one used, and here it is refused.
+    let twice = r#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_status","name":"play"}}"#;
+    let (_, _, body) = w.call(Some(&viewer), Request::post(MCP), Body::from(twice)).await;
+    assert!(body.contains("isError"), "{body}");
+    // Methods this server does not know, a ping and a notification stay here too.
+    let method = |method: &str| serde_json::json!({ "jsonrpc": "2.0", "id": 1, "method": method });
+    assert_eq!(w.mcp(&admin, method("resources/list")).await.1["error"]["code"], -32601);
+    assert_eq!(w.mcp(&admin, method("ping")).await.1["result"], serde_json::json!({}));
+    assert_eq!(w.mcp(&admin, serde_json::json!({ "jsonrpc": "2.0", "method": "notifications/initialized" })).await.0, StatusCode::ACCEPTED);
+    assert_eq!(w.mcp(&admin, serde_json::json!([method("tools/list")])).await.0, StatusCode::BAD_REQUEST);
+    assert_eq!(w.seen(), before);
+
+    // An answer to something else is no answer.
+    assert_eq!(w.mcp(&admin, method("initialize")).await.0, StatusCode::BAD_GATEWAY);
+}
+
+#[tokio::test]
+async fn an_agent_needs_a_key_of_the_station() {
+    let w = world("mcp-key", Limits::default()).await;
+    let call = |user: Option<CurrentUser>, request: axum::http::request::Builder| {
+        let w = &w;
+        async move { w.call(user.as_ref(), request, Body::from("{}")).await }
+    };
+    let (status, headers, _) = call(None, Request::post(MCP)).await;
+    assert_eq!((status, headers["www-authenticate"].to_str().unwrap()), (StatusCode::UNAUTHORIZED, "Bearer"));
+    // A session is not enough, not even an administrator's.
+    assert_eq!(call(Some(w.admin.clone()), Request::post(MCP)).await.0, StatusCode::FORBIDDEN);
+    // Someone with no role there, and a station that does not exist, look the same.
+    let outsider = CurrentUser { via: Via::Key { id: 99, name: "x".into() }, ..w.outsider.clone() };
+    let admin = w.with_key(&w.admin);
+    assert_eq!(call(Some(outsider), Request::post(MCP)).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(call(Some(admin.clone()), Request::post("/api/stations/dos/mcp")).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(call(Some(admin.clone()), Request::get(MCP)).await.0, StatusCode::METHOD_NOT_ALLOWED);
+    let old = Request::post(MCP).header("mcp-protocol-version", "1999-01-01");
+    assert_eq!(call(Some(admin.clone()), old).await.0, StatusCode::BAD_REQUEST);
+    w.running.remove("uno");
+    assert_eq!(w.tool(&admin, "get_status").await.0, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(w.seen(), 0);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn what_an_agent_changes_is_in_the_audit_log() {
+    let w = world("mcp-audit", Limits::default()).await;
+    let (viewer, admin) = (w.with_key(&w.viewer), w.with_key(&w.admin));
+    w.answer(200, "application/json", r#"{"jsonrpc":"2.0","id":7,"result":{"content":[]}}"#);
+    w.tool(&admin, "get_status").await;
+    w.tool(&admin, "play").await;
+    w.answer(200, "application/json", r#"{"jsonrpc":"2.0","id":7,"result":{"content":[],"isError":true}}"#);
+    w.tool(&admin, "stop").await;
+    w.tool(&viewer, "pause").await;
+    let mut lines = Vec::new();
+    for _ in 0..100 {
+        lines = w.store.lock().unwrap().audit_page(&crate::audit::AuditFilter::default(), None, 50).unwrap();
+        lines.retain(|l| l.action.starts_with("proxy."));
+        if lines.len() >= 3 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    let mut found: Vec<_> = lines.iter().map(|l| (l.detail["path"].as_str().unwrap(), l.action.as_str(), l.outcome.as_str())).collect();
+    found.sort();
+    assert_eq!(found, [("pause", "proxy.denied", "denied"), ("play", "proxy.change", "ok"), ("stop", "proxy.change", "failed")]);
+    assert!(lines.iter().all(|l| l.detail["method"] == "MCP" && l.detail["key"].is_string()));
 }

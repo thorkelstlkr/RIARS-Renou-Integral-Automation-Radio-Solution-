@@ -1,0 +1,17 @@
+{
+  "name": "Migjorn",
+  "ground": "#1d1434",
+  "accent": "#f9d210",
+  "second": "#5336a1",
+  "layout": "center",
+  "pattern": "rays",
+  "title": "geometric",
+  "text": "geometric",
+  "weight": "heavy",
+  "letters": "normal",
+  "corners": "full",
+  "border": "none",
+  "logo": "circle",
+  "button": "circle",
+  "motion": "spin"
+}

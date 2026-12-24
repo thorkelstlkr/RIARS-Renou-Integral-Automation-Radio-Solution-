@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import DjTimes from "./DjTimes";
 import { api, ApiError, BUILTIN_ROLES, RoleInfo, Station, StationUser } from "../api";
 
 interface StationUsersProps {
@@ -156,6 +157,8 @@ export default function StationUsers({ slug, onBack }: StationUsersProps) {
           {t("users.save")}
         </button>
       </form>
+
+      {users !== null && <DjTimes slug={slug} users={users} />}
     </section>
   );
 }

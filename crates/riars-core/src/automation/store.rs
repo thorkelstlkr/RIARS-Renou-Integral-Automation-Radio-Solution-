@@ -121,6 +121,7 @@ pub(crate) fn init_schema(db: &rusqlite::Connection) -> Result<(), String> {
     crate::automation::traffic_store::init_traffic_schema(db)?;
     crate::analysis::store::init_cues_schema(db)?;
     crate::live::store::init_live_schema(db)?;
+    super::requests::init_requests_schema(db)?;
     Ok(())
 }
 

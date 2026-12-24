@@ -16,12 +16,18 @@ pub mod backups;
 pub mod console;
 pub mod dashboard;
 pub mod djs;
+mod hls;
 pub mod keys;
 pub mod listen;
 pub mod login;
 pub mod panel;
 pub mod stats;
+pub(crate) mod recordings;
+mod relays;
+pub(crate) mod requests;
 pub mod uploads;
+mod webdj;
+pub(crate) mod webhooks;
 
 use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex};
@@ -94,10 +100,13 @@ pub(crate) struct WebInner {
     /// The country of each listen (docs/riarscast-stats-3.md), unless turned off.
     pub countries: Option<(Arc<crate::country::CountryDb>, crate::country::Source)>,
     pub streams: dashboard::Streams,
+    pub hls: crate::hls::Hls,
     /// One long read of the statistics at a time.
     pub reports: Arc<tokio::sync::Semaphore>,
     /// What each station plays, for its listeners' page.
     pub on_air: listen::OnAirCache,
+    /// Song requests from its listeners.
+    pub asking: requests::Asking,
     /// The stations' console (docs/riarscast-console.md), when its files were found.
     pub console: Option<console::Console>,
     /// Music uploads (docs/riarscast-1g.md), when turned on.
@@ -106,6 +115,10 @@ pub(crate) struct WebInner {
     pub backups: Option<backups::Backups>,
     /// Remote DJs (docs/riarscast-2c2.md), when turned on.
     pub dj: Option<djs::DjPanel>,
+    /// What the stations tell other services.
+    pub sending: webhooks::Sending,
+    /// The places for downloads of recorded shows.
+    pub downloads: Arc<tokio::sync::Semaphore>,
 }
 
 impl WebState {
@@ -139,12 +152,16 @@ impl WebState {
             icecast_admin: None,
             countries: None,
             streams: dashboard::Streams::default(),
+            hls: crate::hls::Hls::default(),
             reports: Arc::new(tokio::sync::Semaphore::new(1)),
             on_air: listen::OnAirCache::default(),
+            asking: requests::Asking::default(),
             console: None,
             uploads: None,
             backups: None,
             dj: None,
+            sending: webhooks::Sending::default(),
+            downloads: Arc::new(tokio::sync::Semaphore::new(recordings::MAX_DOWNLOADS)),
         }))
     }
 
@@ -256,9 +273,12 @@ pub fn router(state: WebState) -> Router {
     Router::new()
         .merge(files)
         .merge(listen::router(state.clone()))
+        .merge(requests::router(state.clone()))
+        .merge(hls::router(state.clone()))
         .merge(console)
         .merge(api::router(state.clone()))
         .merge(crate::proxy::router(state.0.proxy.clone()))
+        .merge(webdj::router(state.clone()))
         .fallback(|| async { json_error(StatusCode::NOT_FOUND, "Not found") })
         .layer(axum::middleware::from_fn_with_state(state, session_layer))
 }
@@ -302,6 +322,7 @@ pub async fn serve(listener: tokio::net::TcpListener, state: WebState, mut shutd
         })
     };
     let watcher = tokio::spawn(dashboard::watch(state.clone(), shutdown.clone()));
+    let hls = tokio::spawn(hls::keep(state.clone(), shutdown.clone()));
     let countries = state.0.countries.clone().map(|(db, source)| {
         let clock = state.clone();
         tokio::spawn(crate::country::keep(db, source, move || clock.now()))
@@ -318,6 +339,7 @@ pub async fn serve(listener: tokio::net::TcpListener, state: WebState, mut shutd
         .await
         .map_err(|e| format!("The panel server failed: {e}"));
     cleaner.abort();
+    hls.abort();
     // It stops with the same signal and saves the listens still open.
     let _ = tokio::time::timeout(Duration::from_secs(5), watcher).await;
     if let Some(countries) = countries {
@@ -363,6 +385,8 @@ async fn session_layer(State(state): State<WebState>, mut req: Request, next: Ne
     if unsafe_method || upgrade {
         let origin_ok = req.headers().get(header::ORIGIN).is_some_and(|o| o.as_bytes() == state.0.origin.as_bytes());
         let csrf_ok = match &session {
+            // A listener's request: it does nothing in the name of who is signed in.
+            _ if req.uri().path().starts_with("/listen/") => true,
             Some(s) if !s.pending_totp => req
                 .headers()
                 .get("x-csrf-token")

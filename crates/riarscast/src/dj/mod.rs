@@ -8,7 +8,10 @@ pub mod feed;
 pub mod chunked;
 pub mod ingress;
 pub mod ogg;
+mod record;
 pub mod relay;
+pub mod studio;
+pub mod times;
 
 use std::collections::HashMap;
 use std::net::SocketAddr;

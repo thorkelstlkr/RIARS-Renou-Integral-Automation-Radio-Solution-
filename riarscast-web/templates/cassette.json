@@ -1,0 +1,17 @@
+{
+  "name": "Cassette",
+  "ground": "#ece7da",
+  "accent": "#b8520a",
+  "second": "#3677a1",
+  "layout": "card",
+  "pattern": "stripes",
+  "title": "condensed",
+  "text": "mono",
+  "weight": "medium",
+  "letters": "capitals",
+  "corners": "soft",
+  "border": "thick",
+  "logo": "plain",
+  "button": "solid",
+  "motion": "bars"
+}

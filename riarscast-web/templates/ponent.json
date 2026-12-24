@@ -1,0 +1,17 @@
+{
+  "name": "Ponent",
+  "ground": "#261220",
+  "accent": "#b82e8f",
+  "second": "#80b946",
+  "layout": "band",
+  "pattern": "fade",
+  "title": "didone",
+  "text": "humanist",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "soft",
+  "border": "none",
+  "logo": "circle",
+  "button": "outline",
+  "motion": "spin"
+}

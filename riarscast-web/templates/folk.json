@@ -1,0 +1,17 @@
+{
+  "name": "Folk",
+  "ground": "#f4eee4",
+  "accent": "#ab492b",
+  "second": "#469180",
+  "layout": "card",
+  "pattern": "plain",
+  "title": "typewriter",
+  "text": "oldstyle",
+  "weight": "medium",
+  "letters": "normal",
+  "corners": "soft",
+  "border": "line",
+  "logo": "plain",
+  "button": "solid",
+  "motion": "still"
+}

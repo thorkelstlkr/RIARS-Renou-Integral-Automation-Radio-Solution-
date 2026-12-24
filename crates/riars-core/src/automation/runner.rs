@@ -168,6 +168,25 @@ pub fn tick(
     Ok(report)
 }
 
+/// Put the next song a listener asked for after the one on air, when its turn has come.
+fn place_request(engine: &Mutex<AudioEngine>, library: &Mutex<MediaLibrary>, now: NaiveDateTime) -> Result<(), String> {
+    let ahead: Vec<String> = {
+        let engine = engine.lock().map_err(|e| e.to_string())?;
+        // Stopped, it would wait there and hold back the next one.
+        if engine.state_info().state != PlaybackState::Playing {
+            return Ok(());
+        }
+        let playlist = engine.playlist();
+        playlist.items.iter().skip(playlist.current_index).map(|i| i.track_path.clone()).collect()
+    };
+    let item = library.lock().map_err(|e| e.to_string())?.take_request(now, &ahead)?;
+    if let Some(item) = item {
+        log::info!("Automation: a listener's request is next");
+        engine.lock().map_err(|e| e.to_string())?.insert_next(vec![item]);
+    }
+    Ok(())
+}
+
 /// The part of `tick` that needs the automation; returns the hard-anchor cut to make.
 fn tick_locked(
     engine: &Mutex<AudioEngine>,
@@ -201,6 +220,9 @@ fn tick_locked(
     }
     // Assisted and manual modes are the presenter at the controls: no fill, no cuts.
     let automatic = engine.lock().map_err(|e| err(&e))?.play_mode() == crate::audio::engine::PlayMode::Automatic;
+    if automatic {
+        place_request(engine, library, now)?;
+    }
     if config.enabled && automatic {
         if let Some(id) = auto.generator.due_hard_anchor(now) {
             let index = {
@@ -402,6 +424,11 @@ mod tests {
         assert!(!automation.lock().unwrap().wants_tick(revision, false));
         // Enough ahead: a second tick adds nothing.
         assert_eq!(tick(&engine, &library, &automation, now).unwrap().generated, 0);
+        // A listener's request waits for the music to play.
+        library.lock().unwrap().save_request_config(&super::super::requests::RequestConfig { enabled: true, ..Default::default() }).unwrap();
+        library.lock().unwrap().request_song(ids[29], now).unwrap();
+        tick(&engine, &library, &automation, now).unwrap();
+        assert_eq!(library.lock().unwrap().song_requests().unwrap().len(), 1);
         let engine = engine.lock().unwrap();
         assert!(engine.playlist().items.iter().all(|i| i.generated && i.track_id.is_some()));
         drop(engine);

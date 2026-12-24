@@ -121,6 +121,18 @@ enum Command {
         size: u64,
         #[arg(long)]
         quota: u64,
+        /// For `station import`: leave a file already there as it is
+        #[arg(long)]
+        import: bool,
+    },
+    /// Write, list, read or delete a station's recorded shows (run by `run`, as the
+    /// station's user; docs/riarscast-3b.md)
+    #[command(hide = true)]
+    Recordings {
+        /// The station's folder
+        dir: PathBuf,
+        #[command(subcommand)]
+        task: riarscast::recordings::Task,
     },
     /// Write an encrypted backup of the accounts and the stations, without their music,
     /// while they run (docs/riarscast-2e.md)
@@ -174,7 +186,7 @@ enum Command {
         auth_base: String,
         #[arg(long, default_value_t = 1000)]
         max_listeners: u32,
-        #[arg(long, default_value_t = 100)]
+        #[arg(long, default_value_t = 500)]
         max_sources: u32,
         /// Icecast's own files (web/ and admin/)
         #[arg(long, default_value = "/usr/share/icecast2")]
@@ -226,6 +238,34 @@ enum StationCommand {
     Disable { slug: String },
     /// Remove a station from the list; its folder and music are kept
     Remove { slug: String },
+    /// Show where a station may send RDS, or set it: `riarscast station rds-hosts radio-1
+    /// 192.168.1.20:7000`. A running station restarts with the new list.
+    RdsHosts {
+        slug: String,
+        /// Encoders, as host:port; the list given replaces the old one
+        #[arg(conflicts_with = "none")]
+        hosts: Vec<String>,
+        /// Leave the station without any
+        #[arg(long)]
+        none: bool,
+    },
+    /// Bring in the music and the playlists of an AzuraCast station from a folder of this
+    /// server, while `run` runs the station: its music in media/ and its playlists
+    /// exported as M3U or PLS next to it. It can run again: what is there is left alone
+    Import {
+        slug: String,
+        /// The folder; riarscast only reads it
+        folder: PathBuf,
+        /// Say what would be brought in and change nothing
+        #[arg(long)]
+        dry_run: bool,
+        /// The largest file taken, in MB (as `run --upload-max-mb`)
+        #[arg(long, default_value_t = 500, value_parser = clap::value_parser!(u64).range(1..=1_000_000))]
+        max_mb: u64,
+        /// How much music the station may hold, in GB (as `run --station-quota-gb`)
+        #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u64).range(1..=1_000_000))]
+        quota_gb: u64,
+    },
     /// Give the station a new Icecast source password and restart it if it runs
     NewSourcePassword { slug: String },
 }
@@ -234,17 +274,19 @@ fn main() {
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
     let cli = Cli::parse();
     // Before the data folder is opened: this runs as the station's user, who cannot.
-    if let Command::CheckUpload { media, name, folders, size, quota } = &cli.command {
+    if let Command::CheckUpload { media, name, folders, size, quota, import } = &cli.command {
         let job = riarscast::upload::Job {
             media: media.clone(),
             name: name.clone(),
             folders: folders.clone(),
             size: *size,
             quota: *quota,
+            import: *import,
         };
         std::process::exit(riarscast::upload::run_check(&job));
     }
     match &cli.command {
+        Command::Recordings { dir, task } => std::process::exit(riarscast::recordings::run_helper(dir, task)),
         Command::PackStation { dir } => std::process::exit(riarscast::backup::station::run_helper(dir, false)),
         Command::UnpackStation { dir } => std::process::exit(riarscast::backup::station::run_helper(dir, true)),
         _ => {}
@@ -299,7 +341,7 @@ fn run(cli: Cli) -> Result<(), String> {
         Command::Restore { file, replace, passphrase_file } => {
             console::restore(&data, &file, passphrase_file.as_deref(), replace)
         }
-        Command::CheckUpload { .. } | Command::PackStation { .. } | Command::UnpackStation { .. } => {
+        Command::CheckUpload { .. } | Command::Recordings { .. } | Command::PackStation { .. } | Command::UnpackStation { .. } => {
             Err("This command runs before the data folder is opened".to_string())
         }
         Command::IcecastConfig {
@@ -465,6 +507,36 @@ fn station(data: &DataDir, command: StationCommand) -> Result<(), String> {
             store.set_enabled(&slug, false)?;
             println!("Disabled {slug}");
             console::audit(data, Action::ConsoleStationDisable, Some(&slug), json!({}));
+        }
+        StationCommand::RdsHosts { slug, hosts, none } => {
+            let missing = || format!("No station \"{slug}\"");
+            if hosts.is_empty() && !none {
+                for host in store.rds_hosts(&slug)?.ok_or_else(missing)? {
+                    println!("{host}");
+                }
+                return Ok(());
+            }
+            let hosts = riarscast::store::rds::read_hosts(&hosts)?;
+            if store.set_rds_hosts(&slug, &hosts)?.ok_or_else(missing)? {
+                println!("{slug} may send RDS to {} destinations; a running station restarts with them", hosts.len());
+                console::audit(data, Action::ConsoleRdsHosts, Some(&slug), json!({ "hosts": hosts.join(" ") }));
+            }
+        }
+        StationCommand::Import { slug, folder, dry_run, max_mb, quota_gb } => {
+            let station = store.get(&slug)?.ok_or_else(|| format!("No station \"{slug}\""))?;
+            drop(store);
+            let options = riarscast::import::Options {
+                helper: own_binary()?,
+                max_file: max_mb * 1024 * 1024,
+                quota: quota_gb * 1024 * 1024 * 1024,
+                dry_run,
+            };
+            let (done, result) = riarscast::import::run(data, &station, &folder, &options);
+            if done.any() && !dry_run {
+                let detail = json!({ "files": done.imported, "refused": done.refused, "playlists": done.lists });
+                console::audit(data, Action::ConsoleStationImport, Some(&slug), detail);
+            }
+            result?;
         }
         StationCommand::NewSourcePassword { slug } => {
             if store.get(&slug)?.is_none() {
@@ -651,12 +723,30 @@ fn serve(
     if let Some(console) = panel.console {
         web_state = web_state.with_console(console);
     }
+    let (dj_stop, dj_signal) = tokio::sync::watch::channel(false);
+    let mut studio = None;
     if let Some(dj) = &dj {
-        web_state = web_state.with_dj(riarscast::web::djs::DjPanel {
+        let ready = riarscast::dj::studio::Studio {
             hub: dj.hub.clone(),
+            store,
+            data: config.data.clone(),
+            running: config.running.clone(),
+            recorder: Some(riarscast::recordings::Tool {
+                helper: own_binary()?,
+                data: config.data.clone(),
+                station_users: config.station_users,
+                quota: panel.quota,
+            }),
+            now: || riarscast::store::now_secs().unwrap_or(0),
+            recheck: Duration::from_secs(5),
+        };
+        studio = Some(ready.clone());
+        web_state = web_state.with_dj(riarscast::web::djs::DjPanel {
             host: riarscast::web::origin_host(&panel.origin).to_string(),
             port: dj.public_port,
             tls: panel.origin.starts_with("https://"),
+            studio: ready,
+            stop: dj_signal.clone(),
         });
     }
     let web_listener = runtime
@@ -669,9 +759,8 @@ fn serve(
             log::error!("{e}");
         }
     });
-    let (dj_stop, dj_signal) = tokio::sync::watch::channel(false);
     let mut dj_tasks = Vec::new();
-    if let Some(dj) = dj {
+    if let (Some(dj), Some(studio)) = (dj, studio) {
         let bind = |addr: std::net::SocketAddr| {
             runtime
                 .block_on(tokio::net::TcpListener::bind(addr))
@@ -679,15 +768,7 @@ fn serve(
         };
         let (listener, feed) = (bind(dj.listen)?, bind(dj.hub.feed_addr())?);
         log::info!("Remote DJs on {}, for the stations on {}", dj.listen, dj.hub.feed_addr());
-        let ingress = riarscast::dj::ingress::Ingress {
-            hub: dj.hub.clone(),
-            store,
-            data: config.data.clone(),
-            running: config.running.clone(),
-            trusted_proxy: panel.trusted_proxy,
-            now: || riarscast::store::now_secs().unwrap_or(0),
-            recheck: Duration::from_secs(5),
-        };
+        let ingress = riarscast::dj::ingress::Ingress { studio, trusted_proxy: panel.trusted_proxy };
         dj_tasks.push(runtime.spawn(riarscast::dj::ingress::serve(listener, ingress, dj_signal.clone())));
         dj_tasks.push(runtime.spawn(riarscast::dj::feed::serve(feed, dj.hub, dj_signal)));
     }
@@ -715,11 +796,11 @@ fn serve(
         let joined = tokio::select! {
             _ = stop_signal() => {
                 log::info!("Stopping");
-                // The panel first, with its open connections (WebSockets too) given 2 s.
+                // The DJs first, so the log says when each one left: those of the panel too.
+                let _ = dj_stop.send(true);
+                // The panel, with its open connections (WebSockets too) given 2 s.
                 let _ = web_stop.send(true);
                 let _ = tokio::time::timeout(Duration::from_secs(2), web).await;
-                // The DJs go first, so the log says when each one left.
-                let _ = dj_stop.send(true);
                 for task in dj_tasks {
                     let _ = tokio::time::timeout(Duration::from_secs(3), task).await;
                 }

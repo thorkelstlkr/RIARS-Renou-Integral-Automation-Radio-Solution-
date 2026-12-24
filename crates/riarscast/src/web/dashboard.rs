@@ -14,6 +14,7 @@ use super::{internal, json, json_error, WebState};
 use crate::listeners::{parse_listclients, Closed, DayKey, Sessions};
 use crate::plays::{read_status, Air, Played, Plays};
 use crate::store::dashboard::{Span, LAYOUT_MAX};
+use crate::store::streams::read_mount;
 
 /// How often Icecast is asked; every fourth time goes to the history.
 const EVERY: Duration = Duration::from_secs(15);
@@ -21,11 +22,13 @@ const PER_MINUTE: u32 = 4;
 /// The most listens followed at once.
 const MAX_OPEN: usize = 100_000;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct Live {
     listeners: i64,
     /// When its stream started, as RFC 3339.
     since: Option<String>,
+    /// Its streams, the main one and the others.
+    mounts: Vec<String>,
 }
 
 /// The streams on air by station, as Icecast last said; `None` when it did not answer.
@@ -51,16 +54,24 @@ fn streams(status: &serde_json::Value) -> Option<HashMap<String, Live>> {
         serde_json::Value::Object(_) => vec![&stats["source"]],
         _ => vec![],
     };
-    let live = sources.into_iter().filter_map(|source| {
-        let slug = source["listenurl"].as_str()?.rsplit('/').next()?.strip_suffix(".mp3")?;
+    let mut live = HashMap::<String, Live>::new();
+    for source in sources {
+        let Some(mount) = source["listenurl"].as_str().and_then(|url| Some(&url[url.rfind('/')?..])) else { continue };
+        let Some((slug, kbps)) = read_mount(mount) else { continue };
         // "2026-12-17T09:58:10+0000": with the colon every browser reads it.
         let since = source["stream_start_iso8601"]
             .as_str()
             .filter(|s| s.is_ascii() && s.len() == 24)
             .map(|s| format!("{}:{}", &s[..22], &s[22..]));
-        Some((slug.to_string(), Live { listeners: source["listeners"].as_i64().unwrap_or(0).max(0), since }))
-    });
-    Some(live.collect())
+        let station = live.entry(slug.to_string()).or_default();
+        station.listeners += source["listeners"].as_i64().unwrap_or(0).max(0);
+        station.mounts.push(mount.to_string());
+        // The main stream says since when; any other one while it is not there.
+        if kbps.is_none() || station.since.is_none() {
+            station.since = since;
+        }
+    }
+    Some(live)
 }
 
 /// Ask Icecast until `stop` turns true, then save what was still open: the stations stop
@@ -87,7 +98,14 @@ async fn follow(state: &WebState, listens: &mut Listens, plays: &mut Playing) {
         let host = icecast.clone();
         let status = tokio::task::spawn_blocking(move || crate::stream::icecast_status(&host)).await;
         let live = match status {
-            Ok(Ok(status)) => streams(&status),
+            Ok(Ok(status)) => streams(&status).map(|mut live| {
+                // Those of HLS ask RIARSCast, which is itself one of Icecast's listeners.
+                for (slug, station) in &mut live {
+                    let hls = &state.0.hls;
+                    station.listeners = (station.listeners - hls.own(slug)).max(0) + hls.listeners(slug, state.now()).len() as i64;
+                }
+                live
+            }),
             Ok(Err(e)) => {
                 if answered {
                     log::warn!("Icecast does not say who listens: {e}");
@@ -99,7 +117,7 @@ async fn follow(state: &WebState, listens: &mut Listens, plays: &mut Playing) {
         answered = live.is_some();
         state.0.streams.set(live.clone());
         // After the panel has its numbers: the lists take up to a few seconds.
-        listens.follow(state, live.as_ref().map(|live| live.keys().cloned().collect())).await;
+        listens.follow(state, live.as_ref().map(|live| live.iter().map(|(slug, l)| (slug.clone(), l.mounts.clone())).collect())).await;
         follow_plays(state, plays, live.as_ref()).await;
         turn = (turn + 1) % PER_MINUTE;
         if let (0, Some(live)) = (turn, live) {
@@ -121,6 +139,7 @@ async fn follow(state: &WebState, listens: &mut Listens, plays: &mut Playing) {
 struct Playing {
     plays: Plays,
     played: Vec<Played>,
+    telling: super::webhooks::Telling,
 }
 
 impl Playing {
@@ -139,7 +158,7 @@ impl Playing {
 /// (docs/riarscast-stats-2.md). `live` is `None` when Icecast did not answer.
 async fn follow_plays(state: &WebState, playing: &mut Playing, live: Option<&HashMap<String, Live>>) {
     let now = state.now();
-    let Playing { plays, played } = playing;
+    let Playing { plays, played, telling } = playing;
     played.extend(plays.expire(now));
     if let Some(live) = live {
         played.extend(plays.on_air(&live.keys().cloned().collect::<Vec<_>>()));
@@ -155,12 +174,18 @@ async fn follow_plays(state: &WebState, playing: &mut Playing, live: Option<&Has
                 (slug, air, listeners)
             })
         });
+        let mut heard = HashMap::new();
         for (slug, air, listeners) in join_all(asked).await.into_iter().flatten() {
+            heard.insert(slug.clone(), air.clone());
             played.extend(plays.seen(&slug, air, listeners, now));
         }
+        telling.turn(state, &heard).await;
     }
     playing.save(state).await;
 }
+
+/// The stations on air, each with its streams.
+type OnAir = Vec<(String, Vec<String>)>;
 
 /// Who listens to each stream, kept as listens (docs/riarscast-stats-1.md). Lives in
 /// `watch` alone: no lock.
@@ -186,7 +211,7 @@ impl Listens {
     /// One turn: the streams on air now (`None` when Icecast did not answer), then each
     /// one's listeners; the listens that ended are saved. Without an answer only the
     /// listens unheard of for too long are closed.
-    async fn follow(&mut self, state: &WebState, on_air: Option<Vec<String>>) {
+    async fn follow(&mut self, state: &WebState, on_air: Option<OnAir>) {
         let (Some(host), Some(password)) = (state.0.icecast.clone(), state.0.icecast_admin.clone()) else {
             return;
         };
@@ -230,16 +255,20 @@ impl Listens {
         self.day_key.as_ref()
     }
 
-    async fn listen(&mut self, state: &WebState, now: i64, on_air: Vec<String>, host: String, password: String) {
-        self.closed.extend(self.sessions.on_air(&on_air));
+    async fn listen(&mut self, state: &WebState, now: i64, on_air: OnAir, host: String, password: String) {
+        self.closed.extend(self.sessions.on_air(&on_air.iter().map(|(slug, _)| slug.clone()).collect::<Vec<_>>()));
         if self.key(now).is_none() {
             return;
         }
-        let asked = on_air.iter().map(|slug| {
-            let (host, password, slug) = (host.clone(), password.clone(), slug.clone());
+        let asked = on_air.into_iter().map(|(slug, mounts)| {
+            let (host, password) = (host.clone(), password.clone());
             tokio::task::spawn_blocking(move || {
-                let list = crate::stream::icecast_listclients(&host, &password, &slug)
-                    .and_then(|xml| parse_listclients(&xml));
+                // One that fails makes the whole answer fail: its listeners would look gone.
+                let list = mounts.iter().try_fold(Vec::new(), |mut all, mount| {
+                    let xml = crate::stream::icecast_listclients(&host, &password, mount)?;
+                    all.extend(parse_listclients(&xml)?);
+                    Ok::<_, String>(all)
+                });
                 (slug, list)
             })
         });
@@ -250,7 +279,9 @@ impl Listens {
         for answer in join_all(asked).await {
             let Ok((slug, list)) = answer else { continue };
             match list {
-                Ok(listeners) => {
+                Ok(mut listeners) => {
+                    listeners.retain(|l| !state.0.hls.is_own(&l.user_agent));
+                    listeners.extend(state.0.hls.listeners(&slug, now));
                     self.refused.remove(&slug);
                     heard += listeners.len();
                     via_proxy += listeners.iter().filter(|l| Some(l.ip.to_canonical()) == proxy).count();
@@ -365,13 +396,20 @@ mod tests {
     #[test]
     fn icecast_names_its_streams_alone_or_in_a_list() {
         let one = serde_json::json!({ "listenurl": "http://ice:8000/radio-uno.mp3", "listeners": 3, "stream_start_iso8601": "2026-12-17T09:58:10+0000" });
-        let uno = Live { listeners: 3, since: Some("2026-12-17T09:58:10+00:00".into()) };
+        let uno = Live { listeners: 3, since: Some("2026-12-17T09:58:10+00:00".into()), mounts: vec!["/radio-uno.mp3".into()] };
         let alone = streams(&serde_json::json!({ "icestats": { "source": one } })).unwrap();
         assert_eq!(alone, HashMap::from([("radio-uno".to_string(), uno.clone())]));
         let more = serde_json::json!([one, { "listenurl": "http://ice:8000/dos.mp3" }, { "listenurl": "http://ice:8000/other.ogg" }, {}]);
         let list = streams(&serde_json::json!({ "icestats": { "source": more } })).unwrap();
         assert_eq!(list.len(), 2);
-        assert_eq!((&list["radio-uno"], &list["dos"]), (&uno, &Live { listeners: 0, since: None }));
+        assert_eq!((&list["radio-uno"], &list["dos"]), (&uno, &Live { mounts: vec!["/dos.mp3".into()], ..Live::default() }));
+        // The listeners of all the streams of one station, and the hour of the main one.
+        let light = serde_json::json!({ "listenurl": "http://ice:8000/radio-uno.64.mp3", "listeners": 2, "stream_start_iso8601": "2026-12-17T11:00:00+0000" });
+        for order in [serde_json::json!([one, light]), serde_json::json!([light, one])] {
+            let list = streams(&serde_json::json!({ "icestats": { "source": order } })).unwrap();
+            assert_eq!((list.len(), list["radio-uno"].listeners, &list["radio-uno"].since), (1, 5, &uno.since));
+            assert_eq!(list["radio-uno"].mounts.len(), 2);
+        }
         assert_eq!(streams(&serde_json::json!({ "icestats": {} })), Some(HashMap::new()));
         assert_eq!(streams(&serde_json::json!({})), None);
     }

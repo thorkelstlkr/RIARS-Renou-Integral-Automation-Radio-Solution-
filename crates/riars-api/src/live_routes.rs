@@ -333,16 +333,17 @@ mod tests {
         let library = MediaLibrary::open(&path.to_string_lossy()).unwrap();
         let engine = AudioEngine::new_headless().unwrap();
         let state = Arc::new(AppState {
-            engine: Mutex::new(engine),
-            library: Mutex::new(library),
-            scheduler: Mutex::new(Scheduler::new()),
+            engine: Arc::new(Mutex::new(engine)),
+            library: Arc::new(Mutex::new(library)),
+            scheduler: Arc::new(Mutex::new(Scheduler::new())),
             schedule_path: temp_path(name, ".schedule.json"),
             api_token: "t".into(),
             stream: None,
+            outputs: None,
             dj: None,
-            rds: riars_rds::RdsService::new(None),
-            session: Mutex::new(SessionSaver::new(temp_path(name, ".session.json"))),
-            automation: Mutex::new(Automation::new()),
+            rds: Arc::new(riars_rds::RdsService::new(None)),
+            session: Arc::new(Mutex::new(SessionSaver::new(temp_path(name, ".session.json")))),
+            automation: Arc::new(Mutex::new(Automation::new())),
             automation_events: tokio::sync::broadcast::channel(4).0,
         });
         (state, path)

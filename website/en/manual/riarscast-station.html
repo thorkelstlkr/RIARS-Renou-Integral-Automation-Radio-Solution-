@@ -80,8 +80,42 @@
 <p>Nobody's IP address is kept. For the country, RIARSCast downloads DB-IP's free base once a month and keeps only the country code. The data is kept for 90 days. Whoever runs the server can turn the country off.</p>
 <h2 id="page-for-listeners">Page for listeners</h2>
 <p>Each station has a page with its name, its logo, what is playing and the player: the address of the server, followed by <code>/listen/</code> and the short name. Anyone who can reach the server can open it, without an account. It starts by itself; if the browser does not allow it, it starts when the page is touched.</p>
-<p>In <strong>Broadcast ▸ Page and widgets</strong>, whoever can manage the station's users changes the logo, the theme, the colour and the text. The logo is saved when you choose it; the rest, with <strong>Save</strong>.</p>
-<p>To put the station on another website, choose <strong>Player</strong>, <strong>Bar</strong> or <strong>Now playing</strong>, copy the code and paste it there. Only people who can reach the server see it: if it is on a private network, others do not.</p>
+<p>In <strong>Broadcast ▸ Page and widgets</strong>, whoever can manage the station's users changes the logo, the text and the look. The logo is saved when you choose it; the rest, with <strong>Save</strong>.</p>
+<ul>
+<li><strong>Templates</strong>: there are 50. Press one to see it in the <strong>Preview</strong>, as the page and as each widget. Listeners notice nothing until you save.</li>
+<li><strong>Customise</strong>: change the colours, the layout, the background's pattern, the fonts, the corners, the border, the button and what moves while it plays. With <strong>Keep them complementary</strong>, changing one colour moves the others so that they still match. Texts adjust by themselves to stay easy to read.</li>
+<li><strong>Save as a file</strong> and <strong>Open a file</strong> take your design to another station.</li>
+</ul>
+<p>To put the station on another website, choose <strong>Page</strong>, <strong>Player</strong>, <strong>Bar</strong> or <strong>Now playing</strong>, copy the code and paste it there. Only people who can reach the server see it: if it is on a private network, others do not.</p>
+<h3 id="song-requests">Song requests</h3>
+<p>In the console, <strong>RIARSCast ▸ Song requests</strong>; in the simple view, the link with the same name.</p>
+<ul>
+<li>Whoever has the permission <strong>Automation</strong> ticks <strong>Take requests from listeners</strong> and saves. <strong>Ask for a song</strong> then appears on the listeners' page and in the card widget.</li>
+<li>A request plays right after the song on air, while the station is in <strong>automatic</strong> mode. It never cuts anything. One that has not played in 6 hours is dropped.</li>
+<li><strong>Someone at the station accepts each one</strong>: nothing plays until somebody with the permission <strong>Playlists</strong> presses <strong>Accept</strong>.</li>
+<li>The minutes keep requests apart, and keep the same song or artist from coming back too soon.</li>
+<li><strong>Songs that can be asked for</strong>: tick categories to offer only those. Songs shorter than 1 minute or longer than 20 are never offered.</li>
+<li>Each listener can ask for one song every 10 minutes.</li>
+</ul>
+<h3 id="notices-to-other-services">Notices to other services</h3>
+<p>The station can tell Discord, Telegram, Mastodon or any web address what happens to it. It needs the permission <strong>Users</strong>. In the console, <strong>RIARSCast ▸ Notices to other services</strong>; in the simple view, the link with the same name.</p>
+<ol>
+<li>Press <strong>New notice</strong> and choose the service.</li>
+<li>Fill in where it goes:
+<ul>
+<li><strong>Discord</strong>: the webhook address, from the channel's settings ▸ <strong>Integrations ▸ Webhooks</strong>.</li>
+<li><strong>Telegram</strong>: the token that <strong>@BotFather</strong> gives you for your bot, and the chat. The bot must be in it, and in a channel it must be an administrator.</li>
+<li><strong>Mastodon</strong>: your server's address and an access token, from <strong>Preferences ▸ Development</strong>, with the permission to write posts.</li>
+<li><strong>Another service</strong>: its address, always with <code>https</code>. With a signing key, each message carries <code>X-RIARS-Signature</code>.</li>
+</ul></li>
+<li>Write a message for each thing you want to tell. What you leave empty is not told.</li>
+<li>Save and press <strong>Test</strong>.</li>
+</ol>
+<ul>
+<li>A notice can take 15 seconds. <strong>The station goes silent</strong> is told after 2 minutes with nothing on air.</li>
+<li>For Mastodon, set some <strong>minutes between two songs</strong>: a post for every song is too much.</li>
+<li>Tokens are not shown again. A notice that fails 20 times in a row turns itself off.</li>
+</ul>
 <h2 id="uploading-music">Uploading music</h2>
 <p>In the console, press <strong>Upload music</strong> in the <strong>Library</strong> or drop the files on the window. In the simple view, drop them on <strong>Upload music</strong> or press <strong>Choose files</strong>. To upload a whole folder, with the ones inside it, drop it too or press <strong>Choose folder</strong>: only the songs are uploaded, each one in its folder. A name repeated inside a folder gets a number. Do not close the page until it ends. MP3, FLAC, WAV, OGG, AAC and M4A are accepted, up to 500 MB each and 20 GB in all per station. The station must be running. When <strong>Uploaded</strong> appears, the song is already in its library.</p>
 <h3 id="sorting-the-content-in-folders">Sorting the content in folders</h3>
@@ -111,6 +145,34 @@
 <li>Press <strong>Play</strong>.</li>
 </ol>
 <p>For something more elaborate, set up <a href="clocks.html">clocks</a> and a <a href="grid.html">grid</a>.</p>
+<h2 id="sound-quality">Sound quality</h2>
+<p>A station can stream at several qualities at once, so that listeners with a poor connection can choose a lighter one. An administrator opens the <strong>simple view</strong> and, in <strong>Sound quality</strong>:</p>
+<ol>
+<li>Chooses the <strong>Main stream</strong>. Its address does not change. Saving cuts the sound for a few seconds only if this one changed.</li>
+<li>In <strong>Also at</strong>, ticks up to three more and presses <strong>Save</strong>.</li>
+</ol>
+<p>The addresses are shown below, such as <code>https://radio.example.com/uno.64.mp3</code>. The listeners' page shows a selector to choose one. Each quality uses more of the server's processor and network. The statistics add up the listeners of all of them.</p>
+<p>Tick <strong>Also offer HLS</strong> to give the station in pieces of six seconds as well, at <code>https://radio.example.com/hls/uno/live.m3u8</code>. It is better on the move: the sound goes on when a phone changes network, and the player picks the quality that the connection allows. In return, it is heard about 20 seconds later. That address works in radio apps and on other websites. On the listeners' page, <strong>HLS</strong> is in the quality selector if the browser can play it. Those who listen this way count in the statistics too.</p>
+<h2 id="other-servers">Other servers</h2>
+<p>The station can also stream to Icecast servers elsewhere, such as a radio directory's. An administrator opens the <strong>simple view</strong> and, in <strong>Other servers</strong>:</p>
+<ol>
+<li>Presses <strong>Add a server</strong>.</li>
+<li>Writes the address with its port, such as <code>radio.example.com:8000</code>, the mount point, and the user and password they were given.</li>
+<li>Chooses the quality, ticks <strong>Encrypted connection (TLS)</strong> if that server has it, and presses <strong>Save</strong>.</li>
+</ol>
+<p>The list shows whether it is streaming, or why not. The checkbox stops it and starts it again without cutting the station. A lost connection is made again by itself. There are five at most for each station, and their listeners are not in the statistics.</p>
+<h2 id="rds">RDS</h2>
+<p>With the <strong>RDS</strong> permission, open <strong>Broadcast ▸ RDS…</strong> in the console to send the station's name and the songs to an <a href="rds.html">RDS encoder</a> over the network.</p>
+<ol>
+<li>An administrator signs in to RIARSCast, opens the station's <strong>simple view</strong> and writes the address and port of each encoder in <strong>RDS destinations</strong>, one per line, such as <code>192.168.1.20:7000</code>. <strong>Save</strong> restarts the station: the sound stops for a few seconds.</li>
+<li>In the console, press <strong>Add encoder</strong> and choose the <strong>Destination</strong>, the protocol and the station's data.</li>
+<li>Tick <strong>Send RDS to the encoders</strong> and press <strong>Save</strong>.</li>
+</ol>
+<ul>
+<li>With no destination allowed, the station sends RDS nowhere.</li>
+<li>An encoder in a private network is given by its address, not by a name.</li>
+<li>The serial port, the text file and the FM encoder are not here: they need a computer next to the transmitter.</li>
+</ul>
 <h2 id="api-keys">API keys</h2>
 <p>A key lets a program use the stations you choose, with your permissions and without your password. In <strong>My account ▸ API keys</strong>:</p>
 <ol>
@@ -128,6 +190,17 @@
 <div class="callout callout-warning">
 <p><strong>Warning:</strong> whoever has the key can do the same as you in those stations. Keep it like a password.</p>
 </div>
+<h3 id="ai-agents">AI agents</h3>
+<p>With a key, an AI agent such as Claude Code can run a station over MCP: search for music, build playlists, prepare the schedule and see what is playing. When the key is made, the address of each station is shown:</p>
+<p><code>https://radio.example.com/api/stations/&lt;short-name&gt;/mcp</code></p>
+<p>In Claude Code, add it like this:</p>
+<pre><code>claude mcp add --transport http my-radio https://radio.example.com/api/stations/&lt;short-name&gt;/mcp --header &quot;Authorization: Bearer &lt;key&gt;&quot;</code></pre>
+<ul>
+<li>The agent sees and uses only what your permissions allow. To let it only look, give it the key of a user who can only view.</li>
+<li>It cannot stop the stream, open a microphone or leave the station's folder.</li>
+<li>What it changes is in the <strong>Audit log</strong> with the key's name.</li>
+<li>Any agent that speaks MCP over HTTP and can send that header will do.</li>
+</ul>
 <h2 id="remote-dj">Remote DJ</h2>
 <p>A DJ can broadcast from home with the permission <strong>Go live</strong>:</p>
 <ol>
@@ -137,6 +210,39 @@
 </ol>
 <p>Any program that streams to Icecast with TLS, in MP3 or Ogg Vorbis, works too.</p>
 <p>The station puts them on air as soon as they sound, and the music comes back when they leave. <strong>Back to the station</strong> takes the air back without waiting, and <strong>Put the DJ on air</strong> returns it. Making another password, deleting it or taking the role away cuts a DJ who is on air within seconds.</p>
+<h3 id="going-live-from-the-browser">Going live from the browser</h3>
+<p>To talk and play music without installing anything:</p>
+<ol>
+<li>In the console, <strong>RIARSCast ▸ Go live from here</strong>; in the simple view, the button of the same name.</li>
+<li>Put headphones on and press <strong>Go live</strong>. The browser asks whether it may use the microphone.</li>
+<li><strong>Add songs</strong> takes music from your computer. It plays on the station without being uploaded, and goes down by itself while the microphone is open.</li>
+<li><strong>Close the microphone</strong> silences you and leaves the music. <strong>Stop</strong> gives the air back to the station.</li>
+</ol>
+<ul>
+<li>It needs no DJ password, but it does need the <strong>Go live</strong> permission and, if you have set times, that it is your time.</li>
+<li>Listeners hear you some seconds later. You do not hear yourself in the headphones.</li>
+<li>Without headphones, tick <strong>Remove noise and echo</strong>. With them leave it unticked: your voice sounds better.</li>
+<li>You can go to other pages of the panel while you are live. Closing the tab or opening the console ends it.</li>
+<li>If the connection is lost, it tries again by itself for five minutes.</li>
+<li>The panel must be open over HTTPS: without it, browsers do not give the microphone.</li>
+</ul>
+<h3 id="dj-schedule">DJ schedule</h3>
+<p>Whoever has the permission <strong>Users</strong> can say when each DJ broadcasts: in the station's <strong>Users</strong>, under <strong>DJ schedule</strong>.</p>
+<ol>
+<li>Choose the station's <strong>time zone</strong>.</li>
+<li>For each DJ, press <strong>Add</strong> and set the day, the start and the end. If it ends after midnight, just put that time: it is taken as the next day.</li>
+<li>Press <strong>Save</strong>.</li>
+</ol>
+<p>A DJ without times can go live at any hour. With times, their program only connects within them. When their time ends they have five more minutes to say goodbye; then they are cut and the music comes back. Each DJ sees their times in the simple view.</p>
+<h3 id="recording-the-djs-shows">Recording the DJs' shows</h3>
+<p>In the console, <strong>RIARSCast ▸ DJ recordings</strong>; in the simple view, the link with the same name.</p>
+<ul>
+<li>Whoever has the permission <strong>Users</strong> ticks <strong>Record the DJs' shows</strong> and chooses how many days they are kept. It starts with the next show.</li>
+<li>It records what the DJ sends, in the same quality. If they drop out and connect again, there are two files.</li>
+<li>The station's DJs can <strong>download</strong> every recording. <strong>Delete</strong> needs the permission <strong>Users</strong> and cannot be undone.</li>
+<li>They take up the station's space, with the music. When it is full the recording stops; the show stays on air.</li>
+<li>They never play by themselves and are not in the backups. To broadcast one again, download it and upload it as music.</li>
+</ul>
         <nav class="manual-pager" aria-label="Manual contents">
           <a class="prev" href="riarscast.html" rel="prev"><span>Previous</span>RIARSCast: installing and first station</a>
           <a class="next" href="riarscast-users.html" rel="next"><span>Next</span>RIARSCast: users and permissions</a>

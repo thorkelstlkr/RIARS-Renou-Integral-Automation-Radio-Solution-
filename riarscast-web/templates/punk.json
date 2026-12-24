@@ -1,0 +1,17 @@
+{
+  "name": "Punk",
+  "ground": "#111111",
+  "accent": "#fdf917",
+  "second": "#882dd2",
+  "layout": "poster",
+  "pattern": "stripes",
+  "title": "poster",
+  "text": "grotesque",
+  "weight": "regular",
+  "letters": "capitals",
+  "corners": "square",
+  "border": "shadow",
+  "logo": "tilt",
+  "button": "solid",
+  "motion": "still"
+}

@@ -50,7 +50,7 @@ Si el proceso acepta el archivo, RIARSCast llama a la emisora con su token: `POS
 Respuesta: 201 con `{"name": "<nombre final>", "added_to_library": true|false}`. Si la búsqueda falla, el archivo se queda subido y la respuesta lleva `false`; se puede repetir desde la biblioteca.
 
 Errores que da el proceso:
-- 507 si la cuota está llena;
+- 507 si la cuota está llena, o si en el disco quedarían menos de 512 MB;
 - 422 si el archivo no es audio que la emisora pueda reproducir;
 - 400 si el cuerpo no tenía el tamaño anunciado;
 - 500 en lo demás.
@@ -108,7 +108,7 @@ Qué hace, en este orden:
 6. Abre el archivo con symphonia: la misma versión y los mismos formatos que riars-core. Tiene que encontrar una pista de audio con frecuencia de muestreo y descodificar al menos un trozo. Descodifica como mucho los primeros 60 s de audio. Si algo falla, se niega con `not_audio`.
 7. Enlaza el temporal con el nombre final (`hard_link`, que nunca sobrescribe) y después lo borra. Si el nombre está ocupado, prueba con el siguiente.
 
-Contesta con una sola línea JSON por la salida estándar: `{"name": "..."}` o `{"error": "quota" | "short" | "not_audio" | "exists" | "io"}`. Al negarse, borra el temporal.
+Contesta con una sola línea JSON por la salida estándar: `{"name": "..."}` o `{"error": "quota" | "disk" | "short" | "not_audio" | "exists" | "io"}`. Al negarse, borra el temporal.
 
 ## Opciones de `run`
 

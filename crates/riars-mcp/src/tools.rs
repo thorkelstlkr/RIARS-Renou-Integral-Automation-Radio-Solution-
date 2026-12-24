@@ -19,7 +19,13 @@ pub struct ToolDef {
 
 #[derive(Serialize)]
 pub struct ToolList {
-    tools: Vec<ToolDef>,
+    pub(crate) tools: Vec<ToolDef>,
+}
+
+/// The name of every tool, for hosts that keep a table of their own (RIARSCast's
+/// permissions: `crates/riarscast/src/authz/tools.rs`).
+pub fn tool_names() -> Vec<&'static str> {
+    list_tools().tools.iter().map(|tool| tool.name).collect()
 }
 
 pub fn list_tools() -> ToolList {
@@ -292,6 +298,7 @@ pub fn list_tools() -> ToolList {
         .chain(crate::live_tools::tool_defs())
         .chain(crate::metadata_tools::tool_defs())
         .chain(crate::rds_tools::tool_defs())
+        .chain(crate::request_tools::tool_defs())
         .chain(crate::tab_tools::tool_defs())
         .collect(),
     }
@@ -365,6 +372,9 @@ pub fn handle_tool_call(name: &str, args: &Value, state: &McpState) -> Result<Va
         return result;
     }
     if let Some(result) = crate::tab_tools::handle(name, args, state) {
+        return result;
+    }
+    if let Some(result) = crate::request_tools::handle(name, args, state) {
         return result;
     }
     if let Some(result) = crate::rds_tools::handle(name, args, state) {

@@ -126,7 +126,7 @@ Espera a que exista `/icecast-config/icecast.xml` (volumen de solo lectura) y ej
 
 ```
 {$RIARSCAST_DOMAIN} {
-	@listeners path_regexp ^/[a-z][a-z0-9-]*\.mp3$
+	@listeners path_regexp ^/[a-z][a-z0-9-]*(\.[0-9]+)?\.mp3$
 	handle @listeners {
 		reverse_proxy icecast:8000 { header_up X-Forwarded-For {remote_host} }
 	}
@@ -136,7 +136,7 @@ Espera a que exista `/icecast-config/icecast.xml` (volumen de solo lectura) y ej
 }
 ```
 
-Solo `/<slug>.mp3` llega a Icecast; todo lo demás, `/admin*` incluido, va a RIARSCast, que no lo conoce. `X-Forwarded-For` se sobrescribe siempre con la dirección del cliente. Caddy corre con `cap_drop: ALL` y `NET_BIND_SERVICE`.
+Solo `/<slug>.mp3` y las demás calidades (`/<slug>.64.mp3`, `docs/riarscast-5a.md`) llegan a Icecast; todo lo demás, `/admin*` incluido, va a RIARSCast, que no lo conoce. `X-Forwarded-For` se sobrescribe siempre con la dirección del cliente. Caddy corre con `cap_drop: ALL` y `NET_BIND_SERVICE`.
 
 ### Prueba en la CI (`.github/scripts/riarscast-docker.sh`)
 

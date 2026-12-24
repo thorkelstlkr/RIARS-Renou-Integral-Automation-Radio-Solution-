@@ -59,10 +59,25 @@ ffmpeg -hide_banner -loglevel error -nostdin -re -f lavfi -i sine=frequency=440:
   -content_type audio/mpeg -f mp3 -tls 1 "icecast://dj-dora:$DJ_PW@localhost:8010/radio-a-dj" &
 DJ_PID=$!
 expect "listeners hear the DJ" "yes" "$(wait_loud yes)"
+# The other bitrate (docs/riarscast-5a.md), with a real Icecast and through Caddy.
+light() { timeout 20 ffmpeg -hide_banner -nostdin -tls_verify 0 -i https://localhost/radio-a.64.mp3 -t 3 -af volumedetect -f null - 2>&1; }
+expect "the light stream sounds at 64 kbps" "yes" "$(light | tee light.txt | grep -q '64 kb/s' && grep -q 'mean_volume: -[12]' light.txt && echo yes || echo no)"
+expect "a bitrate nobody chose is not there" "404" "$(code https://localhost/radio-a.96.mp3)"
+rm -f light.txt
 expect "the audit has the DJ's address, not Caddy's" "0" \
   "$($DC logs riarscast 2>&1 | grep 'is live in radio-a' | grep -c '172.30.53.10 ')"
 kill "$DJ_PID"; wait "$DJ_PID" 2>/dev/null
 expect "the station is back when the DJ leaves" "no" "$(wait_loud no)"
+# The recorded show (docs/riarscast-3b.md): written as the station's user, and downloaded.
+REC="https://localhost/api/stations/radio-a/dj/recordings"
+for i in $(seq 1 10); do $DC logs riarscast 2>&1 | grep -q 'recorded .* bytes' && break; sleep 1; done
+SHOW=$(curl -sk -H @dj-cookie "$REC" | python3 -c 'import json,sys; print(json.load(sys.stdin)["files"][0]["name"])')
+curl -sk -H @dj-cookie -o show.mp3 "$REC/${SHOW// /%20}"
+expect "the show was recorded and sounds" "yes" \
+  "$(ffmpeg -hide_banner -nostdin -i show.mp3 -t 3 -af volumedetect -f null - 2>&1 | grep -q 'mean_volume: -[12]' && echo yes || echo no)"
+expect "it belongs to the station's user alone" "100000 600" \
+  "$($DC exec -T -u 100000 riarscast stat -c '%u %a' "riarscast-data/stations/radio-a/recordings/$SHOW")"
+rm -f dj-cookie
 expect "no password in the log" "0" "$($DC logs 2>&1 | grep -c "$DJ_PW")"
 
 # uid and effective capabilities of each process, by name, read inside the container.

@@ -9,7 +9,10 @@ import {
   Playlist,
   Station as StationInfo,
 } from "../api";
+import Bitrates from "./Bitrates";
 import Dj from "./Dj";
+import Relays from "./Relays";
+import RdsHosts from "./RdsHosts";
 import Upload from "./Upload";
 import { useStream } from "../../../src/web/useStream";
 
@@ -232,6 +235,19 @@ export default function Station({ slug, hasConsole, onBack, onOpenUsers, onOpenA
         >
           {t("nav.stats")}
         </button>
+        <a className="link-button" href={`#/s/${encodeURIComponent(station.slug)}/requests`}>
+          {t("requests.title")}
+        </a>
+        {can("users") && (
+          <a className="link-button" href={`#/s/${encodeURIComponent(station.slug)}/webhooks`}>
+            {t("hooks.title")}
+          </a>
+        )}
+        {can("dj") && (
+          <a className="link-button" href={`#/s/${encodeURIComponent(station.slug)}/recordings`}>
+            {t("rec.title")}
+          </a>
+        )}
       </div>
       <h1 className="screen-title">{station.name}</h1>
 
@@ -337,6 +353,9 @@ export default function Station({ slug, hasConsole, onBack, onOpenUsers, onOpenA
       )}
 
       {can("upload") && <Upload slug={station.slug} />}
+      {station.role === "admin" && <Bitrates slug={station.slug} />}
+      {station.role === "admin" && <Relays slug={station.slug} />}
+      {station.role === "admin" && <RdsHosts slug={station.slug} />}
     </section>
   );
 }

@@ -1,0 +1,17 @@
+{
+  "name": "Indie",
+  "ground": "#f5dfdb",
+  "accent": "#358d5a",
+  "second": "#de897c",
+  "layout": "card",
+  "pattern": "dots",
+  "title": "humanist",
+  "text": "humanist",
+  "weight": "medium",
+  "letters": "normal",
+  "corners": "round",
+  "border": "none",
+  "logo": "tilt",
+  "button": "solid",
+  "motion": "still"
+}

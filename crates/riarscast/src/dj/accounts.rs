@@ -21,6 +21,15 @@ pub struct DjUser {
     secret_hash: String,
 }
 
+/// What `dj_allowed` says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Allowed {
+    Yes,
+    No,
+    /// They are a DJ there, at other times.
+    NotNow,
+}
+
 fn db(e: rusqlite::Error) -> String {
     format!("Cannot use the DJ credentials: {e}")
 }
@@ -75,20 +84,37 @@ impl Store {
         Ok(found.filter(|user| same(&hash_id(password), &user.secret_hash)))
     }
 
-    /// Whether `user` may be live in the station now: the password has not changed, the
-    /// role there has `Dj` and the station is enabled.
-    pub fn dj_allowed(&self, user: &DjUser, slug: &str) -> Result<bool, String> {
+    /// Whether `user` may be live in the station at `at`: the password has not changed, the
+    /// role there has `Dj`, the station is enabled and it is their time (`times`).
+    pub fn dj_allowed(&self, user: &DjUser, slug: &str, at: i64) -> Result<Allowed, String> {
         let hash: Option<String> = self
             .conn
             .query_row("SELECT secret_hash FROM dj_credentials WHERE user_id = ?1", [user.id], |r| r.get(0))
             .optional()
             .map_err(db)?;
         if !hash.is_some_and(|hash| same(&hash, &user.secret_hash)) {
-            return Ok(false);
+            return Ok(Allowed::No);
         }
-        Ok(self
-            .station_access(user.id, slug)?
-            .is_some_and(|(station, access)| station.enabled && allows(access, Rule::Perm(Permission::Dj))))
+        self.dj_turn(user.id, slug, at)
+    }
+
+    /// The same for who is live from the panel, with their session instead of a password.
+    /// `at` is for the times; the session must be open `now`.
+    pub fn dj_session_allowed(&self, user_id: i64, session: &str, slug: &str, at: i64, now: i64) -> Result<Allowed, String> {
+        if !self.session_alive(session, now)? {
+            return Ok(Allowed::No);
+        }
+        self.dj_turn(user_id, slug, at)
+    }
+
+    /// The role, the station and the times.
+    fn dj_turn(&self, user_id: i64, slug: &str, at: i64) -> Result<Allowed, String> {
+        match self.station_access(user_id, slug)? {
+            Some((station, access)) if station.enabled && allows(access, Rule::Perm(Permission::Dj)) => {
+                Ok(if self.dj_time(user_id, station.id, at)? { Allowed::Yes } else { Allowed::NotNow })
+            }
+            _ => Ok(Allowed::No),
+        }
     }
 }
 
@@ -150,11 +176,11 @@ pub(crate) mod tests {
         assert!(!kept.contains(&first));
         let user = store.dj_login("dj-ana", &first).unwrap().unwrap();
         assert_eq!((user.id, user.username.as_str()), (ana, "ana"));
-        assert!(store.dj_allowed(&user, "uno").unwrap());
+        assert_eq!(store.dj_allowed(&user, "uno", 0).unwrap(), Allowed::Yes);
 
         let second = store.new_dj_password(ana, 6).unwrap();
         assert!(store.dj_login("dj-ana", &first).unwrap().is_none());
-        assert!(!store.dj_allowed(&user, "uno").unwrap(), "who is live with the old password is cut");
+        assert_eq!(store.dj_allowed(&user, "uno", 0).unwrap(), Allowed::No, "who is live with the old password is cut");
         assert!(store.dj_login("dj-ana", &second).unwrap().is_some());
         assert!(store.remove_dj_password(ana).unwrap());
         assert!(!store.remove_dj_password(ana).unwrap());
@@ -178,14 +204,14 @@ pub(crate) mod tests {
             store.dj_login(&format!("dj-{name}"), &password).unwrap().unwrap()
         };
         let (ana, bob) = (of("ana"), of("bob"));
-        assert!(store.dj_allowed(&ana, "uno").unwrap());
-        assert!(!store.dj_allowed(&ana, "dos").unwrap());
-        assert!(!store.dj_allowed(&ana, "nada").unwrap());
-        assert!(!store.dj_allowed(&bob, "uno").unwrap());
+        assert_eq!(store.dj_allowed(&ana, "uno", 0).unwrap(), Allowed::Yes);
+        assert_eq!(store.dj_allowed(&ana, "dos", 0).unwrap(), Allowed::No);
+        assert_eq!(store.dj_allowed(&ana, "nada", 0).unwrap(), Allowed::No);
+        assert_eq!(store.dj_allowed(&bob, "uno", 0).unwrap(), Allowed::No);
         store.set_enabled("uno", false).unwrap();
-        assert!(!store.dj_allowed(&ana, "uno").unwrap());
+        assert_eq!(store.dj_allowed(&ana, "uno", 0).unwrap(), Allowed::No);
         store.set_enabled("uno", true).unwrap();
         store.set_station_role("ana", "uno", "viewer").unwrap();
-        assert!(!store.dj_allowed(&ana, "uno").unwrap());
+        assert_eq!(store.dj_allowed(&ana, "uno", 0).unwrap(), Allowed::No);
     }
 }

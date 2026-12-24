@@ -29,6 +29,26 @@ docker compose exec riarscast riarscast station add radio-one --name "Radio One"
 
 Listeners hear a station at `https://<your domain>/<short-name>.mp3`.
 
+## Moving from AzuraCast
+
+Put the station's `media` folder and its playlists, exported from AzuraCast as M3U or PLS, in one folder of the server:
+
+```text
+azura/media/…        the music, as it was
+azura/Night.m3u      one file per playlist
+```
+
+Create the station here first. Then copy the folder into the container, look at what would be brought in, and bring it in:
+
+```sh
+docker compose cp azura riarscast:/tmp/azura
+docker compose exec riarscast riarscast station import <short-name> /tmp/azura --dry-run
+docker compose exec riarscast riarscast station import <short-name> /tmp/azura
+docker compose exec riarscast rm -r /tmp/azura
+```
+
+The files must be readable by everyone (`chmod -R go+rX azura`). The copy takes that much disk until it is removed; for a large library, mount the folder read-only instead, with `- /srv/azura:/tmp/azura:ro` under the `volumes` of `riarscast` in `docker-compose.yml`. The import can run again: what is already there is not copied twice. Details in `docs/riarscast-2f.md`.
+
 ## Remote DJs
 
 A user whose role in a station has the permission "Go live" (the built-in role `dj`, for example) can broadcast live in it. They open the station in the panel, press **New password** under **Remote DJ** and type the server, port, mount point, user name and password shown there in RIARS (its remote DJ version) or in any program that streams to Icecast, with TLS on and in MP3 or Ogg Vorbis. The station gives them the air as soon as they sound, and its music comes back when they leave.
@@ -50,7 +70,7 @@ After `/v1/` come the routes of the RIARS API that RIARSCast lets through. The e
 
 - Remote DJs connect to port 8010 with TLS. They can only send audio to the stations where they have the permission: that port reaches neither the panel, nor Icecast, nor the stations.
 
-- Only Caddy publishes ports. The panel, Icecast and its administration stay on the containers' own network. Caddy sends only `/<short-name>.mp3` to Icecast.
+- Only Caddy publishes ports. The panel, Icecast and its administration stay on the containers' own network. Caddy sends only `/<short-name>.mp3` and its other qualities (`/<short-name>.64.mp3`) to Icecast.
 - RIARSCast runs as the user `riarscast`, with no capability beyond starting and stopping the stations as their own users.
 - Each station runs as its own system user, with no capabilities, and can read only its own folder (`docs/riarscast-1f.md`).
 - The panel requires TOTP from administrators and checks the origin and a CSRF token on every change.

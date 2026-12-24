@@ -94,7 +94,7 @@ El token va en la variable `RIARS_API_TOKEN`, no en la línea de órdenes: los a
 | Cartas (botoneras) | Se conserva, desde el navegador |
 | Modos automático, asistido y manual | Se conserva |
 | MCP para agentes de IA | Se conserva, por emisora y con su permiso (fase 4). Hoy `riars-server` da REST o MCP por stdio, nunca los dos: hará falta activar en él el MCP por HTTP que ya usa la app de escritorio, detrás de RIARSCast |
-| RDS por TCP o UDP a un codificador de la emisora | Se conserva, opcional, cuando `riars-server` limite sus destinos (apartado 6, "Salidas"); hasta entonces el reenvío no deja cambiar el RDS |
+| RDS por TCP o UDP a un codificador de la emisora | Se conserva, a los codificadores que el administrador permita a cada emisora (`docs/riarscast-2g.md`) |
 | RDS por puerto serie o archivo `.txt` | **Se excluye**: no hay puerto serie ni lector del archivo en un servidor remoto |
 | Codificador FM (MPX) | **Se excluye**: necesita una tarjeta en el centro emisor |
 | Elegir tarjeta de sonido, salida de previo, silenciar monitor | **Se excluye**: no hay tarjeta |
@@ -131,16 +131,19 @@ Lista hecha a partir de las funciones que AzuraCast anuncia; se revisará contra
 | Claves de API por usuario | 2 | Con los permisos de su dueño, revocables |
 | DJ en directo desde RIARS (o BUTT, Mixxx…) | 2 | Apartado 7. Cambiado el 11-12-2026: la señal del DJ entra en el `riars-server` de la emisora (`docs/riarscast-2.md`, 2c) |
 | Directo dentro de RIARS (fundido, automatización que se aparta) | 2 | Adelantado a la fase 2 con los DJ |
-| Horario de DJ y grabación de sus directos | 3 | |
+| Horario de DJ y grabación de sus directos | 3 | `docs/riarscast-3a.md` y `docs/riarscast-3b.md` |
 | Web pública por emisora | 3 | Reproductor, sonando ahora, historial, programación |
 | Widgets para incrustar y API pública de "sonando ahora" | 3 | Solo lectura, con límite de peticiones |
 | Historial de oyentes y país | 3 | País con base GeoIP libre (DB-IP Lite); Icecast debe recibir la IP real del oyente desde Caddy |
-| Peticiones de canciones de los oyentes | 4 | Necesita una cola de peticiones en riars-core, con reglas |
-| Webhooks (Discord, Telegram, Mastodon, genérico) | 4 | Salida por riars-stream o el propio riarscast, nunca riars-core; con las reglas de "Salidas" |
-| DJ desde el navegador (Web DJ) | 4 | |
-| Varios montajes por emisora (bitrates, formatos) y HLS | 5 | |
+| Peticiones de canciones de los oyentes | 4 | `docs/riarscast-4a.md` |
+| Webhooks (Discord, Telegram, Mastodon, genérico) | 4 | `docs/riarscast-4b.md`. Los envía riarscast, con las reglas de "Salidas" |
+| MCP por emisora para agentes de IA | 4 | `docs/riarscast-4c.md` |
+| DJ desde el navegador (Web DJ) | 4 | `docs/riarscast-4d.md` |
+| Varias calidades por emisora (bitrates) | 5 | `docs/riarscast-5a.md` |
+| Plantillas para la página y los widgets | 5 | `docs/riarscast-templates.md` |
+| HLS | 5 | `docs/riarscast-5c.md` |
 | Podcasts con RSS | 5 | |
-| Retransmitir a servidores externos (relays) | 5 | |
+| Retransmitir a servidores externos (relays) | 5 | `docs/riarscast-5b.md` |
 | Acceso SFTP para subir música | Fuera | Superficie de ataque grande; la subida web lo cubre |
 
 ## 6. Seguridad
@@ -176,7 +179,7 @@ Lo mínimo para dar por buena cada fase. Nada de esto es opcional. Los valores c
 
 **Salidas**
 - Todo destino que elige un usuario (RDS por red, webhooks, relays) lo fija el administrador por emisora o se comprueba contra una lista de lo prohibido: bucle local, enlace local (`169.254.0.0/16`, metadatos de la nube), redes privadas y las redes de Docker. La comprobación se hace después de resolver el nombre, para que un DNS cambiante no la salte.
-- `riars-server` recibirá, para el RDS, una lista de destinos permitidos como la de `--stream-host`. Hasta entonces el reenvío no deja cambiar el RDS.
+- `riars-server` recibe, para el RDS, la lista de destinos que el administrador permite a esa emisora (`docs/riarscast-2g.md`).
 
 **Subidas**
 - Tamaño máximo por archivo y cuota por emisora.
@@ -215,7 +218,7 @@ El punto 4 necesita código nuevo en RIARS, y no es poco: hoy `riars-stream` sol
 | 2 | DJ en directo a través de RIARS, roles personalizados, importar de AzuraCast, auditoría consultable, copias, claves de API; plan en `docs/riarscast-2.md` | Sí: entrada de directo por red (`riars-stream`, `riars-core`), emitir como DJ en la app, lista de destinos RDS en riars-server |
 | 3 | Horario de DJ y grabación de directos, web pública, widgets, historial de oyentes | Por ver |
 | 4 | Peticiones, webhooks, Web DJ, MCP por emisora | Sí: cola de peticiones en riars-core, MCP por HTTP en riars-server |
-| 5 | Varios montajes, HLS, podcasts, relays | Por ver |
+| 5 | Varios montajes, HLS, relays (hechos); podcasts | Por ver |
 
 Cada fase es una PR o varias pequeñas, con pruebas, revisión y la documentación del manual al día.
 

@@ -1,0 +1,17 @@
+{
+  "name": "Polar",
+  "ground": "#f0f9f9",
+  "accent": "#188b88",
+  "second": "#e78055",
+  "layout": "side",
+  "pattern": "slope",
+  "title": "system",
+  "text": "system",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "round",
+  "border": "none",
+  "logo": "plain",
+  "button": "solid",
+  "motion": "still"
+}

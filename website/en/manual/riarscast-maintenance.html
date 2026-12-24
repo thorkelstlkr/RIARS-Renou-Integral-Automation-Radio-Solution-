@@ -70,6 +70,20 @@ docker compose up -d</code></pre>
 <p>Make a backup first. The stations go off air while it restarts:</p>
 <pre><code>git pull
 docker compose up -d --build --pull always</code></pre>
+<h2 id="bring-in-an-azuracast-station">Bring in an AzuraCast station</h2>
+<p>It is done on the server, with the station already created in RIARSCast and running.</p>
+<ol>
+<li>Put the <code>media</code> folder of the AzuraCast station, as it is, in a folder of the server.</li>
+<li>In AzuraCast, export each playlist as M3U or PLS and save the files next to <code>media</code>. The file's name will be the playlist's.</li>
+<li>See what would come in, changing nothing: <code>riarscast station import &lt;short-name&gt; &lt;folder&gt; --dry-run</code></li>
+<li>Bring it in: <code>riarscast station import &lt;short-name&gt; &lt;folder&gt;</code></li>
+</ol>
+<p>The music keeps its folders and joins the library. The playlists appear as saved playlists. The command says which files it leaves out, such as those that are not audio.</p>
+<ul>
+<li>It can run again if it was cut short or something was missing: it does not copy twice what is there, nor change a playlist that exists.</li>
+<li>The limits are those of uploading music. If you changed the server's, give them with <code>--max-mb</code> and <code>--quota-gb</code>.</li>
+<li>The playlists' schedules, the DJs and the statistics are not brought in.</li>
+</ul>
 <h2 id="useful-commands">Useful commands</h2>
 <p>They all begin with <code>docker compose exec riarscast riarscast</code>:</p>
 <div class="table-wrap"><table>
@@ -78,6 +92,8 @@ docker compose up -d --build --pull always</code></pre>
 <tr><td><code>station list</code></td><td>See the stations</td></tr>
 <tr><td><code>station enable &lt;short-name&gt;</code></td><td>Start again one that was left stopped</td></tr>
 <tr><td><code>station remove &lt;short-name&gt;</code></td><td>Take it off the list; its folder and music are kept</td></tr>
+<tr><td><code>station import &lt;short-name&gt; &lt;folder&gt;</code></td><td>Brings in the music and playlists of an AzuraCast station</td></tr>
+<tr><td><code>station rds-hosts &lt;short-name&gt; &lt;address:port&gt;…</code></td><td>The encoders it may send RDS to; with no address, shows the list</td></tr>
 <tr><td><code>reset-password &lt;user&gt;</code></td><td>Set another password for somebody who forgot it</td></tr>
 <tr><td><code>reset-totp &lt;user&gt;</code></td><td>Give them another key for the app and other recovery codes</td></tr>
 <tr><td><code>unlock &lt;user&gt;</code></td><td>Clear their wait after too many attempts</td></tr>
