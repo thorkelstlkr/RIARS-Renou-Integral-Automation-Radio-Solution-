@@ -444,6 +444,13 @@
     "hint": "Každá ďalšia kvalita má vlastnú adresu a viac zaťažuje procesor a sieť servera.",
     "cut": "Zmena hlavného streamu preruší zvuk na niekoľko sekúnd.",
     "saved": "Uložené",
-    "quality": "Kvalita"
+    "quality": "Kvalita",
+    "relays": "Ďalšie servery",
+    "relays_hint": "Stanica vysiela aj na tieto servery Icecast.",
+    "relay_add": "Pridať server",
+    "mount": "Bod pripojenia",
+    "tls": "Šifrované spojenie (TLS)",
+    "on": "Vysiela",
+    "failed": "Nepripojené"
   }
 }

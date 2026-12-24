@@ -444,6 +444,13 @@
     "hint": "Kiekviena papildoma kokybė turi savo adresą ir labiau apkrauna serverio procesorių bei tinklą.",
     "cut": "Pakeitus pagrindinį srautą garsas nutrūksta kelioms sekundėms.",
     "saved": "Įrašyta",
-    "quality": "Kokybė"
+    "quality": "Kokybė",
+    "relays": "Kiti serveriai",
+    "relays_hint": "Stotis transliuoja ir į šiuos „Icecast“ serverius.",
+    "relay_add": "Pridėti serverį",
+    "mount": "Prijungimo taškas",
+    "tls": "Šifruotas ryšys (TLS)",
+    "on": "Transliuojama",
+    "failed": "Neprisijungta"
   }
 }

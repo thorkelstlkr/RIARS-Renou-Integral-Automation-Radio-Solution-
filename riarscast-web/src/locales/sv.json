@@ -444,6 +444,13 @@
     "hint": "Varje extra kvalitet har en egen adress och använder mer av serverns processor och nätverk.",
     "cut": "När huvudströmmen ändras bryts ljudet några sekunder.",
     "saved": "Sparat",
-    "quality": "Kvalitet"
+    "quality": "Kvalitet",
+    "relays": "Andra servrar",
+    "relays_hint": "Stationen strömmar också till dessa Icecast-servrar.",
+    "relay_add": "Lägg till en server",
+    "mount": "Monteringspunkt",
+    "tls": "Krypterad anslutning (TLS)",
+    "on": "Strömmar",
+    "failed": "Inte ansluten"
   }
 }

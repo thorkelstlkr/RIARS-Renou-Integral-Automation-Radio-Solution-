@@ -444,6 +444,13 @@
     "hint": "Elke extra kwaliteit heeft een eigen adres en gebruikt meer van de processor en het netwerk van de server.",
     "cut": "Als je de hoofdstream wijzigt, valt het geluid enkele seconden weg.",
     "saved": "Opgeslagen",
-    "quality": "Kwaliteit"
+    "quality": "Kwaliteit",
+    "relays": "Andere servers",
+    "relays_hint": "Het station streamt ook naar deze Icecast-servers.",
+    "relay_add": "Server toevoegen",
+    "mount": "Mountpoint",
+    "tls": "Versleutelde verbinding (TLS)",
+    "on": "Streamt",
+    "failed": "Niet verbonden"
   }
 }

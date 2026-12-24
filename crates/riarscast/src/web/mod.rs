@@ -22,6 +22,7 @@ pub mod login;
 pub mod panel;
 pub mod stats;
 pub(crate) mod recordings;
+mod relays;
 pub(crate) mod requests;
 pub mod uploads;
 mod webdj;

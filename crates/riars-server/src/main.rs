@@ -28,7 +28,8 @@ struct Cli {
     stream_hosts: Vec<String>,
 
     /// Accept more streams at once over the API (`/api/v1/stream/outputs`), for the program
-    /// that started this server (RIARSCast). They are not limited by --stream-host.
+    /// that started this server (RIARSCast). Outside --stream-host they never reach
+    /// this server, nor its network through a name.
     #[arg(long, hide = true)]
     stream_outputs: bool,
 
@@ -151,7 +152,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     log::info!("Audio output: {}", engine.output_device().unwrap_or("none"));
     let (tap, outputs) = match engine.take_stream_tap() {
         Some(tap) if cli.stream_outputs => {
-            let (tap, outputs) = riars_stream::outputs::Outputs::split(tap);
+            let (tap, outputs) = riars_stream::outputs::Outputs::split(tap, &cli.stream_hosts);
             (Some(tap), Some(outputs))
         }
         tap => (tap, None),

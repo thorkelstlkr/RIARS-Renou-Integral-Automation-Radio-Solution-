@@ -444,6 +444,13 @@
     "hint": "Mỗi mức chất lượng thêm có địa chỉ riêng và dùng nhiều bộ xử lý và mạng của máy chủ hơn.",
     "cut": "Đổi luồng chính sẽ làm mất tiếng vài giây.",
     "saved": "Đã lưu",
-    "quality": "Chất lượng"
+    "quality": "Chất lượng",
+    "relays": "Máy chủ khác",
+    "relays_hint": "Đài cũng phát đến các máy chủ Icecast này.",
+    "relay_add": "Thêm máy chủ",
+    "mount": "Điểm gắn",
+    "tls": "Kết nối mã hóa (TLS)",
+    "on": "Đang phát",
+    "failed": "Chưa kết nối"
   }
 }

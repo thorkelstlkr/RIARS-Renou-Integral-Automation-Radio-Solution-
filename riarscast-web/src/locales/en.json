@@ -444,6 +444,13 @@
     "hint": "Each extra quality has its own address and uses more of the server's processor and network.",
     "cut": "Changing the main stream cuts the sound for a few seconds.",
     "saved": "Saved",
-    "quality": "Quality"
+    "quality": "Quality",
+    "relays": "Other servers",
+    "relays_hint": "The station also streams to these Icecast servers.",
+    "relay_add": "Add a server",
+    "mount": "Mount point",
+    "tls": "Encrypted connection (TLS)",
+    "on": "Streaming",
+    "failed": "Not connected"
   }
 }

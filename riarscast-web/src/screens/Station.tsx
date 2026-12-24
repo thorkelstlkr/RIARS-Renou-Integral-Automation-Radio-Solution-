@@ -11,6 +11,7 @@ import {
 } from "../api";
 import Bitrates from "./Bitrates";
 import Dj from "./Dj";
+import Relays from "./Relays";
 import RdsHosts from "./RdsHosts";
 import Upload from "./Upload";
 import { useStream } from "../../../src/web/useStream";
@@ -353,6 +354,7 @@ export default function Station({ slug, hasConsole, onBack, onOpenUsers, onOpenA
 
       {can("upload") && <Upload slug={station.slug} />}
       {station.role === "admin" && <Bitrates slug={station.slug} />}
+      {station.role === "admin" && <Relays slug={station.slug} />}
       {station.role === "admin" && <RdsHosts slug={station.slug} />}
     </section>
   );

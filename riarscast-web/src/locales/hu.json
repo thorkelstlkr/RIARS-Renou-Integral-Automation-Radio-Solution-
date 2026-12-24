@@ -444,6 +444,13 @@
     "hint": "Minden további minőségnek saját címe van, és jobban terheli a szerver processzorát és hálózatát.",
     "cut": "A fő adatfolyam módosítása néhány másodpercre megszakítja a hangot.",
     "saved": "Mentve",
-    "quality": "Minőség"
+    "quality": "Minőség",
+    "relays": "További szerverek",
+    "relays_hint": "Az állomás ezekre az Icecast-szerverekre is sugároz.",
+    "relay_add": "Szerver hozzáadása",
+    "mount": "Csatolási pont",
+    "tls": "Titkosított kapcsolat (TLS)",
+    "on": "Sugároz",
+    "failed": "Nincs kapcsolat"
   }
 }

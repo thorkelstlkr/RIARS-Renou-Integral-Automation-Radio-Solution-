@@ -493,7 +493,7 @@ async fn every_route_in_the_table_answers_and_nothing_else_does() {
         }
         let user = if route.path.starts_with("/api/invitations/") { "zoe" } else { "ana" };
         // A built-in role: changing or removing it answers 409, not 404.
-        let path = route.path.replace("{slug}", "uno").replace("{username}", user).replace("{name}", "manager").replace("{id}", &key).replace("{hook}", "x");
+        let path = route.path.replace("{slug}", "uno").replace("{username}", user).replace("{name}", "manager").replace("{id}", &key).replace("{hook}", "x").replace("{relay}", "x");
         let answer = w.call(route.method.as_str(), &path, "{}", &root).await;
         assert!(
             answer.status != StatusCode::NOT_FOUND && answer.status != StatusCode::METHOD_NOT_ALLOWED,

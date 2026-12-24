@@ -8,6 +8,7 @@ use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::time::{Duration, Instant};
 
 use crate::station::{validate_slug, Station};
+use crate::store::relays::{split, Relay};
 use crate::store::streams::{mount, read_mount};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(1);
@@ -37,13 +38,22 @@ pub fn start_body(station: &Station, stream_host: &str, password: &str, bitrate:
     Ok(icecast_config(station, stream_host, password, station.mount(), bitrate)?.to_string())
 }
 
-/// The JSON body of `stream/outputs`: the station's other streams.
-pub fn outputs_body(station: &Station, stream_host: &str, password: &str, more: &[u32]) -> Result<String, String> {
-    let configs: Result<Vec<_>, _> = more
-        .iter()
-        .map(|&kbps| icecast_config(station, stream_host, password, mount(&station.slug, Some(kbps)), kbps))
-        .collect();
-    Ok(serde_json::Value::Array(configs?).to_string())
+/// The JSON body of `stream/outputs`: the station's other streams, to the shared Icecast
+/// and to the servers of others.
+pub fn outputs_body(station: &Station, stream_host: &str, password: &str, more: &[u32], relays: &[Relay]) -> Result<String, String> {
+    let mut configs = Vec::new();
+    for &kbps in more {
+        configs.push(icecast_config(station, stream_host, password, mount(&station.slug, Some(kbps)), kbps)?);
+    }
+    for relay in relays.iter().filter(|r| r.enabled) {
+        let mut config = icecast_config(station, &relay.host, &relay.password, relay.mount.clone(), relay.bitrate)?;
+        let (host, _) = split(&relay.host).ok_or("a relay without a port")?;
+        config["host"] = host.into();
+        config["username"] = relay.username.as_str().into();
+        config["tls"] = relay.tls.into();
+        configs.push(config);
+    }
+    Ok(serde_json::Value::Array(configs).to_string())
 }
 
 fn icecast_config(station: &Station, stream_host: &str, password: &str, mount: String, bitrate: u32) -> Result<serde_json::Value, String> {

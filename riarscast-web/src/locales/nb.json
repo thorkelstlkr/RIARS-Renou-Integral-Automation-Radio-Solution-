@@ -444,6 +444,13 @@
     "hint": "Hver ekstra kvalitet har sin egen adresse og bruker mer av tjenerens prosessor og nettverk.",
     "cut": "Når hovedstrømmen endres, blir lyden borte i noen sekunder.",
     "saved": "Lagret",
-    "quality": "Kvalitet"
+    "quality": "Kvalitet",
+    "relays": "Andre tjenere",
+    "relays_hint": "Stasjonen strømmer også til disse Icecast-tjenerne.",
+    "relay_add": "Legg til en tjener",
+    "mount": "Monteringspunkt",
+    "tls": "Kryptert tilkobling (TLS)",
+    "on": "Strømmer",
+    "failed": "Ikke tilkoblet"
   }
 }

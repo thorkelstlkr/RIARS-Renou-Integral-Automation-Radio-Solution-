@@ -131,6 +131,16 @@ Una emisora puede sonar a la vez con varias calidades, para que quien tenga mala
 
 Debajo salen las direcciones, por ejemplo `https://radio.ejemplo.com/uno.64.mp3`. En la página de oyentes aparece un selector para elegir. Cada calidad gasta más procesador y red del servidor. Las estadísticas suman los oyentes de todas.
 
+## Otros servidores
+
+La emisora puede sonar además en servidores Icecast de fuera, por ejemplo el de un directorio de radios. Un administrador abre la **vista sencilla** y, en **Otros servidores**:
+
+1. Pulsa **Añadir un servidor**.
+2. Escribe la dirección con el puerto, como `radio.ejemplo.com:8000`, el punto de montaje, el usuario y la contraseña que te hayan dado.
+3. Elige la calidad, marca **Conexión cifrada (TLS)** si ese servidor la admite, y pulsa **Guardar**.
+
+En la lista ves si está emitiendo o por qué no. La casilla lo detiene y lo vuelve a poner sin cortar la emisora. Si la conexión se pierde, se repite sola. Hay cinco como mucho por emisora, y sus oyentes no cuentan en las estadísticas.
+
 ## RDS
 
 Con el permiso **RDS**, abre en la consola **Emisión ▸ RDS…** para enviar el nombre de la emisora y las canciones a un [codificador RDS](topic:rds) por la red.

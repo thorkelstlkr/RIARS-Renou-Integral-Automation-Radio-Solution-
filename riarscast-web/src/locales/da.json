@@ -444,6 +444,13 @@
     "hint": "Hver ekstra kvalitet har sin egen adresse og bruger mere af serverens processor og netværk.",
     "cut": "Når hovedstreamen ændres, afbrydes lyden i nogle sekunder.",
     "saved": "Gemt",
-    "quality": "Kvalitet"
+    "quality": "Kvalitet",
+    "relays": "Andre servere",
+    "relays_hint": "Stationen streamer også til disse Icecast-servere.",
+    "relay_add": "Tilføj en server",
+    "mount": "Mountpunkt",
+    "tls": "Krypteret forbindelse (TLS)",
+    "on": "Streamer",
+    "failed": "Ikke forbundet"
   }
 }

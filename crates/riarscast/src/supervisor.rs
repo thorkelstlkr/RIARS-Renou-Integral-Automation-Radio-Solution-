@@ -311,7 +311,7 @@ fn start_streams(config: &Config, store: &Store, station: &Station, slot: &mut S
         let wanted = store.bitrates(&station.slug)?;
         let dir = config.data.station(&station.slug)?;
         let password = dir.source_password()?;
-        let outputs = crate::stream::outputs_body(station, &config.stream_host, &password, &wanted.more)?;
+        let outputs = crate::stream::outputs_body(station, &config.stream_host, &password, &wanted.more, &store.relays(&station.slug)?)?;
         if slot.streaming == Some(wanted.main) && slot.outputs.as_ref() == Some(&outputs) {
             return Ok(());
         }
