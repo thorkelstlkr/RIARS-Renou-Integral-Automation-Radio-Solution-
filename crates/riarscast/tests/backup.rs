@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use age::secrecy::SecretString;
 use riarscast::accounts::users::NewUser;
-use riarscast::backup::{check_passphrase, create, restore};
+use riarscast::backup::{self, check_passphrase, create, Summary};
 use riarscast::paths::DataDir;
 use riarscast::station::NewStation;
 use riarscast::store::Store;
@@ -32,6 +32,22 @@ fn folder(name: &str) -> (Folder, DataDir) {
 
 fn helper() -> &'static Path {
     Path::new(env!("CARGO_BIN_EXE_riarscast"))
+}
+
+/// The tests run side by side and start processes: on Unix one that is just starting holds
+/// for an instant the locks another test had open. A lock really held stays held.
+fn restore(data: &DataDir, helper: &Path, passphrase: &str, input: &[u8], replace: bool) -> Result<Summary, String> {
+    let mut tries = 0;
+    loop {
+        let result = backup::restore(data, helper, passphrase, input, replace);
+        match &result {
+            Err(e) if tries < 20 && (e.contains("is running") || e.contains("Another backup")) => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+            _ => return result,
+        }
+    }
 }
 
 fn open(data: &DataDir) -> Store {
@@ -188,6 +204,32 @@ fn a_restore_over_other_data_needs_replace_keeps_the_music_and_the_old_state() {
     restore(&data, helper(), PASSPHRASE, previous.as_slice(), true).unwrap();
     assert!(open(&data).get("tres").unwrap().is_some());
     assert_eq!(query::<String>(&dir.library_db(), "SELECT title FROM tracks"), "later");
+}
+
+#[test]
+fn a_station_that_only_has_its_folder_left_is_kept_before_a_restore() {
+    let (_a, data) = folder("removed");
+    fill(&data);
+    let bytes = backup(&data);
+    let dir = data.station("uno").unwrap();
+    library(&dir.library_db(), "later");
+    // The database is lost and the folders are not.
+    std::fs::remove_file(data.database()).unwrap();
+    for extra in ["riarscast.db-wal", "riarscast.db-shm"] {
+        let _ = std::fs::remove_file(data.root().join(extra));
+    }
+
+    let err = restore(&data, helper(), PASSPHRASE, bytes.as_slice(), false).unwrap_err();
+    assert!(err.contains("uno") && err.contains("--replace"), "{err}");
+    assert_eq!(query::<String>(&dir.library_db(), "SELECT title FROM tracks"), "later");
+
+    let done = restore(&data, helper(), PASSPHRASE, bytes.as_slice(), true).unwrap();
+    assert_eq!(query::<String>(&dir.library_db(), "SELECT title FROM tracks"), "song");
+    let previous = std::fs::read(done.previous.unwrap()).unwrap();
+    restore(&data, helper(), PASSPHRASE, previous.as_slice(), true).unwrap();
+    assert_eq!(query::<String>(&dir.library_db(), "SELECT title FROM tracks"), "later");
+    let uno = open(&data).get("uno").unwrap().unwrap();
+    assert!(!uno.enabled);
 }
 
 #[test]

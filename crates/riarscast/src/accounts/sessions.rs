@@ -205,6 +205,13 @@ impl Store {
         Ok(Some(session))
     }
 
+    /// Whether the session, waiting for its code or full, has not been closed.
+    pub fn session_exists(&self, id_hash: &str) -> Result<bool, String> {
+        self.conn
+            .query_row("SELECT EXISTS (SELECT 1 FROM sessions WHERE id_hash = ?1)", [id_hash], |r| r.get(0))
+            .map_err(db)
+    }
+
     /// A full session that has not run out, for the open WebSockets. Does not renew it.
     pub fn session_alive(&self, id_hash: &str, now: i64) -> Result<bool, String> {
         let row: Option<(i64, i64, i64)> = self
@@ -241,8 +248,9 @@ impl Store {
         }
     }
 
-    pub fn delete_session(&self, id_hash: &str) -> Result<(), String> {
-        self.conn.execute("DELETE FROM sessions WHERE id_hash = ?1", [id_hash]).map(|_| ()).map_err(db)
+    /// `false` when it was gone already.
+    pub fn delete_session(&self, id_hash: &str) -> Result<bool, String> {
+        self.conn.execute("DELETE FROM sessions WHERE id_hash = ?1", [id_hash]).map(|deleted| deleted == 1).map_err(db)
     }
 
     /// Ran-out sessions, devices unused for a year, API keys long expired, delay rows that delay nothing, and the

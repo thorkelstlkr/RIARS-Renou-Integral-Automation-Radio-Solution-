@@ -15,8 +15,10 @@ pub const AUDIO_EXTENSIONS: [&str; 6] = ["mp3", "flac", "wav", "ogg", "aac", "m4
 /// The temporary file of the upload in progress; one per station, as only one upload
 /// per station runs at a time.
 pub const TEMP_NAME: &str = ".riarscast-upload.part";
-/// The longest name before the extension, in characters.
+/// The longest name before the extension, in characters and in bytes: file systems allow
+/// 255 bytes with the extension.
 const MAX_STEM: usize = 150;
+const MAX_STEM_BYTES: usize = 200;
 /// The longest folder name, in bytes: file systems allow 255.
 const MAX_FOLDER_BYTES: usize = 200;
 /// How many folders inside one another; well under `MAX_DEPTH`, so all of it is counted.
@@ -94,12 +96,20 @@ pub fn sanitize(name: &str) -> Result<String, String> {
     if !AUDIO_EXTENSIONS.contains(&ext.as_str()) {
         return Err(format!("Unsupported file type .{ext}"));
     }
-    let stem: String = stem.trim_end_matches(edge).chars().take(MAX_STEM).collect();
-    let stem = stem.trim_end_matches(edge);
+    let stem = cut_stem(stem, 0);
     if stem.is_empty() {
         return Err("Bad file name".to_string());
     }
     Ok(format!("{stem}.{ext}"))
+}
+
+/// `stem` cut so that `reserved` more ASCII characters still fit in its limits.
+fn cut_stem(stem: &str, reserved: usize) -> &str {
+    let edge = |c: char| c == '.' || c.is_whitespace();
+    let stem = stem.trim_end_matches(edge);
+    let fits = |(n, (at, c)): &(usize, (usize, char))| *n < MAX_STEM - reserved && at + c.len_utf8() <= MAX_STEM_BYTES - reserved;
+    let end = stem.char_indices().enumerate().take_while(fits).last().map_or(0, |(_, (at, c))| at + c.len_utf8());
+    stem[..end].trim_end_matches(edge)
 }
 
 /// The folders of the `X-Folder` header (`encodeURIComponent` of `Programs/Night show`),
@@ -300,7 +310,13 @@ pub fn check_audio(path: &Path, ext: &str) -> Result<(), String> {
 fn keep(folder: &Path, temp: &Path, name: &str) -> Result<String, Refusal> {
     let (stem, ext) = name.rsplit_once('.').unwrap_or((name, ""));
     for n in 1..=MAX_COPIES {
-        let candidate = if n == 1 { name.to_string() } else { format!("{stem} ({n}).{ext}") };
+        let candidate = if n == 1 {
+            name.to_string()
+        } else {
+            // Still a name `sanitize` leaves as it is: the server checks it.
+            let suffix = format!(" ({n})");
+            format!("{}{suffix}.{ext}", cut_stem(stem, suffix.len()))
+        };
         match std::fs::hard_link(temp, folder.join(&candidate)) {
             Ok(()) => {
                 std::fs::remove_file(temp).map_err(io)?;
@@ -389,6 +405,13 @@ mod tests {
         ok("a.b.c.aac", "a.b.c.aac");
         let long = format!("{}.mp3", "x".repeat(400));
         assert_eq!(clean_name(&long).unwrap(), format!("{}.mp3", "x".repeat(MAX_STEM)));
+        let wide = sanitize(&format!("{}.flac", "\u{97f3}".repeat(120))).unwrap();
+        assert!(wide.len() <= MAX_STEM_BYTES + 5 && wide.starts_with('\u{97f3}'), "{wide}");
+        // A copy of a name at the limit is still a clean name.
+        for stem in ["x".repeat(MAX_STEM), "\u{97f3}".repeat(120)] {
+            let copy = format!("{} (99).mp3", cut_stem(&stem, 5));
+            assert_eq!(sanitize(&copy).unwrap(), copy);
+        }
         for bad in ["", ".mp3", "...mp3", "song", "song.exe", "song.mp3.sh", "%zz.mp3", "%E9.mp3", "a/", "%2E%2E", "%2E%2E.mp3"] {
             assert!(clean_name(bad).is_err(), "{bad:?}");
         }

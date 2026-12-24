@@ -94,6 +94,8 @@ pub(crate) struct WebInner {
     /// The country of each listen (docs/riarscast-stats-3.md), unless turned off.
     pub countries: Option<(Arc<crate::country::CountryDb>, crate::country::Source)>,
     pub streams: dashboard::Streams,
+    /// One long read of the statistics at a time.
+    pub reports: Arc<tokio::sync::Semaphore>,
     /// What each station plays, for its listeners' page.
     pub on_air: listen::OnAirCache,
     /// The stations' console (docs/riarscast-console.md), when its files were found.
@@ -137,6 +139,7 @@ impl WebState {
             icecast_admin: None,
             countries: None,
             streams: dashboard::Streams::default(),
+            reports: Arc::new(tokio::sync::Semaphore::new(1)),
             on_air: listen::OnAirCache::default(),
             console: None,
             uploads: None,
@@ -201,6 +204,30 @@ impl WebState {
                 Ok(())
             })
             .await;
+    }
+
+    /// Run `f`, a long read, on a connection of its own, one at a time: the sign-ins, the
+    /// proxy and the listeners' page do not wait for it.
+    pub(crate) async fn with_reports<T, F>(&self, f: F) -> Result<T, String>
+    where
+        T: Send + 'static,
+        F: FnOnce(&Store) -> Result<T, String> + Send + 'static,
+    {
+        let permit = Arc::clone(&self.0.reports).acquire_owned().await.map_err(|e| e.to_string())?;
+        let store = Arc::clone(&self.0.store);
+        tokio::task::spawn_blocking(move || {
+            let _permit = permit;
+            let shared = store.lock().unwrap_or_else(|e| e.into_inner());
+            match shared.reader()? {
+                Some(own) => {
+                    drop(shared);
+                    f(&own)
+                }
+                None => f(&shared),
+            }
+        })
+        .await
+        .map_err(|e| format!("A database task failed: {e}"))?
     }
 
     /// Run `f` with the store on a blocking thread.
@@ -274,7 +301,7 @@ pub async fn serve(listener: tokio::net::TcpListener, state: WebState, mut shutd
             }
         })
     };
-    let watcher = tokio::spawn(dashboard::watch(state.clone()));
+    let watcher = tokio::spawn(dashboard::watch(state.clone(), shutdown.clone()));
     let countries = state.0.countries.clone().map(|(db, source)| {
         let clock = state.clone();
         tokio::spawn(crate::country::keep(db, source, move || clock.now()))
@@ -291,7 +318,8 @@ pub async fn serve(listener: tokio::net::TcpListener, state: WebState, mut shutd
         .await
         .map_err(|e| format!("The panel server failed: {e}"));
     cleaner.abort();
-    watcher.abort();
+    // It stops with the same signal and saves the listens still open.
+    let _ = tokio::time::timeout(Duration::from_secs(5), watcher).await;
     if let Some(countries) = countries {
         countries.abort();
     }

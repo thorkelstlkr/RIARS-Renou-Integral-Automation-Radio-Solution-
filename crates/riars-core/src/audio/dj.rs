@@ -169,6 +169,12 @@ impl DjControls {
         }
     }
 
+    /// Nothing heard yet, as at the start.
+    pub fn forget(&self) {
+        self.dry_frames.store(u64::MAX / 2, Ordering::Relaxed);
+        self.silent_frames.store(u64::MAX / 2, Ordering::Relaxed);
+    }
+
     pub fn dry_secs(&self, out_rate: u32) -> u64 {
         self.dry_frames.load(Ordering::Relaxed) / u64::from(out_rate.max(1))
     }

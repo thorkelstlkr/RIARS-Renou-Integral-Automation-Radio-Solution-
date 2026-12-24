@@ -116,6 +116,13 @@ impl MediaLibrary {
         if clean.components().any(|c| c == Component::ParentDir) {
             return Err(format!("Bad path: {path}"));
         }
+        // A link is refused below, so only its folder is spelled again.
+        let clean = match (clean.parent().and_then(Path::to_str), clean.file_name()) {
+            (Some(parent), Some(name)) if !parent.is_empty() => {
+                Path::new(&self.stored_path(parent).unwrap_or_else(|_| parent.to_string())).join(name)
+            }
+            _ => clean,
+        };
         let guard = self.media_guard()?;
         guard.check_change(&clean.to_string_lossy())?;
         let meta = std::fs::symlink_metadata(&clean).map_err(|e| format!("Cannot open {path}: {e}"))?;
@@ -143,7 +150,7 @@ impl MediaLibrary {
         let (from, folder) = self.changeable(path)?;
         self.check_media_path(into)?;
         let real = |p: &Path| std::fs::canonicalize(p).map_err(|e| format!("Cannot open {}: {e}", p.display()));
-        let into: PathBuf = Path::new(into.trim()).components().collect();
+        let into: PathBuf = Path::new(&self.stored_path(into.trim())?).components().collect();
         if into.components().any(|c| c == Component::ParentDir) || !into.is_dir() {
             return Err(format!("{} is not a folder", into.display()));
         }
@@ -255,6 +262,31 @@ mod tests {
 
     fn column(library: &MediaLibrary, sql: &str) -> Vec<String> {
         library.conn().prepare(sql).unwrap().query_map([], |r| r.get(0)).unwrap().collect::<Result<_, _>>().unwrap()
+    }
+
+    /// The library knows the folder by a link and the client comes by its real path.
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_added_through_a_link_keeps_its_name() {
+        let (root, media, mut library) = setup("link");
+        let real = root.join("real");
+        std::fs::create_dir_all(real.join("sub")).unwrap();
+        std::fs::write(real.join("a.mp3"), b"x").unwrap();
+        std::os::unix::fs::symlink(&real, root.join("link")).unwrap();
+        let link = library.add_folder(&text(&root.join("link"))).unwrap();
+        library
+            .conn()
+            .execute("INSERT INTO tracks (title, file_path, duration_ms) VALUES ('a', ?1, 1000)", params![format!("{link}/a.mp3")])
+            .unwrap();
+        let real = text(&std::fs::canonicalize(&real).unwrap());
+        assert_eq!(library.stored_path(&real).unwrap(), link);
+        assert_eq!(library.stored_path(&text(&media)).unwrap(), text(&media));
+
+        let moved = library.move_media(&format!("{real}/a.mp3"), &format!("{real}/sub")).unwrap();
+        assert_eq!(moved.to, format!("{link}/sub/a.mp3"));
+        let track = "SELECT file_path FROM tracks WHERE title = 'a'";
+        assert_eq!(column(&library, track), [format!("{link}/sub/a.mp3")]);
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

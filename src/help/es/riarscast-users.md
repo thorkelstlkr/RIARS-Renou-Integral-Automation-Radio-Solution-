@@ -35,7 +35,7 @@ En **Roles**, un administrador crea otros marcando permisos: por ejemplo, uno qu
 
 ## Tu cuenta
 
-En **Mi cuenta** cambias la contraseña y la app de autenticación, por ejemplo al estrenar móvil. Después hay que volver a entrar, y tus [claves de API](topic:riarscast-station) dejan de valer.
+En **Mi cuenta** cambias la contraseña y la app de autenticación, por ejemplo al estrenar móvil. Después hay que volver a entrar, y tus [claves de API](topic:riarscast-station) y tu contraseña de DJ dejan de valer: crea otras.
 
 - **Has perdido el móvil**: escribe uno de tus códigos de recuperación en lugar del código de la app. Cada uno sirve una vez.
 - **No te queda ninguno, o has olvidado la contraseña**: pídeselo a quien lleve el servidor. Las órdenes están en [copias y mantenimiento](topic:riarscast-maintenance).

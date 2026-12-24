@@ -1,6 +1,6 @@
 # Estadísticas de RIARSCast, paso 2: lo que suena y su efecto en la audiencia
 
-Segundo paso de las estadísticas de oyentes (el primero es `docs/riarscast-stats-1.md`). Guarda cada pieza que sale al aire en cada emisora, con los oyentes que había al empezar, al acabar y el máximo. Así se puede ver qué canciones retienen o espantan a la audiencia, como el historial de canciones de AzuraCast. Este paso no añade páginas: la página «Estadísticas» es el paso 4.
+Segundo paso de las estadísticas de oyentes (el primero es `docs/riarscast-stats-1.md`). Guarda las piezas que salen al aire en cada emisora, con los oyentes que había al empezar, al acabar y el máximo. Así se puede ver qué canciones retienen o espantan a la audiencia, como el historial de canciones de AzuraCast. Este paso no añade páginas: la página «Estadísticas» es el paso 4. Se mira cada 15 s, así que una pieza más corta, como muchas cuñas, puede no verse.
 
 ## Qué se guarda
 
@@ -26,7 +26,7 @@ En cada pasada de 15 s del bucle que pregunta a Icecast (`web/dashboard.rs`, `wa
 
 De `engine` se toma:
 
-- `remote_dj` (texto): si lo hay, la pieza es `dj` con ese nombre.
+- `remote_dj_name` (texto): si lo hay, la pieza es `dj` con ese nombre. No vale `remote_dj`, que es el título que envía el DJ y cambia con cada canción.
 - Si no, `on_air` (`artist`, `title`, `kind`) cuando `state` es `"Playing"`. Un `kind` desconocido cuenta como `other`.
 - `position_ms`: cuánto lleva sonando.
 

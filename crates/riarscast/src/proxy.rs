@@ -331,7 +331,7 @@ async fn http(axum::extract::State(state): axum::extract::State<ProxyState>, req
     if declared.is_some_and(|n| n > MAX_BODY as u64) {
         return error(StatusCode::PAYLOAD_TOO_LARGE, "Request too large");
     }
-    let Some(_slot) = state.take_request(&station.slug, user.id) else {
+    let Some(slot) = state.take_request(&station.slug, user.id) else {
         return error(StatusCode::SERVICE_UNAVAILABLE, "Too many requests, try again");
     };
     // A slow sender holds a slot: the body has the same time limit as the answer.
@@ -363,16 +363,19 @@ async fn http(axum::extract::State(state): axum::extract::State<ProxyState>, req
     // Searches and other reads that need a body are POST too: a console makes hundreds of
     // them, and they would bury the changes in the audit log. A refused one is written.
     let changes = !is_read && rule != Rule::Perm(Permission::View);
-    let finish = forward(state, upstream, limit, parts.method, changes, user, ip, station.slug, station_path);
-    if is_read {
-        return finish.await;
-    }
-    // A change runs in its own task: if the browser goes away, the station may still
-    // make the change, and its audit line is written all the same.
+    let forwarded = forward(state, upstream, limit, parts.method, changes, user, ip, station.slug, station_path);
+    // The slot goes with the request to the station, not with the browser's: closing the
+    // connection must not make room for another one while the station still works.
+    let finish = async move {
+        let _slot = slot;
+        forwarded.await
+    };
+    // In its own task: if the browser goes away the station still works, so the slot stays
+    // taken, and the audit line of a change is written all the same.
     match tokio::spawn(finish).await {
         Ok(response) => response,
         Err(e) => {
-            log::error!("Proxy: a forwarded change failed: {e}");
+            log::error!("Proxy: a forwarded request failed: {e}");
             error(StatusCode::INTERNAL_SERVER_ERROR, "Internal error")
         }
     }

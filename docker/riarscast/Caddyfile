@@ -24,7 +24,11 @@
 }
 
 {$RIARSCAST_DOMAIN} {
-	@listeners path_regexp ^/[a-z][a-z0-9-]*\.mp3$
+	# Only to listen: a source never comes in through here.
+	@listeners {
+		method GET HEAD OPTIONS
+		path_regexp ^/[a-z][a-z0-9-]*\.mp3$
+	}
 	handle @listeners {
 		reverse_proxy icecast:8000 {
 			header_up X-Forwarded-For {remote_host}

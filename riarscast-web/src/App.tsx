@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import logo from "../../public/logo-horizontal-120.png?inline";
-import { api, Session, setCsrf, setUnauthorizedHandler } from "./api";
+import { api, ApiError, Session, setCsrf, setUnauthorizedHandler } from "./api";
 import type { Station as StationInfo } from "./api";
 import { LANGUAGES, setLanguage } from "./i18n";
 import Login from "./screens/Login";
+import { dropUploads } from "./screens/Upload";
 import Dashboard from "./screens/Dashboard";
 import Station from "./screens/Station";
 import StationUsers from "./screens/StationUsers";
@@ -118,6 +119,7 @@ export default function App() {
   }, []);
 
   const goToLogin = useCallback(() => {
+    dropUploads();
     setSession(null);
     setNotice(null);
     setCsrf("");
@@ -168,14 +170,26 @@ export default function App() {
     [goToLogin],
   );
 
+  // Signed out only when the server says so: the session would still open with a reload.
   const signOut = useCallback(async () => {
+    const status = (caught: unknown) => (caught instanceof ApiError ? caught.status : 0);
+    const logout = () => api("POST", "/api/logout");
     try {
-      await api("POST", "/api/logout");
-    } catch {
-      /* signing out locally anyway */
+      await logout().catch(async (caught) => {
+        if (status(caught) !== 403) throw caught;
+        // Signed in again in another tab: this one has an old token.
+        const current = await api<Session>("GET", "/api/session");
+        if (current) setCsrf(current.csrf);
+        await logout();
+      });
+    } catch (caught) {
+      if (status(caught) !== 401) {
+        window.alert(t("common.error"));
+        return;
+      }
     }
     handleSignedOut();
-  }, [handleSignedOut]);
+  }, [handleSignedOut, t]);
 
   const openUsers = (slug: string) => {
     location.hash = `#/s/${encodeURIComponent(slug)}/users`;
@@ -183,6 +197,16 @@ export default function App() {
   const openAudit = (slug: string) => {
     location.hash = `#/s/${encodeURIComponent(slug)}/audit`;
   };
+
+  if (checking) {
+    return (
+      <div className="app">
+        <main className="page">
+          <p className="muted">{t("common.loading")}</p>
+        </main>
+      </div>
+    );
+  }
 
   if (route.kind === "invite") {
     return (
@@ -193,16 +217,6 @@ export default function App() {
           location.hash = "#/";
         }}
       />
-    );
-  }
-
-  if (checking) {
-    return (
-      <div className="app">
-        <main className="page">
-          <p className="muted">{t("common.loading")}</p>
-        </main>
-      </div>
     );
   }
 

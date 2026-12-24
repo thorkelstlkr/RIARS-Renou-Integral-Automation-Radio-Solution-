@@ -404,6 +404,12 @@ impl TrackPlayer {
         }
 
         let target = self.frame_pos + step;
+        // All of the step or nothing: with the window left halfway, between the frame
+        // played and the next one, no later call would move again.
+        let needed = target as usize - s.win_index;
+        if needed > 1 && !s.has_ahead(needed, channels) && !s.control.eof.load(Ordering::Acquire) {
+            return; // the decoder is behind: wait
+        }
         while target as usize > s.win_index {
             if s.win_valid == 2 {
                 s.window[0] = s.window[1];
@@ -462,6 +468,12 @@ impl StreamSource {
             self.cache_pos += channels;
             self.win_valid += 1;
         }
+    }
+
+    /// Whether `frames` more frames than the one being played are decoded.
+    fn has_ahead(&self, frames: usize, channels: usize) -> bool {
+        let near = self.win_valid - 1 + (self.cache_len - self.cache_pos) / channels;
+        near >= frames || near + self.consumer.slots() / channels >= frames
     }
 
     /// Move whole frames from the ring into the cache. False if not even one frame
@@ -754,6 +766,52 @@ mod tests {
             assert!(streamed.is_finished());
         }
         std::fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn a_step_over_two_frames_waits_for_both_and_goes_on() {
+        // The decoder stops after every number of frames, so the ring runs dry at any
+        // point of a step.
+        for ready in 1..12 {
+            let (mut producer, consumer) = rtrb::RingBuffer::new(64);
+            let mut push = |frames: std::ops::Range<u16>| frames.for_each(|i| producer.push(f32::from(i)).unwrap());
+            push(0..ready);
+            let control = Arc::new(DecodeControl {
+                eof: AtomicBool::new(false),
+                seek_frame: AtomicU64::new(0),
+                seek_requested: AtomicU32::new(0),
+                seek_done: AtomicU32::new(0),
+                seek_flushed: AtomicU32::new(0),
+            });
+            let mut source = StreamSource {
+                consumer,
+                cache: [0.0; CACHE_SAMPLES],
+                cache_pos: 0,
+                cache_len: 0,
+                control: Arc::clone(&control),
+                window: [[0.0; MAX_CHANNELS]; 2],
+                win_index: 0,
+                win_valid: 0,
+                total_frames: 40,
+                waiting_seek: None,
+                ended: false,
+                _thread: std::thread::spawn(|| {}),
+            };
+            source.fill(1);
+            let mut p = TrackPlayer::from_samples(PathBuf::from("x.wav"), Vec::new(), 1, 8000);
+            p.source = Source::Stream(Box::new(source));
+            (0..20).for_each(|_| p.advance(1.3));
+            let waiting = p.frame_pos;
+            assert!(waiting < f64::from(ready), "{ready} ready, at {waiting}");
+            assert_eq!(p.sample(0).floor(), waiting.floor() as f32, "{ready} ready: holds its frame while it waits");
+            push(ready..40);
+            p.advance(1.3);
+            assert!((p.frame_pos - waiting - 1.3).abs() < 1e-9, "{ready} ready: stuck at {waiting}");
+            assert!((f64::from(p.sample(0)) - p.frame_pos).abs() < 1e-5);
+            control.eof.store(true, Ordering::Release);
+            (0..40).for_each(|_| p.advance(1.3));
+            assert!(p.is_finished(), "{ready} ready");
+        }
     }
 
     #[test]

@@ -1,34 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { api, csrfToken } from "../api";
-import { ACCEPT, askBeforeLeaving, canChooseFolder, droppedFiles, folderHeader, FOLDER_INPUT, looseFiles, pickedFolder, type Picked } from "../../../src/web/uploadFiles";
-
-type Status =
-  | { kind: "waiting" }
-  | { kind: "sending"; percent: number }
-  | { kind: "done"; name: string; added: boolean }
-  | { kind: "failed"; message: string };
-
-interface Item {
-  id: number;
-  name: string;
-  status: Status;
-}
+import { ACCEPT, canChooseFolder, droppedFiles, folderHeader, FOLDER_INPUT, looseFiles, pickedFolder, type Picked } from "../../../src/web/uploadFiles";
+import { UploadQueue, type Answer, type QueueItem, type UploadStatus } from "../../../src/web/uploadQueue";
 
 /** A whole folder can be thousands: first what is being sent and what failed. */
 const ORDER = { sending: 0, failed: 1, waiting: 2, done: 3 };
-const shownItems = (items: Item[]): Item[] =>
+const shownItems = (items: QueueItem<UploadStatus>[]): QueueItem<UploadStatus>[] =>
   items.length <= 20
     ? items
     : [...items].sort((a, b) => ORDER[a.status.kind] - ORDER[b.status.kind] || a.id - b.id).slice(0, 200);
 
-interface Answer {
-  status: number;
-  body: { name?: string; added_to_library?: boolean; error?: string };
-}
-
 /** One file to the station, with its progress. Resolves with status 0 on a network error. */
-function send(slug: string, folder: string, file: File, onProgress: (percent: number) => void): Promise<Answer> {
+function send(slug: string, folder: string, file: File, onProgress: (fraction: number) => void): Promise<Answer> {
   return new Promise((resolve) => {
     const request = new XMLHttpRequest();
     request.open("POST", `/api/stations/${encodeURIComponent(slug)}/upload`);
@@ -38,12 +22,12 @@ function send(slug: string, folder: string, file: File, onProgress: (percent: nu
     request.setRequestHeader("X-Folder", folderHeader(folder));
     request.setRequestHeader("Content-Type", "application/octet-stream");
     request.upload.onprogress = (event) => {
-      if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
+      if (event.lengthComputable) onProgress(event.loaded / event.total);
     };
     request.onload = () => {
-      let body: Answer["body"] = {};
+      let body: Record<string, unknown> = {};
       try {
-        body = JSON.parse(request.responseText) as Answer["body"];
+        body = JSON.parse(request.responseText) as Record<string, unknown>;
       } catch {
         /* not JSON */
       }
@@ -54,13 +38,36 @@ function send(slug: string, folder: string, file: File, onProgress: (percent: nu
   });
 }
 
+const queues = new Map<string, UploadQueue>();
+const folderListeners = new Map<string, Set<() => void>>();
+
+function foldersChanged(slug: string): void {
+  for (const listener of folderListeners.get(slug) ?? []) listener();
+}
+
+function queueFor(slug: string): UploadQueue {
+  let queue = queues.get(slug);
+  if (!queue) {
+    queue = new UploadQueue(
+      (job, onProgress) => send(slug, job.folder, job.file, onProgress),
+      () => foldersChanged(slug),
+    );
+    queues.set(slug, queue);
+  }
+  return queue;
+}
+
+/** The next to sign in on this page does not see, nor send, what this user added. */
+export function dropUploads(): void {
+  for (const queue of queues.values()) queue.drop();
+  queues.clear();
+}
+
 export default function Upload({ slug }: { slug: string }) {
   const { t } = useTranslation();
-  const [items, setItems] = useState<Item[]>([]);
+  const queue = queueFor(slug);
+  const items = useSyncExternalStore(queue.subscribe, queue.getSnapshot);
   const [over, setOver] = useState(false);
-  const running = useRef(false);
-  const queue = useRef<{ id: number; folder: string; file: File }[]>([]);
-  const nextId = useRef(1);
   const input = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
 
@@ -75,9 +82,15 @@ export default function Upload({ slug }: { slug: string }) {
       .catch(() => undefined);
   }, [slug]);
   useEffect(readFolders, [readFolders]);
-
-  const update = (id: number, status: Status) =>
-    setItems((list) => list.map((item) => (item.id === id ? { ...item, status } : item)));
+  useEffect(() => {
+    const listeners = folderListeners.get(slug) ?? new Set<() => void>();
+    listeners.add(readFolders);
+    folderListeners.set(slug, listeners);
+    return () => {
+      listeners.delete(readFolders);
+      if (listeners.size === 0) folderListeners.delete(slug);
+    };
+  }, [slug, readFolders]);
 
   const failure = (answer: Answer): string => {
     switch (answer.status) {
@@ -98,56 +111,25 @@ export default function Upload({ slug }: { slug: string }) {
     }
   };
 
-  const work = async () => {
-    if (running.current) return;
-    running.current = true;
-    window.addEventListener("beforeunload", askBeforeLeaving);
-    while (queue.current.length > 0) {
-      const item = queue.current.shift()!;
-      update(item.id, { kind: "sending", percent: 0 });
-      const answer = await send(slug, item.folder, item.file, (percent) => update(item.id, { kind: "sending", percent }));
-      if (answer.status === 201 && answer.body.name) {
-        update(item.id, { kind: "done", name: answer.body.name, added: answer.body.added_to_library === true });
-      } else {
-        update(item.id, { kind: "failed", message: failure(answer) });
-      }
-    }
-    running.current = false;
-    window.removeEventListener("beforeunload", askBeforeLeaving);
-    readFolders();
-  };
-
   const add = ({ files, empty }: Picked) => {
     if (files.length + empty.length === 0) return;
-    const none = empty.map((name) => ({
-      id: nextId.current++,
-      name,
-      status: { kind: "failed", message: t("upload.no_audio") } as Status,
-    }));
-    const fresh = files.map(({ file, folder }) => ({
-      id: nextId.current++,
-      file,
+    queue.reject(empty, t("upload.no_audio"));
+    queue.add(files.map(({ file, folder }) => ({
       folder: [into, folder].filter(Boolean).join("/"),
-    }));
-    queue.current.push(...fresh);
-    setItems((list) => [
-      ...list,
-      ...none,
-      ...fresh.map(({ id, file, folder }) => ({ id, name: folder ? `${folder}/${file.name}` : file.name, status: { kind: "waiting" } as Status })),
-    ]);
-    void work();
+      file,
+    })));
   };
 
-  const label = (status: Status): string => {
+  const label = (status: UploadStatus): string => {
     switch (status.kind) {
       case "waiting":
         return "";
       case "sending":
         return t("upload.sending", { percent: status.percent });
       case "done":
-        return status.added ? t("upload.done") : t("upload.not_scanned");
+        return status.answer.body.added_to_library === true ? t("upload.done") : t("upload.not_scanned");
       case "failed":
-        return status.message;
+        return status.message ?? failure(status.answer);
     }
   };
 

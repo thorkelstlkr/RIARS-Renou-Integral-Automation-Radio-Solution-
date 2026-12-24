@@ -279,6 +279,17 @@ pub struct Store {
 }
 
 impl Store {
+    /// Another connection to the same database, only to read. `None` in memory (tests).
+    pub fn reader(&self) -> Result<Option<Store>, String> {
+        let Some(path) = self.conn.path().filter(|p| !p.is_empty()) else { return Ok(None) };
+        let flags = rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX;
+        let conn = Connection::open_with_flags(path, flags).map_err(|e| format!("Cannot open {path}: {e}"))?;
+        conn.busy_timeout(std::time::Duration::from_secs(5)).map_err(|e| format!("Cannot configure {path}: {e}"))?;
+        // One read transaction, so every query of a report sees the same data.
+        conn.execute_batch("BEGIN").map_err(|e| format!("Cannot read {path}: {e}"))?;
+        Ok(Some(Store { conn }))
+    }
+
     /// Open or create the database at `path` (":memory:" in tests). Sets
     /// `PRAGMA foreign_keys=ON` and `journal_mode=WAL` (ignore failure on :memory:),
     /// makes the file owner-only on Unix and brings the schema up to `SCHEMA_VERSION`

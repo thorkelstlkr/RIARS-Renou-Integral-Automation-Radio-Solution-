@@ -28,7 +28,22 @@ export async function openStation(): Promise<HostedStation | null> {
   return ((await res.json()) as HostedStation[]).find((station) => station.slug === slug) ?? null;
 }
 
+async function logout(): Promise<Response> {
+  return fetch("/api/logout", { method: "POST", headers: { "X-CSRF-Token": token } });
+}
+
 export async function leave(): Promise<void> {
-  await fetch("/api/logout", { method: "POST", headers: { "X-CSRF-Token": token } });
-  location.replace("/");
+  let res = await logout();
+  if (res.status === 403) {
+    if (!await readSession()) {
+      location.replace("/");
+      return;
+    }
+    res = await logout();
+  }
+  if (res.ok || res.status === 401) {
+    location.replace("/");
+    return;
+  }
+  throw `HTTP ${res.status}`;
 }

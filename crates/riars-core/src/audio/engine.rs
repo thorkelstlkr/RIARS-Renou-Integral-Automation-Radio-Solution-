@@ -78,6 +78,8 @@ pub struct EngineStateInfo {
     pub monitor_muted: bool,
     /// Title (or name) of the remote DJ on air; the list waits meanwhile.
     pub remote_dj: Option<String>,
+    /// The name of that DJ, whatever title they send.
+    pub remote_dj_name: Option<String>,
     /// A remote DJ is connected but the operator gave the air back to the station.
     pub dj_held_back: bool,
 }
@@ -480,6 +482,10 @@ impl AudioEngine {
         let reason = self.end_reason.take().unwrap_or(reason);
         let interrupted = std::mem::take(&mut self.dj.interrupted);
         if let Some((mut item, started_at)) = self.on_air.take() {
+            // Loaded while the DJ has the air: nobody heard it.
+            if !interrupted && self.dj.live.as_ref().is_some_and(|(since, _)| started_at >= *since) {
+                return;
+            }
             if interrupted && reason != EndReason::Finished {
                 item.duration_ms = 0; // not proof that it was heard whole
             }
@@ -488,6 +494,63 @@ impl AudioEngine {
             }
             self.play_records.push(PlayRecord { item, started_at, ended_at: wall_clock(), reason });
         }
+    }
+
+    /// A file or folder changed place or name: the list, what is on air and what waits to
+    /// start follow it, with their imaging, so titles and the play log stay right.
+    pub fn follow(&mut self, moved: &crate::library::manage::Moved) {
+        let follow = |item: &mut PlaylistItem| {
+            let own = moved.follow(&item.track_path);
+            let changed = own.is_some();
+            if let Some(path) = own {
+                item.track_path = path;
+            }
+            let imaging = item.overlay.as_mut().and_then(|o| moved.follow(&o.item.track_path).map(|path| (o, path)));
+            match imaging {
+                Some((overlay, path)) => {
+                    overlay.item.track_path = path;
+                    true
+                }
+                None => changed,
+            }
+        };
+        let mut items = self.playlist.items.clone();
+        if items.iter_mut().fold(false, |any, item| follow(item) | any) {
+            self.playlist_mut().items = items;
+        }
+        // The loaded track is known by its file name.
+        let name_of = |item: &PlaylistItem| {
+            std::path::Path::new(&item.track_path).file_name().map(|n| n.to_string_lossy().into_owned())
+        };
+        if let Some((item, _)) = &mut self.on_air {
+            let before = name_of(item);
+            follow(item);
+            let track = self.current_track.as_mut().filter(|t| before.as_ref() == Some(&t.name));
+            if let (Some(track), Some(name)) = (track, name_of(item)) {
+                track.name = name;
+            }
+        }
+        if let Some((item, track)) = &mut self.queued {
+            if follow(item) {
+                track.name = name_of(item).unwrap_or_default();
+            }
+        }
+        self.overlays_pending.iter_mut().for_each(|(_, item)| _ = follow(item));
+        if let Some((item, _)) = &mut self.overlay_on_air {
+            follow(item);
+        }
+        self.carts_air.iter_mut().for_each(|air| _ = follow(&mut air.item));
+        self.play_records.iter_mut().for_each(|record| _ = follow(&mut record.item));
+        // Another file may take the old name: the next press decodes again.
+        self.cart_cache_order.retain(|path| {
+            if moved.follow(path).is_none() {
+                return true;
+            }
+            if let Some(sound) = self.cart_cache.remove(path) {
+                self.cart_cache_samples -= sound.samples.len();
+            }
+            false
+        });
     }
 
     /// Items that came off air since the previous call, oldest first.
@@ -1007,6 +1070,7 @@ impl AudioEngine {
             dead_air_count: self.dead_air_count,
             monitor_muted: self.monitor_muted(),
             remote_dj: self.dj.live.as_ref().and_then(|_| self.now_playing_title()),
+            remote_dj_name: self.dj.live.as_ref().map(|(_, name)| name.clone()),
             dj_held_back: self.dj.held_back,
             state: self.playback_state(),
             volume: self.volume,
@@ -1267,6 +1331,10 @@ impl AudioEngine {
         let Some(output) = &self.output else { return };
         while let Ok(feed) = self.dj.feeds.try_recv() {
             self.dj.connected = feed.is_some();
+            if feed.is_some() && self.dj.live.is_none() {
+                // What was measured of the last DJ says nothing of this one.
+                output.shared.dj.forget();
+            }
             output.send(Command::Dj(feed));
         }
         let controls = &output.shared.dj;
@@ -1715,6 +1783,50 @@ mod tests {
         // Without a hold, the next item is prepared as usual.
         engine.start_index(0, short());
         assert_eq!(run_out(&mut engine), Some(1));
+    }
+
+    #[test]
+    fn a_renamed_file_is_followed_on_air_and_in_its_imaging() {
+        use crate::playlist::playlist::OverlaySpec;
+        let mut engine = AudioEngine::new_headless().unwrap();
+        let dir = std::path::Path::new("music");
+        let path = |name: &str| dir.join(name).to_string_lossy().into_owned();
+        engine.playlist_mut().add_item(path("old.wav"), "Song".into(), "Ana".into(), 200);
+        engine.playlist_mut().add_item(path("other.wav"), "Other".into(), String::new(), 200);
+        let imaging = PlaylistItem::new(path("old.wav"), "ID".into(), String::new(), 100);
+        engine.playlist_mut().items[1].overlay = Some(OverlaySpec { item: imaging, start_ms: 0, duck_db: 0.0 }.into());
+        engine.start_index(0, TrackPlayer::from_samples(PathBuf::from(path("old.wav")), vec![0.0; 44_100], 1, 44_100));
+        assert_eq!(engine.now_playing_title().as_deref(), Some("Ana - Song"));
+
+        for name in ["old.wav", "bank.wav"] {
+            let player = TrackPlayer::from_samples(PathBuf::from(path(name)), vec![0.0; 100], 1, 44_100);
+            engine.cache_cart(&path(name), &player);
+        }
+        let moved = crate::library::manage::Moved { from: path("old.wav"), to: path("new.wav"), folder: false };
+        engine.follow(&moved);
+        assert!(engine.cached_cart(&path("old.wav")).is_none() && engine.cached_cart(&path("bank.wav")).is_some());
+        assert_eq!((engine.cart_cache_samples, engine.cart_cache_order.len()), (100, 1));
+        assert_eq!(engine.now_playing_title().as_deref(), Some("Ana - Song"));
+        assert_eq!(engine.state_info().current_track.as_deref(), Some("new.wav"));
+        assert_eq!(engine.playlist().items[1].overlay.as_ref().unwrap().item.track_path, path("new.wav"));
+        engine.stop();
+        assert_eq!(engine.take_play_records()[0].item.track_path, path("new.wav"));
+    }
+
+    #[test]
+    fn what_starts_under_a_remote_dj_is_not_logged_as_heard() {
+        let mut engine = AudioEngine::new_headless().unwrap();
+        playlist(&mut engine, 3);
+        engine.start_index(0, short());
+        engine.on_air.as_mut().unwrap().1 -= chrono::Duration::seconds(60);
+        engine.dj.live = Some((wall_clock(), "Marta".into()));
+        engine.dj.interrupted = true;
+        engine.start_index(1, short());
+        engine.start_index(2, short());
+        engine.stop();
+        let records = engine.take_play_records();
+        assert_eq!(records.len(), 1, "only what the DJ interrupted");
+        assert_eq!((records[0].item.title.as_str(), records[0].item.duration_ms), ("t0", 0));
     }
 
     #[test]

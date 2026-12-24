@@ -354,6 +354,12 @@ fn run(shared: &Arc<Shared>) {
                 }
                 Err(e) => {
                     log::warn!("Remote DJ: {e}");
+                    shared.set_status(|s| {
+                        // It worked until now: an old failure does not make this one wait.
+                        if s.state == ReceiveState::Receiving {
+                            backoff = WAIT;
+                        }
+                    });
                     shared.set_status(|s| *s = ReceiveStatus { state: ReceiveState::Error, last_error: Some(e), format: None });
                     let wait = backoff;
                     backoff = (backoff * 2).min(MAX_BACKOFF);
