@@ -1169,7 +1169,8 @@
       "hint": "Prisijunkite su RIARS (nuotolinis DJ) arba bet kuria „Icecast“ šaltinio programa, su TLS, MP3 arba Ogg Vorbis formatu.",
       "once": "Nukopijuokite slaptažodį dabar: jis daugiau nebus rodomas. Ankstesnis nebegalioja.",
       "onAir": "Nuotolinis DJ eteryje"
-    }
+    },
+    "live": "Transliuoti iš čia"
   },
   "web": {
     "stations": "Stotys",

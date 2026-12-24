@@ -1121,7 +1121,8 @@
       "hint": "Maak verbinding met RIARS (DJ op afstand) of een ander Icecast-bronprogramma, met TLS, in MP3 of Ogg Vorbis.",
       "once": "Kopieer het wachtwoord nu: het wordt niet opnieuw getoond. Het vorige werkt niet meer.",
       "onAir": "Externe dj on air"
-    }
+    },
+    "live": "Hiervandaan live gaan"
   },
   "web": {
     "stations": "Zenders",

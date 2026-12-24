@@ -1121,7 +1121,8 @@
       "hint": "RIARS (uzak DJ) veya herhangi bir Icecast kaynak programıyla, TLS kullanarak, MP3 ya da Ogg Vorbis ile bağlanın.",
       "once": "Parolayı şimdi kopyalayın: bir daha gösterilmez. Önceki artık geçerli değil.",
       "onAir": "Uzaktaki DJ yayında"
-    }
+    },
+    "live": "Buradan canlı yayın"
   },
   "web": {
     "stations": "İstasyonlar",

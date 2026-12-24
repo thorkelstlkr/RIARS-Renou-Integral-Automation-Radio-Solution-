@@ -1097,7 +1097,8 @@
       "hint": "使用 RIARS（远程 DJ）或任何 Icecast 源客户端连接，启用 TLS，格式为 MP3 或 Ogg Vorbis。",
       "once": "请立即复制密码：不会再次显示。之前的密码已失效。",
       "onAir": "远程 DJ 播出中"
-    }
+    },
+    "live": "从这里直播"
   },
   "web": {
     "stations": "电台",

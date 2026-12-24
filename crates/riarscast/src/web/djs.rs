@@ -12,16 +12,19 @@ use super::{internal, json, json_error};
 use crate::audit::{Action, Outcome};
 use crate::dj::accounts::LOGIN_PREFIX;
 use crate::dj::times::{read_slots, read_zone, Saved, Slot};
-use crate::dj::{mount, Hub};
+use crate::dj::studio::Studio;
+use crate::dj::mount;
 
 /// What the panel tells DJs to type in their program.
 #[derive(Clone)]
 pub struct DjPanel {
-    pub hub: Hub,
     pub host: String,
     pub port: u16,
     /// The panel's address is https, so the DJs' port has TLS too.
     pub tls: bool,
+    /// For going live from the panel (`webdj`), until `stop` turns true.
+    pub studio: Studio,
+    pub stop: tokio::sync::watch::Receiver<bool>,
 }
 
 /// `GET /api/account/dj`: the user name to connect with and when its password was made.
@@ -112,7 +115,7 @@ pub(crate) fn station(ctx: Ctx) -> BoxResponse {
             "port": dj.port,
             "tls": dj.tls,
             "mount": mount(slug),
-            "live": dj.hub.info(slug),
+            "live": dj.studio.hub.info(slug),
             "zone": zone,
             "times": times,
         });

@@ -1097,7 +1097,8 @@
       "hint": "Sambungkan dengan RIARS (DJ jarak jauh) atau program sumber Icecast apa pun, dengan TLS, dalam MP3 atau Ogg Vorbis.",
       "once": "Salin kata sandi sekarang: tidak akan ditampilkan lagi. Yang sebelumnya tidak berlaku lagi.",
       "onAir": "DJ jarak jauh mengudara"
-    }
+    },
+    "live": "Siaran langsung dari sini"
   },
   "web": {
     "stations": "Stasiun",

@@ -1117,7 +1117,8 @@
       "hint": "Conectează-te cu RIARS (DJ la distanță) sau cu orice program care transmite către Icecast, cu TLS, în MP3 sau Ogg Vorbis.",
       "once": "Copiază parola acum: nu va mai fi afișată. Cea anterioară nu mai este valabilă.",
       "onAir": "DJ la distanță în emisie"
-    }
+    },
+    "live": "Transmite de aici"
   },
   "web": {
     "stations": "Posturi",

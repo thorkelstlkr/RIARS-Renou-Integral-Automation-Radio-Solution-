@@ -10,6 +10,7 @@ pub mod ingress;
 pub mod ogg;
 mod record;
 pub mod relay;
+pub mod studio;
 pub mod times;
 
 use std::collections::HashMap;

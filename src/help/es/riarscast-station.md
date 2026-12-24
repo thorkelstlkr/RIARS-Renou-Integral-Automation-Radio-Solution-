@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: usar una emisora
 section: remote
 order: 5
-keywords: riarscast, emisora, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, mcp, agente de ia, claude, dj remoto, contraseña de dj, horario de dj, zona horaria, grabar dj, grabaciones, peticiones, pedir una canción, peticiones de oyentes, webhook, webhooks, discord, telegram, mastodon, avisos, bot
+keywords: riarscast, emisora, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, mcp, agente de ia, claude, dj remoto, contraseña de dj, horario de dj, zona horaria, emitir desde el navegador, web dj, micrófono, grabar dj, grabaciones, peticiones, pedir una canción, peticiones de oyentes, webhook, webhooks, discord, telegram, mastodon, avisos, bot
 ---
 
 # RIARSCast: usar una emisora
@@ -178,6 +178,22 @@ Un DJ puede emitir desde su casa si tiene el permiso **Emitir en directo**:
 También sirve cualquier programa que emita a Icecast con TLS, en MP3 u Ogg Vorbis.
 
 La emisora le da el aire en cuanto suena, y la música vuelve cuando se va. **Volver a la emisora** recupera el aire sin esperar, y **Dar el aire al DJ** se lo devuelve. Crear otra contraseña, borrarla o quitarle el rol corta en unos segundos al DJ que esté en el aire.
+
+### Emitir desde el navegador
+
+Para hablar y poner música sin instalar nada:
+
+1. En la consola, **RIARSCast ▸ Emitir desde aquí**; en la vista sencilla, el botón del mismo nombre.
+2. Ponte auriculares y pulsa **Empezar a emitir**. El navegador pide permiso para usar el micrófono.
+3. Con **Añadir canciones** eliges música de tu ordenador. Suena en la emisora sin subirse a ella, y baja sola mientras el micrófono está abierto.
+4. **Cerrar el micrófono** te calla y deja la música. **Parar** devuelve el aire a la emisora.
+
+- No hace falta la contraseña de DJ, pero sí el permiso **Emitir en directo** y, si tienes horario, que sea tu hora.
+- Los oyentes te oyen unos segundos más tarde. No te escuchas a ti mismo por los auriculares.
+- Sin auriculares, marca **Quitar ruido y eco**. Con ellos déjalo sin marcar: la voz suena mejor.
+- Puedes ir a otras páginas del panel mientras emites. Si cierras la pestaña o abres la consola, se corta.
+- Si se pierde la conexión, lo intenta solo durante cinco minutos.
+- El panel tiene que abrirse con HTTPS: sin él, los navegadores no dan el micrófono.
 
 ### Horario de los DJ
 

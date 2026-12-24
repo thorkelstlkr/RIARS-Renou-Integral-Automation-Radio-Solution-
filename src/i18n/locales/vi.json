@@ -1097,7 +1097,8 @@
       "hint": "Kết nối bằng RIARS (DJ từ xa) hoặc bất kỳ phần mềm nguồn Icecast nào, có TLS, định dạng MP3 hoặc Ogg Vorbis.",
       "once": "Hãy sao chép mật khẩu ngay: nó sẽ không hiện lại. Mật khẩu trước không còn dùng được.",
       "onAir": "DJ từ xa đang lên sóng"
-    }
+    },
+    "live": "Phát trực tiếp từ đây"
   },
   "web": {
     "stations": "Đài",

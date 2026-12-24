@@ -723,12 +723,30 @@ fn serve(
     if let Some(console) = panel.console {
         web_state = web_state.with_console(console);
     }
+    let (dj_stop, dj_signal) = tokio::sync::watch::channel(false);
+    let mut studio = None;
     if let Some(dj) = &dj {
-        web_state = web_state.with_dj(riarscast::web::djs::DjPanel {
+        let ready = riarscast::dj::studio::Studio {
             hub: dj.hub.clone(),
+            store,
+            data: config.data.clone(),
+            running: config.running.clone(),
+            recorder: Some(riarscast::recordings::Tool {
+                helper: own_binary()?,
+                data: config.data.clone(),
+                station_users: config.station_users,
+                quota: panel.quota,
+            }),
+            now: || riarscast::store::now_secs().unwrap_or(0),
+            recheck: Duration::from_secs(5),
+        };
+        studio = Some(ready.clone());
+        web_state = web_state.with_dj(riarscast::web::djs::DjPanel {
             host: riarscast::web::origin_host(&panel.origin).to_string(),
             port: dj.public_port,
             tls: panel.origin.starts_with("https://"),
+            studio: ready,
+            stop: dj_signal.clone(),
         });
     }
     let web_listener = runtime
@@ -741,9 +759,8 @@ fn serve(
             log::error!("{e}");
         }
     });
-    let (dj_stop, dj_signal) = tokio::sync::watch::channel(false);
     let mut dj_tasks = Vec::new();
-    if let Some(dj) = dj {
+    if let (Some(dj), Some(studio)) = (dj, studio) {
         let bind = |addr: std::net::SocketAddr| {
             runtime
                 .block_on(tokio::net::TcpListener::bind(addr))
@@ -751,21 +768,7 @@ fn serve(
         };
         let (listener, feed) = (bind(dj.listen)?, bind(dj.hub.feed_addr())?);
         log::info!("Remote DJs on {}, for the stations on {}", dj.listen, dj.hub.feed_addr());
-        let ingress = riarscast::dj::ingress::Ingress {
-            hub: dj.hub.clone(),
-            store,
-            data: config.data.clone(),
-            running: config.running.clone(),
-            recorder: Some(riarscast::recordings::Tool {
-                helper: own_binary()?,
-                data: config.data.clone(),
-                station_users: config.station_users,
-                quota: panel.quota,
-            }),
-            trusted_proxy: panel.trusted_proxy,
-            now: || riarscast::store::now_secs().unwrap_or(0),
-            recheck: Duration::from_secs(5),
-        };
+        let ingress = riarscast::dj::ingress::Ingress { studio, trusted_proxy: panel.trusted_proxy };
         dj_tasks.push(runtime.spawn(riarscast::dj::ingress::serve(listener, ingress, dj_signal.clone())));
         dj_tasks.push(runtime.spawn(riarscast::dj::feed::serve(feed, dj.hub, dj_signal)));
     }
@@ -793,11 +796,11 @@ fn serve(
         let joined = tokio::select! {
             _ = stop_signal() => {
                 log::info!("Stopping");
-                // The panel first, with its open connections (WebSockets too) given 2 s.
+                // The DJs first, so the log says when each one left: those of the panel too.
+                let _ = dj_stop.send(true);
+                // The panel, with its open connections (WebSockets too) given 2 s.
                 let _ = web_stop.send(true);
                 let _ = tokio::time::timeout(Duration::from_secs(2), web).await;
-                // The DJs go first, so the log says when each one left.
-                let _ = dj_stop.send(true);
                 for task in dj_tasks {
                     let _ = tokio::time::timeout(Duration::from_secs(3), task).await;
                 }

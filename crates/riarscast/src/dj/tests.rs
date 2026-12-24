@@ -2,7 +2,11 @@
 
 use super::super::accounts::tests::{id, store};
 use super::super::feed;
+use super::super::Hub;
 use super::*;
+use crate::paths::DataDir;
+use crate::store::Store;
+use crate::supervisor::Running;
 
 struct World {
     hub: Hub,
@@ -31,16 +35,16 @@ async fn world(name: &str, trusted_proxy: Option<&str>) -> World {
     tokio::spawn(feed::serve(feed, hub.clone(), stopped.clone()));
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let dj = listener.local_addr().unwrap();
-    let ingress = Ingress {
+    let studio = Studio {
         hub: hub.clone(),
         store: Arc::clone(&store),
         data: DataDir::open(&root).unwrap(),
         running: Running::default(),
         recorder: None,
-        trusted_proxy: trusted_proxy.map(|ip| ip.parse().unwrap()),
         now: || 1_000,
         recheck: Duration::from_millis(50),
     };
+    let ingress = Ingress { studio, trusted_proxy: trusted_proxy.map(|ip| ip.parse().unwrap()) };
     tokio::spawn(serve(listener, ingress, stopped));
     World { hub, store, dj, ana, root, _stop: stop }
 }

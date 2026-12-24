@@ -24,6 +24,7 @@ pub mod stats;
 pub(crate) mod recordings;
 pub(crate) mod requests;
 pub mod uploads;
+mod webdj;
 pub(crate) mod webhooks;
 
 use std::net::{IpAddr, SocketAddr};
@@ -272,6 +273,7 @@ pub fn router(state: WebState) -> Router {
         .merge(console)
         .merge(api::router(state.clone()))
         .merge(crate::proxy::router(state.0.proxy.clone()))
+        .merge(webdj::router(state.clone()))
         .fallback(|| async { json_error(StatusCode::NOT_FOUND, "Not found") })
         .layer(axum::middleware::from_fn_with_state(state, session_layer))
 }

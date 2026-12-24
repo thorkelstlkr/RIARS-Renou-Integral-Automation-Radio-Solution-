@@ -1121,7 +1121,8 @@
       "hint": "Anslut med RIARS (fjärr-DJ) eller valfritt källprogram för Icecast, med TLS, i MP3 eller Ogg Vorbis.",
       "once": "Kopiera lösenordet nu: det visas inte igen. Det tidigare fungerar inte längre.",
       "onAir": "Fjärr-DJ i sändning"
-    }
+    },
+    "live": "Sänd live härifrån"
   },
   "web": {
     "stations": "Stationer",

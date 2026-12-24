@@ -198,7 +198,7 @@ pub fn title_update(query: &str) -> Result<(String, String), &'static str> {
 }
 
 /// UTF-8 or else Latin-1, short, without control characters nor the end mark of a title.
-fn clean_title(bytes: &[u8]) -> String {
+pub fn clean_title(bytes: &[u8]) -> String {
     let text = match std::str::from_utf8(bytes) {
         Ok(text) => text.to_string(),
         Err(_) => bytes.iter().map(|&b| b as char).collect(),

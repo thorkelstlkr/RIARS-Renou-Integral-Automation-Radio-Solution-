@@ -1107,7 +1107,8 @@
       "hint": "Liga-te com o RIARS (DJ remoto) ou com qualquer programa que emita para Icecast, com TLS, em MP3 ou Ogg Vorbis.",
       "once": "Copia a palavra-passe agora: não volta a ser mostrada. A anterior já não funciona.",
       "onAir": "DJ remoto no ar"
-    }
+    },
+    "live": "Emitir a partir daqui"
   },
   "web": {
     "stations": "Emissoras",
