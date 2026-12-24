@@ -2,6 +2,7 @@
 //! limits are here; the rules and the queue are the station's own
 //! (`riars_core::automation::requests`).
 
+use std::collections::HashSet;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -30,6 +31,24 @@ pub(crate) struct Asking {
     calls: std::sync::Mutex<Window>,
     pub(super) songs: std::sync::Mutex<Window>,
     places: Arc<tokio::sync::Semaphore>,
+    /// Who is asking for a song right now: several at once count as one.
+    busy: std::sync::Mutex<HashSet<String>>,
+}
+
+/// One listener asking for a song, until dropped.
+struct Turn<'a>(&'a Asking, String);
+
+impl Asking {
+    fn turn(&self, key: &str) -> Option<Turn<'_>> {
+        let new = self.busy.lock().unwrap_or_else(|e| e.into_inner()).insert(key.to_string());
+        new.then(|| Turn(self, key.to_string()))
+    }
+}
+
+impl Drop for Turn<'_> {
+    fn drop(&mut self) {
+        self.0.busy.lock().unwrap_or_else(|e| e.into_inner()).remove(&self.1);
+    }
 }
 
 impl Default for Asking {
@@ -38,6 +57,7 @@ impl Default for Asking {
             calls: std::sync::Mutex::new(Window::new(PER_MINUTE, 60, 65_536)),
             songs: std::sync::Mutex::new(Window::new(1, APART, 65_536)),
             places: Arc::new(tokio::sync::Semaphore::new(AT_ONCE)),
+            busy: std::sync::Mutex::default(),
         }
     }
 }
@@ -135,6 +155,7 @@ async fn ask(
 ) -> Response {
     let key = format!("{slug} {}", client_key(ip.0));
     let songs = || state.0.asking.songs.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(_turn) = state.0.asking.turn(&key) else { return too_many(1) };
     if songs().full(&key, state.now()) {
         return too_many(APART);
     }
@@ -157,5 +178,14 @@ mod tests {
     #[test]
     fn a_search_cannot_change_the_address() {
         assert_eq!(super::encode("a b&c=d#/ñ\r\n"), "a%20b%26c%3Dd%23%2F%C3%B1%0D%0A");
+    }
+
+    #[test]
+    fn several_requests_at_once_are_one() {
+        let asking = super::Asking::default();
+        let turn = asking.turn("uno 192.0.2.1");
+        assert!(turn.is_some() && asking.turn("uno 192.0.2.1").is_none() && asking.turn("dos 192.0.2.1").is_some());
+        drop(turn);
+        assert!(asking.turn("uno 192.0.2.1").is_some());
     }
 }

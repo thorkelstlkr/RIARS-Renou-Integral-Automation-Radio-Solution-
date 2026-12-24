@@ -156,7 +156,9 @@ fn list(folder: &Path, keep_days: u16) -> Result<Vec<Recording>, String> {
         }
         // One being written now has just changed.
         if oldest.is_some_and(|oldest| meta.modified().is_ok_and(|at| at < oldest)) {
-            std::fs::remove_file(entry.path()).map_err(text)?;
+            // One that cannot be deleted, or that another process just did, must not keep a
+            // new show from being recorded.
+            let _ = std::fs::remove_file(entry.path());
             continue;
         }
         found.push(Recording { name, size: meta.len() });
