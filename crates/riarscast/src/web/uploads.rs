@@ -17,19 +17,15 @@ use super::api::{audit_entry, BoxResponse, Ctx};
 use crate::audit::{Action, Outcome};
 use super::{internal, json, json_error};
 use crate::paths::DataDir;
+use crate::upload::CHECK;
 use crate::users::StationUsers;
 
 /// The longest wait for the next piece of the body.
 const IDLE: Duration = Duration::from_secs(60);
 /// The slowest upload taken, in bytes per second on average: it holds one of the places.
 const SLOWEST: u64 = 32 * 1024;
-/// How long the check may take once the body is in; also its CPU limit.
-const CHECK: Duration = Duration::from_secs(120);
 /// Uploads in progress, all stations together.
 const MAX_AT_ONCE: usize = 4;
-/// The check's memory limit.
-#[cfg(target_os = "linux")]
-const MEMORY: u64 = 1 << 30;
 /// The most the check may print.
 const MAX_OUTPUT: u64 = 4096;
 const MB: u64 = 1024 * 1024;
@@ -139,25 +135,9 @@ fn take(mut ctx: Ctx) -> BoxResponse {
         };
         let username = &caller.username;
 
-        let mut command = std::process::Command::new(&uploads.helper);
-        command
-            .arg("check-upload")
-            .arg("--media")
-            .arg(dir.media())
-            // With "=", so a name that starts with "-" is not read as an option.
-            .arg(format!("--name={name}"))
-            .args(folders.iter().map(|f| format!("--folder={f}")))
-            .arg("--size")
-            .arg(size.to_string())
-            .arg("--quota")
-            .arg(uploads.quota.to_string())
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null());
-        #[cfg(unix)]
-        command.env_clear();
-        #[cfg(target_os = "linux")]
-        crate::users::limit(&mut command, MEMORY, CHECK.as_secs(), size + MB, 64);
+        let job = crate::upload::Job { media: dir.media(), name: name.clone(), folders, size, quota: uploads.quota, import: false };
+        let mut command = crate::upload::check_command(&uploads.helper, &job);
+        command.stdin(Stdio::piped());
         if let Err(e) = crate::users::confine(&mut command, user, dir.path()) {
             return internal(e);
         }

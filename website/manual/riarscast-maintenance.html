@@ -70,6 +70,20 @@ docker compose up -d</code></pre>
 <p>Haz antes una copia de seguridad. Las emisoras se cortan mientras se reinicia:</p>
 <pre><code>git pull
 docker compose up -d --build --pull always</code></pre>
+<h2 id="traer-una-emisora-de-azuracast">Traer una emisora de AzuraCast</h2>
+<p>Se hace en el servidor, con la emisora ya creada en RIARSCast y en marcha.</p>
+<ol>
+<li>Pon en una carpeta del servidor la carpeta <code>media</code> de la emisora de AzuraCast, tal cual.</li>
+<li>En AzuraCast, exporta cada lista de reproducción como M3U o PLS y guarda los archivos junto a <code>media</code>. El nombre del archivo será el de la lista.</li>
+<li>Mira qué entraría, sin cambiar nada: <code>riarscast station import &lt;nombre-corto&gt; &lt;carpeta&gt; --dry-run</code></li>
+<li>Tráelo: <code>riarscast station import &lt;nombre-corto&gt; &lt;carpeta&gt;</code></li>
+</ol>
+<p>La música conserva sus carpetas y se añade a la biblioteca. Las listas aparecen como listas guardadas. La orden dice qué archivos deja fuera, por ejemplo los que no son audio.</p>
+<ul>
+<li>Se puede repetir si se corta o falta algo: no copia dos veces lo que ya está ni cambia una lista que ya exista.</li>
+<li>Cuentan los mismos límites que al subir música. Si cambiaste los del servidor, dilo con <code>--max-mb</code> y <code>--quota-gb</code>.</li>
+<li>No se traen los horarios de las listas, los DJ ni las estadísticas.</li>
+</ul>
 <h2 id="ordenes-utiles">Órdenes útiles</h2>
 <p>Todas empiezan por <code>docker compose exec riarscast riarscast</code>:</p>
 <div class="table-wrap"><table>
@@ -78,6 +92,7 @@ docker compose up -d --build --pull always</code></pre>
 <tr><td><code>station list</code></td><td>Ver las emisoras</td></tr>
 <tr><td><code>station enable &lt;nombre-corto&gt;</code></td><td>Volver a arrancar una que se quedó parada</td></tr>
 <tr><td><code>station remove &lt;nombre-corto&gt;</code></td><td>Quitarla de la lista; su carpeta y su música se conservan</td></tr>
+<tr><td><code>station import &lt;nombre-corto&gt; &lt;carpeta&gt;</code></td><td>Trae la música y las listas de una emisora de AzuraCast</td></tr>
 <tr><td><code>station rds-hosts &lt;nombre-corto&gt; &lt;dirección:puerto&gt;…</code></td><td>Los codificadores a los que puede enviar RDS; sin direcciones, enseña la lista</td></tr>
 <tr><td><code>reset-password &lt;usuario&gt;</code></td><td>Poner otra contraseña a alguien que la olvidó</td></tr>
 <tr><td><code>reset-totp &lt;usuario&gt;</code></td><td>Darle otra clave para la app y otros códigos de recuperación</td></tr>

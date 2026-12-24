@@ -141,6 +141,8 @@ Lo que cada especificación tiene que resolver:
 
 ## 2f. Importar una emisora de AzuraCast
 
+**Hecha el 24-12-2026**; especificación en `docs/riarscast-2f.md`. Entran la música y las listas; el nombre, el montaje y el bitrate no, porque en RIARSCast no son ajustes.
+
 - Música: entra por la misma vía que las subidas (la comprobación como usuario de la emisora, la cuota, el escaneo).
 - Listas de reproducción y ajustes básicos (nombre, montaje, bitrate).
 - **Decidido el 11-12-2026: se lee desde una carpeta del servidor.** Las dos opciones eran:

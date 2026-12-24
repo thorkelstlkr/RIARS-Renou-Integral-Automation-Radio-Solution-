@@ -11,6 +11,7 @@ pub mod authz;
 pub mod backup;
 pub mod dj;
 pub mod icecast;
+pub mod import;
 pub mod country;
 pub mod listeners;
 pub mod paths;

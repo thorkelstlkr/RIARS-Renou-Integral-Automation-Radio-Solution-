@@ -189,7 +189,7 @@ pub fn unpacked(helper: &Path, dir: &StationDir, from: &Path) -> Result<(), Stri
 /// The user who owns the station's folder, when it is not RIARSCast's own: with
 /// `--station-users` only that user can read it.
 #[cfg(unix)]
-fn owner(dir: &Path) -> Result<Option<(u32, u32)>, String> {
+pub(crate) fn owner(dir: &Path) -> Result<Option<(u32, u32)>, String> {
     use std::os::unix::fs::MetadataExt;
     let meta = std::fs::symlink_metadata(dir).map_err(|e| format!("Cannot read {}: {e}", dir.display()))?;
     if !meta.is_dir() {
@@ -206,7 +206,7 @@ fn owner(dir: &Path) -> Result<Option<(u32, u32)>, String> {
 }
 
 #[cfg(not(unix))]
-fn owner(_dir: &Path) -> Result<Option<(u32, u32)>, String> {
+pub(crate) fn owner(_dir: &Path) -> Result<Option<(u32, u32)>, String> {
     Ok(None)
 }
 

@@ -3,7 +3,7 @@ id: riarscast-maintenance
 title: RIARSCast: copias y mantenimiento
 section: remote
 order: 7
-keywords: riarscast, copia de seguridad, backup, restaurar, actualizar, docker, consola, restablecer contraseña, desbloquear, problemas, registro
+keywords: riarscast, copia de seguridad, backup, restaurar, actualizar, docker, consola, restablecer contraseña, desbloquear, problemas, registro, azuracast, importar, migrar
 ---
 
 # RIARSCast: copias y mantenimiento
@@ -52,6 +52,21 @@ git pull
 docker compose up -d --build --pull always
 ```
 
+## Traer una emisora de AzuraCast
+
+Se hace en el servidor, con la emisora ya creada en RIARSCast y en marcha.
+
+1. Pon en una carpeta del servidor la carpeta `media` de la emisora de AzuraCast, tal cual.
+2. En AzuraCast, exporta cada lista de reproducción como M3U o PLS y guarda los archivos junto a `media`. El nombre del archivo será el de la lista.
+3. Mira qué entraría, sin cambiar nada: `riarscast station import <nombre-corto> <carpeta> --dry-run`
+4. Tráelo: `riarscast station import <nombre-corto> <carpeta>`
+
+La música conserva sus carpetas y se añade a la biblioteca. Las listas aparecen como listas guardadas. La orden dice qué archivos deja fuera, por ejemplo los que no son audio.
+
+- Se puede repetir si se corta o falta algo: no copia dos veces lo que ya está ni cambia una lista que ya exista.
+- Cuentan los mismos límites que al subir música. Si cambiaste los del servidor, dilo con `--max-mb` y `--quota-gb`.
+- No se traen los horarios de las listas, los DJ ni las estadísticas.
+
 ## Órdenes útiles
 
 Todas empiezan por `docker compose exec riarscast riarscast`:
@@ -61,6 +76,7 @@ Todas empiezan por `docker compose exec riarscast riarscast`:
 | `station list` | Ver las emisoras |
 | `station enable <nombre-corto>` | Volver a arrancar una que se quedó parada |
 | `station remove <nombre-corto>` | Quitarla de la lista; su carpeta y su música se conservan |
+| `station import <nombre-corto> <carpeta>` | Trae la música y las listas de una emisora de AzuraCast |
 | `station rds-hosts <nombre-corto> <dirección:puerto>…` | Los codificadores a los que puede enviar RDS; sin direcciones, enseña la lista |
 | `reset-password <usuario>` | Poner otra contraseña a alguien que la olvidó |
 | `reset-totp <usuario>` | Darle otra clave para la app y otros códigos de recuperación |
