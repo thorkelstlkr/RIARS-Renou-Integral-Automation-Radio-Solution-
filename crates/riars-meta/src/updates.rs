@@ -236,6 +236,11 @@ pub fn download_installer(
     if installer.size > MAX_INSTALLER_BYTES {
         return Err(format!("The installer is larger than {MAX_INSTALLER_BYTES} bytes"));
     }
+    // Without a digest from GitHub there is nothing to verify the download against, so refuse
+    // to run it: the user can still install by hand from the release page.
+    if installer.sha256.is_none() {
+        return Err("The installer has no SHA-256 digest to verify".to_string());
+    }
 
     std::fs::create_dir_all(dir).map_err(|e| format!("Cannot create {}: {e}", dir.display()))?;
     let part = dir.join(format!("{}.part", installer.name));
@@ -412,6 +417,11 @@ mod tests {
 
         installer.name = WINDOWS_ASSET.to_string();
         installer.size = MAX_INSTALLER_BYTES + 1;
+        assert!(download_installer(&installer, &dir, &mut progress).is_err());
+
+        // A GitHub installer with no digest to verify is refused before downloading.
+        installer.size = 10;
+        assert!(installer.sha256.is_none());
         assert!(download_installer(&installer, &dir, &mut progress).is_err());
     }
 }
