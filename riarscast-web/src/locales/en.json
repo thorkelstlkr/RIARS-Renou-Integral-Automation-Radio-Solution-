@@ -286,6 +286,16 @@
     "to": "To",
     "saved": "Schedule saved"
   },
+  "rec": {
+    "title": "DJ recordings",
+    "record": "Record the DJs' shows",
+    "hint": "It records what each DJ sends, from their next show on. The recordings count in the station's space, with the music.",
+    "keep": "Days they are kept",
+    "keep_hint": "0: until someone deletes them",
+    "none": "No recordings yet",
+    "download": "Download",
+    "confirm": "Delete {{name}}? It cannot be undone."
+  },
   "backup": {
     "title": "Backups",
     "hint": "An encrypted file with the accounts and the settings, schedule and library of every station, made while they run. The music is not in it. Without the passphrase the file cannot be opened: keep it somewhere else",

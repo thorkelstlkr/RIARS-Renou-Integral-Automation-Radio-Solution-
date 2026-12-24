@@ -286,6 +286,16 @@
     "to": "Till",
     "saved": "Schemat sparat"
   },
+  "rec": {
+    "title": "DJ-inspelningar",
+    "record": "Spela in DJ:ernas program",
+    "hint": "Spelar in det varje DJ sänder, från nästa program. Inspelningarna tar av stationens utrymme tillsammans med musiken.",
+    "keep": "Dagar de sparas",
+    "keep_hint": "0: tills någon tar bort dem",
+    "none": "Inga inspelningar än",
+    "download": "Ladda ner",
+    "confirm": "Ta bort {{name}}? Det går inte att ångra."
+  },
   "backup": {
     "title": "Säkerhetskopior",
     "hint": "En krypterad fil med kontona samt varje stations inställningar, schema och bibliotek, gjord medan de körs. Musiken ingår inte. Utan lösenfrasen går filen inte att öppna: spara den på ett annat ställe",

@@ -286,6 +286,16 @@
     "to": "Do",
     "saved": "Urnik shranjen"
   },
+  "rec": {
+    "title": "Posnetki DJ-jev",
+    "record": "Snemaj oddaje DJ-jev",
+    "hint": "Snema, kar pošilja vsak DJ, od njegove naslednje oddaje. Posnetki zasedajo prostor postaje skupaj z glasbo.",
+    "keep": "Koliko dni se hranijo",
+    "keep_hint": "0: dokler jih nekdo ne izbriše",
+    "none": "Posnetkov še ni",
+    "download": "Prenesi",
+    "confirm": "Izbrišem {{name}}? Tega ni mogoče razveljaviti."
+  },
   "backup": {
     "title": "Varnostne kopije",
     "hint": "Šifrirana datoteka z računi ter nastavitvami, sporedom in knjižnico vsake postaje, narejena med njihovim delovanjem. Glasba ni vključena. Brez geselske fraze je ni mogoče odpreti: shranite jo drugje",

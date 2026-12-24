@@ -16,6 +16,7 @@ import Audit from "./screens/Audit";
 import Roles from "./screens/Roles";
 import Backup from "./screens/Backup";
 import Stats from "./screens/Stats";
+import Recordings from "./screens/Recordings";
 
 type Route =
   | { kind: "stations" }
@@ -23,6 +24,7 @@ type Route =
   | { kind: "users"; slug: string }
   | { kind: "station-audit"; slug: string }
   | { kind: "station-stats"; slug: string }
+  | { kind: "station-recordings"; slug: string }
   | { kind: "audit" }
   | { kind: "roles" }
   | { kind: "backup" }
@@ -51,6 +53,7 @@ function parseRoute(): { route: Route; known: boolean } {
     if (parts.length === 3 && parts[2] === "users") return { route: { kind: "users", slug }, known: true };
     if (parts.length === 3 && parts[2] === "audit") return { route: { kind: "station-audit", slug }, known: true };
     if (parts.length === 3 && parts[2] === "stats") return { route: { kind: "station-stats", slug }, known: true };
+    if (parts.length === 3 && parts[2] === "recordings") return { route: { kind: "station-recordings", slug }, known: true };
   }
   if (parts[0] === "account" && parts.length === 1) return { route: { kind: "account" }, known: true };
   if (parts[0] === "users" && parts.length === 1) return { route: { kind: "admin" }, known: true };
@@ -229,7 +232,8 @@ export default function App() {
     route.kind === "station" ||
     route.kind === "users" ||
     route.kind === "station-audit" ||
-    route.kind === "station-stats";
+    route.kind === "station-stats" ||
+    route.kind === "station-recordings";
   const auditActive = route.kind === "audit";
   const rolesActive = route.kind === "roles";
   const backupActive = route.kind === "backup";
@@ -324,6 +328,15 @@ export default function App() {
         {route.kind === "station-stats" && (
           <Stats
             key={`stats-${route.slug}`}
+            slug={route.slug}
+            onBack={() => {
+              backToStation(route.slug, session.console);
+            }}
+          />
+        )}
+        {route.kind === "station-recordings" && (
+          <Recordings
+            key={`recordings-${route.slug}`}
             slug={route.slug}
             onBack={() => {
               backToStation(route.slug, session.console);

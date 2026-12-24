@@ -125,6 +125,15 @@ enum Command {
         #[arg(long)]
         import: bool,
     },
+    /// Write, list, read or delete a station's recorded shows (run by `run`, as the
+    /// station's user; docs/riarscast-3b.md)
+    #[command(hide = true)]
+    Recordings {
+        /// The station's folder
+        dir: PathBuf,
+        #[command(subcommand)]
+        task: riarscast::recordings::Task,
+    },
     /// Write an encrypted backup of the accounts and the stations, without their music,
     /// while they run (docs/riarscast-2e.md)
     Backup {
@@ -277,6 +286,7 @@ fn main() {
         std::process::exit(riarscast::upload::run_check(&job));
     }
     match &cli.command {
+        Command::Recordings { dir, task } => std::process::exit(riarscast::recordings::run_helper(dir, task)),
         Command::PackStation { dir } => std::process::exit(riarscast::backup::station::run_helper(dir, false)),
         Command::UnpackStation { dir } => std::process::exit(riarscast::backup::station::run_helper(dir, true)),
         _ => {}
@@ -331,7 +341,7 @@ fn run(cli: Cli) -> Result<(), String> {
         Command::Restore { file, replace, passphrase_file } => {
             console::restore(&data, &file, passphrase_file.as_deref(), replace)
         }
-        Command::CheckUpload { .. } | Command::PackStation { .. } | Command::UnpackStation { .. } => {
+        Command::CheckUpload { .. } | Command::Recordings { .. } | Command::PackStation { .. } | Command::UnpackStation { .. } => {
             Err("This command runs before the data folder is opened".to_string())
         }
         Command::IcecastConfig {
@@ -746,6 +756,12 @@ fn serve(
             store,
             data: config.data.clone(),
             running: config.running.clone(),
+            recorder: Some(riarscast::recordings::Tool {
+                helper: own_binary()?,
+                data: config.data.clone(),
+                station_users: config.station_users,
+                quota: panel.quota,
+            }),
             trusted_proxy: panel.trusted_proxy,
             now: || riarscast::store::now_secs().unwrap_or(0),
             recheck: Duration::from_secs(5),

@@ -286,6 +286,16 @@
     "to": "Til",
     "saved": "Tidsplan lagret"
   },
+  "rec": {
+    "title": "DJ-opptak",
+    "record": "Ta opp programmene til DJ-ene",
+    "hint": "Tar opp det hver DJ sender, fra neste program. Opptakene bruker av stasjonens plass sammen med musikken.",
+    "keep": "Dager de beholdes",
+    "keep_hint": "0: til noen sletter dem",
+    "none": "Ingen opptak ennå",
+    "download": "Last ned",
+    "confirm": "Slette {{name}}? Det kan ikke angres."
+  },
   "backup": {
     "title": "Sikkerhetskopier",
     "hint": "En kryptert fil med kontoene og innstillingene, programplanen og biblioteket til hver stasjon, laget mens de kjører. Musikken er ikke med. Uten passfrasen kan filen ikke åpnes: oppbevar den et annet sted",

@@ -286,6 +286,16 @@
     "to": "Päättyy",
     "saved": "Aikataulu tallennettu"
   },
+  "rec": {
+    "title": "DJ-tallenteet",
+    "record": "Tallenna DJ:iden ohjelmat",
+    "hint": "Tallentaa kunkin DJ:n lähettämän äänen seuraavasta ohjelmasta alkaen. Tallenteet vievät aseman tilaa musiikin ohella.",
+    "keep": "Säilytys päivinä",
+    "keep_hint": "0: kunnes joku poistaa ne",
+    "none": "Ei vielä tallenteita",
+    "download": "Lataa",
+    "confirm": "Poistetaanko {{name}}? Tätä ei voi kumota."
+  },
   "backup": {
     "title": "Varmuuskopiot",
     "hint": "Salattu tiedosto, jossa ovat tilit sekä jokaisen aseman asetukset, ohjelma-aikataulu ja kirjasto; se tehdään asemien ollessa käynnissä. Musiikki ei sisälly siihen. Ilman tunnuslausetta tiedostoa ei voi avata: säilytä se muualla",

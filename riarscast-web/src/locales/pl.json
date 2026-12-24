@@ -286,6 +286,16 @@
     "to": "Do",
     "saved": "Grafik zapisany"
   },
+  "rec": {
+    "title": "Nagrania DJ-ów",
+    "record": "Nagrywaj audycje DJ-ów",
+    "hint": "Nagrywa to, co wysyła każdy DJ, od następnej audycji. Nagrania zajmują miejsce stacji razem z muzyką.",
+    "keep": "Ile dni przechowywać",
+    "keep_hint": "0: dopóki ktoś ich nie usunie",
+    "none": "Nie ma jeszcze nagrań",
+    "download": "Pobierz",
+    "confirm": "Usunąć {{name}}? Nie można tego cofnąć."
+  },
   "backup": {
     "title": "Kopie zapasowe",
     "hint": "Zaszyfrowany plik z kontami oraz ustawieniami, harmonogramem i biblioteką każdej stacji, tworzony bez ich zatrzymywania. Nie zawiera muzyki. Bez hasła frazowego nie da się go otworzyć: przechowuj je w innym miejscu",

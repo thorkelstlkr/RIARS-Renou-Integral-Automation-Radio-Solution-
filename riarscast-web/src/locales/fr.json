@@ -286,6 +286,16 @@
     "to": "À",
     "saved": "Horaires enregistrés"
   },
+  "rec": {
+    "title": "Enregistrements des DJ",
+    "record": "Enregistrer les émissions des DJ",
+    "hint": "Enregistre ce que chaque DJ envoie, dès sa prochaine émission. Les enregistrements occupent l'espace de la station, avec la musique.",
+    "keep": "Jours de conservation",
+    "keep_hint": "0 : jusqu'à ce que quelqu'un les supprime",
+    "none": "Aucun enregistrement",
+    "download": "Télécharger",
+    "confirm": "Supprimer {{name}} ? C'est irréversible."
+  },
   "backup": {
     "title": "Sauvegardes",
     "hint": "Un fichier chiffré avec les comptes et les réglages, la programmation et la bibliothèque de chaque station, fait sans les arrêter. La musique n'y est pas. Sans la phrase secrète, il est impossible de l'ouvrir : gardez-la ailleurs",

@@ -286,6 +286,16 @@
     "to": "Bis",
     "saved": "Zeitplan gespeichert"
   },
+  "rec": {
+    "title": "DJ-Aufnahmen",
+    "record": "Sendungen der DJs aufnehmen",
+    "hint": "Nimmt auf, was jeder DJ sendet, ab der nächsten Sendung. Die Aufnahmen belegen zusammen mit der Musik den Platz des Senders.",
+    "keep": "Aufbewahrung in Tagen",
+    "keep_hint": "0: bis jemand sie löscht",
+    "none": "Noch keine Aufnahmen",
+    "download": "Herunterladen",
+    "confirm": "{{name}} löschen? Das lässt sich nicht rückgängig machen."
+  },
   "backup": {
     "title": "Sicherungen",
     "hint": "Eine verschlüsselte Datei mit den Konten sowie den Einstellungen, dem Programmplan und der Bibliothek jedes Senders, erstellt im laufenden Betrieb. Die Musik ist nicht enthalten. Ohne die Passphrase lässt sie sich nicht öffnen: Bewahre sie woanders auf",

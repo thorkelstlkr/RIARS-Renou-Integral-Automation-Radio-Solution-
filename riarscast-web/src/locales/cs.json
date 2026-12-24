@@ -286,6 +286,16 @@
     "to": "Do",
     "saved": "Rozvrh uložen"
   },
+  "rec": {
+    "title": "Nahrávky DJů",
+    "record": "Nahrávat pořady DJů",
+    "hint": "Nahrává to, co každý DJ vysílá, od jeho příštího pořadu. Nahrávky zabírají místo stanice spolu s hudbou.",
+    "keep": "Kolik dní uchovat",
+    "keep_hint": "0: dokud je někdo nesmaže",
+    "none": "Zatím žádné nahrávky",
+    "download": "Stáhnout",
+    "confirm": "Smazat {{name}}? Nelze to vrátit."
+  },
   "backup": {
     "title": "Zálohy",
     "hint": "Šifrovaný soubor s účty a s nastavením, programem a knihovnou každé stanice, vytvořený za jejich běhu. Hudba v něm není. Bez přístupové fráze ho nelze otevřít: uložte ji jinam",

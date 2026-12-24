@@ -286,6 +286,16 @@
     "to": "Hasta",
     "saved": "Horario guardado"
   },
+  "rec": {
+    "title": "Grabaciones de los DJ",
+    "record": "Grabar los programas de los DJ",
+    "hint": "Graba lo que envía cada DJ, desde su próximo programa. Las grabaciones ocupan espacio de la emisora, junto con la música.",
+    "keep": "Días que se guardan",
+    "keep_hint": "0: hasta que alguien las borre",
+    "none": "Todavía no hay grabaciones",
+    "download": "Descargar",
+    "confirm": "¿Borrar {{name}}? No se puede deshacer."
+  },
   "backup": {
     "title": "Copias de seguridad",
     "hint": "Un archivo cifrado con las cuentas y los ajustes, la programación y la biblioteca de cada emisora, hecho sin pararlas. La música no va incluida. Sin la frase no se puede abrir: guárdala en otro sitio",

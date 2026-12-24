@@ -286,6 +286,16 @@
     "to": "Hingga",
     "saved": "Jadual disimpan"
   },
+  "rec": {
+    "title": "Rakaman DJ",
+    "record": "Rakam rancangan DJ",
+    "hint": "Merakam apa yang dihantar setiap DJ, mulai rancangan seterusnya. Rakaman menggunakan ruang stesen bersama muzik.",
+    "keep": "Tempoh disimpan (hari)",
+    "keep_hint": "0: sehingga seseorang memadamkannya",
+    "none": "Belum ada rakaman",
+    "download": "Muat turun",
+    "confirm": "Padam {{name}}? Tidak boleh dibuat asal."
+  },
   "backup": {
     "title": "Sandaran",
     "hint": "Fail disulitkan yang mengandungi akaun serta tetapan, jadual dan pustaka setiap stesen, dibuat semasa stesen berjalan. Muzik tidak disertakan. Tanpa frasa laluan, fail tidak boleh dibuka: simpan frasa itu di tempat lain",
