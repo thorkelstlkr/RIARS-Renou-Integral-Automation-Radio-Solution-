@@ -582,7 +582,7 @@ section { padding-block: 96px; }
 }
 
 /* Home page: the suite, the ways to broadcast, RIARSCast and the comparison */
-.suite { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-block: 1px solid var(--border); }
+.suite { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-block: 1px solid var(--border); }
 .part { display: flex; flex-direction: column; padding: 24px 24px 24px 0; }
 .part + .part { border-left: 1px solid var(--border); padding-left: 24px; }
 .part p { margin: 0 0 12px; color: var(--text-2); font-size: 1rem; }
@@ -590,6 +590,19 @@ section { padding-block: 96px; }
 .part a { font-size: 0.95rem; }
 .state { display: inline-block; margin-left: 4px; font-size: 0.8rem; font-weight: 500; color: var(--amber); white-space: nowrap; }
 .shot.lone { margin-top: 48px; }
+
+.pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
+.pick article { display: flex; flex-direction: column; align-items: flex-start; padding: 28px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); }
+.pick h3 { margin: 0 0 4px; font-size: 1.5rem; }
+.pick p { margin: 0 0 12px; color: var(--text-2); }
+.pick .job { color: var(--text); font-size: 1.15rem; }
+.pick .where { margin-top: auto; font-size: 0.9rem; }
+.pick .btn { margin-top: 8px; }
+
+/* The page of RIARSCast */
+.brand-cast { color: var(--text); font-size: 1.25rem; font-weight: 700; text-decoration: none; }
+.cast-top { padding-bottom: 72px; }
+
 
 .legend { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; margin: 24px 0 0; padding: 0; font-size: 0.92rem; color: var(--text-2); }
 .legend li { display: flex; align-items: center; gap: 8px; }
@@ -626,24 +639,21 @@ section { padding-block: 96px; }
 
 .compare { width: 100%; margin-top: 40px; border-collapse: collapse; font-size: 0.97rem; line-height: 1.45; }
 .compare th, .compare td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-.compare thead th { width: 25%; font-size: 1.05rem; }
+.compare thead th { width: 20%; font-size: 1.05rem; }
 .compare tbody th { padding-left: 0; font-weight: 500; }
 .compare td { color: var(--text-2); }
 .compare .yes { color: var(--text); }
 .compare .some { color: var(--amber); }
 .compare .band th { padding-top: 32px; color: var(--text-2); font-size: 0.9rem; }
-.compare td:nth-child(2) { background: var(--bg-2); }
-.choose { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-block: 48px 32px; }
+.compare td:is(:nth-child(2), :nth-child(3)) { background: var(--bg-2); }
+.choose { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-block: 48px 32px; }
 
 @media (max-width: 1023px) {
-  .suite { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .part:nth-child(odd) { border-left: 0; padding-left: 0; }
-  .part:nth-child(n + 3) { border-top: 1px solid var(--border); }
-  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts, .choose { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site-nav .nav-link:not(.manual-link) { display: none; }
 }
 @media (max-width: 759px) {
-  .suite, .modes, .facts, .choose, .cast-shots { grid-template-columns: minmax(0, 1fr); }
+  .suite, .pick, .modes, .facts, .choose, .cast-shots { grid-template-columns: minmax(0, 1fr); }
   .part, .part + .part { padding: 20px 0; border-left: 0; }
   .part + .part { border-top: 1px solid var(--border); }
   .mode > img { padding: 8px; }
@@ -653,7 +663,7 @@ section { padding-block: 96px; }
   .compare, .compare tbody, .compare tr, .compare th, .compare td { display: block; }
   .compare thead { display: none; }
   .compare tr { padding-block: 16px; border-bottom: 1px solid var(--border); }
-  .compare th, .compare td, .compare td:nth-child(2) { padding: 2px 0; border: 0; background: none; }
+  .compare th, .compare td, .compare td:is(:nth-child(2), :nth-child(3)) { padding: 2px 0; border: 0; background: none; }
   .compare tbody th { margin-bottom: 4px; font-weight: 600; }
   .compare .band { padding: 32px 0 8px; }
   .compare .band th { padding: 0; }

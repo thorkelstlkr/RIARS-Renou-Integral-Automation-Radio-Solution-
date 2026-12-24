@@ -52,6 +52,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash .github/scripts/riarscast-docker.sh
+      - name: Install from riarscast-docker.tar.gz, with the images just built
+        run: bash .github/scripts/riarscast-bundle.sh "$(sed -n 's/^version = "\(.*\)"$/\1/p' crates/riarscast/Cargo.toml)" --local
 
   frontend:
     name: Frontend types

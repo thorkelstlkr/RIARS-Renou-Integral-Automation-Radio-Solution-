@@ -1,0 +1,93 @@
+name: RIARSCast release
+
+# RIARSCast has its own versions (docker/riarscast/RELEASING.md). A tag riarscast-v0.10.0 builds
+# its three images for x86_64 and arm64, pushes them to ghcr.io, installs them as a user would
+# and drafts a GitHub release. Publish the draft by hand once checked.
+# The release is a pre-release on purpose: "latest" must stay a release of RIARS, because the
+# website's downloads and the app's update check use releases/latest.
+on:
+  push:
+    tags: ["riarscast-v*"]
+
+permissions:
+  contents: read
+
+env:
+  IMAGES: ghcr.io/thorkelstlkr
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        run: |
+          version=${GITHUB_REF_NAME#riarscast-v}
+          crate=$(sed -n 's/^version = "\(.*\)"$/\1/p' crates/riarscast/Cargo.toml)
+          if [ "$version" != "$crate" ]; then
+            echo "::error::The tag says $version and crates/riarscast/Cargo.toml says $crate"
+            exit 1
+          fi
+          grep -q "^## $version\( \|\$\)" docker/riarscast/CHANGELOG.md ||
+            { echo "::error::CHANGELOG.md has no notes for $version"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  images:
+    name: Images (${{ matrix.arch }})
+    needs: version
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, os: ubuntu-latest }
+          - { arch: arm64, os: ubuntu-24.04-arm }
+    env:
+      TAG: ${{ needs.version.outputs.version }}-${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Build and push
+        run: |
+          cd docker/riarscast
+          export RIARSCAST_DOMAIN=localhost
+          docker compose build --pull
+          for image in riarscast riarscast-icecast riarscast-caddy; do
+            docker tag "$image:local" "$IMAGES/$image:$TAG"
+            docker push "$IMAGES/$image:$TAG"
+          done
+
+  publish:
+    name: Install and draft the release
+    needs: [version, images]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: One name for both architectures
+        run: |
+          for image in riarscast riarscast-icecast riarscast-caddy; do
+            docker buildx imagetools create -t "$IMAGES/$image:$VERSION" \
+              "$IMAGES/$image:$VERSION-amd64" "$IMAGES/$image:$VERSION-arm64"
+          done
+      - name: Install it as a user would
+        run: bash .github/scripts/riarscast-bundle.sh "$VERSION"
+      - name: Draft release
+        run: |
+          bash docker/riarscast/bundle.sh "$VERSION" riarscast-docker.tar.gz
+          awk -v v="$VERSION" '/^## /{on = ($2 == v); next} on' docker/riarscast/CHANGELOG.md > notes.md
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --draft --prerelease --verify-tag \
+              --title "RIARSCast $VERSION" --notes-file notes.md
+          gh release upload "$GITHUB_REF_NAME" riarscast-docker.tar.gz --clobber

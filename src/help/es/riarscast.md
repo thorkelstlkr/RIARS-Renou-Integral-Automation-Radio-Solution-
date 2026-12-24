@@ -1,16 +1,16 @@
 ---
 id: riarscast
 title: RIARSCast: instalación y primera emisora
-section: remote
-order: 4
+section: riarscast
+order: 1
 keywords: riarscast, varias emisoras, servidor, instalar, docker, streaming, azuracast, https, dominio, administrador, oyentes, emisora nueva
 ---
 
 # RIARSCast: instalación y primera emisora
 
-**RIARSCast** lleva muchas emisoras en un solo servidor Linux. Cada una es un RIARS independiente, con su música, su programación y sus usuarios, y todas se manejan desde el navegador con la misma interfaz que la app. Incluye el servidor de los oyentes (Icecast) y el cifrado HTTPS.
+**RIARSCast** lleva muchas emisoras en un solo servidor Linux. Es otro programa de la familia de RIARS: se instala y se actualiza por su cuenta, con sus propias versiones, y ya lleva dentro el motor de RIARS. Cada emisora es independiente, con su música, su programación y sus usuarios, y todas se manejan desde el navegador con la misma interfaz que la app. Incluye el servidor de los oyentes (Icecast) y el cifrado HTTPS.
 
-> Advertencia: RIARSCast está en desarrollo y no viene con las descargas de RIARS. Pruébalo, pero no dependas todavía de él para una emisora en antena.
+> Advertencia: RIARSCast está en desarrollo. Pruébalo, pero no dependas todavía de él para una emisora en antena.
 
 ## ¿RIARSCast o RIARS Server?
 
@@ -27,18 +27,18 @@ El certificado HTTPS se consigue y se renueva solo.
 
 ## Instalarlo
 
-Descarga el proyecto y entra en la carpeta de Docker:
+Descarga en el servidor `riarscast-docker.tar.gz`. En la [página de RIARSCast](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/riarscast.html#install) está siempre el enlace de la última versión, con la orden lista para copiar. Descomprímelo en una carpeta propia:
 
 ```
-git clone https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution- riars
-cd riars/docker/riarscast
+mkdir riarscast && cd riarscast
+tar xzf ~/riarscast-docker.tar.gz
 cp .env.example .env
 ```
 
-Abre el archivo `.env` y pon tu dominio en `RIARSCAST_DOMAIN`. Después, arráncalo. La primera vez tarda, porque compila el programa:
+Abre el archivo `.env` y pon tu dominio en `RIARSCAST_DOMAIN`. Después, arráncalo. Docker descarga las imágenes, ya hechas:
 
 ```
-docker compose up -d --build
+docker compose up -d
 ```
 
 ### Crear el administrador

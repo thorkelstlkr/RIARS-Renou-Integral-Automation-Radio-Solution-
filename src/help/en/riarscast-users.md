@@ -1,8 +1,8 @@
 ---
 id: riarscast-users
 title: RIARSCast: users and permissions
-section: remote
-order: 6
+section: riarscast
+order: 3
 keywords: riarscast, users, roles, permissions, invite, invitation, administrator, manager, viewer, dj, activity log, audit, password, authenticator app, recovery codes
 ---
 

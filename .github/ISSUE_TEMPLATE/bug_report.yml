@@ -26,8 +26,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Versión de RIARS · RIARS version
-      description: Aparece abajo a la derecha de la ventana · Shown at the bottom right of the window
+      label: Programa y versión · Program and version
+      description: "RIARS: abajo a la derecha de la ventana · RIARS: at the bottom right of the window. RIARSCast: docker compose exec riarscast riarscast --version"
       placeholder: v0.10.0
     validations:
       required: true

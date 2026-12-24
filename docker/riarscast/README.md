@@ -1,6 +1,6 @@
 # RIARSCast with Docker
 
-RIARSCast runs many RIARS stations on one server, with Icecast for the listeners and Caddy for HTTPS. RIARSCast is still in development (phase 1 of `docs/riarscast.md`): try it, but do not rely on it for a station on air yet.
+RIARSCast runs many RIARS stations on one server, with Icecast for the listeners and Caddy for HTTPS. It is a program of its own, with [its own versions](CHANGELOG.md): the RIARS engine is already inside and RIARS does not need to be installed. It is still in development: try it, but do not rely on it for a station on air yet.
 
 ## What you need
 
@@ -10,12 +10,12 @@ RIARSCast runs many RIARS stations on one server, with Icecast for the listeners
 
 ## Install
 
-From a copy of the repository:
+The images come ready made. The [RIARSCast page](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/riarscast.html#install) has the command that downloads the latest `riarscast-docker.tar.gz`. In a folder of its own:
 
 ```sh
-cd docker/riarscast
+tar xzf riarscast-docker.tar.gz
 cp .env.example .env        # then set RIARSCAST_DOMAIN in .env
-docker compose up -d --build
+docker compose up -d
 docker compose exec riarscast riarscast create-admin <your-name>
 ```
 
@@ -28,6 +28,18 @@ docker compose exec riarscast riarscast station add radio-one --name "Radio One"
 ```
 
 Listeners hear a station at `https://<your domain>/<short-name>.mp3`.
+
+### From the source
+
+In a copy of the repository, the same `docker-compose.yml` builds the images instead, which takes a while:
+
+```sh
+cd docker/riarscast
+cp .env.example .env        # then set RIARSCAST_DOMAIN in .env
+docker compose up -d --build
+```
+
+Both ways keep the data in the same volumes, so one can follow the other.
 
 ## Moving from AzuraCast
 
@@ -81,8 +93,10 @@ After `/v1/` come the routes of the RIARS API that RIARSCast lets through. The e
 docker compose logs -f riarscast                       # what RIARSCast and the stations do
 docker compose exec riarscast riarscast station list
 docker compose exec riarscast riarscast reset-totp <user>
-docker compose up -d --build --pull always             # update
+docker compose exec riarscast riarscast --version
 ```
+
+To update, make a backup, unpack the new `riarscast-docker.tar.gz` over the same folder and run `docker compose up -d`. It replaces `docker-compose.yml` and `Caddyfile` and leaves `.env` alone. From the source: `git pull`, then `docker compose up -d --build --pull always`.
 
 Run console commands with `docker compose exec riarscast riarscast …`, as above: they then run as the `riarscast` user, and no file in the data ends up belonging to root.
 

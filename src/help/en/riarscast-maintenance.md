@@ -1,8 +1,8 @@
 ---
 id: riarscast-maintenance
 title: RIARSCast: backups and maintenance
-section: remote
-order: 8
+section: riarscast
+order: 5
 keywords: riarscast, backup, restore, update, docker, console, reset password, unlock, problems, log, azuracast, import, migrate
 ---
 
@@ -45,12 +45,20 @@ docker compose up -d
 
 ## Updating
 
-Make a backup first. The stations go off air while it restarts:
+RIARSCast has its own versions, apart from those of RIARS. `docker compose exec riarscast riarscast --version` tells you yours.
+
+1. Make a backup.
+2. Download the new `riarscast-docker.tar.gz` from the [RIARSCast page](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/riarscast.html#install).
+3. In the folder where you installed it, unpack it on top and start. The stations go off air while it restarts:
 
 ```
-git pull
-docker compose up -d --build --pull always
+tar xzf ~/riarscast-docker.tar.gz
+docker compose up -d
 ```
+
+Your `.env` file, the stations and the music are not touched. If you had changed `docker-compose.yml` or `Caddyfile`, keep your copy first: the download replaces them.
+
+If you installed it from the source, update with `git pull` and `docker compose up -d --build --pull always`.
 
 ## Bring in an AzuraCast station
 

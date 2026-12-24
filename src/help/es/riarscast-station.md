@@ -1,8 +1,8 @@
 ---
 id: riarscast-station
 title: RIARSCast: usar una emisora
-section: remote
-order: 5
+section: riarscast
+order: 2
 keywords: riarscast, emisora, calidad del sonido, bitrate, kbps, hls, m3u8, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, mcp, agente de ia, claude, dj remoto, contraseña de dj, horario de dj, zona horaria, emitir desde el navegador, web dj, micrófono, grabar dj, grabaciones, peticiones, pedir una canción, peticiones de oyentes, webhook, webhooks, discord, telegram, mastodon, avisos, bot
 ---
 
