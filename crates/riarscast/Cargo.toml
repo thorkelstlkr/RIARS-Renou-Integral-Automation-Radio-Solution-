@@ -16,6 +16,10 @@ clap = { version = "4", features = ["derive"] }
 uuid = { workspace = true }
 serde_json = { workspace = true }
 serde = { workspace = true }
+# The DJs' schedule in the station's time zone (docs/riarscast-3a.md): the containers
+# have no zone files, so chrono-tz brings them.
+chrono = { workspace = true }
+chrono-tz = "0.10"
 argon2 = "0.5"
 zxcvbn = "3"
 hmac = "0.12"

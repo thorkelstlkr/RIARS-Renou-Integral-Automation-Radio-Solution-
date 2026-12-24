@@ -16,7 +16,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 16;
+pub const SCHEMA_VERSION: i64 = 17;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -263,6 +263,23 @@ CREATE TABLE station_rds_hosts (
   PRIMARY KEY (station_id, host)
 ) WITHOUT ROWID;";
 
+/// When each DJ may be live (docs/riarscast-3a.md). The times go with the DJ's role in
+/// the station.
+const SCHEMA_17: &str = "\
+CREATE TABLE dj_zones (
+  station_id INTEGER PRIMARY KEY REFERENCES stations(id) ON DELETE CASCADE,
+  zone TEXT NOT NULL CHECK (length(zone) BETWEEN 1 AND 64)
+);
+CREATE TABLE dj_slots (
+  user_id INTEGER NOT NULL,
+  station_id INTEGER NOT NULL,
+  day INTEGER NOT NULL CHECK (day BETWEEN 0 AND 6),
+  start INTEGER NOT NULL CHECK (start BETWEEN 0 AND 1439),
+  end INTEGER NOT NULL CHECK (end BETWEEN 0 AND 1439 AND end <> start),
+  PRIMARY KEY (user_id, station_id, day, start, end),
+  FOREIGN KEY (user_id, station_id) REFERENCES station_roles(user_id, station_id) ON DELETE CASCADE
+) WITHOUT ROWID;";
+
 const SCHEMA: &str = "\
 CREATE TABLE stations (
   id INTEGER PRIMARY KEY,
@@ -387,6 +404,10 @@ impl Store {
             if version == 15 {
                 tx.execute_batch(SCHEMA_16).map_err(|e| format!("Cannot add the RDS destinations to {path}: {e}"))?;
                 version = 16;
+            }
+            if version == 16 {
+                tx.execute_batch(SCHEMA_17).map_err(|e| format!("Cannot add the DJ schedule to {path}: {e}"))?;
+                version = 17;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))

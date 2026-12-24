@@ -276,6 +276,16 @@
     "hint": "Pieslēdzieties ar RIARS (attālais DJ) vai jebkuru Icecast avota programmu, ar TLS, MP3 vai Ogg Vorbis formātā.",
     "once": "Nokopējiet paroli tagad: tā vairs netiks rādīta. Iepriekšējā vairs neder."
   },
+  "djtimes": {
+    "title": "Dīdžeju grafiks",
+    "hint": "Katrs dīdžejs var raidīt tiešraidē tikai savos laikos. Ja laiku nav, jebkurā laikā. Laikam beidzoties, paliek piecas minūtes, lai atvadītos.",
+    "zone": "Laika josla",
+    "any": "Jebkurā laikā",
+    "day": "Diena",
+    "from": "No",
+    "to": "Līdz",
+    "saved": "Grafiks saglabāts"
+  },
   "backup": {
     "title": "Rezerves kopijas",
     "hint": "Šifrēts fails ar kontiem un katras stacijas iestatījumiem, grafiku un bibliotēku, izveidots, tām darbojoties. Mūzika nav iekļauta. Bez piekļuves frāzes to nevar atvērt: glabājiet to citur",

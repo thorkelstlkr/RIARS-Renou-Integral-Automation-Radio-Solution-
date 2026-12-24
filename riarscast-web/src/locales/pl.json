@@ -276,6 +276,16 @@
     "hint": "Połącz się przez RIARS (zdalny DJ) lub dowolny program nadający do Icecast, z TLS, w MP3 lub Ogg Vorbis.",
     "once": "Skopiuj hasło teraz: nie zostanie ponownie pokazane. Poprzednie już nie działa."
   },
+  "djtimes": {
+    "title": "Grafik DJ-ów",
+    "hint": "Każdy DJ może nadawać na żywo tylko w swoich godzinach. Bez nich o każdej porze. Po zakończeniu zostaje pięć minut na pożegnanie.",
+    "zone": "Strefa czasowa",
+    "any": "O każdej porze",
+    "day": "Dzień",
+    "from": "Od",
+    "to": "Do",
+    "saved": "Grafik zapisany"
+  },
   "backup": {
     "title": "Kopie zapasowe",
     "hint": "Zaszyfrowany plik z kontami oraz ustawieniami, harmonogramem i biblioteką każdej stacji, tworzony bez ich zatrzymywania. Nie zawiera muzyki. Bez hasła frazowego nie da się go otworzyć: przechowuj je w innym miejscu",

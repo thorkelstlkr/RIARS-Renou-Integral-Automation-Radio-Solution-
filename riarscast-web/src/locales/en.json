@@ -276,6 +276,16 @@
     "hint": "Connect with RIARS (Remote DJ) or any Icecast source client, with TLS, in MP3 or Ogg Vorbis.",
     "once": "Copy the password now: it is not shown again. The previous one no longer works."
   },
+  "djtimes": {
+    "title": "DJ schedule",
+    "hint": "Each DJ can go live only at their times. Without any, at any hour. When a time ends, there are five more minutes to say goodbye.",
+    "zone": "Time zone",
+    "any": "At any hour",
+    "day": "Day",
+    "from": "From",
+    "to": "To",
+    "saved": "Schedule saved"
+  },
   "backup": {
     "title": "Backups",
     "hint": "An encrypted file with the accounts and the settings, schedule and library of every station, made while they run. The music is not in it. Without the passphrase the file cannot be opened: keep it somewhere else",

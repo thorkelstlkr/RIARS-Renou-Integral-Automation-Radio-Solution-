@@ -1,8 +1,9 @@
 //! Remote DJs in the panel (docs/riarscast-2c2.md): each user's own DJ password, and who
 //! is live in a station.
 
-use axum::http::StatusCode;
+use std::collections::BTreeMap;
 
+use axum::http::StatusCode;
 use serde::Deserialize;
 
 use super::api::{audit_entry, me, no_content, parse, role_limit, BoxResponse, Ctx};
@@ -10,6 +11,7 @@ use super::login::with_current_password;
 use super::{internal, json, json_error};
 use crate::audit::{Action, Outcome};
 use crate::dj::accounts::LOGIN_PREFIX;
+use crate::dj::times::{read_slots, read_zone, Saved, Slot};
 use crate::dj::{mount, Hub};
 
 /// What the panel tells DJs to type in their program.
@@ -87,13 +89,23 @@ pub(crate) fn remove_credential(ctx: Ctx) -> BoxResponse {
     })
 }
 
-/// `GET /api/stations/{slug}/dj`: where its DJs connect and who is live.
+/// `GET /api/stations/{slug}/dj`: where its DJs connect, who is live and when this user
+/// may be (`times`, empty: always).
 pub(crate) fn station(ctx: Ctx) -> BoxResponse {
     Box::pin(async move {
         let Some(dj) = &ctx.state.0.dj else {
             return json(StatusCode::OK, &serde_json::json!({ "enabled": false }));
         };
         let slug = ctx.params.get("slug").map(String::as_str).unwrap_or_default();
+        let (user_id, name) = (me(&ctx).user_id, slug.to_string());
+        let mine = ctx.state.with_store(move |store| match store.get(&name)? {
+            Some(station) => store.dj_slots(user_id, station.id),
+            None => Ok((None, Vec::new())),
+        });
+        let (zone, times) = match mine.await {
+            Ok(mine) => mine,
+            Err(e) => return internal(e),
+        };
         let body = serde_json::json!({
             "enabled": true,
             "host": dj.host,
@@ -101,7 +113,64 @@ pub(crate) fn station(ctx: Ctx) -> BoxResponse {
             "tls": dj.tls,
             "mount": mount(slug),
             "live": dj.hub.info(slug),
+            "zone": zone,
+            "times": times,
         });
         json(StatusCode::OK, &body)
+    })
+}
+
+/// `GET /api/stations/{slug}/dj/schedule`: when each DJ of the station may be live.
+pub(crate) fn schedule(ctx: Ctx) -> BoxResponse {
+    Box::pin(async move {
+        let slug = ctx.params.get("slug").cloned().unwrap_or_default();
+        match ctx.state.with_store(move |store| store.dj_schedule(&slug)).await {
+            Ok(Some(schedule)) => json(StatusCode::OK, &serde_json::json!({ "zone": schedule.zone, "djs": schedule.djs })),
+            Ok(None) => json_error(StatusCode::NOT_FOUND, "Not found"),
+            Err(e) => internal(e),
+        }
+    })
+}
+
+#[derive(Deserialize)]
+struct ScheduleBody {
+    zone: String,
+    djs: BTreeMap<String, Vec<Slot>>,
+}
+
+/// `PUT /api/stations/{slug}/dj/schedule`: the station's zone and the times of the DJs
+/// named. Whoever is live outside their new times is cut.
+pub(crate) fn set_schedule(ctx: Ctx) -> BoxResponse {
+    Box::pin(async move {
+        if let Err(response) = role_limit(&ctx, me(&ctx).user_id) {
+            return response;
+        }
+        let body: ScheduleBody = match parse(&ctx) {
+            Ok(body) => body,
+            Err(response) => return response,
+        };
+        let read = || -> Result<_, String> {
+            let djs: BTreeMap<String, Vec<Slot>> =
+                body.djs.iter().map(|(name, slots)| Ok((name.clone(), read_slots(slots)?))).collect::<Result<_, String>>()?;
+            Ok((read_zone(&body.zone)?, djs))
+        };
+        let (zone, djs) = match read() {
+            Ok(read) => read,
+            Err(why) => return json_error(StatusCode::BAD_REQUEST, &why),
+        };
+        let slug = ctx.params.get("slug").cloned().unwrap_or_default();
+        // The audit keeps the start of a long list.
+        let names = djs.keys().cloned().collect::<Vec<_>>().join(" ");
+        let detail = serde_json::json!({ "zone": zone.name(), "djs": names, "times": djs.values().map(Vec::len).sum::<usize>() });
+        let name = slug.clone();
+        match ctx.state.with_store(move |store| store.set_dj_schedule(&name, zone, &djs)).await {
+            Ok(Saved::Done) => {
+                ctx.state.audit(audit_entry(&ctx, Action::DjSchedule, Outcome::Ok).station(&slug).detail(detail)).await;
+                schedule(ctx).await
+            }
+            Ok(Saved::NoStation) => json_error(StatusCode::NOT_FOUND, "Not found"),
+            Ok(Saved::NotADj(name)) => json_error(StatusCode::BAD_REQUEST, &format!("{name} is not a DJ of this station")),
+            Err(e) => internal(e),
+        }
     })
 }

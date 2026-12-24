@@ -276,6 +276,16 @@
     "hint": "RIARS (uzak DJ) veya herhangi bir Icecast kaynak programıyla, TLS kullanarak, MP3 ya da Ogg Vorbis ile bağlanın.",
     "once": "Parolayı şimdi kopyalayın: bir daha gösterilmez. Önceki artık geçerli değil."
   },
+  "djtimes": {
+    "title": "DJ programı",
+    "hint": "Her DJ yalnızca kendi saatlerinde canlı yayın yapabilir. Saat yoksa her zaman. Süre bitince veda için beş dakika daha vardır.",
+    "zone": "Saat dilimi",
+    "any": "Her zaman",
+    "day": "Gün",
+    "from": "Başlangıç",
+    "to": "Bitiş",
+    "saved": "Program kaydedildi"
+  },
   "backup": {
     "title": "Yedekler",
     "hint": "Hesapları ve her istasyonun ayarlarını, yayın planını ve kitaplığını içeren şifreli bir dosya; istasyonlar çalışırken oluşturulur. Müzik dahil değildir. Parola ifadesi olmadan açılamaz: onu başka bir yerde saklayın",

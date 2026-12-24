@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: usar una emisora
 section: remote
 order: 5
-keywords: riarscast, emisora, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, dj remoto, contraseña de dj
+keywords: riarscast, emisora, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, dj remoto, contraseña de dj, horario de dj, zona horaria
 ---
 
 # RIARSCast: usar una emisora
@@ -133,3 +133,13 @@ Un DJ puede emitir desde su casa si tiene el permiso **Emitir en directo**:
 También sirve cualquier programa que emita a Icecast con TLS, en MP3 u Ogg Vorbis.
 
 La emisora le da el aire en cuanto suena, y la música vuelve cuando se va. **Volver a la emisora** recupera el aire sin esperar, y **Dar el aire al DJ** se lo devuelve. Crear otra contraseña, borrarla o quitarle el rol corta en unos segundos al DJ que esté en el aire.
+
+### Horario de los DJ
+
+Quien tiene el permiso **Usuarios** puede decir cuándo emite cada DJ: en **Usuarios** de la emisora, apartado **Horario de los DJ**.
+
+1. Elige la **zona horaria** de la emisora.
+2. En cada DJ, pulsa **Añadir** y pon el día, la hora de empezar y la de acabar. Si acaba después de medianoche, pon esa hora: se entiende que es del día siguiente.
+3. Pulsa **Guardar**.
+
+Un DJ sin horas puede emitir cuando quiera. Con horas, su programa solo conecta dentro de ellas. Cuando se acaba su tiempo tiene cinco minutos más para despedirse; después se corta y vuelve la música. Cada DJ ve sus horas en la vista sencilla.

@@ -276,6 +276,16 @@
     "hint": "Připojte se přes RIARS (vzdálený DJ) nebo jakýkoli zdrojový program pro Icecast, s TLS, v MP3 nebo Ogg Vorbis.",
     "once": "Zkopírujte heslo teď: znovu se nezobrazí. Předchozí už neplatí."
   },
+  "djtimes": {
+    "title": "Rozvrh DJů",
+    "hint": "Každý DJ může vysílat živě jen ve svých časech. Bez nich kdykoli. Po skončení zbývá pět minut na rozloučení.",
+    "zone": "Časové pásmo",
+    "any": "Kdykoli",
+    "day": "Den",
+    "from": "Od",
+    "to": "Do",
+    "saved": "Rozvrh uložen"
+  },
   "backup": {
     "title": "Zálohy",
     "hint": "Šifrovaný soubor s účty a s nastavením, programem a knihovnou každé stanice, vytvořený za jejich běhu. Hudba v něm není. Bez přístupové fráze ho nelze otevřít: uložte ji jinam",

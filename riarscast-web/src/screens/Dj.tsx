@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError, type EngineState, type Permission } from "../api";
+import { clock, dayNames, type Slot } from "../djTimes";
 import { CopyButton } from "./Secrets";
 
 interface DjProps {
@@ -18,6 +19,9 @@ interface StationDj {
   port?: number;
   mount?: string;
   live?: { username: string; since: number } | null;
+  /** This user's times (docs/riarscast-3a.md); empty: always. */
+  times?: Slot[];
+  zone?: string | null;
 }
 
 interface Credential {
@@ -29,7 +33,7 @@ interface Credential {
 
 /** The station's remote DJ: who is live, the air, and what this user types to go live. */
 export default function Dj({ slug, engine, can, onChange }: DjProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [dj, setDj] = useState<StationDj | null>(null);
   const [credential, setCredential] = useState<Credential | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -147,6 +151,12 @@ export default function Dj({ slug, engine, can, onChange }: DjProps) {
         {isDj && (
           <>
             <p className="muted">{t("dj.hint")}</p>
+            {(dj.times?.length ?? 0) > 0 && (
+              <p>
+                {t("djtimes.title")} ({dj.zone}):{" "}
+                {dj.times?.map((slot) => `${dayNames(i18n.language)[slot.day]} ${clock(slot.start)}–${clock(slot.end)}`).join(" · ")}
+              </p>
+            )}
             <dl className="dj-fields">
               {fields.map(([label, value]) => (
                 <div key={label}>

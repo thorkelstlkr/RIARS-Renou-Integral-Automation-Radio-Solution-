@@ -276,6 +276,16 @@
     "hint": "Conecta con RIARS (DJ remoto) o con cualquier programa que emita a Icecast, con TLS, en MP3 u Ogg Vorbis.",
     "once": "Copia la contraseña ahora: no se vuelve a mostrar. La anterior ya no sirve."
   },
+  "djtimes": {
+    "title": "Horario de los DJ",
+    "hint": "Cada DJ solo puede emitir en sus horas. Sin ninguna, a cualquier hora. Al acabar una, quedan cinco minutos más para despedirse.",
+    "zone": "Zona horaria",
+    "any": "A cualquier hora",
+    "day": "Día",
+    "from": "Desde",
+    "to": "Hasta",
+    "saved": "Horario guardado"
+  },
   "backup": {
     "title": "Copias de seguridad",
     "hint": "Un archivo cifrado con las cuentas y los ajustes, la programación y la biblioteca de cada emisora, hecho sin pararlas. La música no va incluida. Sin la frase no se puede abrir: guárdala en otro sitio",

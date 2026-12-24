@@ -276,6 +276,16 @@
     "hint": "Maak verbinding met RIARS (DJ op afstand) of een ander Icecast-bronprogramma, met TLS, in MP3 of Ogg Vorbis.",
     "once": "Kopieer het wachtwoord nu: het wordt niet opnieuw getoond. Het vorige werkt niet meer."
   },
+  "djtimes": {
+    "title": "DJ-rooster",
+    "hint": "Elke DJ kan alleen live op de eigen tijden. Zonder tijden op elk moment. Na afloop zijn er nog vijf minuten om af te sluiten.",
+    "zone": "Tijdzone",
+    "any": "Op elk moment",
+    "day": "Dag",
+    "from": "Van",
+    "to": "Tot",
+    "saved": "Rooster opgeslagen"
+  },
   "backup": {
     "title": "Back-ups",
     "hint": "Een versleuteld bestand met de accounts en de instellingen, de planning en de bibliotheek van elk station, gemaakt terwijl ze draaien. De muziek zit er niet in. Zonder de wachtwoordzin kan het niet worden geopend: bewaar die ergens anders",

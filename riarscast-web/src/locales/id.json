@@ -276,6 +276,16 @@
     "hint": "Sambungkan dengan RIARS (DJ jarak jauh) atau program sumber Icecast apa pun, dengan TLS, dalam MP3 atau Ogg Vorbis.",
     "once": "Salin kata sandi sekarang: tidak akan ditampilkan lagi. Yang sebelumnya tidak berlaku lagi."
   },
+  "djtimes": {
+    "title": "Jadwal DJ",
+    "hint": "Setiap DJ hanya bisa siaran langsung pada jamnya. Tanpa jam, kapan saja. Saat waktunya habis, masih ada lima menit untuk berpamitan.",
+    "zone": "Zona waktu",
+    "any": "Kapan saja",
+    "day": "Hari",
+    "from": "Dari",
+    "to": "Sampai",
+    "saved": "Jadwal tersimpan"
+  },
   "backup": {
     "title": "Cadangan",
     "hint": "Berkas terenkripsi berisi akun serta pengaturan, jadwal, dan pustaka setiap stasiun, dibuat saat stasiun berjalan. Musik tidak disertakan. Tanpa frasa sandi, berkas tidak dapat dibuka: simpan frasa itu di tempat lain",

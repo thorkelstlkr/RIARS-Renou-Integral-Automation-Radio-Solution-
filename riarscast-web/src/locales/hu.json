@@ -276,6 +276,16 @@
     "hint": "Csatlakozz a RIARS-szal (távoli DJ) vagy bármely Icecast-forrásprogrammal, TLS-sel, MP3 vagy Ogg Vorbis formátumban.",
     "once": "Másold ki most a jelszót: többé nem jelenik meg. A korábbi már nem érvényes."
   },
+  "djtimes": {
+    "title": "DJ-időbeosztás",
+    "hint": "Minden DJ csak a saját idejében adhat élőben. Idő nélkül bármikor. A végén még öt perc marad az elköszönésre.",
+    "zone": "Időzóna",
+    "any": "Bármikor",
+    "day": "Nap",
+    "from": "Ettől",
+    "to": "Eddig",
+    "saved": "Időbeosztás mentve"
+  },
   "backup": {
     "title": "Biztonsági mentések",
     "hint": "Titkosított fájl a fiókokkal, valamint minden állomás beállításaival, műsorrendjével és könyvtárával; működés közben készül. A zene nincs benne. A jelmondat nélkül nem nyitható meg: tárolja máshol",

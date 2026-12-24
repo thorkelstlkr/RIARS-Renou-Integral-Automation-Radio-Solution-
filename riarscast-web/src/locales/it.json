@@ -276,6 +276,16 @@
     "hint": "Collegati con RIARS (DJ remoto) o con qualsiasi programma che trasmetta a Icecast, con TLS, in MP3 o Ogg Vorbis.",
     "once": "Copia la password ora: non verrà più mostrata. Quella precedente non vale più."
   },
+  "djtimes": {
+    "title": "Orari dei DJ",
+    "hint": "Ogni DJ può andare in diretta solo nei suoi orari. Senza orari, a qualsiasi ora. Alla fine restano cinque minuti per salutare.",
+    "zone": "Fuso orario",
+    "any": "A qualsiasi ora",
+    "day": "Giorno",
+    "from": "Dalle",
+    "to": "Alle",
+    "saved": "Orari salvati"
+  },
   "backup": {
     "title": "Copie di sicurezza",
     "hint": "Un file cifrato con gli account e le impostazioni, la programmazione e la libreria di ogni stazione, creato senza fermarle. La musica non è inclusa. Senza la frase non si può aprire: conservala altrove",

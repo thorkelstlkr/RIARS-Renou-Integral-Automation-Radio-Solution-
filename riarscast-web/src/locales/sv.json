@@ -276,6 +276,16 @@
     "hint": "Anslut med RIARS (fjärr-DJ) eller valfritt källprogram för Icecast, med TLS, i MP3 eller Ogg Vorbis.",
     "once": "Kopiera lösenordet nu: det visas inte igen. Det tidigare fungerar inte längre."
   },
+  "djtimes": {
+    "title": "DJ-schema",
+    "hint": "Varje DJ kan bara sända live på sina egna tider. Utan tider när som helst. När tiden är slut finns fem minuter till att säga hej då.",
+    "zone": "Tidszon",
+    "any": "När som helst",
+    "day": "Dag",
+    "from": "Från",
+    "to": "Till",
+    "saved": "Schemat sparat"
+  },
   "backup": {
     "title": "Säkerhetskopior",
     "hint": "En krypterad fil med kontona samt varje stations inställningar, schema och bibliotek, gjord medan de körs. Musiken ingår inte. Utan lösenfrasen går filen inte att öppna: spara den på ett annat ställe",
