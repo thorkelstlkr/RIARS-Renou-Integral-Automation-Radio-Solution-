@@ -150,6 +150,8 @@ Lo que cada especificación tiene que resolver:
 
 ## 2g. Destinos RDS permitidos en `riars-server`
 
+**Hecha el 24-12-2026**; especificación en `docs/riarscast-2g.md`.
+
 - Nueva opción `--rds-host`, repetible, como `--stream-host`: la lista de direcciones a las que el RDS por TCP o UDP puede enviar. Sin ella no cambia nada para quien usa `riars-server` solo.
 - RIARSCast la pasa a cada emisora con lo que el administrador fije para ella. El reenvío deja entonces cambiar el RDS por red, comprobado contra esa lista.
 - La comprobación se hace en `riars-rds` justo antes de conectar: se resuelve el nombre una vez, se comprueba la dirección y se conecta a esa misma dirección, no otra vez al nombre. Así un DNS cambiante no la salta. Se repite en cada reconexión.

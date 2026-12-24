@@ -111,6 +111,18 @@
 <li>Pulsa <strong>Reproducir</strong>.</li>
 </ol>
 <p>Para algo más elaborado, monta <a href="clocks.html">relojes</a> y una <a href="grid.html">parrilla</a>.</p>
+<h2 id="rds">RDS</h2>
+<p>Con el permiso <strong>RDS</strong>, abre en la consola <strong>Emisión ▸ RDS…</strong> para enviar el nombre de la emisora y las canciones a un <a href="rds.html">codificador RDS</a> por la red.</p>
+<ol>
+<li>Un administrador entra en RIARSCast, abre la <strong>vista sencilla</strong> de la emisora y escribe en <strong>Destinos RDS</strong> la dirección y el puerto de cada codificador, uno por línea, como <code>192.168.1.20:7000</code>. Al pulsar <strong>Guardar</strong> se reinicia la emisora: el sonido se corta unos segundos.</li>
+<li>En la consola, pulsa <strong>Añadir codificador</strong> y elige el <strong>Destino</strong>, el protocolo y los datos de la emisora.</li>
+<li>Marca <strong>Enviar RDS a los codificadores</strong> y pulsa <strong>Guardar</strong>.</li>
+</ol>
+<ul>
+<li>Sin destinos permitidos, la emisora no envía RDS a ningún sitio.</li>
+<li>Un codificador de una red privada se pone con su dirección, no con un nombre.</li>
+<li>El puerto serie, el archivo de texto y el codificador FM no están: necesitan un equipo junto al transmisor.</li>
+</ul>
 <h2 id="claves-de-api">Claves de API</h2>
 <p>Una clave deja que un programa use las emisoras que elijas, con tus permisos y sin tu contraseña. En <strong>Mi cuenta ▸ Claves de API</strong>:</p>
 <ol>

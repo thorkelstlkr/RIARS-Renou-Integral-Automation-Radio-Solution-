@@ -94,7 +94,11 @@
     "not_running": "Postaja ne radi",
     "users": "Korisnici",
     "back": "Natrag na postaje",
-    "audit": "Zapisnik"
+    "audit": "Zapisnik",
+    "rds_hosts": "RDS odredišta",
+    "rds_hosts_hint": "Koderi kojima ova postaja smije slati RDS, jedan po retku, kao adresa:port. Bez njih se RDS ne šalje nikamo.",
+    "rds_hosts_restart": "Spremanjem se postaja ponovno pokreće: zvuk se prekida na nekoliko sekundi.",
+    "rds_hosts_saved": "Spremljeno. Postaja se ponovno pokreće."
   },
   "users": {
     "title": "Korisnici postaje",

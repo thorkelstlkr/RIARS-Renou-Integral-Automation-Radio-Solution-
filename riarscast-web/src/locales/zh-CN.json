@@ -94,7 +94,11 @@
     "not_running": "电台未运行",
     "users": "用户",
     "back": "返回电台列表",
-    "audit": "日志"
+    "audit": "日志",
+    "rds_hosts": "RDS 目标",
+    "rds_hosts_hint": "本电台可以向其发送 RDS 的编码器，每行一个，格式为 地址:端口。留空则不向任何地方发送 RDS。",
+    "rds_hosts_restart": "保存后电台会重新启动：声音会中断几秒钟。",
+    "rds_hosts_saved": "已保存。电台正在重新启动。"
   },
   "users": {
     "title": "电台用户",

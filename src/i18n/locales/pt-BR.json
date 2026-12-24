@@ -170,6 +170,8 @@
     "textsHint": "O RadioText tem no máximo 64 caracteres; textos mais longos são cortados. Artista e título também vão como tags RT+.",
     "outputs": "Codificadores",
     "noOutputs": "Ainda não há codificadores. Adicione um para começar a enviar.",
+    "destination": "Destino",
+    "noDestinations": "O administrador do servidor ainda não permitiu nenhum destino RDS para esta emissora.",
     "outputName": "Codificador {{n}}",
     "name": "Nome",
     "outputOn": "Ativo",

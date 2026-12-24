@@ -170,6 +170,8 @@
     "textsHint": "RadioText paling banyak 64 aksara; teks yang lebih panjang dipotong. Artis dan tajuk juga dihantar sebagai tag RT+.",
     "outputs": "Pengekod",
     "noOutputs": "Belum ada pengekod. Tambah satu untuk mula menghantar.",
+    "destination": "Destinasi",
+    "noDestinations": "Pentadbir pelayan belum membenarkan sebarang destinasi RDS untuk stesen ini.",
     "outputName": "Pengekod {{n}}",
     "name": "Nama",
     "outputOn": "Hidup",

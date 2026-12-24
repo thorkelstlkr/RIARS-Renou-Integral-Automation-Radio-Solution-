@@ -170,6 +170,8 @@
     "textsHint": "RadioText ir ne vairāk kā 64 rakstzīmes; garāki teksti tiek apgriezti. Izpildītājs un nosaukums tiek sūtīti arī kā RT+ birkas.",
     "outputs": "Koderi",
     "noOutputs": "Vēl nav koderu. Pievienojiet vienu, lai sāktu sūtīt.",
+    "destination": "Galamērķis",
+    "noDestinations": "Servera administrators šai stacijai vēl nav atļāvis nevienu RDS galamērķi.",
     "outputName": "Koderis {{n}}",
     "name": "Nosaukums",
     "outputOn": "Ieslēgts",

@@ -170,6 +170,8 @@
     "textsHint": "RadioText 最多 64 个字符；超长文本会被截断。艺人和标题也会作为 RT+ 标签发送。",
     "outputs": "编码器",
     "noOutputs": "还没有编码器。添加一个即可开始发送。",
+    "destination": "目标",
+    "noDestinations": "服务器管理员尚未为本电台允许任何 RDS 目标。",
     "outputName": "编码器 {{n}}",
     "name": "名称",
     "outputOn": "开启",

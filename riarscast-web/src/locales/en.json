@@ -94,7 +94,11 @@
     "not_running": "The station is not running",
     "users": "Users",
     "back": "Back to stations",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "rds_hosts": "RDS destinations",
+    "rds_hosts_hint": "Encoders this station may send RDS to, one per line, as host:port. With none, it sends RDS nowhere.",
+    "rds_hosts_restart": "Saving restarts the station: the sound stops for a few seconds.",
+    "rds_hosts_saved": "Saved. The station is restarting."
   },
   "users": {
     "title": "Users of the station",

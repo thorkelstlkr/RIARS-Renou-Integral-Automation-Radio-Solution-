@@ -94,7 +94,11 @@
     "not_running": "Postaja ne deluje",
     "users": "Uporabniki",
     "back": "Nazaj na postaje",
-    "audit": "Dnevnik"
+    "audit": "Dnevnik",
+    "rds_hosts": "Cilji RDS",
+    "rds_hosts_hint": "Kodirniki, ki jim ta postaja sme pošiljati RDS, eden na vrstico, kot naslov:vrata. Brez njih se RDS ne pošilja nikamor.",
+    "rds_hosts_restart": "Ob shranjevanju se postaja znova zažene: zvok se za nekaj sekund prekine.",
+    "rds_hosts_saved": "Shranjeno. Postaja se znova zaganja."
   },
   "users": {
     "title": "Uporabniki postaje",

@@ -177,6 +177,8 @@
     "textsHint": "A RadioText legfeljebb 64 karakter; a hosszabb szöveg levágódik. Az előadó és a cím RT+ címkeként is kimegy.",
     "outputs": "Kódolók",
     "noOutputs": "Még nincs kódoló. A küldés megkezdéséhez adjon hozzá egyet.",
+    "destination": "Cél",
+    "noDestinations": "A kiszolgáló rendszergazdája még egyetlen RDS-célt sem engedélyezett ennek az állomásnak.",
     "outputName": "{{n}}. kódoló",
     "name": "Név",
     "outputOn": "Be",

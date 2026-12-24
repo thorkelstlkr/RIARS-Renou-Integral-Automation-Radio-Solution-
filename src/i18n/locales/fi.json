@@ -177,6 +177,8 @@
     "textsHint": "RadioTextissä on enintään 64 merkkiä; pidemmät tekstit katkaistaan. Esittäjä ja nimi lähetetään myös RT+-tunnisteina.",
     "outputs": "Kooderit",
     "noOutputs": "Ei vielä koodereita. Lisää yksi aloittaaksesi lähetyksen.",
+    "destination": "Kohde",
+    "noDestinations": "Palvelimen ylläpitäjä ei ole vielä sallinut tälle asemalle yhtään RDS-kohdetta.",
     "outputName": "Kooderi {{n}}",
     "name": "Nimi",
     "outputOn": "Päällä",

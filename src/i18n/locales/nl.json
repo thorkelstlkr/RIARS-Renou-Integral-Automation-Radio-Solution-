@@ -177,6 +177,8 @@
     "textsHint": "RadioText heeft hoogstens 64 tekens; langere teksten worden afgekapt. Artiest en titel gaan ook mee als RT+-tags.",
     "outputs": "Encoders",
     "noOutputs": "Nog geen encoders. Voeg er een toe om te beginnen met verzenden.",
+    "destination": "Bestemming",
+    "noDestinations": "De serverbeheerder heeft voor dit station nog geen RDS-bestemming toegestaan.",
     "outputName": "Encoder {{n}}",
     "name": "Naam",
     "outputOn": "Aan",

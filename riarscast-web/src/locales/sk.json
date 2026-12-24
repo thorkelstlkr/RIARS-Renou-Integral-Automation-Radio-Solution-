@@ -94,7 +94,11 @@
     "not_running": "Stanica nebeží",
     "users": "Používatelia",
     "back": "Späť na stanice",
-    "audit": "Záznam"
+    "audit": "Záznam",
+    "rds_hosts": "Ciele RDS",
+    "rds_hosts_hint": "Kodéry, ktorým smie táto stanica posielať RDS, jeden na riadok v tvare adresa:port. Bez nich sa RDS nikam neposiela.",
+    "rds_hosts_restart": "Uložením sa stanica reštartuje: zvuk na niekoľko sekúnd vypadne.",
+    "rds_hosts_saved": "Uložené. Stanica sa reštartuje."
   },
   "users": {
     "title": "Používatelia stanice",

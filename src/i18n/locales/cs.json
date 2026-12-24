@@ -191,6 +191,8 @@
     "textsHint": "RadioText má nejvýše 64 znaků; delší texty se zkrátí. Interpret a název jdou také jako značky RT+.",
     "outputs": "Kodéry",
     "noOutputs": "Zatím žádné kodéry. Přidejte jeden a začněte odesílat.",
+    "destination": "Cíl",
+    "noDestinations": "Správce serveru zatím pro tuto stanici nepovolil žádný cíl RDS.",
     "outputName": "Kodér {{n}}",
     "name": "Název",
     "outputOn": "Zap.",

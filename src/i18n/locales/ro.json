@@ -170,6 +170,8 @@
     "textsHint": "RadioText are cel mult 64 de caractere; textele mai lungi sunt tăiate. Artistul și titlul se trimit și ca etichete RT+.",
     "outputs": "Encodere",
     "noOutputs": "Încă nu există encodere. Adăugați unul pentru a începe trimiterea.",
+    "destination": "Destinație",
+    "noDestinations": "Administratorul serverului nu a permis încă nicio destinație RDS pentru acest post.",
     "outputName": "Encoder {{n}}",
     "name": "Nume",
     "outputOn": "Activ",

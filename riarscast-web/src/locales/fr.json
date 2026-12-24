@@ -94,7 +94,11 @@
     "not_running": "La station n'est pas en marche",
     "users": "Utilisateurs",
     "back": "Retour aux stations",
-    "audit": "Journal"
+    "audit": "Journal",
+    "rds_hosts": "Destinations RDS",
+    "rds_hosts_hint": "Encodeurs auxquels cette station peut envoyer le RDS, un par ligne, sous la forme adresse:port. Sans aucun, elle n'envoie le RDS nulle part.",
+    "rds_hosts_restart": "L'enregistrement redémarre la station : le son s'arrête quelques secondes.",
+    "rds_hosts_saved": "Enregistré. La station redémarre."
   },
   "users": {
     "title": "Utilisateurs de la station",

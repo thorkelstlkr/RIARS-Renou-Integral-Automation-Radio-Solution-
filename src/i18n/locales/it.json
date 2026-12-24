@@ -184,6 +184,8 @@
     "textsHint": "Il RadioText ha al massimo 64 caratteri; i testi più lunghi vengono troncati. Artista e titolo vengono inviati anche come tag RT+.",
     "outputs": "Encoder",
     "noOutputs": "Nessun encoder. Aggiungine uno per iniziare a inviare.",
+    "destination": "Destinazione",
+    "noDestinations": "L'amministratore del server non ha ancora autorizzato alcuna destinazione RDS per questa emittente.",
     "outputName": "Encoder {{n}}",
     "name": "Nome",
     "outputOn": "Attivo",

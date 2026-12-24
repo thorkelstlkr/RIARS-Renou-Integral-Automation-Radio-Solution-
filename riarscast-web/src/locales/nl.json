@@ -94,7 +94,11 @@
     "not_running": "De zender is niet actief",
     "users": "Gebruikers",
     "back": "Terug naar de zenders",
-    "audit": "Logboek"
+    "audit": "Logboek",
+    "rds_hosts": "RDS-bestemmingen",
+    "rds_hosts_hint": "Encoders waarnaar dit station RDS mag sturen, één per regel, als adres:poort. Zonder bestemming stuurt het nergens RDS heen.",
+    "rds_hosts_restart": "Bij opslaan herstart het station: het geluid valt enkele seconden weg.",
+    "rds_hosts_saved": "Opgeslagen. Het station wordt herstart."
   },
   "users": {
     "title": "Gebruikers van de zender",

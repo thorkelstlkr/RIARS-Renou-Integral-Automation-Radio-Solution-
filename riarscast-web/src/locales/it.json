@@ -94,7 +94,11 @@
     "not_running": "La stazione non è in funzione",
     "users": "Utenti",
     "back": "Torna alle stazioni",
-    "audit": "Registro"
+    "audit": "Registro",
+    "rds_hosts": "Destinazioni RDS",
+    "rds_hosts_hint": "Codificatori a cui questa emittente può inviare l'RDS, uno per riga, come indirizzo:porta. Senza nessuno, non invia l'RDS da nessuna parte.",
+    "rds_hosts_restart": "Salvando, l'emittente si riavvia: l'audio si interrompe per alcuni secondi.",
+    "rds_hosts_saved": "Salvato. L'emittente si sta riavviando."
   },
   "users": {
     "title": "Utenti della stazione",

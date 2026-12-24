@@ -194,8 +194,14 @@ body {
   gap: 4px;
 }
 
-.field input {
+.field input,
+.field textarea {
   width: 100%;
+}
+
+.field textarea {
+  resize: vertical;
+  font-family: ui-monospace, monospace;
 }
 
 .label {

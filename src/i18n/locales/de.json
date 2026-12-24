@@ -170,6 +170,8 @@
     "textsHint": "Radiotext hat höchstens 64 Zeichen; längere Texte werden gekürzt. Interpret und Titel gehen auch als RT+-Tags mit.",
     "outputs": "Coder",
     "noOutputs": "Noch keine Coder. Fügen Sie einen hinzu, um mit dem Senden zu beginnen.",
+    "destination": "Ziel",
+    "noDestinations": "Der Serveradministrator hat für diesen Sender noch kein RDS-Ziel erlaubt.",
     "outputName": "Coder {{n}}",
     "name": "Name",
     "outputOn": "Aktiv",

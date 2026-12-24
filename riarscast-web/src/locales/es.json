@@ -94,7 +94,11 @@
     "not_running": "La emisora no está en marcha",
     "users": "Usuarios",
     "back": "Volver a emisoras",
-    "audit": "Registro"
+    "audit": "Registro",
+    "rds_hosts": "Destinos RDS",
+    "rds_hosts_hint": "Codificadores a los que esta emisora puede enviar RDS, uno por línea, como dirección:puerto. Sin ninguno, no envía RDS a ningún sitio.",
+    "rds_hosts_restart": "Al guardar se reinicia la emisora: el sonido se corta unos segundos.",
+    "rds_hosts_saved": "Guardado. La emisora se está reiniciando."
   },
   "users": {
     "title": "Usuarios de la emisora",

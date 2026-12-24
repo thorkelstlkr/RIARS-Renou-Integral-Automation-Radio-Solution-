@@ -94,7 +94,7 @@ El token va en la variable `RIARS_API_TOKEN`, no en la línea de órdenes: los a
 | Cartas (botoneras) | Se conserva, desde el navegador |
 | Modos automático, asistido y manual | Se conserva |
 | MCP para agentes de IA | Se conserva, por emisora y con su permiso (fase 4). Hoy `riars-server` da REST o MCP por stdio, nunca los dos: hará falta activar en él el MCP por HTTP que ya usa la app de escritorio, detrás de RIARSCast |
-| RDS por TCP o UDP a un codificador de la emisora | Se conserva, opcional, cuando `riars-server` limite sus destinos (apartado 6, "Salidas"); hasta entonces el reenvío no deja cambiar el RDS |
+| RDS por TCP o UDP a un codificador de la emisora | Se conserva, a los codificadores que el administrador permita a cada emisora (`docs/riarscast-2g.md`) |
 | RDS por puerto serie o archivo `.txt` | **Se excluye**: no hay puerto serie ni lector del archivo en un servidor remoto |
 | Codificador FM (MPX) | **Se excluye**: necesita una tarjeta en el centro emisor |
 | Elegir tarjeta de sonido, salida de previo, silenciar monitor | **Se excluye**: no hay tarjeta |
@@ -176,7 +176,7 @@ Lo mínimo para dar por buena cada fase. Nada de esto es opcional. Los valores c
 
 **Salidas**
 - Todo destino que elige un usuario (RDS por red, webhooks, relays) lo fija el administrador por emisora o se comprueba contra una lista de lo prohibido: bucle local, enlace local (`169.254.0.0/16`, metadatos de la nube), redes privadas y las redes de Docker. La comprobación se hace después de resolver el nombre, para que un DNS cambiante no la salte.
-- `riars-server` recibirá, para el RDS, una lista de destinos permitidos como la de `--stream-host`. Hasta entonces el reenvío no deja cambiar el RDS.
+- `riars-server` recibe, para el RDS, la lista de destinos que el administrador permite a esa emisora (`docs/riarscast-2g.md`).
 
 **Subidas**
 - Tamaño máximo por archivo y cuota por emisora.

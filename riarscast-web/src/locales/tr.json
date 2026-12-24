@@ -94,7 +94,11 @@
     "not_running": "İstasyon çalışmıyor",
     "users": "Kullanıcılar",
     "back": "İstasyonlara dön",
-    "audit": "Kayıt"
+    "audit": "Kayıt",
+    "rds_hosts": "RDS hedefleri",
+    "rds_hosts_hint": "Bu istasyonun RDS gönderebileceği kodlayıcılar, her satırda bir tane, adres:port biçiminde. Hiçbiri yoksa RDS hiçbir yere gönderilmez.",
+    "rds_hosts_restart": "Kaydedince istasyon yeniden başlar: ses birkaç saniye kesilir.",
+    "rds_hosts_saved": "Kaydedildi. İstasyon yeniden başlatılıyor."
   },
   "users": {
     "title": "İstasyonun kullanıcıları",

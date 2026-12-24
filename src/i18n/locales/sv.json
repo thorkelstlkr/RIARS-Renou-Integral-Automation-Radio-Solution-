@@ -177,6 +177,8 @@
     "textsHint": "RadioText har högst 64 tecken; längre texter kortas. Artist och titel skickas också som RT+-taggar.",
     "outputs": "Kodare",
     "noOutputs": "Inga kodare än. Lägg till en för att börja skicka.",
+    "destination": "Mål",
+    "noDestinations": "Serverns administratör har ännu inte tillåtit något RDS-mål för stationen.",
     "outputName": "Kodare {{n}}",
     "name": "Namn",
     "outputOn": "På",

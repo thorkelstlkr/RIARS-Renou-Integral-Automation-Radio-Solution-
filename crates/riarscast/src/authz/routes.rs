@@ -154,8 +154,9 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("POST", "/api/v1/automation/campaigns/delete", ADS),
     // Uploads: the folders to sort them in. The files go through RIARSCast's own API.
     ("POST", "/api/v1/fs/folder", UPLOAD),
-    // RDS.
+    // RDS. Where it may go is the administrator's (docs/riarscast-2g.md): riars-server checks it.
     ("GET", "/api/v1/rds", RDS),
+    ("PUT", "/api/v1/rds", RDS),
     ("POST", "/api/v1/rds/text", RDS),
     ("DELETE", "/api/v1/rds/text", RDS),
     // Hidden: local-only hardware routes.
@@ -187,8 +188,6 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     // Hidden: the external cue detector is a server-side program.
     ("GET", "/api/v1/analysis/detector", HIDDEN),
     ("PUT", "/api/v1/analysis/detector", HIDDEN),
-    // Hidden: RDS settings stay on the station (no allow-list yet).
-    ("PUT", "/api/v1/rds", HIDDEN),
     // Hidden: RIARSCast says where each station hears its DJ (docs/riarscast-2c2.md).
     ("GET", "/api/v1/dj", HIDDEN),
     ("PUT", "/api/v1/dj", HIDDEN),

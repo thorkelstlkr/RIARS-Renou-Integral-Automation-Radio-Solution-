@@ -94,7 +94,11 @@
     "not_running": "Postul nu rulează",
     "users": "Utilizatori",
     "back": "Înapoi la posturi",
-    "audit": "Jurnal"
+    "audit": "Jurnal",
+    "rds_hosts": "Destinații RDS",
+    "rds_hosts_hint": "Codoarele către care acest post poate trimite RDS, câte unul pe linie, ca adresă:port. Fără niciunul, nu trimite RDS nicăieri.",
+    "rds_hosts_restart": "La salvare, postul repornește: sunetul se întrerupe câteva secunde.",
+    "rds_hosts_saved": "Salvat. Postul repornește."
   },
   "users": {
     "title": "Utilizatorii postului",

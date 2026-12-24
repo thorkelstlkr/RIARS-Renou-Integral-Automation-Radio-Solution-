@@ -94,7 +94,11 @@
     "not_running": "Stesen tidak berjalan",
     "users": "Pengguna",
     "back": "Kembali ke stesen",
-    "audit": "Log"
+    "audit": "Log",
+    "rds_hosts": "Destinasi RDS",
+    "rds_hosts_hint": "Pengekod yang boleh menerima RDS daripada stesen ini, satu setiap baris, sebagai alamat:port. Jika kosong, RDS tidak dihantar ke mana-mana.",
+    "rds_hosts_restart": "Menyimpan akan memulakan semula stesen: bunyi terputus beberapa saat.",
+    "rds_hosts_saved": "Disimpan. Stesen sedang dimulakan semula."
   },
   "users": {
     "title": "Pengguna stesen",

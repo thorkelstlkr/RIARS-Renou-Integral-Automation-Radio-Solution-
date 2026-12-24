@@ -226,6 +226,17 @@ enum StationCommand {
     Disable { slug: String },
     /// Remove a station from the list; its folder and music are kept
     Remove { slug: String },
+    /// Show where a station may send RDS, or set it: `riarscast station rds-hosts radio-1
+    /// 192.168.1.20:7000`. A running station restarts with the new list.
+    RdsHosts {
+        slug: String,
+        /// Encoders, as host:port; the list given replaces the old one
+        #[arg(conflicts_with = "none")]
+        hosts: Vec<String>,
+        /// Leave the station without any
+        #[arg(long)]
+        none: bool,
+    },
     /// Give the station a new Icecast source password and restart it if it runs
     NewSourcePassword { slug: String },
 }
@@ -465,6 +476,20 @@ fn station(data: &DataDir, command: StationCommand) -> Result<(), String> {
             store.set_enabled(&slug, false)?;
             println!("Disabled {slug}");
             console::audit(data, Action::ConsoleStationDisable, Some(&slug), json!({}));
+        }
+        StationCommand::RdsHosts { slug, hosts, none } => {
+            let missing = || format!("No station \"{slug}\"");
+            if hosts.is_empty() && !none {
+                for host in store.rds_hosts(&slug)?.ok_or_else(missing)? {
+                    println!("{host}");
+                }
+                return Ok(());
+            }
+            let hosts = riarscast::store::rds::read_hosts(&hosts)?;
+            if store.set_rds_hosts(&slug, &hosts)?.ok_or_else(missing)? {
+                println!("{slug} may send RDS to {} destinations; a running station restarts with them", hosts.len());
+                console::audit(data, Action::ConsoleRdsHosts, Some(&slug), json!({ "hosts": hosts.join(" ") }));
+            }
         }
         StationCommand::NewSourcePassword { slug } => {
             if store.get(&slug)?.is_none() {

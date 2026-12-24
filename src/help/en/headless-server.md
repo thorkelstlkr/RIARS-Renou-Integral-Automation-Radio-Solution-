@@ -86,6 +86,8 @@ To stop it, press Ctrl+C or, on Linux and macOS, send it SIGTERM (as `systemctl 
 | `--media-root` | library folders only | Folder API and agent clients may play, add, scan and tag files from; repeatable. Library folders always count |
 | `--dj-bind` | the one of `--bind` | Address the direct entrance for a [remote DJ](topic:receive-dj) listens on, once it is switched on in the console (port 3102, always encrypted). It lets you open only that entrance and keep the API closed. Not with `--remote-profile` or `--mcp-stdio` |
 | `--stream-host` | any | Icecast server that streaming and [receiving a DJ](topic:receive-dj) may connect to, as `host` or `host:port`; repeatable |
+| `--rds-restrict` | off | Send [RDS](topic:rds) over the network only to the encoders given with `--rds-host` |
+| `--rds-host` | none | With `--rds-restrict`, an encoder RDS may be sent to, as `address` or `address:port`; repeatable. A private address has to be given itself, not by name |
 | `--cors-origin` | none | Browser origin on another site allowed to call the API, e.g. `https://panel.example.com`; repeatable. The built-in panel needs none |
 | `--db-path` | `riars_library.db` | Path to the library database |
 | `--scan` | none | Folder to add to the library; every library folder is rescanned in the background at startup |

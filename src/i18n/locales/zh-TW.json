@@ -170,6 +170,8 @@
     "textsHint": "RadioText 最多 64 個字元；過長的文字會被截斷。演出者和標題也會以 RT+ 標籤傳送。",
     "outputs": "編碼器",
     "noOutputs": "還沒有編碼器。新增一個即可開始傳送。",
+    "destination": "目的地",
+    "noDestinations": "伺服器管理員尚未允許本電台使用任何 RDS 目的地。",
     "outputName": "編碼器 {{n}}",
     "name": "名稱",
     "outputOn": "開啟",

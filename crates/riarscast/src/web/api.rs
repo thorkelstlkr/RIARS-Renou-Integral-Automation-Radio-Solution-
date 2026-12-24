@@ -119,6 +119,8 @@ pub(crate) fn api_routes() -> Vec<ApiRoute> {
         route!(POST, "/api/stations/{slug}/enable", Need::Admin, enable),
         route!(POST, "/api/stations/{slug}/disable", Need::Admin, disable),
         route!(POST, "/api/stations/{slug}/restart", Need::Admin, restart),
+        route!(GET, "/api/stations/{slug}/rds-hosts", Need::Admin, rds_hosts),
+        route!(PUT, "/api/stations/{slug}/rds-hosts", Need::Admin, set_rds_hosts),
         route!(GET, "/api/stations/{slug}/roles", Need::Station(Permission::Users), roles),
         route!(PUT, "/api/stations/{slug}/roles/{username}", Need::Station(Permission::Users), set_role),
         route!(DELETE, "/api/stations/{slug}/roles/{username}", Need::Station(Permission::Users), remove_role),
@@ -432,6 +434,51 @@ fn restart(ctx: Ctx) -> BoxResponse {
             }
             Ok(StatusCode::CONFLICT) => json_error(StatusCode::CONFLICT, "The station is disabled"),
             Ok(_) => json_error(StatusCode::NOT_FOUND, "Not found"),
+            Err(e) => internal(e),
+        }
+    })
+}
+
+#[derive(Deserialize)]
+struct RdsHostsBody {
+    hosts: Vec<String>,
+}
+
+/// `GET /api/stations/{slug}/rds-hosts`: where the station may send RDS.
+fn rds_hosts(ctx: Ctx) -> BoxResponse {
+    Box::pin(async move {
+        let slug = slug(&ctx);
+        match ctx.state.with_store(move |store| store.rds_hosts(&slug)).await {
+            Ok(Some(hosts)) => json(StatusCode::OK, &serde_json::json!({ "hosts": hosts })),
+            Ok(None) => json_error(StatusCode::NOT_FOUND, "Not found"),
+            Err(e) => internal(e),
+        }
+    })
+}
+
+/// `PUT /api/stations/{slug}/rds-hosts`: replace the list. The station restarts with it.
+fn set_rds_hosts(ctx: Ctx) -> BoxResponse {
+    Box::pin(async move {
+        let body: RdsHostsBody = match parse(&ctx) {
+            Ok(body) => body,
+            Err(response) => return response,
+        };
+        let hosts = match crate::store::rds::read_hosts(&body.hosts) {
+            Ok(hosts) => hosts,
+            Err(why) => return json_error(StatusCode::BAD_REQUEST, &why),
+        };
+        let (slug, new) = (slug(&ctx), hosts.clone());
+        let slug_db = slug.clone();
+        match ctx.state.with_store(move |store| store.set_rds_hosts(&slug_db, &new)).await {
+            Ok(Some(changed)) => {
+                if changed {
+                    log::info!("{} changed where station {slug} may send RDS", me(&ctx).username);
+                    let entry = audit_entry(&ctx, Action::StationRdsHosts, Outcome::Ok).station(&slug);
+                    ctx.state.audit(entry.detail(serde_json::json!({ "hosts": hosts.join(" ") }))).await;
+                }
+                json(StatusCode::OK, &serde_json::json!({ "hosts": hosts }))
+            }
+            Ok(None) => json_error(StatusCode::NOT_FOUND, "Not found"),
             Err(e) => internal(e),
         }
     })

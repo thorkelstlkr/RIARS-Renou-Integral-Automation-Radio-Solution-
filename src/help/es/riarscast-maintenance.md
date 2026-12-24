@@ -61,6 +61,7 @@ Todas empiezan por `docker compose exec riarscast riarscast`:
 | `station list` | Ver las emisoras |
 | `station enable <nombre-corto>` | Volver a arrancar una que se quedó parada |
 | `station remove <nombre-corto>` | Quitarla de la lista; su carpeta y su música se conservan |
+| `station rds-hosts <nombre-corto> <dirección:puerto>…` | Los codificadores a los que puede enviar RDS; sin direcciones, enseña la lista |
 | `reset-password <usuario>` | Poner otra contraseña a alguien que la olvidó |
 | `reset-totp <usuario>` | Darle otra clave para la app y otros códigos de recuperación |
 | `unlock <usuario>` | Quitarle la espera por demasiados intentos |
