@@ -14,7 +14,7 @@ interface Now {
   requests: boolean;
   artist: string;
   title: string;
-  bitrates: { main: number; more: number[] };
+  bitrates: { main: number; more: number[]; hls: boolean };
   look: { style: unknown; text: string; logo: number | null };
 }
 
@@ -124,24 +124,27 @@ let stream = liveStream(`/${slug}.mp3`, show);
 /** The qualities to choose from, when there are more than one and room for them. */
 const quality = el<HTMLSelectElement>("quality");
 let shownQualities = "";
-function drawQualities({ main, more }: Now["bitrates"]): void {
-  const next = [main, ...more].join();
+/** Only where the browser plays it by itself. */
+const playsHls = new Audio().canPlayType("application/vnd.apple.mpegurl") !== "";
+function drawQualities({ main, more, hls }: Now["bitrates"]): void {
+  const next = [main, ...more, hls].join();
   if (next === shownQualities) return;
   shownQualities = next;
   const chosen = quality.value;
   // The main one keeps its address whatever its bitrate.
   quality.replaceChildren(new Option(`${main} kbps`, ""), ...more.map((kbps) => new Option(`${kbps} kbps`, `.${kbps}`)));
+  if (hls && playsHls) quality.add(new Option("HLS", "hls"));
   quality.value = chosen;
   if (quality.selectedIndex < 0) {
     quality.value = "";
     change();
   }
-  quality.hidden = more.length === 0 || (view !== "page" && view !== "card");
+  quality.hidden = quality.length < 2 || (view !== "page" && view !== "card");
 }
 function change(): void {
   const listening = state === "on" || state === "connecting";
   stream.stop();
-  stream = liveStream(`/${slug}${quality.value}.mp3`, show);
+  stream = liveStream(quality.value === "hls" ? `/hls/${slug}/live.m3u8` : `/${slug}${quality.value}.mp3`, show);
   if (listening) stream.toggle();
 }
 quality.setAttribute("aria-label", texts.quality);

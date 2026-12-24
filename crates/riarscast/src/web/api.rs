@@ -482,7 +482,7 @@ fn set_bitrates(ctx: Ctx) -> BoxResponse {
             Ok(true) => {
                 let entry = audit_entry(&ctx, Action::StationBitrates, Outcome::Ok).station(&slug);
                 let more = wanted.more.iter().map(u32::to_string).collect::<Vec<_>>().join(" ");
-                ctx.state.audit(entry.detail(serde_json::json!({ "main": wanted.main, "more": more }))).await;
+                ctx.state.audit(entry.detail(serde_json::json!({ "main": wanted.main, "more": more, "hls": wanted.hls }))).await;
                 json(StatusCode::OK, &serde_json::json!(wanted))
             }
             Ok(false) => json_error(StatusCode::NOT_FOUND, "Not found"),

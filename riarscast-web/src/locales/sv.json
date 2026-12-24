@@ -451,6 +451,8 @@
     "mount": "Monteringspunkt",
     "tls": "Krypterad anslutning (TLS)",
     "on": "Strömmar",
-    "failed": "Inte ansluten"
+    "failed": "Inte ansluten",
+    "hls": "Erbjud även HLS",
+    "hls_hint": "Den fortsätter spela när en telefon byter nät. Den hörs ungefär 20 sekunder senare."
   }
 }

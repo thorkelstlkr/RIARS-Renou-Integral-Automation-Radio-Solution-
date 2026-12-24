@@ -8,13 +8,14 @@ const MAX_MORE = 3;
 interface Bitrates {
   main: number;
   more: number[];
+  hls: boolean;
 }
 
 /** What the station streams at (docs/riarscast-5a.md). For administrators only. */
 export default function Bitrates({ slug }: { slug: string }) {
   const { t } = useTranslation();
   const [saved, setSaved] = useState<Bitrates | null>(null);
-  const [draft, setDraft] = useState<Bitrates>({ main: 128, more: [] });
+  const [draft, setDraft] = useState<Bitrates>({ main: 128, more: [], hls: false });
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -37,7 +38,7 @@ export default function Bitrates({ slug }: { slug: string }) {
   }, [path, t]);
 
   const change = (next: Bitrates) => {
-    setDraft({ main: next.main, more: next.more.filter((kbps) => kbps !== next.main).sort((a, b) => b - a) });
+    setDraft({ ...next, more: next.more.filter((kbps) => kbps !== next.main).sort((a, b) => b - a) });
     setDone(false);
   };
   const save = async (event: FormEvent) => {
@@ -59,7 +60,7 @@ export default function Bitrates({ slug }: { slug: string }) {
   };
 
   const address = (kbps?: number) => `${location.origin}/${slug}${kbps ? `.${kbps}` : ""}.mp3`;
-  const same = saved !== null && saved.main === draft.main && saved.more.join() === draft.more.join();
+  const same = saved !== null && saved.main === draft.main && saved.more.join() === draft.more.join() && saved.hls === draft.hls;
 
   return (
     <>
@@ -94,6 +95,13 @@ export default function Bitrates({ slug }: { slug: string }) {
           })}
         </fieldset>
         <p className="muted">{t("streams.hint")}</p>
+        <div className="bitrates">
+          <label>
+            <input type="checkbox" checked={draft.hls} disabled={saved === null} onChange={(event) => change({ ...draft, hls: event.target.checked })} />
+            {t("streams.hls")}
+          </label>
+        </div>
+        <p className="muted">{t("streams.hls_hint")}</p>
         {saved && (
           <ul className="addresses" dir="ltr">
             {[undefined, ...saved.more].map((kbps) => (
@@ -104,6 +112,14 @@ export default function Bitrates({ slug }: { slug: string }) {
                 <span className="muted">{kbps ?? saved.main} kbps</span>
               </li>
             ))}
+            {saved.hls && (
+              <li>
+                <a href={`${location.origin}/hls/${slug}/live.m3u8`} target="_blank" rel="noreferrer">
+                  {`${location.origin}/hls/${slug}/live.m3u8`}
+                </a>{" "}
+                <span className="muted">HLS</span>
+              </li>
+            )}
           </ul>
         )}
         {error && (

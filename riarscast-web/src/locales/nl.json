@@ -451,6 +451,8 @@
     "mount": "Mountpoint",
     "tls": "Versleutelde verbinding (TLS)",
     "on": "Streamt",
-    "failed": "Niet verbonden"
+    "failed": "Niet verbonden",
+    "hls": "Ook HLS aanbieden",
+    "hls_hint": "Het blijft spelen als een telefoon van netwerk wisselt. Je hoort het ongeveer 20 seconden later."
   }
 }

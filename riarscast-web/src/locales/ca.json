@@ -451,6 +451,8 @@
     "mount": "Punt de muntatge",
     "tls": "Connexió xifrada (TLS)",
     "on": "Emetent",
-    "failed": "Sense connexió"
+    "failed": "Sense connexió",
+    "hls": "Ofereix també HLS",
+    "hls_hint": "Continua sonant quan un mòbil canvia de xarxa. Se sent uns 20 segons més tard."
   }
 }

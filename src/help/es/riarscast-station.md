@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: usar una emisora
 section: remote
 order: 5
-keywords: riarscast, emisora, calidad del sonido, bitrate, kbps, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, mcp, agente de ia, claude, dj remoto, contraseña de dj, horario de dj, zona horaria, emitir desde el navegador, web dj, micrófono, grabar dj, grabaciones, peticiones, pedir una canción, peticiones de oyentes, webhook, webhooks, discord, telegram, mastodon, avisos, bot
+keywords: riarscast, emisora, calidad del sonido, bitrate, kbps, hls, m3u8, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, mcp, agente de ia, claude, dj remoto, contraseña de dj, horario de dj, zona horaria, emitir desde el navegador, web dj, micrófono, grabar dj, grabaciones, peticiones, pedir una canción, peticiones de oyentes, webhook, webhooks, discord, telegram, mastodon, avisos, bot
 ---
 
 # RIARSCast: usar una emisora
@@ -134,6 +134,8 @@ Una emisora puede sonar a la vez con varias calidades, para que quien tenga mala
 2. En **También a**, marca hasta tres más y pulsa **Guardar**.
 
 Debajo salen las direcciones, por ejemplo `https://radio.ejemplo.com/uno.64.mp3`. En la página de oyentes aparece un selector para elegir. Cada calidad gasta más procesador y red del servidor. Las estadísticas suman los oyentes de todas.
+
+Marca **Ofrecer también HLS** para dar además la emisora en trozos de seis segundos, en `https://radio.ejemplo.com/hls/uno/live.m3u8`. Es mejor para escuchar en la calle: el sonido sigue aunque el móvil cambie de red, y el reproductor elige la calidad según la conexión. A cambio, se oye unos 20 segundos más tarde. Esa dirección sirve en aplicaciones de radio y en otras webs. En la página de oyentes, **HLS** sale en el selector de calidad si el navegador lo admite. Quien escucha así también cuenta en las estadísticas.
 
 ## Otros servidores
 

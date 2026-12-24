@@ -451,6 +451,8 @@
     "mount": "Punkt montowania",
     "tls": "Połączenie szyfrowane (TLS)",
     "on": "Nadaje",
-    "failed": "Brak połączenia"
+    "failed": "Brak połączenia",
+    "hls": "Udostępniaj też HLS",
+    "hls_hint": "Gra dalej, gdy telefon zmienia sieć. Słychać ją około 20 sekund później."
   }
 }

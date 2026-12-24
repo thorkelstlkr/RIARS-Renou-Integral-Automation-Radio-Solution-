@@ -451,6 +451,8 @@
     "mount": "Prijungimo taškas",
     "tls": "Šifruotas ryšys (TLS)",
     "on": "Transliuojama",
-    "failed": "Neprisijungta"
+    "failed": "Neprisijungta",
+    "hls": "Siūlyti ir HLS",
+    "hls_hint": "Groja toliau, kai telefonas pakeičia tinklą. Girdima maždaug 20 sekundžių vėliau."
   }
 }

@@ -19,7 +19,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 22;
+pub const SCHEMA_VERSION: i64 = 23;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -281,6 +281,9 @@ CREATE TABLE relays (
   UNIQUE (station_id, host, mount)
 );";
 
+/// Whether it is also served by HLS (docs/riarscast-5c.md).
+const SCHEMA_23: &str = "ALTER TABLE station_bitrates ADD COLUMN hls INTEGER NOT NULL DEFAULT 0;";
+
 /// The look of each page as JSON (docs/riarscast-templates.md); without one, the `theme`
 /// and `accent` it had.
 const SCHEMA_22: &str = "ALTER TABLE station_pages ADD COLUMN style TEXT;";
@@ -487,6 +490,10 @@ impl Store {
             if version == 21 {
                 tx.execute_batch(SCHEMA_22).map_err(|e| format!("Cannot add the templates to {path}: {e}"))?;
                 version = 22;
+            }
+            if version == 22 {
+                tx.execute_batch(SCHEMA_23).map_err(|e| format!("Cannot add HLS to {path}: {e}"))?;
+                version = 23;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))

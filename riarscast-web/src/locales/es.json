@@ -451,6 +451,8 @@
     "mount": "Punto de montaje",
     "tls": "Conexión cifrada (TLS)",
     "on": "Emitiendo",
-    "failed": "Sin conexión"
+    "failed": "Sin conexión",
+    "hls": "Ofrecer también HLS",
+    "hls_hint": "Sigue sonando cuando un móvil cambia de red. Se oye unos 20 segundos más tarde."
   }
 }

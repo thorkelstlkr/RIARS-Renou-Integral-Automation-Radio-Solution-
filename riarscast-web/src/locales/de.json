@@ -451,6 +451,8 @@
     "mount": "Mountpoint",
     "tls": "Verschlüsselte Verbindung (TLS)",
     "on": "Streamt",
-    "failed": "Nicht verbunden"
+    "failed": "Nicht verbunden",
+    "hls": "Auch HLS anbieten",
+    "hls_hint": "Läuft weiter, wenn ein Handy das Netz wechselt. Man hört es etwa 20 Sekunden später."
   }
 }

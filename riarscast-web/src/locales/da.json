@@ -451,6 +451,8 @@
     "mount": "Mountpunkt",
     "tls": "Krypteret forbindelse (TLS)",
     "on": "Streamer",
-    "failed": "Ikke forbundet"
+    "failed": "Ikke forbundet",
+    "hls": "Tilbyd også HLS",
+    "hls_hint": "Den spiller videre, når en telefon skifter netværk. Den høres omkring 20 sekunder senere."
   }
 }

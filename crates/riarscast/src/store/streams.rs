@@ -17,11 +17,14 @@ pub const MAX_MORE: usize = 3;
 pub struct Bitrates {
     pub main: u32,
     pub more: Vec<u32>,
+    /// Also in pieces, at `/hls/<slug>/live.m3u8` (docs/riarscast-5c.md).
+    #[serde(default)]
+    pub hls: bool,
 }
 
 impl Default for Bitrates {
     fn default() -> Self {
-        Bitrates { main: 128, more: Vec::new() }
+        Bitrates { main: 128, more: Vec::new(), hls: false }
     }
 }
 
@@ -63,17 +66,17 @@ impl Store {
     /// The usual ones when nobody chose any, or when there is no such station.
     pub fn bitrates(&self, slug: &str) -> Result<Bitrates, String> {
         let failed = |e| format!("Cannot read the bitrates of station \"{slug}\": {e}");
-        let row: Option<(u32, String)> = self
+        let row: Option<(u32, String, bool)> = self
             .conn
             .query_row(
-                "SELECT main, more FROM station_bitrates JOIN stations ON id = station_id WHERE slug = ?1",
+                "SELECT main, more, hls FROM station_bitrates JOIN stations ON id = station_id WHERE slug = ?1",
                 [slug],
-                |r| Ok((r.get(0)?, r.get(1)?)),
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
             )
             .optional()
             .map_err(failed)?;
-        let Some((main, more)) = row else { return Ok(Bitrates::default()) };
-        Bitrates { main, more: more.split_whitespace().filter_map(|b| b.parse().ok()).collect() }.checked()
+        let Some((main, more, hls)) = row else { return Ok(Bitrates::default()) };
+        Bitrates { main, more: more.split_whitespace().filter_map(|b| b.parse().ok()).collect(), hls }.checked()
     }
 
     /// Keep `bitrates` (from `checked`); the supervisor sees them on its next pass. Whether
@@ -83,12 +86,22 @@ impl Store {
         let kept = self
             .conn
             .execute(
-                "INSERT INTO station_bitrates (station_id, main, more) SELECT id, ?2, ?3 FROM stations WHERE slug = ?1
-                 ON CONFLICT (station_id) DO UPDATE SET main = excluded.main, more = excluded.more",
-                params![slug, bitrates.main, more.join(" ")],
+                "INSERT INTO station_bitrates (station_id, main, more, hls) SELECT id, ?2, ?3, ?4 FROM stations WHERE slug = ?1
+                 ON CONFLICT (station_id) DO UPDATE SET main = excluded.main, more = excluded.more, hls = excluded.hls",
+                params![slug, bitrates.main, more.join(" "), bitrates.hls],
             )
             .map_err(|e| format!("Cannot save the bitrates of station \"{slug}\": {e}"))?;
         Ok(kept == 1)
+    }
+
+    /// The stations turned on that are served by HLS too, with their bitrates.
+    pub fn hls_stations(&self) -> Result<Vec<(String, Bitrates)>, String> {
+        let slugs: Result<Vec<String>, _> = self
+            .conn
+            .prepare("SELECT slug FROM station_bitrates JOIN stations ON id = station_id WHERE hls = 1 AND enabled = 1")
+            .and_then(|mut ask| ask.query_map([], |r| r.get(0))?.collect());
+        let slugs = slugs.map_err(|e| format!("Cannot read the stations with HLS: {e}"))?;
+        slugs.into_iter().map(|slug| self.bitrates(&slug).map(|bitrates| (slug, bitrates))).collect()
     }
 }
 
@@ -99,8 +112,8 @@ mod tests {
 
     #[test]
     fn bitrates_are_checked_and_put_in_order() {
-        let read = |main, more: &[u32]| Bitrates { main, more: more.to_vec() }.checked();
-        assert_eq!(read(128, &[64, 320, 64, 128]).unwrap(), Bitrates { main: 128, more: vec![320, 64] });
+        let read = |main, more: &[u32]| Bitrates { main, more: more.to_vec(), hls: false }.checked();
+        assert_eq!(read(128, &[64, 320, 64, 128]).unwrap(), Bitrates { main: 128, more: vec![320, 64], hls: false });
         assert!(read(127, &[]).is_err());
         assert!(read(128, &[0]).is_err());
         assert!(read(128, &[64, 96, 160, 192]).is_err());
@@ -123,9 +136,11 @@ mod tests {
         let mut store = Store::open(":memory:").unwrap();
         store.add(&NewStation { slug: "aa".into(), name: "A".into(), lang: "en".into() }, 10).unwrap();
         assert_eq!(store.bitrates("aa").unwrap(), Bitrates::default());
-        for wanted in [Bitrates { main: 192, more: vec![96, 64] }, Bitrates { main: 64, more: vec![] }] {
+        for wanted in [Bitrates { main: 192, more: vec![96, 64], hls: true }, Bitrates { main: 64, more: vec![], hls: false }] {
             assert!(store.set_bitrates("aa", &wanted).unwrap());
             assert_eq!(store.bitrates("aa").unwrap(), wanted);
+            let served = if wanted.hls { vec![("aa".to_string(), wanted)] } else { vec![] };
+            assert_eq!(store.hls_stations().unwrap(), served);
         }
         assert!(!store.set_bitrates("zz", &Bitrates::default()).unwrap());
         store.remove("aa").unwrap();

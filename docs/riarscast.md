@@ -141,7 +141,7 @@ Lista hecha a partir de las funciones que AzuraCast anuncia; se revisará contra
 | DJ desde el navegador (Web DJ) | 4 | `docs/riarscast-4d.md` |
 | Varias calidades por emisora (bitrates) | 5 | `docs/riarscast-5a.md` |
 | Plantillas para la página y los widgets | 5 | `docs/riarscast-templates.md` |
-| HLS | 5 | |
+| HLS | 5 | `docs/riarscast-5c.md` |
 | Podcasts con RSS | 5 | |
 | Retransmitir a servidores externos (relays) | 5 | `docs/riarscast-5b.md` |
 | Acceso SFTP para subir música | Fuera | Superficie de ataque grande; la subida web lo cubre |
@@ -218,7 +218,7 @@ El punto 4 necesita código nuevo en RIARS, y no es poco: hoy `riars-stream` sol
 | 2 | DJ en directo a través de RIARS, roles personalizados, importar de AzuraCast, auditoría consultable, copias, claves de API; plan en `docs/riarscast-2.md` | Sí: entrada de directo por red (`riars-stream`, `riars-core`), emitir como DJ en la app, lista de destinos RDS en riars-server |
 | 3 | Horario de DJ y grabación de directos, web pública, widgets, historial de oyentes | Por ver |
 | 4 | Peticiones, webhooks, Web DJ, MCP por emisora | Sí: cola de peticiones en riars-core, MCP por HTTP en riars-server |
-| 5 | Varios montajes, HLS, podcasts, relays | Por ver |
+| 5 | Varios montajes, HLS, relays (hechos); podcasts | Por ver |
 
 Cada fase es una PR o varias pequeñas, con pruebas, revisión y la documentación del manual al día.
 

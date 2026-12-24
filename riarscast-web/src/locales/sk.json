@@ -451,6 +451,8 @@
     "mount": "Bod pripojenia",
     "tls": "Šifrované spojenie (TLS)",
     "on": "Vysiela",
-    "failed": "Nepripojené"
+    "failed": "Nepripojené",
+    "hls": "Ponúkať aj HLS",
+    "hls_hint": "Hrá ďalej, aj keď telefón zmení sieť. Počuť ho asi o 20 sekúnd neskôr."
   }
 }

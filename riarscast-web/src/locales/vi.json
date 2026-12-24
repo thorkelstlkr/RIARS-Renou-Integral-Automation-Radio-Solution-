@@ -451,6 +451,8 @@
     "mount": "Điểm gắn",
     "tls": "Kết nối mã hóa (TLS)",
     "on": "Đang phát",
-    "failed": "Chưa kết nối"
+    "failed": "Chưa kết nối",
+    "hls": "Cung cấp cả HLS",
+    "hls_hint": "Vẫn phát tiếp khi điện thoại đổi mạng. Nghe chậm hơn khoảng 20 giây."
   }
 }

@@ -451,6 +451,8 @@
     "mount": "Bağlama noktası",
     "tls": "Şifreli bağlantı (TLS)",
     "on": "Yayında",
-    "failed": "Bağlı değil"
+    "failed": "Bağlı değil",
+    "hls": "HLS de sun",
+    "hls_hint": "Telefon ağ değiştirdiğinde çalmaya devam eder. Yaklaşık 20 saniye geç duyulur."
   }
 }

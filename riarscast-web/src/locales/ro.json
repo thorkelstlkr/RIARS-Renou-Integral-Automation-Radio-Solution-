@@ -451,6 +451,8 @@
     "mount": "Punct de montare",
     "tls": "Conexiune criptată (TLS)",
     "on": "Transmite",
-    "failed": "Neconectat"
+    "failed": "Neconectat",
+    "hls": "Oferă și HLS",
+    "hls_hint": "Continuă să se audă când telefonul schimbă rețeaua. Se aude cu circa 20 de secunde mai târziu."
   }
 }
