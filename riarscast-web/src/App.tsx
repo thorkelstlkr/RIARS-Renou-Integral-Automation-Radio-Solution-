@@ -18,6 +18,7 @@ import Backup from "./screens/Backup";
 import Stats from "./screens/Stats";
 import Recordings from "./screens/Recordings";
 import Requests from "./screens/Requests";
+import Webhooks from "./screens/Webhooks";
 
 type Route =
   | { kind: "stations" }
@@ -27,6 +28,7 @@ type Route =
   | { kind: "station-stats"; slug: string }
   | { kind: "station-recordings"; slug: string }
   | { kind: "station-requests"; slug: string }
+  | { kind: "station-webhooks"; slug: string }
   | { kind: "audit" }
   | { kind: "roles" }
   | { kind: "backup" }
@@ -57,6 +59,7 @@ function parseRoute(): { route: Route; known: boolean } {
     if (parts.length === 3 && parts[2] === "stats") return { route: { kind: "station-stats", slug }, known: true };
     if (parts.length === 3 && parts[2] === "recordings") return { route: { kind: "station-recordings", slug }, known: true };
     if (parts.length === 3 && parts[2] === "requests") return { route: { kind: "station-requests", slug }, known: true };
+    if (parts.length === 3 && parts[2] === "webhooks") return { route: { kind: "station-webhooks", slug }, known: true };
   }
   if (parts[0] === "account" && parts.length === 1) return { route: { kind: "account" }, known: true };
   if (parts[0] === "users" && parts.length === 1) return { route: { kind: "admin" }, known: true };
@@ -237,7 +240,8 @@ export default function App() {
     route.kind === "station-audit" ||
     route.kind === "station-stats" ||
     route.kind === "station-recordings" ||
-    route.kind === "station-requests";
+    route.kind === "station-requests" ||
+    route.kind === "station-webhooks";
   const auditActive = route.kind === "audit";
   const rolesActive = route.kind === "roles";
   const backupActive = route.kind === "backup";
@@ -350,6 +354,15 @@ export default function App() {
         {route.kind === "station-requests" && (
           <Requests
             key={`requests-${route.slug}`}
+            slug={route.slug}
+            onBack={() => {
+              backToStation(route.slug, session.console);
+            }}
+          />
+        )}
+        {route.kind === "station-webhooks" && (
+          <Webhooks
+            key={`webhooks-${route.slug}`}
             slug={route.slug}
             onBack={() => {
               backToStation(route.slug, session.console);

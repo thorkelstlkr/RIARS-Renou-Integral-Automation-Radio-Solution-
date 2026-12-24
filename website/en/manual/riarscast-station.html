@@ -92,6 +92,25 @@
 <li><strong>Songs that can be asked for</strong>: tick categories to offer only those. Songs shorter than 1 minute or longer than 20 are never offered.</li>
 <li>Each listener can ask for one song every 10 minutes.</li>
 </ul>
+<h3 id="notices-to-other-services">Notices to other services</h3>
+<p>The station can tell Discord, Telegram, Mastodon or any web address what happens to it. It needs the permission <strong>Users</strong>. In the console, <strong>RIARSCast ▸ Notices to other services</strong>; in the simple view, the link with the same name.</p>
+<ol>
+<li>Press <strong>New notice</strong> and choose the service.</li>
+<li>Fill in where it goes:
+<ul>
+<li><strong>Discord</strong>: the webhook address, from the channel's settings ▸ <strong>Integrations ▸ Webhooks</strong>.</li>
+<li><strong>Telegram</strong>: the token that <strong>@BotFather</strong> gives you for your bot, and the chat. The bot must be in it, and in a channel it must be an administrator.</li>
+<li><strong>Mastodon</strong>: your server's address and an access token, from <strong>Preferences ▸ Development</strong>, with the permission to write posts.</li>
+<li><strong>Another service</strong>: its address, always with <code>https</code>. With a signing key, each message carries <code>X-RIARS-Signature</code>.</li>
+</ul></li>
+<li>Write a message for each thing you want to tell. What you leave empty is not told.</li>
+<li>Save and press <strong>Test</strong>.</li>
+</ol>
+<ul>
+<li>A notice can take 15 seconds. <strong>The station goes silent</strong> is told after 2 minutes with nothing on air.</li>
+<li>For Mastodon, set some <strong>minutes between two songs</strong>: a post for every song is too much.</li>
+<li>Tokens are not shown again. A notice that fails 20 times in a row turns itself off.</li>
+</ul>
 <h2 id="uploading-music">Uploading music</h2>
 <p>In the console, press <strong>Upload music</strong> in the <strong>Library</strong> or drop the files on the window. In the simple view, drop them on <strong>Upload music</strong> or press <strong>Choose files</strong>. To upload a whole folder, with the ones inside it, drop it too or press <strong>Choose folder</strong>: only the songs are uploaded, each one in its folder. A name repeated inside a folder gets a number. Do not close the page until it ends. MP3, FLAC, WAV, OGG, AAC and M4A are accepted, up to 500 MB each and 20 GB in all per station. The station must be running. When <strong>Uploaded</strong> appears, the song is already in its library.</p>
 <h3 id="sorting-the-content-in-folders">Sorting the content in folders</h3>

@@ -90,6 +90,8 @@ actions! {
     DjRecording => "dj.recording",
     DjRecordingSet => "dj.recording_set",
     DjRecordingDelete => "dj.recording_delete",
+    WebhookSet => "webhook.set",
+    WebhookDelete => "webhook.delete",
     DjCredential => "dj.credential",
     DjConnect => "dj.connect",
     DjDisconnect => "dj.disconnect",

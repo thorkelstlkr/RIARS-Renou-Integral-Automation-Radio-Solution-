@@ -25,3 +25,4 @@ pub mod supervisor;
 pub mod upload;
 pub mod users;
 pub mod web;
+pub mod webhooks;

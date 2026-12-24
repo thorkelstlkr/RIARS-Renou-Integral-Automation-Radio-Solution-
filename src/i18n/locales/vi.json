@@ -1066,6 +1066,7 @@
     "openStream": "Mở luồng phát trong thẻ khác",
     "recordings": "Bản ghi của DJ",
     "requests": "Yêu cầu bài hát",
+    "hooks": "Thông báo tới dịch vụ khác",
     "stats": "Thống kê",
     "simple": "Chế độ xem đơn giản",
     "address": "Địa chỉ cho người nghe",

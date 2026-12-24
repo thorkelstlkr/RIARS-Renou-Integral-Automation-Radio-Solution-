@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: using a station
 section: remote
 order: 5
-keywords: riarscast, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, remote dj, dj password, dj schedule, time zone, record dj, recordings, song requests, ask for a song, listener requests
+keywords: riarscast, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, remote dj, dj password, dj schedule, time zone, record dj, recordings, song requests, ask for a song, listener requests, webhook, webhooks, discord, telegram, mastodon, notices, bot
 ---
 
 # RIARSCast: using a station
@@ -65,6 +65,23 @@ In the console, **RIARSCast ▸ Song requests**; in the simple view, the link wi
 - The minutes keep requests apart, and keep the same song or artist from coming back too soon.
 - **Songs that can be asked for**: tick categories to offer only those. Songs shorter than 1 minute or longer than 20 are never offered.
 - Each listener can ask for one song every 10 minutes.
+
+### Notices to other services
+
+The station can tell Discord, Telegram, Mastodon or any web address what happens to it. It needs the permission **Users**. In the console, **RIARSCast ▸ Notices to other services**; in the simple view, the link with the same name.
+
+1. Press **New notice** and choose the service.
+2. Fill in where it goes:
+   - **Discord**: the webhook address, from the channel's settings ▸ **Integrations ▸ Webhooks**.
+   - **Telegram**: the token that **@BotFather** gives you for your bot, and the chat. The bot must be in it, and in a channel it must be an administrator.
+   - **Mastodon**: your server's address and an access token, from **Preferences ▸ Development**, with the permission to write posts.
+   - **Another service**: its address, always with `https`. With a signing key, each message carries `X-RIARS-Signature`.
+3. Write a message for each thing you want to tell. What you leave empty is not told.
+4. Save and press **Test**.
+
+- A notice can take 15 seconds. **The station goes silent** is told after 2 minutes with nothing on air.
+- For Mastodon, set some **minutes between two songs**: a post for every song is too much.
+- Tokens are not shown again. A notice that fails 20 times in a row turns itself off.
 
 ## Uploading music
 

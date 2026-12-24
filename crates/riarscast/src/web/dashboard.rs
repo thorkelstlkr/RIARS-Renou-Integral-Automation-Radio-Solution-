@@ -121,6 +121,7 @@ async fn follow(state: &WebState, listens: &mut Listens, plays: &mut Playing) {
 struct Playing {
     plays: Plays,
     played: Vec<Played>,
+    telling: super::webhooks::Telling,
 }
 
 impl Playing {
@@ -139,7 +140,7 @@ impl Playing {
 /// (docs/riarscast-stats-2.md). `live` is `None` when Icecast did not answer.
 async fn follow_plays(state: &WebState, playing: &mut Playing, live: Option<&HashMap<String, Live>>) {
     let now = state.now();
-    let Playing { plays, played } = playing;
+    let Playing { plays, played, telling } = playing;
     played.extend(plays.expire(now));
     if let Some(live) = live {
         played.extend(plays.on_air(&live.keys().cloned().collect::<Vec<_>>()));
@@ -155,9 +156,12 @@ async fn follow_plays(state: &WebState, playing: &mut Playing, live: Option<&Has
                 (slug, air, listeners)
             })
         });
+        let mut heard = HashMap::new();
         for (slug, air, listeners) in join_all(asked).await.into_iter().flatten() {
+            heard.insert(slug.clone(), air.clone());
             played.extend(plays.seen(&slug, air, listeners, now));
         }
+        telling.turn(state, &heard).await;
     }
     playing.save(state).await;
 }
