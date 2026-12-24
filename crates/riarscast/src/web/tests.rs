@@ -929,7 +929,11 @@ async fn each_user_makes_their_own_dj_password() {
 
     let none = w.call("GET", "/api/account/dj", "", &ana).await;
     assert_eq!(none.body, serde_json::json!({ "login": "dj-ana", "created_at": null }));
-    let made = w.call("POST", "/api/account/dj", "", &ana).await;
+    assert_eq!(w.call("POST", "/api/account/dj", "", &ana).await.status, StatusCode::BAD_REQUEST);
+    let wrong = w.call("POST", "/api/account/dj", r#"{"current":"not this one"}"#, &ana).await;
+    assert_eq!((wrong.status, wrong.body["error"].clone()), (StatusCode::UNAUTHORIZED, "Incorrect password".into()));
+    assert!(w.call("GET", "/api/account/dj", "", &ana).await.body["created_at"].is_null());
+    let made = w.call("POST", "/api/account/dj", &serde_json::json!({ "current": PASSWORD }).to_string(), &ana).await;
     assert_eq!((made.status, made.body["login"].clone()), (StatusCode::CREATED, "dj-ana".into()));
     let password = made.body["password"].as_str().unwrap().to_string();
     let user = w.store.lock().unwrap().dj_login("dj-ana", &password).unwrap().unwrap();
@@ -1259,6 +1263,8 @@ async fn statistics_need_view_in_the_station_and_files_are_csv() {
         format!("from=-5&to={t0}"),
         format!("{range}&tz=900"),
         format!("{range}&tz=x"),
+        format!("{range}&tz=60&tz_before=120"),
+        format!("{range}&tz=60&tz_change={t0}&tz_before=900"),
     ] {
         let answer = w.call("GET", &format!("/api/stations/uno/stats?{query}"), "", &boss).await;
         assert_eq!(answer.status, StatusCode::BAD_REQUEST, "{query}");

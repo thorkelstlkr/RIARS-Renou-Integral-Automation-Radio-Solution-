@@ -1099,6 +1099,10 @@
     "copy": "Kopier",
     "copied": "Kopiert",
     "dj": {
+      "current": "Nåværende passord",
+      "wrongCurrent": "Det nåværende passordet er feil",
+      "wait": "For mange forsøk. Prøv igjen om {{seconds}} s",
+      "busy": "Serveren er opptatt. Prøv igjen om litt",
       "title": "Fjern-DJ",
       "waiting": "Venter på DJ-en",
       "held": "DJ tilkoblet, ikke på lufta",

@@ -1099,6 +1099,10 @@
     "copy": "Kopiëren",
     "copied": "Gekopieerd",
     "dj": {
+      "current": "Huidig wachtwoord",
+      "wrongCurrent": "Het huidige wachtwoord is onjuist",
+      "wait": "Te veel pogingen. Probeer het over {{seconds}} s opnieuw",
+      "busy": "De server is bezet. Probeer het zo meteen opnieuw",
       "title": "Dj op afstand",
       "waiting": "Wachten op de dj",
       "held": "Dj verbonden, niet on air",

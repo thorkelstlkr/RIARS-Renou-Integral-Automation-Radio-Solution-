@@ -1085,6 +1085,10 @@
     "copy": "Copiar",
     "copied": "Copiado",
     "dj": {
+      "current": "Senha atual",
+      "wrongCurrent": "A senha atual está incorreta",
+      "wait": "Muitas tentativas. Tente de novo em {{seconds}} s",
+      "busy": "O servidor está ocupado. Tente de novo daqui a pouco",
       "title": "DJ remoto",
       "waiting": "Aguardando o DJ",
       "held": "DJ conectado, fora do ar",

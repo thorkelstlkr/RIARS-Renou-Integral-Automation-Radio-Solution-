@@ -386,9 +386,9 @@ impl IntoResponse for ApiError {
     }
 }
 
-/// Output peaks since the previous call (each read resets them).
+/// Output peaks since the previous reading, shared with the web consoles.
 async fn levels(State(state): State<Arc<AppState>>) -> Result<Json<riars_core::audio::Levels>, ApiError> {
-    Ok(Json(state.engine.lock().map_err(ApiError::internal)?.take_levels()))
+    Ok(Json(state.engine.lock().map_err(ApiError::internal)?.shared_levels()))
 }
 
 #[derive(Deserialize)]

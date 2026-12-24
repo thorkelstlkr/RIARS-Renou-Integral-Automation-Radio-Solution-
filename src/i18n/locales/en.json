@@ -1085,6 +1085,10 @@
     "copy": "Copy",
     "copied": "Copied",
     "dj": {
+      "current": "Current password",
+      "wrongCurrent": "The current password is incorrect",
+      "wait": "Too many attempts. Try again in {{seconds}} s",
+      "busy": "The server is busy. Try again in a moment",
       "title": "Remote DJ",
       "waiting": "Waiting for the DJ",
       "held": "DJ connected, off air",

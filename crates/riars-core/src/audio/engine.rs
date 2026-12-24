@@ -285,7 +285,12 @@ pub struct AudioEngine {
     /// Insertion order of `cart_cache`, oldest first, and its size in samples.
     cart_cache_order: std::collections::VecDeque<String>,
     cart_cache_samples: usize,
+    /// The last reading of `shared_levels`.
+    levels_read: Option<(std::time::Instant, Levels)>,
 }
+
+/// How long one reading of `shared_levels` serves; under the 100 ms of the meters.
+const LEVELS_SHARED: std::time::Duration = std::time::Duration::from_millis(80);
 
 impl AudioEngine {
     /// Play through the default sound card, or the internal clock if there is none.
@@ -368,6 +373,7 @@ impl AudioEngine {
             cart_cache: std::collections::HashMap::new(),
             cart_cache_order: std::collections::VecDeque::new(),
             cart_cache_samples: 0,
+            levels_read: None,
         })
     }
 
@@ -386,6 +392,20 @@ impl AudioEngine {
     /// Output peaks since the previous call (silence without an output).
     pub fn take_levels(&self) -> Levels {
         self.output.as_ref().map(|o| o.shared.take_levels()).unwrap_or_default()
+    }
+
+    /// The same for several readers at once: those that ask within `LEVELS_SHARED` of each
+    /// other get one reading, instead of each taking the peaks from the rest.
+    pub fn shared_levels(&mut self) -> Levels {
+        let now = std::time::Instant::now();
+        match self.levels_read {
+            Some((at, levels)) if now.duration_since(at) < LEVELS_SHARED => levels,
+            _ => {
+                let levels = self.take_levels();
+                self.levels_read = Some((now, levels));
+                levels
+            }
+        }
     }
 
     /// The audio sent to the sound card, for streaming. Can be taken once.
@@ -1351,16 +1371,26 @@ impl AudioEngine {
                 Some(_) => dry < u64::from(rules.return_secs) && silent < u64::from(rules.silence_secs),
                 None => dry == 0 && silent == 0,
             };
-        if wanted == self.dj.live.is_some() {
+        // Another DJ took over without a pause long enough to give the air back.
+        let other = wanted && self.dj.live.as_ref().is_some_and(|(_, name)| *name != rules.name);
+        if wanted == self.dj.live.is_some() && !other {
             return;
         }
         controls.on.store(wanted, Ordering::Relaxed);
         let now = wall_clock();
+        self.end_dj_show(now);
         if wanted {
             log::info!("Remote DJ on air: {}", rules.name);
-            self.dj.interrupted = self.on_air.is_some();
+            if !other {
+                self.dj.interrupted = self.on_air.is_some();
+            }
             self.dj.live = Some((now, rules.name));
-        } else if let Some((since, name)) = self.dj.live.take() {
+        }
+    }
+
+    /// Log the show of the DJ on air, if there is one, as ended.
+    fn end_dj_show(&mut self, now: chrono::NaiveDateTime) {
+        if let Some((since, name)) = self.dj.live.take() {
             log::info!("Remote DJ off air: {name}");
             // An item loaded meanwhile is heard only from now on.
             if let Some((_, started)) = self.on_air.as_mut().filter(|(_, started)| *started >= since) {
@@ -1827,6 +1857,24 @@ mod tests {
         let records = engine.take_play_records();
         assert_eq!(records.len(), 1, "only what the DJ interrupted");
         assert_eq!((records[0].item.title.as_str(), records[0].item.duration_ms), ("t0", 0));
+    }
+
+    #[test]
+    fn each_remote_dj_is_logged_under_their_own_name() {
+        let mut engine = AudioEngine::new_headless().unwrap();
+        playlist(&mut engine, 2);
+        let now = wall_clock();
+        let (ana, bob) = (now - chrono::Duration::seconds(60), now - chrono::Duration::seconds(30));
+        engine.dj.live = Some((ana, "ana".into()));
+        // Loaded during the first show: still not heard during the second one.
+        engine.start_index(0, short());
+        engine.end_dj_show(bob);
+        engine.dj.live = Some((bob, "bob".into()));
+        engine.start_index(1, short());
+        engine.end_dj_show(now);
+        let records = engine.take_play_records();
+        let shows: Vec<_> = records.iter().map(|r| (r.item.title.as_str(), r.started_at, r.ended_at)).collect();
+        assert_eq!(shows, [("ana", ana, bob), ("bob", bob, now)]);
     }
 
     #[test]

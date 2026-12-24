@@ -1095,6 +1095,10 @@
     "copy": "Copiați",
     "copied": "Copiat",
     "dj": {
+      "current": "Parola actuală",
+      "wrongCurrent": "Parola actuală este incorectă",
+      "wait": "Prea multe încercări. Încercați din nou peste {{seconds}} s",
+      "busy": "Serverul este ocupat. Încercați din nou peste câteva momente",
       "title": "DJ la distanță",
       "waiting": "Se așteaptă DJ-ul",
       "held": "DJ conectat, nu în emisie",

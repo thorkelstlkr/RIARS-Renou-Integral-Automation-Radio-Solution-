@@ -47,4 +47,4 @@ post("/api/login", {"username": USER, "password": PASSWORD})
 while step() <= used:  # a code works once
     time.sleep(1)
 headers["X-CSRF-Token"] = post("/api/login/totp", {"code": totp(secret, step())})["csrf"]
-print(post("/api/account/dj", {})["password"])
+print(post("/api/account/dj", {"current": PASSWORD})["password"])

@@ -12,6 +12,7 @@ Cualquiera con el permiso «Ver» en la emisora y una sesión abierta en el pane
 
 - `from` < `to`, como mucho 92 días entre los dos (se guardan 90).
 - `tz` es el desfase de la hora local respecto a UTC en minutos, de −840 a 840 (por defecto 0). Solo sirve para repartir por días.
+- `tz_change` (unix) y `tz_before` (minutos), siempre juntos, dicen cuándo cambió la hora dentro del periodo y qué desfase había antes.
 - Una escucha cuenta si empezó en `[from, to)`. Las de robots (`client = 'bot'`) solo cuentan en `clients`.
 
 Respuesta:

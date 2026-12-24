@@ -44,6 +44,7 @@ quick-xml = "0.42"
 # downloads it once a month.
 maxminddb = "0.27"
 flate2 = "1"
+fs4 = "0.13"
 ureq = "3"
 
 # Encrypts the backups with a passphrase (docs/riarscast-2e.md): the age format, which

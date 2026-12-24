@@ -123,9 +123,10 @@ async function request(method: "GET" | "POST" | "PUT" | "DELETE", path: string, 
   const retryHeader = response.headers.get("Retry-After");
   const retry = retryHeader === null ? undefined : Number(retryHeader);
 
-  // A wrong current password is a 401 too, but the session is still good.
+  // A wrong current password is a 401 too, but then the session is still good.
   const checksPassword =
-    method === "POST" && ["/api/account/password", "/api/account/totp", "/api/account/keys", "/api/backup"].includes(path);
+    method === "POST" && ["/api/account/password", "/api/account/totp", "/api/account/keys", "/api/account/dj", "/api/backup"].includes(path) &&
+    message !== "Not signed in";
   if (response.status === 401 && onUnauthorized && !checksPassword) onUnauthorized();
 
   throw new ApiError(response.status, message, Number.isFinite(retry) ? retry : undefined);

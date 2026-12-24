@@ -1147,6 +1147,10 @@
     "copy": "Kopiraj",
     "copied": "Kopirano",
     "dj": {
+      "current": "Trenutno geslo",
+      "wrongCurrent": "Trenutno geslo je napačno",
+      "wait": "Preveč poskusov. Poskusite znova čez {{seconds}} s",
+      "busy": "Strežnik je zaseden. Poskusite znova čez trenutek",
       "title": "Oddaljeni DJ",
       "waiting": "Čakanje na DJ-ja",
       "held": "DJ povezan, ni v etru",

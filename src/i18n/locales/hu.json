@@ -1099,6 +1099,10 @@
     "copy": "Másolás",
     "copied": "Kimásolva",
     "dj": {
+      "current": "Jelenlegi jelszó",
+      "wrongCurrent": "A jelenlegi jelszó hibás",
+      "wait": "Túl sok próbálkozás. Próbálja újra {{seconds}} s múlva",
+      "busy": "A szerver foglalt. Próbálja újra egy pillanat múlva",
       "title": "Távoli DJ",
       "waiting": "Várakozás a DJ-re",
       "held": "DJ csatlakozva, nincs adásban",

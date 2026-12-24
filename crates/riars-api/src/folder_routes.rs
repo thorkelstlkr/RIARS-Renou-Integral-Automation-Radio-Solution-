@@ -39,6 +39,8 @@ const MANAGE_MAX: usize = 1000;
 const UPLOAD_MAX: u64 = 1024 * 1024 * 1024;
 /// The longest wait for the next piece of an upload.
 const UPLOAD_IDLE: std::time::Duration = std::time::Duration::from_secs(60);
+/// The slowest upload taken, in bytes per second on average: only one runs at a time.
+const UPLOAD_SLOWEST: u64 = 32 * 1024;
 /// One upload at a time: they share the name of the temporary file.
 static UPLOADING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
@@ -271,6 +273,9 @@ async fn upload_file(
     if !folder.is_dir() {
         return Err("The destination is not a folder".to_string().into());
     }
+    if !upload::has_room(&folder, size) {
+        return Err(ApiError(StatusCode::INSUFFICIENT_STORAGE, "The disk is full".into()));
+    }
     let Ok(one) = UPLOADING.try_lock() else {
         return Err(ApiError(StatusCode::CONFLICT, "Another upload is in progress".into()));
     };
@@ -283,8 +288,10 @@ async fn upload_file(
         tokio::fs::OpenOptions::new().write(true).create_new(true).open(&temp.0).await.map_err(cannot_write)?;
     let mut stream = body.into_data_stream();
     let mut received = 0u64;
+    let last = tokio::time::Instant::now() + UPLOAD_IDLE + std::time::Duration::from_secs(size / UPLOAD_SLOWEST);
     loop {
-        let chunk = match tokio::time::timeout(UPLOAD_IDLE, stream.next()).await {
+        let until = last.min(tokio::time::Instant::now() + UPLOAD_IDLE);
+        let chunk = match tokio::time::timeout_at(until, stream.next()).await {
             Err(_) => return Err(ApiError(StatusCode::REQUEST_TIMEOUT, "The upload stalled".into())),
             Ok(None) => break,
             Ok(Some(Err(_))) => return Err("The upload was interrupted".to_string().into()),

@@ -1147,6 +1147,10 @@
     "copy": "Kopírovat",
     "copied": "Zkopírováno",
     "dj": {
+      "current": "Současné heslo",
+      "wrongCurrent": "Současné heslo je nesprávné",
+      "wait": "Příliš mnoho pokusů. Zkuste to znovu za {{seconds}} s",
+      "busy": "Server je zaneprázdněn. Zkuste to znovu za chvíli",
       "title": "Vzdálený DJ",
       "waiting": "Čeká se na DJ",
       "held": "DJ připojen, mimo vysílání",

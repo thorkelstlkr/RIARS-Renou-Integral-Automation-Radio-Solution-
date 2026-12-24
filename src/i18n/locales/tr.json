@@ -1099,6 +1099,10 @@
     "copy": "Kopyala",
     "copied": "Kopyalandı",
     "dj": {
+      "current": "Geçerli parola",
+      "wrongCurrent": "Geçerli parola yanlış",
+      "wait": "Çok fazla deneme. {{seconds}} sn sonra yeniden deneyin",
+      "busy": "Sunucu meşgul. Biraz sonra yeniden deneyin",
       "title": "Uzak DJ",
       "waiting": "DJ bekleniyor",
       "held": "DJ bağlı, yayında değil",

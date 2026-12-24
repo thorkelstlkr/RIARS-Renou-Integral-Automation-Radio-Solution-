@@ -1099,6 +1099,10 @@
     "copy": "Kopiér",
     "copied": "Kopieret",
     "dj": {
+      "current": "Nuværende adgangskode",
+      "wrongCurrent": "Den nuværende adgangskode er forkert",
+      "wait": "For mange forsøg. Prøv igen om {{seconds}} s",
+      "busy": "Serveren er optaget. Prøv igen om lidt",
       "title": "Fjern-DJ",
       "waiting": "Venter på DJ'en",
       "held": "DJ forbundet, ikke i luften",

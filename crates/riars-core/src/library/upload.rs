@@ -16,6 +16,15 @@ const MAX_COPIES: u32 = 99;
 /// How many folders inside one another an upload makes.
 const MAX_FOLDERS: usize = 8;
 
+/// Left free on the disk for the database, the logs and the system.
+const DISK_RESERVE: u64 = 512 * 1024 * 1024;
+
+/// Whether a file of `size` bytes fits in the disk of `folder` and leaves `DISK_RESERVE`.
+/// Yes when the system does not say how much is free.
+pub fn has_room(folder: &Path, size: u64) -> bool {
+    fs4::available_space(folder).map_or(true, |free| free >= size.saturating_add(DISK_RESERVE))
+}
+
 /// A safe file name: no folders, no control or reserved characters, not hidden, and
 /// with a supported extension (in lower case).
 pub fn clean_name(name: &str) -> Result<String, String> {

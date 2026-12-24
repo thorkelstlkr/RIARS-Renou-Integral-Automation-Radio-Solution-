@@ -208,6 +208,24 @@ function VisitorsChart({ days }: { days: StatsDay[] }) {
   );
 }
 
+/** Minutes east of UTC at `at`, in seconds since 1970. */
+const offsetAt = (at: number) => -new Date(at * 1000).getTimezoneOffset();
+
+/** The time zone for the server to split the days: the offset now and, when the clocks
+ * changed after `from`, when that was and the offset before. */
+function timeZone(from: number, to: number): Record<string, string> {
+  const now = offsetAt(to);
+  const before = offsetAt(from);
+  if (now === before) return { tz: String(now) };
+  let [old, changed] = [from, to];
+  while (changed - old > 1) {
+    const middle = Math.floor((old + changed) / 2);
+    if (offsetAt(middle) === before) old = middle;
+    else changed = middle;
+  }
+  return { tz: String(now), tz_change: String(changed), tz_before: String(before) };
+}
+
 export default function Stats({ slug, onBack }: { slug: string; onBack: () => void }) {
   const { t, i18n } = useTranslation();
   const [days, setDays] = useState<Days>(30);
@@ -234,8 +252,7 @@ export default function Stats({ slug, onBack }: { slug: string; onBack: () => vo
     setError(null);
     const to = Math.floor(Date.now() / 1000);
     const from = to - days * 86400;
-    const tz = -new Date().getTimezoneOffset();
-    const params = new URLSearchParams({ from: String(from), to: String(to), tz: String(tz) });
+    const params = new URLSearchParams({ from: String(from), to: String(to), ...timeZone(from, to) });
     void api<StatsData>("GET", `/api/stations/${encodeURIComponent(slug)}/stats?${params.toString()}`)
       .then((result) => {
         if (seq !== requestRef.current) return;

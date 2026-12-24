@@ -97,6 +97,13 @@ expect "the station's library has it" "yes" "$(grep -q 'Tono de prueba.mp3' body
 expect "the same name again gets (2)" "201" "$(up tone.mp3 'Tono%20de%20prueba.mp3')"
 expect "text called .mp3 is refused" "422" "$(up fake.mp3 fake.mp3)"
 expect "a refused file leaves nothing behind" "Tono de prueba (2).mp3|Tono de prueba.mp3|" "$(sudo ls -A "$M" | tr '\n' '|')"
+part() { sudo test -e "$M/.riarscast-upload.part" && echo yes || echo no; }
+curl -s -o /dev/null --limit-rate 8k --max-time 3 -X POST -H "$O" -H "$C" -H "$X" -H "X-File-Name: cut.mp3" \
+  -H "Content-Type: application/octet-stream" --data-binary @fake.mp3 "$P/api/stations/radio-a/upload" &
+CUT=$!; for i in $(seq 1 20); do [ "$(part)" = yes ] && break; sleep 0.1; done
+expect "an upload is written to a temporary file" "yes" "$(part)"
+wait "$CUT"; for i in $(seq 1 30); do [ "$(part)" = no ] && break; sleep 0.1; done
+expect "which goes away when the browser does" "no" "$(part)"
 expect "B's folder got nothing" "" "$(sudo ls -A data/stations/radio-b/media)"
 
 # The audit log (docs/riarscast-2a.md) has the sign-in, the uploads and the console command.

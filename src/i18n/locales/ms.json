@@ -1075,6 +1075,10 @@
     "copy": "Salin",
     "copied": "Disalin",
     "dj": {
+      "current": "Kata laluan semasa",
+      "wrongCurrent": "Kata laluan semasa tidak betul",
+      "wait": "Terlalu banyak percubaan. Cuba lagi dalam {{seconds}} s",
+      "busy": "Pelayan sedang sibuk. Cuba lagi sebentar",
       "title": "DJ jauh",
       "waiting": "Menunggu DJ",
       "held": "DJ bersambung, tidak di udara",
