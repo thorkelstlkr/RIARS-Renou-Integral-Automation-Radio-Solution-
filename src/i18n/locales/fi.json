@@ -1090,6 +1090,7 @@
     "openStream": "Avaa lähetys toisessa välilehdessä",
     "recordings": "DJ-tallenteet",
     "requests": "Kappaletoiveet",
+    "hooks": "Ilmoitukset muihin palveluihin",
     "stats": "Tilastot",
     "simple": "Yksinkertainen näkymä",
     "address": "Osoite kuuntelijoille",

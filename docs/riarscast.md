@@ -136,7 +136,7 @@ Lista hecha a partir de las funciones que AzuraCast anuncia; se revisará contra
 | Widgets para incrustar y API pública de "sonando ahora" | 3 | Solo lectura, con límite de peticiones |
 | Historial de oyentes y país | 3 | País con base GeoIP libre (DB-IP Lite); Icecast debe recibir la IP real del oyente desde Caddy |
 | Peticiones de canciones de los oyentes | 4 | `docs/riarscast-4a.md` |
-| Webhooks (Discord, Telegram, Mastodon, genérico) | 4 | Salida por riars-stream o el propio riarscast, nunca riars-core; con las reglas de "Salidas" |
+| Webhooks (Discord, Telegram, Mastodon, genérico) | 4 | `docs/riarscast-4b.md`. Los envía riarscast, con las reglas de "Salidas" |
 | DJ desde el navegador (Web DJ) | 4 | |
 | Varios montajes por emisora (bitrates, formatos) y HLS | 5 | |
 | Podcasts con RSS | 5 | |

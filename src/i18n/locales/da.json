@@ -1090,6 +1090,7 @@
     "openStream": "Åbn udsendelsen i en anden fane",
     "recordings": "DJ-optagelser",
     "requests": "Sangønsker",
+    "hooks": "Beskeder til andre tjenester",
     "stats": "Statistik",
     "simple": "Enkel visning",
     "address": "Adresse til lytterne",

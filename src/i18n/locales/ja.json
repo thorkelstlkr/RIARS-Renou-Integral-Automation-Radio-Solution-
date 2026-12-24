@@ -1066,6 +1066,7 @@
     "openStream": "配信を別のタブで開く",
     "recordings": "DJ の録音",
     "requests": "曲のリクエスト",
+    "hooks": "ほかのサービスへの通知",
     "stats": "統計",
     "simple": "シンプル表示",
     "address": "リスナー用アドレス",

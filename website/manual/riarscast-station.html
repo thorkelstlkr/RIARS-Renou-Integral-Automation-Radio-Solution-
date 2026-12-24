@@ -92,6 +92,25 @@
 <li><strong>Canciones que se pueden pedir</strong>: marca categorías para ofrecer solo esas. Las canciones de menos de 1 minuto o de más de 20 no se ofrecen nunca.</li>
 <li>Cada oyente puede pedir una canción cada 10 minutos.</li>
 </ul>
+<h3 id="avisos-a-otros-servicios">Avisos a otros servicios</h3>
+<p>La emisora puede contar en Discord, Telegram, Mastodon o en cualquier dirección web lo que le pasa. Hace falta el permiso <strong>Usuarios</strong>. En la consola, <strong>RIARSCast ▸ Avisos a otros servicios</strong>; en la vista simple, el enlace del mismo nombre.</p>
+<ol>
+<li>Pulsa <strong>Aviso nuevo</strong> y elige el servicio.</li>
+<li>Escribe adónde va:
+<ul>
+<li><strong>Discord</strong>: la dirección del webhook, en los ajustes del canal ▸ <strong>Integraciones ▸ Webhooks</strong>.</li>
+<li><strong>Telegram</strong>: el token que <strong>@BotFather</strong> te da para tu bot, y el chat. El bot tiene que estar en él, y en un canal tiene que ser administrador.</li>
+<li><strong>Mastodon</strong>: la dirección de tu servidor y un token de acceso, en <strong>Preferencias ▸ Desarrollo</strong>, con permiso para escribir publicaciones.</li>
+<li><strong>Otro servicio</strong>: su dirección, siempre con <code>https</code>. Con una clave de firma, cada mensaje lleva <code>X-RIARS-Signature</code>.</li>
+</ul></li>
+<li>Escribe un mensaje para cada cosa que quieras contar. Lo que dejes vacío no se cuenta.</li>
+<li>Guarda y pulsa <strong>Probar</strong>.</li>
+</ol>
+<ul>
+<li>Un aviso puede tardar 15 segundos. <strong>La emisora se queda en silencio</strong> se cuenta tras 2 minutos sin nada en el aire.</li>
+<li>Para Mastodon, pon unos <strong>minutos entre dos canciones</strong>: una publicación por canción es demasiado.</li>
+<li>Los tokens no se vuelven a enseñar. Un aviso que falla 20 veces seguidas se apaga solo.</li>
+</ul>
 <h2 id="subir-musica">Subir música</h2>
 <p>En la consola, pulsa <strong>Subir música</strong> en la <strong>Biblioteca</strong> o suelta los archivos sobre la ventana. En la vista sencilla, suéltalos en <strong>Subir música</strong> o pulsa <strong>Elegir archivos</strong>. Para subir una carpeta entera, con las que tenga dentro, suéltala igual o pulsa <strong>Elegir carpeta</strong>: solo se suben las canciones, cada una en su carpeta. Si un nombre se repite dentro de una carpeta, se añade un número. No cierres la página hasta que termine. Se admiten MP3, FLAC, WAV, OGG, AAC y M4A, de hasta 500 MB cada uno y 20 GB en total por emisora. La emisora tiene que estar en marcha. Cuando aparece <strong>Subido</strong>, la canción ya está en su biblioteca.</p>
 <h3 id="ordenar-el-contenido-en-carpetas">Ordenar el contenido en carpetas</h3>

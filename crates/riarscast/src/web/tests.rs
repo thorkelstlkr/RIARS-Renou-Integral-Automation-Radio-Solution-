@@ -474,7 +474,7 @@ async fn every_route_in_the_table_answers_and_nothing_else_does() {
         }
         let user = if route.path.starts_with("/api/invitations/") { "zoe" } else { "ana" };
         // A built-in role: changing or removing it answers 409, not 404.
-        let path = route.path.replace("{slug}", "uno").replace("{username}", user).replace("{name}", "manager").replace("{id}", &key);
+        let path = route.path.replace("{slug}", "uno").replace("{username}", user).replace("{name}", "manager").replace("{id}", &key).replace("{hook}", "x");
         let answer = w.call(route.method.as_str(), &path, "{}", &root).await;
         assert!(
             answer.status != StatusCode::NOT_FOUND && answer.status != StatusCode::METHOD_NOT_ALLOWED,
@@ -1343,6 +1343,48 @@ async fn whoever_manages_users_sets_when_the_djs_are_live() {
     assert_eq!(world.call("GET", path, "", &boss).await.body, saved.body, "a refused change changes nothing");
     let lines = world.store.lock().unwrap().audit_page(&Default::default(), None, 50).unwrap();
     assert_eq!(lines.iter().filter(|l| l.action == "dj.schedule").count(), 1);
+}
+
+#[tokio::test]
+async fn webhooks_never_show_their_tokens_nor_send_them_elsewhere() {
+    let w = world("webhooks", 4, None);
+    let (boss, _) = w.sign_in("boss", &Call::default()).await;
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let path = "/api/stations/uno/webhooks";
+    let make = |url: &str, secret: Option<&str>| {
+        let mut body = serde_json::json!({ "service": "mastodon", "name": "M", "texts": { "song": "{title}" }, "url": url });
+        if let Some(secret) = secret {
+            body["secret"] = secret.into();
+        }
+        body.to_string()
+    };
+    let good = make("https://m.example", Some("top-secret"));
+    assert_eq!(w.call("GET", path, "", &ana).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(w.call("POST", path, &good, &ana).await.status, StatusCode::FORBIDDEN);
+    let made = w.call("POST", path, &good, &boss).await;
+    assert_eq!(made.status, StatusCode::OK, "{}", made.raw);
+    let one = format!("{path}/{}", made.body["id"]);
+    let list = w.call("GET", path, "", &boss).await;
+    assert_eq!((&list.body["webhooks"][0]["host"], &list.body["webhooks"][0]["has_secret"]), (&"m.example".into(), &true.into()));
+    assert!(!list.raw.contains("top-secret"));
+
+    assert_eq!(w.call("PUT", &one, &make("https://m.example/x", None), &boss).await.status, StatusCode::OK);
+    let stolen = w.call("PUT", &one, &make("https://evil.example", None), &boss).await;
+    assert_eq!(stolen.status, StatusCode::BAD_REQUEST, "the token is for the server it was typed for");
+    assert_eq!(w.call("PUT", &one, &make("https://evil.example", Some("other")), &boss).await.status, StatusCode::OK);
+    for bad in [make("http://m.example", Some("x")), make("https://m.example", Some("")), "{}".into()] {
+        assert_eq!(w.call("POST", path, &bad, &boss).await.status, StatusCode::BAD_REQUEST, "{bad}");
+    }
+    let near = serde_json::json!({ "service": "generic", "name": "G", "texts": { "song": "x" }, "url": "https://127.0.0.1:9/" }).to_string();
+    let id = w.call("POST", path, &near, &boss).await.body["id"].clone();
+    let tried = w.call("POST", &format!("{path}/{id}/test"), "", &boss).await;
+    assert_eq!((tried.status, &tried.body["error"]), (StatusCode::OK, &"forbidden".into()));
+    assert_eq!(w.call("DELETE", &one, "", &ana).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(w.call("DELETE", &one, "", &boss).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(w.call("DELETE", &one, "", &boss).await.status, StatusCode::NOT_FOUND);
+    let lines = w.store.lock().unwrap().audit_page(&Default::default(), None, 50).unwrap();
+    assert!(!format!("{lines:?}").contains("top-secret"));
+    assert_eq!(lines.iter().filter(|l| l.action.starts_with("webhook.")).count(), 5);
 }
 
 #[tokio::test]

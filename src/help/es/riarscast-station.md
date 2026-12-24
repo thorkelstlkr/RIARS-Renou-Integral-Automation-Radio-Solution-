@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: usar una emisora
 section: remote
 order: 5
-keywords: riarscast, emisora, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, dj remoto, contraseña de dj, horario de dj, zona horaria, grabar dj, grabaciones, peticiones, pedir una canción, peticiones de oyentes
+keywords: riarscast, emisora, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, dj remoto, contraseña de dj, horario de dj, zona horaria, grabar dj, grabaciones, peticiones, pedir una canción, peticiones de oyentes, webhook, webhooks, discord, telegram, mastodon, avisos, bot
 ---
 
 # RIARSCast: usar una emisora
@@ -65,6 +65,23 @@ En la consola, **RIARSCast ▸ Peticiones de canciones**; en la vista simple, el
 - Los minutos separan unas peticiones de otras y evitan que la misma canción o el mismo artista vuelvan demasiado pronto.
 - **Canciones que se pueden pedir**: marca categorías para ofrecer solo esas. Las canciones de menos de 1 minuto o de más de 20 no se ofrecen nunca.
 - Cada oyente puede pedir una canción cada 10 minutos.
+
+### Avisos a otros servicios
+
+La emisora puede contar en Discord, Telegram, Mastodon o en cualquier dirección web lo que le pasa. Hace falta el permiso **Usuarios**. En la consola, **RIARSCast ▸ Avisos a otros servicios**; en la vista simple, el enlace del mismo nombre.
+
+1. Pulsa **Aviso nuevo** y elige el servicio.
+2. Escribe adónde va:
+   - **Discord**: la dirección del webhook, en los ajustes del canal ▸ **Integraciones ▸ Webhooks**.
+   - **Telegram**: el token que **@BotFather** te da para tu bot, y el chat. El bot tiene que estar en él, y en un canal tiene que ser administrador.
+   - **Mastodon**: la dirección de tu servidor y un token de acceso, en **Preferencias ▸ Desarrollo**, con permiso para escribir publicaciones.
+   - **Otro servicio**: su dirección, siempre con `https`. Con una clave de firma, cada mensaje lleva `X-RIARS-Signature`.
+3. Escribe un mensaje para cada cosa que quieras contar. Lo que dejes vacío no se cuenta.
+4. Guarda y pulsa **Probar**.
+
+- Un aviso puede tardar 15 segundos. **La emisora se queda en silencio** se cuenta tras 2 minutos sin nada en el aire.
+- Para Mastodon, pon unos **minutos entre dos canciones**: una publicación por canción es demasiado.
+- Los tokens no se vuelven a enseñar. Un aviso que falla 20 veces seguidas se apaga solo.
 
 ## Subir música
 

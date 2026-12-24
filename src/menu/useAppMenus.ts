@@ -134,6 +134,7 @@ export function useAppMenus({ isDj, tab, setTab, openHelp, openDialog, setNotice
       can("users") && { label: t("cast.audit"), action: go(`/#/s/${here}/audit`) },
       can("dj") && { label: t("cast.recordings"), action: go(`/#/s/${here}/recordings`) },
       { label: t("cast.requests"), action: go(`/#/s/${here}/requests`) },
+      can("users") && { label: t("cast.hooks"), action: go(`/#/s/${here}/webhooks`) },
       { label: t("cast.stats"), action: go(`/#/s/${here}/stats`) },
       { label: t("cast.simple"), action: go(`/#/s/${here}`) },
       "separator",

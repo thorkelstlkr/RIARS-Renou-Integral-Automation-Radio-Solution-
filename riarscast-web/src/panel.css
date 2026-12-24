@@ -409,6 +409,10 @@ fieldset.field {
   border-bottom: 1px solid var(--border);
 }
 
+.hook-state {
+  display: block;
+  font-size: 12px;
+}
 .user-row:last-child {
   border-bottom: none;
 }

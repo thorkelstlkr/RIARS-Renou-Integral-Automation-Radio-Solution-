@@ -6,6 +6,7 @@ pub mod plays;
 pub mod rds;
 pub mod stats;
 pub mod pages;
+pub mod webhooks;
 
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 
@@ -16,7 +17,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 18;
+pub const SCHEMA_VERSION: i64 = 19;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -263,6 +264,26 @@ CREATE TABLE station_rds_hosts (
   PRIMARY KEY (station_id, host)
 ) WITHOUT ROWID;";
 
+/// What each station tells other services (docs/riarscast-4b.md). `url` and `secret` may
+/// hold a password.
+const SCHEMA_19: &str = "\
+CREATE TABLE webhooks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  station_id INTEGER NOT NULL REFERENCES stations(id) ON DELETE CASCADE,
+  service TEXT NOT NULL CHECK (service IN ('discord', 'telegram', 'mastodon', 'generic')),
+  name TEXT NOT NULL,
+  url TEXT NOT NULL,
+  secret TEXT NOT NULL,
+  chat TEXT NOT NULL,
+  texts TEXT NOT NULL,
+  gap_minutes INTEGER NOT NULL CHECK (gap_minutes BETWEEN 0 AND 1440),
+  enabled INTEGER NOT NULL CHECK (enabled IN (0, 1)),
+  last_at INTEGER,
+  last_error TEXT NOT NULL DEFAULT '',
+  failures INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX webhooks_station ON webhooks (station_id);";
+
 /// The stations that record their DJs, and for how many days they keep each show; 0 is
 /// until somebody deletes it (docs/riarscast-3b.md).
 const SCHEMA_18: &str = "\
@@ -420,6 +441,10 @@ impl Store {
             if version == 17 {
                 tx.execute_batch(SCHEMA_18).map_err(|e| format!("Cannot add the DJ recordings to {path}: {e}"))?;
                 version = 18;
+            }
+            if version == 18 {
+                tx.execute_batch(SCHEMA_19).map_err(|e| format!("Cannot add the webhooks to {path}: {e}"))?;
+                version = 19;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))
