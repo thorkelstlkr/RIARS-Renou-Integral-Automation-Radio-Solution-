@@ -31,7 +31,7 @@ RIARS is made by [Kike Silva](https://www.kikesilva.es). If it is useful to you,
 
 ## Descargar
 
-Versión actual: **0.9.2 beta**. Tiene todas sus funciones, pero aún le falta rodaje en emisoras reales.
+Versión actual: **0.10.0 beta**. Tiene todas sus funciones, pero aún le falta rodaje en emisoras reales.
 
 Instaladores de la [última versión](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest):
 

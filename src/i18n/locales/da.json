@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.2 beta"
+    "version": "RIARS v0.10.0 beta"
   },
   "transport": {
     "mute": "Slå højttalerne på denne computer fra (udsendelsen fortsætter)",
