@@ -198,6 +198,15 @@ pub struct Reader {
 }
 
 impl Reader {
+    pub fn kind(&self) -> Kind {
+        self.relay.kind
+    }
+
+    /// Whether audio was lost because this reader was too slow.
+    pub fn behind(&self) -> bool {
+        self.next < self.relay.buffer().first
+    }
+
     /// The next piece; `None` when the DJ left or this reader fell behind.
     pub async fn next(&mut self) -> Option<Bytes> {
         if let Some(header) = self.headers.pop_front() {

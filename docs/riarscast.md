@@ -131,7 +131,7 @@ Lista hecha a partir de las funciones que AzuraCast anuncia; se revisará contra
 | Claves de API por usuario | 2 | Con los permisos de su dueño, revocables |
 | DJ en directo desde RIARS (o BUTT, Mixxx…) | 2 | Apartado 7. Cambiado el 11-12-2026: la señal del DJ entra en el `riars-server` de la emisora (`docs/riarscast-2.md`, 2c) |
 | Directo dentro de RIARS (fundido, automatización que se aparta) | 2 | Adelantado a la fase 2 con los DJ |
-| Horario de DJ y grabación de sus directos | 3 | Horario: `docs/riarscast-3a.md` |
+| Horario de DJ y grabación de sus directos | 3 | `docs/riarscast-3a.md` y `docs/riarscast-3b.md` |
 | Web pública por emisora | 3 | Reproductor, sonando ahora, historial, programación |
 | Widgets para incrustar y API pública de "sonando ahora" | 3 | Solo lectura, con límite de peticiones |
 | Historial de oyentes y país | 3 | País con base GeoIP libre (DB-IP Lite); Icecast debe recibir la IP real del oyente desde Caddy |

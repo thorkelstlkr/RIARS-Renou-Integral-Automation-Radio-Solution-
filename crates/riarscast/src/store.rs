@@ -16,7 +16,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 17;
+pub const SCHEMA_VERSION: i64 = 18;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -263,6 +263,14 @@ CREATE TABLE station_rds_hosts (
   PRIMARY KEY (station_id, host)
 ) WITHOUT ROWID;";
 
+/// The stations that record their DJs, and for how many days they keep each show; 0 is
+/// until somebody deletes it (docs/riarscast-3b.md).
+const SCHEMA_18: &str = "\
+CREATE TABLE dj_recording (
+  station_id INTEGER PRIMARY KEY REFERENCES stations(id) ON DELETE CASCADE,
+  keep_days INTEGER NOT NULL CHECK (keep_days BETWEEN 0 AND 365)
+);";
+
 /// When each DJ may be live (docs/riarscast-3a.md). The times go with the DJ's role in
 /// the station.
 const SCHEMA_17: &str = "\
@@ -408,6 +416,10 @@ impl Store {
             if version == 16 {
                 tx.execute_batch(SCHEMA_17).map_err(|e| format!("Cannot add the DJ schedule to {path}: {e}"))?;
                 version = 17;
+            }
+            if version == 17 {
+                tx.execute_batch(SCHEMA_18).map_err(|e| format!("Cannot add the DJ recordings to {path}: {e}"))?;
+                version = 18;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))

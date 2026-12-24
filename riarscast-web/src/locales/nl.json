@@ -286,6 +286,16 @@
     "to": "Tot",
     "saved": "Rooster opgeslagen"
   },
+  "rec": {
+    "title": "DJ-opnamen",
+    "record": "De shows van de dj's opnemen",
+    "hint": "Neemt op wat elke DJ stuurt, vanaf de volgende show. De opnamen tellen mee in de ruimte van het station, samen met de muziek.",
+    "keep": "Dagen bewaren",
+    "keep_hint": "0: tot iemand ze verwijdert",
+    "none": "Nog geen opnamen",
+    "download": "Downloaden",
+    "confirm": "{{name}} verwijderen? Dit kan niet ongedaan worden gemaakt."
+  },
   "backup": {
     "title": "Back-ups",
     "hint": "Een versleuteld bestand met de accounts en de instellingen, de planning en de bibliotheek van elk station, gemaakt terwijl ze draaien. De muziek zit er niet in. Zonder de wachtwoordzin kan het niet worden geopend: bewaar die ergens anders",

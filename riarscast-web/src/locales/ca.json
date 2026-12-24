@@ -286,6 +286,16 @@
     "to": "Fins a",
     "saved": "Horari desat"
   },
+  "rec": {
+    "title": "Gravacions dels DJ",
+    "record": "Grava els programes dels DJ",
+    "hint": "Grava el que envia cada DJ, des del seu pròxim programa. Les gravacions ocupen espai de l'emissora, juntament amb la música.",
+    "keep": "Dies que es guarden",
+    "keep_hint": "0: fins que algú les esborri",
+    "none": "Encara no hi ha gravacions",
+    "download": "Baixa",
+    "confirm": "Vols esborrar {{name}}? No es pot desfer."
+  },
   "backup": {
     "title": "Còpies de seguretat",
     "hint": "Un fitxer xifrat amb els comptes i la configuració, la programació i la biblioteca de cada emissora, fet sense aturar-les. La música no hi va inclosa. Sense la frase no es pot obrir: desa-la en un altre lloc",

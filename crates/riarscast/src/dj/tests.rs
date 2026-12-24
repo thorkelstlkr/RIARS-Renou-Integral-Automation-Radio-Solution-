@@ -36,6 +36,7 @@ async fn world(name: &str, trusted_proxy: Option<&str>) -> World {
         store: Arc::clone(&store),
         data: DataDir::open(&root).unwrap(),
         running: Running::default(),
+        recorder: None,
         trusted_proxy: trusted_proxy.map(|ip| ip.parse().unwrap()),
         now: || 1_000,
         recheck: Duration::from_millis(50),

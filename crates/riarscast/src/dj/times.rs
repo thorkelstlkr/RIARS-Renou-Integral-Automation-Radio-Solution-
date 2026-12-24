@@ -138,6 +138,28 @@ impl Store {
         Ok(djs)
     }
 
+    /// How many days the station keeps its DJs' shows (0: until deleted); `None` when it
+    /// does not record them.
+    pub fn dj_recording(&self, slug: &str) -> Result<Option<u16>, String> {
+        let sql = "SELECT keep_days FROM dj_recording r JOIN stations s ON s.id = r.station_id WHERE s.slug = ?1";
+        self.conn.query_row(sql, [slug], |r| r.get(0)).optional().map_err(db)
+    }
+
+    /// `false` when there is no such station.
+    pub fn set_dj_recording(&self, slug: &str, keep_days: Option<u16>) -> Result<bool, String> {
+        let Some(station) = self.get(slug)? else { return Ok(false) };
+        match keep_days {
+            Some(days) => self.conn.execute(
+                "INSERT INTO dj_recording (station_id, keep_days) VALUES (?1, ?2) \
+                 ON CONFLICT (station_id) DO UPDATE SET keep_days = excluded.keep_days",
+                params![station.id, days],
+            ),
+            None => self.conn.execute("DELETE FROM dj_recording WHERE station_id = ?1", [station.id]),
+        }
+        .map_err(db)?;
+        Ok(true)
+    }
+
     /// `None` when there is no such station.
     pub fn dj_schedule(&self, slug: &str) -> Result<Option<Schedule>, String> {
         let Some(station) = self.get(slug)? else { return Ok(None) };

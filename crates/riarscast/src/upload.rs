@@ -33,7 +33,7 @@ pub const MAX_FOLDERS: usize = 8;
 /// How far down `media` is walked to add up its size.
 const MAX_DEPTH: usize = 16;
 /// Left free on the disk for the databases, the logs and the system.
-const DISK_RESERVE: u64 = 512 * 1024 * 1024;
+pub(crate) const DISK_RESERVE: u64 = 512 * 1024 * 1024;
 /// How much audio the check decodes.
 const CHECK_SECONDS: u64 = 60;
 /// How many free names are tried: `name.ext`, `name (2).ext` … `name (99).ext`.
@@ -242,7 +242,11 @@ pub fn receive(input: &mut impl Read, job: &Job) -> Result<String, Refusal> {
         Ok(_) => std::fs::remove_file(&temp).map_err(io)?,
         Err(_) => {}
     }
-    let used = usage(&media, 0)?;
+    let mut used = usage(&media, 0)?;
+    // The recorded shows share the space (docs/riarscast-3b.md).
+    if let Ok(recordings) = plain_folder(&media.with_file_name(crate::recordings::FOLDER)) {
+        used = used.saturating_add(usage(&recordings, 0)?);
+    }
     if used.checked_add(job.size).is_none_or(|total| total > job.quota) {
         return Err(Refusal::Quota);
     }
@@ -265,7 +269,7 @@ pub fn receive(input: &mut impl Read, job: &Job) -> Result<String, Refusal> {
 }
 
 /// `media` itself as a real folder, not a link (RIARSCast made the folders above it).
-fn plain_folder(media: &Path) -> Result<PathBuf, Refusal> {
+pub(crate) fn plain_folder(media: &Path) -> Result<PathBuf, Refusal> {
     let meta = std::fs::symlink_metadata(media).map_err(io)?;
     if !meta.is_dir() {
         return Err(Refusal::Io("media is not a plain folder".to_string()));
@@ -291,7 +295,7 @@ fn make_folders(media: &Path, names: &[String]) -> Result<PathBuf, Refusal> {
 }
 
 /// Bytes in the regular files under `dir`, links not followed.
-fn usage(dir: &Path, depth: usize) -> Result<u64, Refusal> {
+pub(crate) fn usage(dir: &Path, depth: usize) -> Result<u64, Refusal> {
     let mut total = 0u64;
     for entry in std::fs::read_dir(dir).map_err(io)? {
         let entry = entry.map_err(io)?;

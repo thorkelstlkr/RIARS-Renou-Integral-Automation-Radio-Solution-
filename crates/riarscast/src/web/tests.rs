@@ -1344,3 +1344,37 @@ async fn whoever_manages_users_sets_when_the_djs_are_live() {
     let lines = world.store.lock().unwrap().audit_page(&Default::default(), None, 50).unwrap();
     assert_eq!(lines.iter().filter(|l| l.action == "dj.schedule").count(), 1);
 }
+
+#[tokio::test]
+async fn djs_get_the_recordings_and_whoever_manages_users_says_if_there_are_any() {
+    let world = world("dj-recordings", 4, None);
+    world.store.lock().unwrap().set_station_role("bob", "uno", "dj").unwrap();
+    let (boss, _) = world.sign_in("boss", &Call::default()).await;
+    let (bob, _) = world.sign_in("bob", &Call::default()).await;
+    let (ana, _) = world.sign_in("ana", &Call::default()).await;
+    let path = "/api/stations/uno/dj/recordings";
+    let file = "/api/stations/uno/dj/recordings/2027-01-15%2020-00-03%20ana.mp3";
+    let on = r#"{"on":true,"keep_days":30}"#;
+    for (method, path) in [("GET", path), ("PUT", path), ("GET", file), ("DELETE", file)] {
+        assert_eq!(world.call(method, path, on, &ana).await.status, StatusCode::FORBIDDEN, "{method} {path}");
+    }
+    assert_eq!(world.call("PUT", path, on, &bob).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(world.call("DELETE", file, "", &bob).await.status, StatusCode::FORBIDDEN);
+    // This world has no process to read the files with.
+    assert_eq!(world.call("GET", path, "", &bob).await.status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(world.call("GET", file, "", &bob).await.status, StatusCode::SERVICE_UNAVAILABLE);
+    for bad in ["x.mp3", "..%2F..%2Friars_library.db", "2027-01-15%2020-00-03%20..%2Fana.mp3"] {
+        let bad = format!("{path}/{bad}");
+        assert_eq!(world.call("GET", &bad, "", &boss).await.status, StatusCode::BAD_REQUEST, "{bad}");
+        assert_eq!(world.call("DELETE", &bad, "", &boss).await.status, StatusCode::BAD_REQUEST, "{bad}");
+    }
+
+    let kept = || world.store.lock().unwrap().dj_recording("uno").unwrap();
+    assert_eq!(kept(), None);
+    assert_eq!(world.call("PUT", path, on, &boss).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(kept(), Some(30));
+    assert_eq!(world.call("PUT", path, r#"{"on":true,"keep_days":366}"#, &boss).await.status, StatusCode::BAD_REQUEST);
+    assert_eq!(kept(), Some(30));
+    assert_eq!(world.call("PUT", path, r#"{"on":false}"#, &boss).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(kept(), None);
+}

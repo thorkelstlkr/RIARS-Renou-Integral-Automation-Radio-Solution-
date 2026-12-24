@@ -286,6 +286,16 @@
     "to": "Đến",
     "saved": "Đã lưu lịch"
   },
+  "rec": {
+    "title": "Bản ghi của DJ",
+    "record": "Ghi lại chương trình của các DJ",
+    "hint": "Ghi lại những gì mỗi DJ phát, từ chương trình kế tiếp. Bản ghi chiếm dung lượng của đài cùng với nhạc.",
+    "keep": "Số ngày lưu giữ",
+    "keep_hint": "0: đến khi có người xóa",
+    "none": "Chưa có bản ghi nào",
+    "download": "Tải xuống",
+    "confirm": "Xóa {{name}}? Không thể hoàn tác."
+  },
   "backup": {
     "title": "Bản sao lưu",
     "hint": "Tệp được mã hóa chứa các tài khoản cùng cài đặt, lịch phát và thư viện của từng đài, tạo trong khi đài vẫn chạy. Không bao gồm nhạc. Không có cụm mật khẩu thì không thể mở tệp: hãy cất nó ở nơi khác",

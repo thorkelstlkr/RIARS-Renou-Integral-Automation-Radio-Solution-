@@ -286,6 +286,16 @@
     "to": "Până la",
     "saved": "Program salvat"
   },
+  "rec": {
+    "title": "Înregistrările DJ-ilor",
+    "record": "Înregistrează emisiunile DJ-ilor",
+    "hint": "Înregistrează ce trimite fiecare DJ, de la următoarea emisiune. Înregistrările ocupă spațiul postului, împreună cu muzica.",
+    "keep": "Zile de păstrare",
+    "keep_hint": "0: până le șterge cineva",
+    "none": "Încă nu există înregistrări",
+    "download": "Descarcă",
+    "confirm": "Ștergeți {{name}}? Nu se poate anula."
+  },
   "backup": {
     "title": "Copii de siguranță",
     "hint": "Un fișier criptat cu conturile și cu setările, programarea și biblioteca fiecărui post, făcut fără a le opri. Muzica nu este inclusă. Fără fraza de acces nu poate fi deschis: păstrați-o în altă parte",

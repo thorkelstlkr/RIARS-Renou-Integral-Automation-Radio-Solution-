@@ -286,6 +286,16 @@
     "to": "Sampai",
     "saved": "Jadwal tersimpan"
   },
+  "rec": {
+    "title": "Rekaman DJ",
+    "record": "Rekam acara para DJ",
+    "hint": "Merekam apa yang dikirim setiap DJ, mulai acara berikutnya. Rekaman memakai ruang stasiun bersama musik.",
+    "keep": "Lama disimpan (hari)",
+    "keep_hint": "0: sampai ada yang menghapusnya",
+    "none": "Belum ada rekaman",
+    "download": "Unduh",
+    "confirm": "Hapus {{name}}? Tidak dapat dibatalkan."
+  },
   "backup": {
     "title": "Cadangan",
     "hint": "Berkas terenkripsi berisi akun serta pengaturan, jadwal, dan pustaka setiap stasiun, dibuat saat stasiun berjalan. Musik tidak disertakan. Tanpa frasa sandi, berkas tidak dapat dibuka: simpan frasa itu di tempat lain",

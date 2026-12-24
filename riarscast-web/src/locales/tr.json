@@ -286,6 +286,16 @@
     "to": "Bitiş",
     "saved": "Program kaydedildi"
   },
+  "rec": {
+    "title": "DJ kayıtları",
+    "record": "DJ programlarını kaydet",
+    "hint": "Her DJ'nin gönderdiğini bir sonraki programından itibaren kaydeder. Kayıtlar müzikle birlikte istasyonun alanını kullanır.",
+    "keep": "Saklanacak gün",
+    "keep_hint": "0: biri silene kadar",
+    "none": "Henüz kayıt yok",
+    "download": "İndir",
+    "confirm": "{{name}} silinsin mi? Geri alınamaz."
+  },
   "backup": {
     "title": "Yedekler",
     "hint": "Hesapları ve her istasyonun ayarlarını, yayın planını ve kitaplığını içeren şifreli bir dosya; istasyonlar çalışırken oluşturulur. Müzik dahil değildir. Parola ifadesi olmadan açılamaz: onu başka bir yerde saklayın",

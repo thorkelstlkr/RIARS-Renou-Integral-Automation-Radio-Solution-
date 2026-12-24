@@ -21,6 +21,7 @@ pub mod listen;
 pub mod login;
 pub mod panel;
 pub mod stats;
+pub(crate) mod recordings;
 pub mod uploads;
 
 use std::net::{IpAddr, SocketAddr};
@@ -106,6 +107,8 @@ pub(crate) struct WebInner {
     pub backups: Option<backups::Backups>,
     /// Remote DJs (docs/riarscast-2c2.md), when turned on.
     pub dj: Option<djs::DjPanel>,
+    /// The places for downloads of recorded shows.
+    pub downloads: Arc<tokio::sync::Semaphore>,
 }
 
 impl WebState {
@@ -145,6 +148,7 @@ impl WebState {
             uploads: None,
             backups: None,
             dj: None,
+            downloads: Arc::new(tokio::sync::Semaphore::new(recordings::MAX_DOWNLOADS)),
         }))
     }
 

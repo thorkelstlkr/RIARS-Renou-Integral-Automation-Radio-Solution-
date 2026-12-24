@@ -286,6 +286,16 @@
     "to": "Alle",
     "saved": "Orari salvati"
   },
+  "rec": {
+    "title": "Registrazioni dei DJ",
+    "record": "Registra i programmi dei DJ",
+    "hint": "Registra ciò che invia ogni DJ, dal prossimo programma. Le registrazioni occupano lo spazio dell'emittente, insieme alla musica.",
+    "keep": "Giorni di conservazione",
+    "keep_hint": "0: finché qualcuno non le elimina",
+    "none": "Ancora nessuna registrazione",
+    "download": "Scarica",
+    "confirm": "Eliminare {{name}}? Non si può annullare."
+  },
   "backup": {
     "title": "Copie di sicurezza",
     "hint": "Un file cifrato con gli account e le impostazioni, la programmazione e la libreria di ogni stazione, creato senza fermarle. La musica non è inclusa. Senza la frase non si può aprire: conservala altrove",

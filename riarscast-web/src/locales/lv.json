@@ -286,6 +286,16 @@
     "to": "Līdz",
     "saved": "Grafiks saglabāts"
   },
+  "rec": {
+    "title": "Dīdžeju ieraksti",
+    "record": "Ierakstīt dīdžeju raidījumus",
+    "hint": "Ieraksta to, ko sūta katrs dīdžejs, sākot ar nākamo raidījumu. Ieraksti aizņem stacijas vietu kopā ar mūziku.",
+    "keep": "Cik dienas glabāt",
+    "keep_hint": "0: līdz kāds tos izdzēš",
+    "none": "Ierakstu vēl nav",
+    "download": "Lejupielādēt",
+    "confirm": "Dzēst {{name}}? To nevar atsaukt."
+  },
   "backup": {
     "title": "Rezerves kopijas",
     "hint": "Šifrēts fails ar kontiem un katras stacijas iestatījumiem, grafiku un bibliotēku, izveidots, tām darbojoties. Mūzika nav iekļauta. Bez piekļuves frāzes to nevar atvērt: glabājiet to citur",

@@ -18,6 +18,7 @@ use tokio::task::JoinSet;
 
 use super::accounts::{Allowed, DjUser};
 use super::chunked::Chunked;
+use super::record::{record, Show};
 use super::relay::{Kind, Writer};
 use super::times::GRACE;
 use super::{slug_of, Hub, Place};
@@ -43,6 +44,8 @@ pub struct Ingress {
     pub store: Arc<Mutex<Store>>,
     pub data: DataDir,
     pub running: Running,
+    /// Records the shows of the stations that want it (docs/riarscast-3b.md).
+    pub recorder: Option<crate::recordings::Tool>,
     /// Only this address may connect, and it says who the DJ is (PROXY protocol v1).
     pub trusted_proxy: Option<IpAddr>,
     pub now: fn() -> i64,
@@ -479,6 +482,7 @@ impl State {
             }
         };
         let Source { slug, mut body, wants_continue, kind } = wanted;
+        let reader = self.ingress.hub.relay(&slug).and_then(|relay| relay.reader());
         self.name_the_dj(&slug).await;
         let welcome = if wants_continue { "HTTP/1.1 100 Continue\r\n\r\n" } else { "HTTP/1.0 200 OK\r\n\r\n" };
         if !write(&mut socket, welcome).await {
@@ -487,6 +491,10 @@ impl State {
         log::info!("DJ {} from {ip} is live in {slug}", user.username);
         let detail = serde_json::json!({ "format": kind.content_type() });
         self.audit(entry(Action::DjConnect, Outcome::Ok).station(&slug).detail(detail)).await;
+        if let (Some(tool), Some(reader)) = (self.ingress.recorder.clone(), reader) {
+            let show = Show { slug: slug.clone(), user_id: user.id, username: user.username.clone(), since: now };
+            tokio::spawn(record(tool, Arc::clone(&self.ingress.store), self.ingress.now, show, reader));
+        }
 
         let why = match body.push(&rest, &mut place.writer) {
             Ok(false) => self.carry(&mut socket, &mut body, &mut place, &user, &slug, stop).await,

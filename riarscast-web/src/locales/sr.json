@@ -286,6 +286,16 @@
     "to": "До",
     "saved": "Распоред сачуван"
   },
+  "rec": {
+    "title": "Снимци диџејева",
+    "record": "Снимај емисије диџејева",
+    "hint": "Снима оно што сваки диџеј шаље, од следеће емисије. Снимци заузимају простор станице заједно са музиком.",
+    "keep": "Колико се дана чувају",
+    "keep_hint": "0: док их неко не обрише",
+    "none": "Још нема снимака",
+    "download": "Преузми",
+    "confirm": "Обрисати {{name}}? То се не може опозвати."
+  },
   "backup": {
     "title": "Rezervne kopije",
     "hint": "Šifrovana datoteka sa nalozima i podešavanjima, rasporedom i bibliotekom svake stanice, napravljena dok rade. Muzika nije uključena. Bez pristupne fraze ne može da se otvori: čuvajte je na drugom mestu",

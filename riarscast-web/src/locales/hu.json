@@ -286,6 +286,16 @@
     "to": "Eddig",
     "saved": "Időbeosztás mentve"
   },
+  "rec": {
+    "title": "DJ-felvételek",
+    "record": "A DJ-k műsorainak felvétele",
+    "hint": "Felveszi, amit az egyes DJ-k küldenek, a következő műsoruktól. A felvételek a zenével együtt az állomás tárhelyét foglalják.",
+    "keep": "Megőrzés napokban",
+    "keep_hint": "0: amíg valaki nem törli őket",
+    "none": "Még nincsenek felvételek",
+    "download": "Letöltés",
+    "confirm": "Törli ezt: {{name}}? Nem vonható vissza."
+  },
   "backup": {
     "title": "Biztonsági mentések",
     "hint": "Titkosított fájl a fiókokkal, valamint minden állomás beállításaival, műsorrendjével és könyvtárával; működés közben készül. A zene nincs benne. A jelmondat nélkül nem nyitható meg: tárolja máshol",

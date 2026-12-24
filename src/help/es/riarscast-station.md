@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: usar una emisora
 section: remote
 order: 5
-keywords: riarscast, emisora, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, dj remoto, contraseña de dj, horario de dj, zona horaria
+keywords: riarscast, emisora, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, dj remoto, contraseña de dj, horario de dj, zona horaria, grabar dj, grabaciones
 ---
 
 # RIARSCast: usar una emisora
@@ -143,3 +143,13 @@ Quien tiene el permiso **Usuarios** puede decir cuándo emite cada DJ: en **Usua
 3. Pulsa **Guardar**.
 
 Un DJ sin horas puede emitir cuando quiera. Con horas, su programa solo conecta dentro de ellas. Cuando se acaba su tiempo tiene cinco minutos más para despedirse; después se corta y vuelve la música. Cada DJ ve sus horas en la vista sencilla.
+
+### Grabar los programas de los DJ
+
+En la consola, **RIARSCast ▸ Grabaciones de los DJ**; en la vista sencilla, el enlace del mismo nombre.
+
+- Quien tiene el permiso **Usuarios** marca **Grabar los programas de los DJ** y elige cuántos días se guardan. Vale desde el próximo programa.
+- Se graba lo que envía el DJ, con su misma calidad. Si se corta y vuelve a conectar, hay dos archivos.
+- Los DJ de la emisora pueden **descargar** todas las grabaciones. **Borrar** necesita el permiso **Usuarios** y no se puede deshacer.
+- Ocupan el espacio de la emisora, junto con la música. Cuando se llena, la grabación para; el programa sigue en el aire.
+- No suenan solas ni entran en las copias de seguridad. Para volver a emitir una, descárgala y súbela como música.

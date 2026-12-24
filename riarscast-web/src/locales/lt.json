@@ -286,6 +286,16 @@
     "to": "Iki",
     "saved": "Tvarkaraštis įrašytas"
   },
+  "rec": {
+    "title": "Didžėjų įrašai",
+    "record": "Įrašyti didžėjų laidas",
+    "hint": "Įrašo tai, ką siunčia kiekvienas didžėjus, nuo kitos laidos. Įrašai užima stoties vietą kartu su muzika.",
+    "keep": "Kiek dienų saugoti",
+    "keep_hint": "0: kol kas nors ištrins",
+    "none": "Įrašų dar nėra",
+    "download": "Atsisiųsti",
+    "confirm": "Ištrinti {{name}}? To negalima atšaukti."
+  },
   "backup": {
     "title": "Atsarginės kopijos",
     "hint": "Šifruotas failas su paskyromis ir kiekvienos stoties nustatymais, tvarkaraščiu bei biblioteka, sukuriamas joms veikiant. Muzika neįtraukta. Be slaptafrazės jo atidaryti neįmanoma: laikykite ją kitur",

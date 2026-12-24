@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: using a station
 section: remote
 order: 5
-keywords: riarscast, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, remote dj, dj password, dj schedule, time zone
+keywords: riarscast, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, remote dj, dj password, dj schedule, time zone, record dj, recordings
 ---
 
 # RIARSCast: using a station
@@ -143,3 +143,13 @@ Whoever has the permission **Users** can say when each DJ broadcasts: in the sta
 3. Press **Save**.
 
 A DJ without times can go live at any hour. With times, their program only connects within them. When their time ends they have five more minutes to say goodbye; then they are cut and the music comes back. Each DJ sees their times in the simple view.
+
+### Recording the DJs' shows
+
+In the console, **RIARSCast ▸ DJ recordings**; in the simple view, the link with the same name.
+
+- Whoever has the permission **Users** ticks **Record the DJs' shows** and chooses how many days they are kept. It starts with the next show.
+- It records what the DJ sends, in the same quality. If they drop out and connect again, there are two files.
+- The station's DJs can **download** every recording. **Delete** needs the permission **Users** and cannot be undone.
+- They take up the station's space, with the music. When it is full the recording stops; the show stays on air.
+- They never play by themselves and are not in the backups. To broadcast one again, download it and upload it as music.
