@@ -3,7 +3,7 @@ name = "riarscast"
 description = "RIARSCast: runs many RIARS stations on one streaming server"
 # RIARSCast has its own versions, apart from RIARS (docker/riarscast/RELEASING.md). Never
 # lower it: a backup made by a higher version is refused (src/backup/mod.rs).
-version = "0.10.0"
+version = "0.10.1"
 edition.workspace = true
 license.workspace = true
 
