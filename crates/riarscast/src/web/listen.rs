@@ -38,13 +38,22 @@ pub struct Player {
     css: Bytes,
     /// The looks to choose from, for the console.
     templates: Bytes,
+    /// The podcasts' page (podcasts/public.rs).
+    pub(super) podcasts: [Bytes; 3],
 }
 
 impl Player {
-    /// `player.html`, `player.js`, `player.css` and `templates.json` of the panel's folder.
+    /// `player.html`, `player.js`, `player.css`, `templates.json` and the podcasts' three
+    /// of the panel's folder.
     pub fn load(dir: &Path) -> Result<Player, String> {
         let read = |name: &str| super::panel::read(&dir.join(name));
-        Ok(Player { html: read("player.html")?, js: read("player.js")?, css: read("player.css")?, templates: read("templates.json")? })
+        Ok(Player {
+            html: read("player.html")?,
+            js: read("player.js")?,
+            css: read("player.css")?,
+            templates: read("templates.json")?,
+            podcasts: [read("podcasts.html")?, read("podcasts.js")?, read("podcasts.css")?],
+        })
     }
 }
 
@@ -126,14 +135,14 @@ async fn now(State(state): State<WebState>, UrlPath(slug): UrlPath<String>) -> R
     if validate_slug(&slug).is_err() {
         return not_found();
     }
-    let name = slug.clone();
+    let (name, at) = (slug.clone(), state.now());
     let found = state
         .with_store(move |store| match store.get(&name)? {
-            Some(station) if station.enabled => Ok(Some((station, store.look(&name)?, store.bitrates(&name)?))),
+            Some(station) if station.enabled => Ok(Some((station, store.look(&name)?, store.bitrates(&name)?, store.has_podcasts(&name, at)?))),
             _ => Ok(None),
         })
         .await;
-    let (station, look, bitrates) = match found {
+    let (station, look, bitrates, podcasts) = match found {
         Ok(Some(found)) => found,
         Ok(None) => return not_found(),
         Err(e) => return internal(e),
@@ -142,6 +151,7 @@ async fn now(State(state): State<WebState>, UrlPath(slug): UrlPath<String>) -> R
     answer["name"] = station.name.into();
     answer["lang"] = station.lang.into();
     answer["look"] = serde_json::json!(look);
+    answer["podcasts"] = podcasts.into();
     answer["bitrates"] = serde_json::json!(bitrates);
     let mut response = json(StatusCode::OK, &answer);
     response.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
@@ -167,7 +177,7 @@ async fn logo(State(state): State<WebState>, UrlPath(slug): UrlPath<String>) -> 
     }
 }
 
-fn file(body: Bytes, kind: &'static str, csp: &HeaderValue) -> Response {
+pub(super) fn file(body: Bytes, kind: &'static str, csp: &HeaderValue) -> Response {
     let mut response = (StatusCode::OK, body).into_response();
     let headers = response.headers_mut();
     headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(kind));
@@ -176,12 +186,14 @@ fn file(body: Bytes, kind: &'static str, csp: &HeaderValue) -> Response {
     response
 }
 
+/// The policy of what listeners see: only this address, and where it may be framed.
+pub(super) fn csp(frames: &str) -> HeaderValue {
+    HeaderValue::from_str(&format!("default-src 'self'; frame-ancestors {frames}; base-uri 'none'; form-action 'none'"))
+        .expect("a fixed text is a valid header")
+}
+
 pub(crate) fn router(state: WebState) -> Router {
     let Some(player) = state.0.panel.as_ref().map(|panel| panel.player.clone()) else { return Router::new() };
-    let csp = |frames: &'static str| {
-        HeaderValue::from_str(&format!("default-src 'self'; frame-ancestors {frames}; base-uri 'none'; form-action 'none'"))
-            .expect("a fixed text is a valid header")
-    };
     let (closed, open) = (csp("'none'"), csp("*"));
     let page = |csp: HeaderValue, framed: bool| {
         let html = player.html.clone();

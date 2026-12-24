@@ -243,6 +243,11 @@ export default function Station({ slug, hasConsole, onBack, onOpenUsers, onOpenA
             {t("hooks.title")}
           </a>
         )}
+        {can("podcasts") && (
+          <a className="link-button" href={`#/s/${encodeURIComponent(station.slug)}/podcasts`}>
+            {t("pod.title")}
+          </a>
+        )}
         {can("dj") && (
           <a className="link-button" href={`#/s/${encodeURIComponent(station.slug)}/recordings`}>
             {t("rec.title")}

@@ -31,7 +31,8 @@ export type Permission =
   | "rds"
   | "upload"
   | "users"
-  | "dj";
+  | "dj"
+  | "podcasts";
 
 export interface Station {
   slug: string;
@@ -89,11 +90,6 @@ export function setCsrf(token: string): void {
   csrf = token;
 }
 
-/** The session's CSRF token, for requests made without `api` (the upload). */
-export function csrfToken(): string {
-  return csrf;
-}
-
 export function setUnauthorizedHandler(handler: (() => void) | null): void {
   onUnauthorized = handler;
 }
@@ -144,6 +140,32 @@ export async function api<T>(
 /** A `POST` that answers with a file. */
 export async function download(path: string, body: unknown): Promise<Blob> {
   return (await request("POST", path, body)).blob();
+}
+
+/** A file to `path`, with its progress from 0 to 1. Resolves with status 0 on a network error. */
+export function sendFile(method: "POST" | "PUT", path: string, file: Blob, headers: Record<string, string>, onProgress: (fraction: number) => void): Promise<{ status: number; body: Record<string, unknown> }> {
+  return new Promise((resolve) => {
+    const request = new XMLHttpRequest();
+    request.open(method, path);
+    request.withCredentials = true;
+    request.setRequestHeader("X-CSRF-Token", csrf);
+    request.setRequestHeader("Content-Type", "application/octet-stream");
+    for (const [name, value] of Object.entries(headers)) request.setRequestHeader(name, value);
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress(event.loaded / event.total);
+    };
+    request.onload = () => {
+      let body: Record<string, unknown> = {};
+      try {
+        body = JSON.parse(request.responseText) as Record<string, unknown>;
+      } catch {
+        /* not JSON */
+      }
+      resolve({ status: request.status, body });
+    };
+    request.onerror = () => resolve({ status: 0, body: {} });
+    request.send(file);
+  });
 }
 
 export function eventsUrl(slug: string): string {

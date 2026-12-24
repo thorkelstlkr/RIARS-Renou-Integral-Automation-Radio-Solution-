@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Upload music",
     "users": "Users",
-    "dj": "Go live"
+    "dj": "Go live",
+    "podcasts": "Podcasts"
   },
   "permhint": {
     "view": "See the station, what is on air and the playlist",
@@ -238,7 +239,8 @@
     "rds": "See the RDS and send a RadioText",
     "upload": "Upload music from the browser",
     "users": "Give and take roles in the station, and see its log",
-    "dj": "Broadcast live on the station's stream"
+    "dj": "Broadcast live on the station's stream",
+    "podcasts": "Create podcasts and publish their episodes"
   },
   "rolesadmin": {
     "title": "Roles",
@@ -454,5 +456,40 @@
     "failed": "Not connected",
     "hls": "Also offer HLS",
     "hls_hint": "It keeps playing when a phone changes network. It is heard about 20 seconds later."
+  },
+  "pod": {
+    "title": "Podcasts",
+    "hint": "Each podcast has a public page and an RSS address for podcast apps.",
+    "none": "No podcasts yet",
+    "new": "New podcast",
+    "name": "Title",
+    "address": "Address",
+    "address_hint": "Lowercase letters, digits and hyphens. It cannot be changed later.",
+    "about": "Description",
+    "author": "Author",
+    "email": "Email",
+    "email_hint": "It is public in the RSS. Podcast directories write to it to check who owns the podcast.",
+    "category": "Category",
+    "explicit": "Explicit content",
+    "cover": "Cover",
+    "cover_hint": "Any picture: it is cropped to a square",
+    "page": "Public page",
+    "feed": "RSS address",
+    "episodes": "Episodes",
+    "no_episodes": "No episodes yet",
+    "upload": "Upload audio (MP3, M4A)",
+    "recording": "From a DJ recording",
+    "draft": "Draft",
+    "scheduled": "Scheduled",
+    "publish": "Publish now",
+    "date": "Publication date",
+    "date_hint": "Empty: a draft that listeners do not see",
+    "downloads": "Downloads: {{total}} ({{recent}} in 30 days)",
+    "downloads_hint": "Each listener counts once a day, after a minute of audio.",
+    "follow": "Follow by RSS",
+    "missing": "There is no podcast here",
+    "all": "All podcasts",
+    "back": "Back 15 seconds",
+    "ahead": "Forward 30 seconds"
   }
 }

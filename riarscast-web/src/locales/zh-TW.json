@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "上傳音樂",
     "users": "使用者",
-    "dj": "直播"
+    "dj": "直播",
+    "podcasts": "Podcast"
   },
   "permhint": {
     "view": "檢視電台、正在播出的內容和播放清單",
@@ -238,7 +239,8 @@
     "rds": "檢視 RDS 並傳送 RadioText",
     "upload": "從瀏覽器上傳音樂",
     "users": "在電台中授予和收回角色，並檢視其日誌",
-    "dj": "在電台的串流上直播"
+    "dj": "在電台的串流上直播",
+    "podcasts": "建立 Podcast 並發布單集"
   },
   "rolesadmin": {
     "title": "角色",
@@ -454,5 +456,40 @@
     "failed": "未連線",
     "hls": "同時提供 HLS",
     "hls_hint": "手機切換網路時會繼續播放。聲音大約晚 20 秒。"
+  },
+  "pod": {
+    "title": "Podcast",
+    "hint": "每個 Podcast 都有一個公開頁面，以及供 Podcast 應用程式使用的 RSS 位址。",
+    "none": "還沒有 Podcast",
+    "new": "新增 Podcast",
+    "name": "標題",
+    "address": "位址",
+    "address_hint": "小寫字母、數字和連字號。之後無法變更。",
+    "about": "說明",
+    "author": "作者",
+    "email": "電子郵件",
+    "email_hint": "它會在 RSS 中公開。Podcast 目錄會寄信到這裡，以確認 Podcast 的擁有者。",
+    "category": "類別",
+    "explicit": "露骨內容",
+    "cover": "封面",
+    "cover_hint": "任何圖片：會裁切成正方形",
+    "page": "公開頁面",
+    "feed": "RSS 位址",
+    "episodes": "單集",
+    "no_episodes": "還沒有單集",
+    "upload": "上傳音訊 (MP3, M4A)",
+    "recording": "來自 DJ 錄音",
+    "draft": "草稿",
+    "scheduled": "已排程",
+    "publish": "立即發布",
+    "date": "發布日期",
+    "date_hint": "留空：聽眾看不到的草稿",
+    "downloads": "下載：{{total}}（30 天內 {{recent}}）",
+    "downloads_hint": "每位聽眾收聽滿一分鐘後，每天計一次。",
+    "follow": "透過 RSS 訂閱",
+    "missing": "這裡沒有 Podcast",
+    "all": "所有 Podcast",
+    "back": "倒轉 15 秒",
+    "ahead": "快轉 30 秒"
   }
 }

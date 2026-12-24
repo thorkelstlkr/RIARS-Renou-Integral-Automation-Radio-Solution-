@@ -92,12 +92,13 @@ fn world_with(name: &str, permits: usize, trusted_proxy: Option<IpAddr>, max_fil
     std::fs::create_dir_all(&files).unwrap();
     for (file, text) in [("index.html", "<!doctype html><title>RIARSCast</title>"), ("app.js", "console.log(1)"), ("app.css", "body{}"),
         ("dj-worker.js", "work()"), ("dj-worklet.js", "tick()"),
-        ("player.html", "<!doctype html><title>Radio</title>"), ("player.js", "play()"), ("player.css", "p{}"), ("templates.json", "[]")] {
+        ("player.html", "<!doctype html><title>Radio</title>"), ("player.js", "play()"), ("player.css", "p{}"), ("templates.json", "[]"),
+        ("podcasts.html", "<head><title>Podcasts</title></head>"), ("podcasts.js", "list()"), ("podcasts.css", "li{}")] {
         std::fs::write(files.join(file), text).unwrap();
     }
     let panel = panel::Panel::load(&files).unwrap();
     // The console has a folder of its own, without these.
-    for file in ["dj-worker.js", "dj-worklet.js", "player.html", "player.js", "player.css", "templates.json"] {
+    for file in ["dj-worker.js", "dj-worklet.js", "player.html", "player.js", "player.css", "templates.json", "podcasts.html", "podcasts.js", "podcasts.css"] {
         std::fs::remove_file(files.join(file)).unwrap();
     }
     std::fs::create_dir(files.join("assets")).unwrap();
@@ -486,6 +487,16 @@ async fn every_route_in_the_table_answers_and_nothing_else_does() {
     assert_eq!(invited.status, StatusCode::CREATED);
     // An API key, so `DELETE /api/account/keys/{id}` finds one; removing all comes before it.
     let made = body(serde_json::json!({ "current": PASSWORD, "name": "k", "days": 1, "stations": ["uno"] }));
+    {
+        use crate::store::podcasts::{About, Episode, EpisodeText};
+        let about: About = serde_json::from_str(r#"{"title":"Noche","lang":"es","category":"Music"}"#).unwrap();
+        let store = w.store.lock().unwrap();
+        store.add_podcast("uno", "noche", &about, T0).unwrap().unwrap();
+        let id = store.podcast("uno", "noche").unwrap().unwrap().id;
+        store.set_cover(id, Some(b"jpeg"), T0).unwrap();
+        let text = EpisodeText { title: "Uno".into(), description: String::new(), published_at: None };
+        assert!(store.add_episode(id, &Episode { guid: "x".into(), ext: "mp3".into(), size: 1, duration_ms: 1, text }, T0).unwrap());
+    }
     for route in routes.iter().filter(|r| r.path != "/api/logout") {
         let mut key = String::new();
         if route.path == "/api/account/keys/{id}" {
@@ -493,7 +504,7 @@ async fn every_route_in_the_table_answers_and_nothing_else_does() {
         }
         let user = if route.path.starts_with("/api/invitations/") { "zoe" } else { "ana" };
         // A built-in role: changing or removing it answers 409, not 404.
-        let path = route.path.replace("{slug}", "uno").replace("{username}", user).replace("{name}", "manager").replace("{id}", &key).replace("{hook}", "x").replace("{relay}", "x");
+        let path = route.path.replace("{slug}", "uno").replace("{username}", user).replace("{name}", "manager").replace("{id}", &key).replace("{hook}", "x").replace("{relay}", "x").replace("{podcast}", "noche").replace("{episode}", "x");
         let answer = w.call(route.method.as_str(), &path, "{}", &root).await;
         assert!(
             answer.status != StatusCode::NOT_FOUND && answer.status != StatusCode::METHOD_NOT_ALLOWED,
@@ -1445,6 +1456,92 @@ async fn djs_get_the_recordings_and_whoever_manages_users_says_if_there_are_any(
     assert_eq!(kept(), Some(30));
     assert_eq!(world.call("PUT", path, r#"{"on":false}"#, &boss).await.status, StatusCode::NO_CONTENT);
     assert_eq!(kept(), None);
+}
+
+#[tokio::test]
+async fn podcasts_are_managed_with_their_permission_and_drafts_are_not_public() {
+    use crate::store::podcasts::{Episode, EpisodeText};
+    let w = world_with("podcasts", 4, None, Some(1000));
+    let (boss, _) = w.sign_in("boss", &Call::default()).await;
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let guest = Call::default();
+    let (base, one) = ("/api/stations/uno/podcasts", "/api/stations/uno/podcasts/noche");
+    let about = r#"{"slug":"noche","title":"Noche","lang":"es","category":"Music"}"#;
+    for (method, path) in [
+        ("GET", base.to_string()), ("POST", base.to_string()), ("GET", one.to_string()), ("PUT", one.to_string()), ("DELETE", one.to_string()),
+        ("PUT", format!("{one}/cover")), ("POST", format!("{one}/episodes")), ("POST", format!("{one}/episodes/recording")),
+        ("PUT", format!("{one}/episodes/x")), ("DELETE", format!("{one}/episodes/x")), ("GET", format!("{one}/episodes/x/audio")),
+    ] {
+        assert_eq!(w.call(method, &path, about, &ana).await.status, StatusCode::FORBIDDEN, "{method} {path}");
+        assert_eq!(w.call(method, &path, about, &guest).await.status.as_u16() / 100, 4, "{method} {path}");
+    }
+    for bad in [about.replace("noche", "No"), about.replace("Music", "x"), "{}".to_string()] {
+        assert_eq!(w.call("POST", base, &bad, &boss).await.status, StatusCode::BAD_REQUEST, "{bad}");
+    }
+    assert_eq!(w.call("POST", base, about, &boss).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(w.call("POST", base, about, &boss).await.status, StatusCode::BAD_REQUEST, "taken");
+    assert_eq!(w.call("GET", base, "", &boss).await.body["podcasts"][0]["episodes"], 0);
+    assert_eq!(w.call("PUT", &format!("{one}/cover"), "<svg/>", &boss).await.status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(w.call("POST", &format!("{one}/episodes/recording"), r#"{"recording":"../x.mp3"}"#, &boss).await.status, StatusCode::BAD_REQUEST);
+    let send = |name: &str| Call { headers: vec![("x-file-name", name.to_string()), ("content-length", "4".into())], ..boss.clone() };
+    assert_eq!(w.call("POST", &format!("{one}/episodes"), "RIFF", &send("a.wav")).await.status, StatusCode::BAD_REQUEST);
+    // This world has no process to keep the files with.
+    assert_eq!(w.call("POST", &format!("{one}/episodes"), "RIFF", &send("a.mp3")).await.status, StatusCode::INTERNAL_SERVER_ERROR);
+
+    let guid = "0123456789abcdef0123456789abcdef";
+    let text = EpisodeText { title: "Uno".into(), description: String::new(), published_at: None };
+    let episode = Episode { guid: guid.into(), ext: "mp3".into(), size: 1000, duration_ms: 1000, text };
+    {
+        let store = w.store.lock().unwrap();
+        let id = store.podcast("uno", "noche").unwrap().unwrap().id;
+        assert!(store.add_episode(id, &episode, T0).unwrap());
+    }
+    let page = "/podcasts/uno/noche";
+    let public = ["/podcasts/uno".to_string(), page.to_string(), format!("{page}/feed.xml"), format!("{page}/{guid}.mp3"), "/listen/uno/podcasts/noche".to_string()];
+    let head = |status| {
+        let (w, public, guest) = (&w, &public, &guest);
+        async move {
+            for path in public {
+                assert_eq!(w.call("HEAD", path, "", guest).await.status, status, "{path}");
+            }
+        }
+    };
+    head(StatusCode::NOT_FOUND).await;
+    assert_eq!(w.call("GET", "/listen/uno/podcasts", "", &guest).await.body["podcasts"].as_array().unwrap().len(), 0);
+    assert_eq!(w.call("GET", "/listen/uno/now", "", &guest).await.body["podcasts"], false);
+    let edit = |at: i64| format!(r#"{{"title":"Dos","description":"x","published_at":{at}}}"#);
+    let path = format!("{one}/episodes/{guid}");
+    assert_eq!(w.call("PUT", &path, &edit(clock() + 60), &boss).await.status, StatusCode::NO_CONTENT);
+    head(StatusCode::NOT_FOUND).await;
+    advance(60);
+    head(StatusCode::OK).await;
+    let html = w.call("GET", page, "", &guest).await;
+    assert!(html.raw.starts_with("<head><title>Noche · Uno</title>"), "{}", html.raw);
+    assert!(html.raw.contains(&format!("type=\"application/rss+xml\" title=\"Noche\" href=\"{ORIGIN}{page}/feed.xml\"")), "{}", html.raw);
+    assert_eq!((&html.headers["x-frame-options"], &html.headers["content-type"]), (&"DENY".parse().unwrap(), &"text/html; charset=utf-8".parse().unwrap()));
+    assert_eq!(w.call("GET", "/podcasts/uno", "", &guest).await.raw, "<head><title>Podcasts · Uno</title></head>");
+    for bad in ["/podcasts/dos", "/podcasts/Bad_Name", "/podcasts/uno/nope"] {
+        let answer = w.call("GET", bad, "", &guest).await;
+        assert_eq!((answer.status, answer.raw.as_str()), (StatusCode::NOT_FOUND, "<head><title>Podcasts</title></head>"), "{bad}");
+    }
+    assert_eq!(w.call("GET", "/podcasts.js", "", &guest).await.raw, "list()");
+    assert_eq!(w.call("GET", "/listen/uno/now", "", &guest).await.body["podcasts"], true);
+    let feed = w.call("GET", &public[2], "", &guest).await;
+    assert!(feed.raw.contains(&format!("{ORIGIN}{page}/{guid}.mp3")), "{}", feed.raw);
+    assert_eq!(feed.headers["content-type"], "application/rss+xml; charset=utf-8");
+    let part = Call { headers: vec![("range", "bytes=10-19".into())], ..guest.clone() };
+    let answer = w.call("HEAD", &public[3], "", &part).await;
+    assert_eq!((answer.status, &answer.headers["content-range"]), (StatusCode::PARTIAL_CONTENT, &"bytes 10-19/1000".parse().unwrap()));
+    let past = Call { headers: vec![("range", "bytes=1000-".into())], ..guest.clone() };
+    assert_eq!(w.call("GET", &public[3], "", &past).await.status, StatusCode::RANGE_NOT_SATISFIABLE);
+    for bad in ["/podcasts/uno/noche/../../x.mp3", "/podcasts/uno/noche/x.mp3", "/podcasts/uno/nope/feed.xml", "/podcasts/dos/noche/feed.xml", "/podcasts/uno/noche/cover"] {
+        assert_eq!(w.call("GET", bad, "", &guest).await.status, StatusCode::NOT_FOUND, "{bad}");
+    }
+    assert_eq!(w.call("DELETE", one, "", &boss).await.status, StatusCode::CONFLICT, "it has an episode");
+    assert_eq!(w.call("DELETE", &path, "", &boss).await.status, StatusCode::INTERNAL_SERVER_ERROR, "its audio cannot be deleted");
+    assert_eq!(w.call("GET", one, "", &boss).await.body["episodes"].as_array().unwrap().len(), 1, "so it is still there");
+    w.store.lock().unwrap().set_enabled("uno", false).unwrap();
+    head(StatusCode::NOT_FOUND).await;
 }
 
 #[tokio::test]

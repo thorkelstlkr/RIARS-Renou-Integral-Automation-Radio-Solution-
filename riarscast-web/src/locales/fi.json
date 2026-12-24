@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Musiikin lataus",
     "users": "Käyttäjät",
-    "dj": "Suora lähetys"
+    "dj": "Suora lähetys",
+    "podcasts": "Podcastit"
   },
   "permhint": {
     "view": "Nähdä asema, mitä soi ja soittolista",
@@ -238,7 +239,8 @@
     "rds": "Nähdä RDS ja lähettää RadioText",
     "upload": "Ladata musiikkia selaimesta",
     "users": "Antaa ja poistaa rooleja asemalla ja nähdä sen loki",
-    "dj": "Lähettää suorana aseman streamiin"
+    "dj": "Lähettää suorana aseman streamiin",
+    "podcasts": "Luo podcasteja ja julkaise niiden jaksoja"
   },
   "rolesadmin": {
     "title": "Roolit",
@@ -454,5 +456,40 @@
     "failed": "Ei yhteyttä",
     "hls": "Tarjoa myös HLS",
     "hls_hint": "Soitto jatkuu, kun puhelin vaihtaa verkkoa. Ääni kuuluu noin 20 sekuntia myöhemmin."
+  },
+  "pod": {
+    "title": "Podcastit",
+    "hint": "Jokaisella podcastilla on julkinen sivu ja RSS-osoite podcast-sovelluksille.",
+    "none": "Ei vielä podcasteja",
+    "new": "Uusi podcast",
+    "name": "Otsikko",
+    "address": "Osoite",
+    "address_hint": "Pieniä kirjaimia, numeroita ja yhdysmerkkejä. Sitä ei voi muuttaa myöhemmin.",
+    "about": "Kuvaus",
+    "author": "Tekijä",
+    "email": "Sähköposti",
+    "email_hint": "Se näkyy julkisesti RSS:ssä. Podcast-hakemistot kirjoittavat siihen varmistaakseen, kenen podcast on.",
+    "category": "Luokka",
+    "explicit": "Sopimatonta sisältöä",
+    "cover": "Kansikuva",
+    "cover_hint": "Mikä tahansa kuva: se rajataan neliöksi",
+    "page": "Julkinen sivu",
+    "feed": "RSS-osoite",
+    "episodes": "Jaksot",
+    "no_episodes": "Ei vielä jaksoja",
+    "upload": "Lähetä ääni (MP3, M4A)",
+    "recording": "DJ-tallenteesta",
+    "draft": "Luonnos",
+    "scheduled": "Ajastettu",
+    "publish": "Julkaise nyt",
+    "date": "Julkaisupäivä",
+    "date_hint": "Tyhjä: luonnos, jota kuuntelijat eivät näe",
+    "downloads": "Lataukset: {{total}} ({{recent}} 30 päivässä)",
+    "downloads_hint": "Jokainen kuuntelija lasketaan kerran päivässä, kun ääntä on kuunneltu minuutti.",
+    "follow": "Seuraa RSS:llä",
+    "missing": "Täällä ei ole podcastia",
+    "all": "Kaikki podcastit",
+    "back": "15 sekuntia taaksepäin",
+    "ahead": "30 sekuntia eteenpäin"
   }
 }

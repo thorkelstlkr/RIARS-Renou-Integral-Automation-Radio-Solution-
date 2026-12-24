@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Envoyer de la musique",
     "users": "Utilisateurs",
-    "dj": "Passer en direct"
+    "dj": "Passer en direct",
+    "podcasts": "Podcasts"
   },
   "permhint": {
     "view": "Voir la station, ce qui passe à l'antenne et la liste",
@@ -238,7 +239,8 @@
     "rds": "Voir le RDS et envoyer un RadioText",
     "upload": "Envoyer de la musique depuis le navigateur",
     "users": "Donner et retirer des rôles dans la station, et voir son journal",
-    "dj": "Diffuser en direct sur le flux de la station"
+    "dj": "Diffuser en direct sur le flux de la station",
+    "podcasts": "Créer des podcasts et publier leurs épisodes"
   },
   "rolesadmin": {
     "title": "Rôles",
@@ -454,5 +456,40 @@
     "failed": "Non connecté",
     "hls": "Proposer aussi HLS",
     "hls_hint": "La lecture continue quand un téléphone change de réseau. On l'entend environ 20 secondes plus tard."
+  },
+  "pod": {
+    "title": "Podcasts",
+    "hint": "Chaque podcast a une page publique et une adresse RSS pour les applications de podcasts.",
+    "none": "Pas encore de podcasts",
+    "new": "Nouveau podcast",
+    "name": "Titre",
+    "address": "Adresse",
+    "address_hint": "Lettres minuscules, chiffres et tirets. Elle ne peut plus être changée ensuite.",
+    "about": "Description",
+    "author": "Auteur",
+    "email": "E-mail",
+    "email_hint": "Il est public dans le RSS. Les annuaires de podcasts y écrivent pour vérifier à qui appartient le podcast.",
+    "category": "Catégorie",
+    "explicit": "Contenu explicite",
+    "cover": "Couverture",
+    "cover_hint": "Une image quelconque : elle est recadrée en carré",
+    "page": "Page publique",
+    "feed": "Adresse RSS",
+    "episodes": "Épisodes",
+    "no_episodes": "Pas encore d'épisodes",
+    "upload": "Envoyer un audio (MP3, M4A)",
+    "recording": "Depuis un enregistrement de DJ",
+    "draft": "Brouillon",
+    "scheduled": "Programmé",
+    "publish": "Publier maintenant",
+    "date": "Date de publication",
+    "date_hint": "Vide : un brouillon que les auditeurs ne voient pas",
+    "downloads": "Téléchargements : {{total}} ({{recent}} en 30 jours)",
+    "downloads_hint": "Chaque auditeur compte une fois par jour, après une minute d'audio.",
+    "follow": "Suivre par RSS",
+    "missing": "Il n'y a pas de podcast ici",
+    "all": "Tous les podcasts",
+    "back": "Reculer de 15 secondes",
+    "ahead": "Avancer de 30 secondes"
   }
 }

@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Ladda upp musik",
     "users": "Användare",
-    "dj": "Sänd live"
+    "dj": "Sänd live",
+    "podcasts": "Poddar"
   },
   "permhint": {
     "view": "Se stationen, vad som spelas och spellistan",
@@ -238,7 +239,8 @@
     "rds": "Se RDS och skicka en RadioText",
     "upload": "Ladda upp musik från webbläsaren",
     "users": "Ge och ta roller på stationen och se dess logg",
-    "dj": "Sänd live på stationens ström"
+    "dj": "Sänd live på stationens ström",
+    "podcasts": "Skapa poddar och publicera avsnitt"
   },
   "rolesadmin": {
     "title": "Roller",
@@ -454,5 +456,40 @@
     "failed": "Inte ansluten",
     "hls": "Erbjud även HLS",
     "hls_hint": "Den fortsätter spela när en telefon byter nät. Den hörs ungefär 20 sekunder senare."
+  },
+  "pod": {
+    "title": "Poddar",
+    "hint": "Varje podd har en offentlig sida och en RSS-adress för poddappar.",
+    "none": "Inga poddar än",
+    "new": "Ny podd",
+    "name": "Titel",
+    "address": "Adress",
+    "address_hint": "Små bokstäver, siffror och bindestreck. Den kan inte ändras senare.",
+    "about": "Beskrivning",
+    "author": "Upphovsperson",
+    "email": "E-post",
+    "email_hint": "Den är offentlig i RSS. Poddkataloger skriver till den för att kontrollera vem som äger podden.",
+    "category": "Kategori",
+    "explicit": "Explicit innehåll",
+    "cover": "Omslag",
+    "cover_hint": "Valfri bild: den beskärs till en kvadrat",
+    "page": "Offentlig sida",
+    "feed": "RSS-adress",
+    "episodes": "Avsnitt",
+    "no_episodes": "Inga avsnitt än",
+    "upload": "Ladda upp ljud (MP3, M4A)",
+    "recording": "Från en DJ-inspelning",
+    "draft": "Utkast",
+    "scheduled": "Schemalagt",
+    "publish": "Publicera nu",
+    "date": "Publiceringsdatum",
+    "date_hint": "Tomt: ett utkast som lyssnarna inte ser",
+    "downloads": "Nedladdningar: {{total}} ({{recent}} på 30 dagar)",
+    "downloads_hint": "Varje lyssnare räknas en gång per dag, efter en minuts ljud.",
+    "follow": "Följ via RSS",
+    "missing": "Det finns ingen podd här",
+    "all": "Alla poddar",
+    "back": "15 sekunder bakåt",
+    "ahead": "30 sekunder framåt"
   }
 }

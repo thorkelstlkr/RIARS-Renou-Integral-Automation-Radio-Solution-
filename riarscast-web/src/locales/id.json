@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Unggah musik",
     "users": "Pengguna",
-    "dj": "Siaran langsung"
+    "dj": "Siaran langsung",
+    "podcasts": "Podcast"
   },
   "permhint": {
     "view": "Melihat stasiun, yang sedang diputar, dan daftar putar",
@@ -238,7 +239,8 @@
     "rds": "Melihat RDS dan mengirim RadioText",
     "upload": "Mengunggah musik dari peramban",
     "users": "Memberi dan mencabut peran di stasiun, serta melihat lognya",
-    "dj": "Siaran langsung di stream stasiun"
+    "dj": "Siaran langsung di stream stasiun",
+    "podcasts": "Membuat podcast dan menerbitkan episodenya"
   },
   "rolesadmin": {
     "title": "Peran",
@@ -454,5 +456,40 @@
     "failed": "Tidak terhubung",
     "hls": "Sediakan juga HLS",
     "hls_hint": "Tetap berbunyi saat ponsel berganti jaringan. Terdengar sekitar 20 detik lebih lambat."
+  },
+  "pod": {
+    "title": "Podcast",
+    "hint": "Setiap podcast punya halaman publik dan alamat RSS untuk aplikasi podcast.",
+    "none": "Belum ada podcast",
+    "new": "Podcast baru",
+    "name": "Judul",
+    "address": "Alamat",
+    "address_hint": "Huruf kecil, angka, dan tanda hubung. Tidak bisa diubah nanti.",
+    "about": "Deskripsi",
+    "author": "Penulis",
+    "email": "Email",
+    "email_hint": "Terlihat publik di RSS. Direktori podcast mengirim surat ke sana untuk memeriksa pemilik podcast.",
+    "category": "Kategori",
+    "explicit": "Konten eksplisit",
+    "cover": "Sampul",
+    "cover_hint": "Gambar apa pun: dipotong menjadi persegi",
+    "page": "Halaman publik",
+    "feed": "Alamat RSS",
+    "episodes": "Episode",
+    "no_episodes": "Belum ada episode",
+    "upload": "Unggah audio (MP3, M4A)",
+    "recording": "Dari rekaman DJ",
+    "draft": "Draf",
+    "scheduled": "Terjadwal",
+    "publish": "Terbitkan sekarang",
+    "date": "Tanggal terbit",
+    "date_hint": "Kosong: draf yang tidak dilihat pendengar",
+    "downloads": "Unduhan: {{total}} ({{recent}} dalam 30 hari)",
+    "downloads_hint": "Setiap pendengar dihitung sekali sehari, setelah satu menit audio.",
+    "follow": "Ikuti lewat RSS",
+    "missing": "Tidak ada podcast di sini",
+    "all": "Semua podcast",
+    "back": "Mundur 15 detik",
+    "ahead": "Maju 30 detik"
   }
 }

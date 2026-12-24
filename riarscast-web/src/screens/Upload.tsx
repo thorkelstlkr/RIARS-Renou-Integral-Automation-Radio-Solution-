@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { api, csrfToken } from "../api";
+import type { TFunction } from "i18next";
+import { api, sendFile } from "../api";
 import { ACCEPT, canChooseFolder, droppedFiles, folderHeader, FOLDER_INPUT, looseFiles, pickedFolder, type Picked } from "../../../src/web/uploadFiles";
 import { UploadQueue, type Answer, type QueueItem, type UploadStatus } from "../../../src/web/uploadQueue";
 
@@ -11,31 +12,29 @@ const shownItems = (items: QueueItem<UploadStatus>[]): QueueItem<UploadStatus>[]
     ? items
     : [...items].sort((a, b) => ORDER[a.status.kind] - ORDER[b.status.kind] || a.id - b.id).slice(0, 200);
 
-/** One file to the station, with its progress. Resolves with status 0 on a network error. */
-function send(slug: string, folder: string, file: File, onProgress: (fraction: number) => void): Promise<Answer> {
-  return new Promise((resolve) => {
-    const request = new XMLHttpRequest();
-    request.open("POST", `/api/stations/${encodeURIComponent(slug)}/upload`);
-    request.withCredentials = true;
-    request.setRequestHeader("X-CSRF-Token", csrfToken());
-    request.setRequestHeader("X-File-Name", encodeURIComponent(file.name));
-    request.setRequestHeader("X-Folder", folderHeader(folder));
-    request.setRequestHeader("Content-Type", "application/octet-stream");
-    request.upload.onprogress = (event) => {
-      if (event.lengthComputable) onProgress(event.loaded / event.total);
-    };
-    request.onload = () => {
-      let body: Record<string, unknown> = {};
-      try {
-        body = JSON.parse(request.responseText) as Record<string, unknown>;
-      } catch {
-        /* not JSON */
-      }
-      resolve({ status: request.status, body });
-    };
-    request.onerror = () => resolve({ status: 0, body: {} });
-    request.send(file);
-  });
+/** One file to the station, with its progress. */
+const send = (slug: string, folder: string, file: File, onProgress: (fraction: number) => void): Promise<Answer> =>
+  sendFile("POST", `/api/stations/${encodeURIComponent(slug)}/upload`, file,
+    { "X-File-Name": encodeURIComponent(file.name), "X-Folder": folderHeader(folder) }, onProgress);
+
+/** Why the server did not keep a file. */
+export function uploadFailure(t: TFunction, answer: Answer): string {
+  switch (answer.status) {
+    case 400:
+      return t("upload.rejected");
+    case 409:
+      return answer.body.error === "The station is not running" ? t("station.not_running") : t("login.busy");
+    case 413:
+      return t("upload.too_large");
+    case 422:
+      return t("upload.not_audio");
+    case 503:
+      return t("login.busy");
+    case 507:
+      return t("upload.quota");
+    default:
+      return t("common.error");
+  }
 }
 
 const queues = new Map<string, UploadQueue>();
@@ -92,25 +91,6 @@ export default function Upload({ slug }: { slug: string }) {
     };
   }, [slug, readFolders]);
 
-  const failure = (answer: Answer): string => {
-    switch (answer.status) {
-      case 400:
-        return t("upload.rejected");
-      case 409:
-        return answer.body.error === "The station is not running" ? t("station.not_running") : t("login.busy");
-      case 413:
-        return t("upload.too_large");
-      case 422:
-        return t("upload.not_audio");
-      case 503:
-        return t("login.busy");
-      case 507:
-        return t("upload.quota");
-      default:
-        return t("common.error");
-    }
-  };
-
   const add = ({ files, empty }: Picked) => {
     if (files.length + empty.length === 0) return;
     queue.reject(empty, t("upload.no_audio"));
@@ -129,7 +109,7 @@ export default function Upload({ slug }: { slug: string }) {
       case "done":
         return status.answer.body.added_to_library === true ? t("upload.done") : t("upload.not_scanned");
       case "failed":
-        return status.message ?? failure(status.answer);
+        return status.message ?? uploadFailure(t, status.answer);
     }
   };
 

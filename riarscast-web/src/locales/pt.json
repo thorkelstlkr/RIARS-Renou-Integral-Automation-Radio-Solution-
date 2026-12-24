@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Enviar música",
     "users": "Utilizadores",
-    "dj": "Emitir em direto"
+    "dj": "Emitir em direto",
+    "podcasts": "Podcasts"
   },
   "permhint": {
     "view": "Ver a estação, o que está no ar e a lista",
@@ -238,7 +239,8 @@
     "rds": "Ver o RDS e enviar um RadioText",
     "upload": "Enviar música a partir do navegador",
     "users": "Dar e retirar funções na estação e ver o seu registo",
-    "dj": "Emitir em direto no stream da estação"
+    "dj": "Emitir em direto no stream da estação",
+    "podcasts": "Criar podcasts e publicar os seus episódios"
   },
   "rolesadmin": {
     "title": "Funções",
@@ -454,5 +456,40 @@
     "failed": "Sem ligação",
     "hls": "Oferecer também HLS",
     "hls_hint": "Continua a tocar quando um telemóvel muda de rede. Ouve-se cerca de 20 segundos mais tarde."
+  },
+  "pod": {
+    "title": "Podcasts",
+    "hint": "Cada podcast tem uma página pública e um endereço RSS para as aplicações de podcasts.",
+    "none": "Ainda não há podcasts",
+    "new": "Novo podcast",
+    "name": "Título",
+    "address": "Endereço",
+    "address_hint": "Letras minúsculas, algarismos e hífenes. Depois não se pode alterar.",
+    "about": "Descrição",
+    "author": "Autor",
+    "email": "E-mail",
+    "email_hint": "É público no RSS. Os diretórios de podcasts escrevem para lá para confirmar de quem é o podcast.",
+    "category": "Categoria",
+    "explicit": "Conteúdo explícito",
+    "cover": "Capa",
+    "cover_hint": "Qualquer imagem: é recortada em quadrado",
+    "page": "Página pública",
+    "feed": "Endereço RSS",
+    "episodes": "Episódios",
+    "no_episodes": "Ainda não há episódios",
+    "upload": "Enviar áudio (MP3, M4A)",
+    "recording": "De uma gravação de DJ",
+    "draft": "Rascunho",
+    "scheduled": "Agendado",
+    "publish": "Publicar agora",
+    "date": "Data de publicação",
+    "date_hint": "Vazia: um rascunho que os ouvintes não veem",
+    "downloads": "Transferências: {{total}} ({{recent}} em 30 dias)",
+    "downloads_hint": "Cada ouvinte conta uma vez por dia, após um minuto de áudio.",
+    "follow": "Seguir por RSS",
+    "missing": "Aqui não há nenhum podcast",
+    "all": "Todos os podcasts",
+    "back": "Recuar 15 segundos",
+    "ahead": "Avançar 30 segundos"
   }
 }

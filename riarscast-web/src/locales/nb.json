@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Last opp musikk",
     "users": "Brukere",
-    "dj": "Gå direkte"
+    "dj": "Gå direkte",
+    "podcasts": "Podkaster"
   },
   "permhint": {
     "view": "Se stasjonen, hva som spilles og spillelisten",
@@ -238,7 +239,8 @@
     "rds": "Se RDS og send en RadioText",
     "upload": "Last opp musikk fra nettleseren",
     "users": "Gi og ta roller på stasjonen og se loggen",
-    "dj": "Send direkte på stasjonens strøm"
+    "dj": "Send direkte på stasjonens strøm",
+    "podcasts": "Opprette podkaster og publisere episodene"
   },
   "rolesadmin": {
     "title": "Roller",
@@ -454,5 +456,40 @@
     "failed": "Ikke tilkoblet",
     "hls": "Tilby også HLS",
     "hls_hint": "Den spiller videre når en telefon bytter nett. Den høres omtrent 20 sekunder senere."
+  },
+  "pod": {
+    "title": "Podkaster",
+    "hint": "Hver podkast har en offentlig side og en RSS-adresse for podkastapper.",
+    "none": "Ingen podkaster ennå",
+    "new": "Ny podkast",
+    "name": "Tittel",
+    "address": "Adresse",
+    "address_hint": "Små bokstaver, tall og bindestreker. Den kan ikke endres senere.",
+    "about": "Beskrivelse",
+    "author": "Forfatter",
+    "email": "E-post",
+    "email_hint": "Den er offentlig i RSS. Podkastkataloger skriver til den for å kontrollere hvem som eier podkasten.",
+    "category": "Kategori",
+    "explicit": "Eksplisitt innhold",
+    "cover": "Omslag",
+    "cover_hint": "Et hvilket som helst bilde: det beskjæres til et kvadrat",
+    "page": "Offentlig side",
+    "feed": "RSS-adresse",
+    "episodes": "Episoder",
+    "no_episodes": "Ingen episoder ennå",
+    "upload": "Last opp lyd (MP3, M4A)",
+    "recording": "Fra et DJ-opptak",
+    "draft": "Utkast",
+    "scheduled": "Planlagt",
+    "publish": "Publiser nå",
+    "date": "Publiseringsdato",
+    "date_hint": "Tom: et utkast lytterne ikke ser",
+    "downloads": "Nedlastinger: {{total}} ({{recent}} på 30 dager)",
+    "downloads_hint": "Hver lytter teller én gang om dagen, etter ett minutt med lyd.",
+    "follow": "Følg via RSS",
+    "missing": "Det er ingen podkast her",
+    "all": "Alle podkaster",
+    "back": "15 sekunder tilbake",
+    "ahead": "30 sekunder frem"
   }
 }

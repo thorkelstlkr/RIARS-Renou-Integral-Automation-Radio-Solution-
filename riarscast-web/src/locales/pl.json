@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Wysyłanie muzyki",
     "users": "Użytkownicy",
-    "dj": "Nadawanie na żywo"
+    "dj": "Nadawanie na żywo",
+    "podcasts": "Podcasty"
   },
   "permhint": {
     "view": "Widzieć stację, to, co gra, i playlistę",
@@ -238,7 +239,8 @@
     "rds": "Widzieć RDS i wysyłać RadioText",
     "upload": "Wysyłać muzykę z przeglądarki",
     "users": "Nadawać i odbierać role w stacji oraz widzieć jej dziennik",
-    "dj": "Nadawać na żywo w strumieniu stacji"
+    "dj": "Nadawać na żywo w strumieniu stacji",
+    "podcasts": "Tworzenie podcastów i publikowanie ich odcinków"
   },
   "rolesadmin": {
     "title": "Role",
@@ -454,5 +456,40 @@
     "failed": "Brak połączenia",
     "hls": "Udostępniaj też HLS",
     "hls_hint": "Gra dalej, gdy telefon zmienia sieć. Słychać ją około 20 sekund później."
+  },
+  "pod": {
+    "title": "Podcasty",
+    "hint": "Każdy podcast ma publiczną stronę i adres RSS dla aplikacji do podcastów.",
+    "none": "Nie ma jeszcze podcastów",
+    "new": "Nowy podcast",
+    "name": "Tytuł",
+    "address": "Adres",
+    "address_hint": "Małe litery, cyfry i łączniki. Później nie można go zmienić.",
+    "about": "Opis",
+    "author": "Autor",
+    "email": "E-mail",
+    "email_hint": "Jest publiczny w RSS. Katalogi podcastów piszą na niego, aby sprawdzić, do kogo należy podcast.",
+    "category": "Kategoria",
+    "explicit": "Treści dla dorosłych",
+    "cover": "Okładka",
+    "cover_hint": "Dowolny obraz: zostanie przycięty do kwadratu",
+    "page": "Strona publiczna",
+    "feed": "Adres RSS",
+    "episodes": "Odcinki",
+    "no_episodes": "Nie ma jeszcze odcinków",
+    "upload": "Prześlij dźwięk (MP3, M4A)",
+    "recording": "Z nagrania DJ-a",
+    "draft": "Szkic",
+    "scheduled": "Zaplanowany",
+    "publish": "Opublikuj teraz",
+    "date": "Data publikacji",
+    "date_hint": "Pusta: szkic, którego słuchacze nie widzą",
+    "downloads": "Pobrania: {{total}} ({{recent}} w 30 dni)",
+    "downloads_hint": "Każdy słuchacz liczy się raz dziennie, po minucie dźwięku.",
+    "follow": "Obserwuj przez RSS",
+    "missing": "Nie ma tu podcastu",
+    "all": "Wszystkie podcasty",
+    "back": "15 sekund wstecz",
+    "ahead": "30 sekund do przodu"
   }
 }

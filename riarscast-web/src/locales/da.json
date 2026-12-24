@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Upload musik",
     "users": "Brugere",
-    "dj": "Gå live"
+    "dj": "Gå live",
+    "podcasts": "Podcasts"
   },
   "permhint": {
     "view": "Se stationen, hvad der spiller, og playlisten",
@@ -238,7 +239,8 @@
     "rds": "Se RDS og send en RadioText",
     "upload": "Upload musik fra browseren",
     "users": "Giv og fjern roller på stationen, og se dens log",
-    "dj": "Send live på stationens stream"
+    "dj": "Send live på stationens stream",
+    "podcasts": "Oprette podcasts og udgive deres afsnit"
   },
   "rolesadmin": {
     "title": "Roller",
@@ -454,5 +456,40 @@
     "failed": "Ikke forbundet",
     "hls": "Tilbyd også HLS",
     "hls_hint": "Den spiller videre, når en telefon skifter netværk. Den høres omkring 20 sekunder senere."
+  },
+  "pod": {
+    "title": "Podcasts",
+    "hint": "Hver podcast har en offentlig side og en RSS-adresse til podcastapps.",
+    "none": "Ingen podcasts endnu",
+    "new": "Ny podcast",
+    "name": "Titel",
+    "address": "Adresse",
+    "address_hint": "Små bogstaver, tal og bindestreger. Den kan ikke ændres senere.",
+    "about": "Beskrivelse",
+    "author": "Forfatter",
+    "email": "E-mail",
+    "email_hint": "Den er offentlig i RSS. Podcastkataloger skriver til den for at kontrollere, hvem der ejer podcasten.",
+    "category": "Kategori",
+    "explicit": "Eksplicit indhold",
+    "cover": "Cover",
+    "cover_hint": "Et vilkårligt billede: det beskæres til et kvadrat",
+    "page": "Offentlig side",
+    "feed": "RSS-adresse",
+    "episodes": "Afsnit",
+    "no_episodes": "Ingen afsnit endnu",
+    "upload": "Upload lyd (MP3, M4A)",
+    "recording": "Fra en dj-optagelse",
+    "draft": "Kladde",
+    "scheduled": "Planlagt",
+    "publish": "Udgiv nu",
+    "date": "Udgivelsesdato",
+    "date_hint": "Tom: en kladde, som lytterne ikke ser",
+    "downloads": "Downloads: {{total}} ({{recent}} på 30 dage)",
+    "downloads_hint": "Hver lytter tæller én gang om dagen, efter et minuts lyd.",
+    "follow": "Følg via RSS",
+    "missing": "Der er ingen podcast her",
+    "all": "Alle podcasts",
+    "back": "15 sekunder tilbage",
+    "ahead": "30 sekunder frem"
   }
 }

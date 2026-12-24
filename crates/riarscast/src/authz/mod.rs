@@ -9,7 +9,8 @@ pub mod tools;
 
 /// Station permissions, stored by name (`as_str`) in `role_permissions`. `Upload` is
 /// for the own API's upload route (1g) and for making folders in the station; `Dj` for
-/// going live on the station's mount (2c): no route of the station's API needs it.
+/// going live on the station's mount (2c) and `Podcasts` for its podcasts: no route of the
+/// station's API needs them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Permission {
     View,
@@ -23,6 +24,7 @@ pub enum Permission {
     Upload,
     Users,
     Dj,
+    Podcasts,
 }
 
 /// Every permission, in the order the panel shows them. At most 16 (`Perms` is a `u16`).
@@ -38,6 +40,7 @@ pub const ALL: &[Permission] = &[
     Permission::Upload,
     Permission::Users,
     Permission::Dj,
+    Permission::Podcasts,
 ];
 
 impl Permission {
@@ -54,6 +57,7 @@ impl Permission {
             Permission::Upload => "upload",
             Permission::Users => "users",
             Permission::Dj => "dj",
+            Permission::Podcasts => "podcasts",
         }
     }
 

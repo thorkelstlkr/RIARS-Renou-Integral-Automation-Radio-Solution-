@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::dj::relay::Kind;
 use crate::paths::DataDir;
-use crate::upload::{plain_folder, usage, DISK_RESERVE};
+use crate::upload::{plain_folder, station_usage, DISK_RESERVE};
 use crate::users::StationUsers;
 
 /// The folder inside the station's, next to `media`: the automation never plays from it.
@@ -97,37 +97,50 @@ impl Tool {
     /// The process for `task` in the station `slug`, whose user has this offset. Spawn it
     /// from a thread that lives as long as it does: its death ends the process.
     pub fn command(&self, slug: &str, offset: u32, task: &Task) -> Result<Command, String> {
-        let dir = self.data.station(slug)?;
-        let mut command = Command::new(&self.helper);
-        command.arg("recordings").arg(dir.path());
-        match task {
+        let args = match task {
             Task::Record { name, quota, keep_days } => {
-                command.arg("record").arg(format!("--name={name}"));
-                command.arg(format!("--quota={quota}")).arg(format!("--keep-days={keep_days}"));
+                vec!["record".into(), format!("--name={name}"), format!("--quota={quota}"), format!("--keep-days={keep_days}")]
             }
-            Task::List { keep_days } => {
-                command.arg("list").arg(format!("--keep-days={keep_days}"));
-            }
-            Task::Read { name } => {
-                command.arg("read").arg(format!("--name={name}"));
-            }
-            Task::Remove { name } => {
-                command.arg("remove").arg(format!("--name={name}"));
-            }
-        }
+            Task::List { keep_days } => vec!["list".into(), format!("--keep-days={keep_days}")],
+            Task::Read { name } => vec!["read".into(), format!("--name={name}")],
+            Task::Remove { name } => vec!["remove".into(), format!("--name={name}")],
+        };
+        #[cfg_attr(not(target_os = "linux"), allow(unused_mut))]
+        let mut command = self.helper("recordings", slug, &args)?;
+        #[cfg(target_os = "linux")]
+        crate::users::limit(&mut command, MEMORY, CPU_SECONDS, self.quota, 64);
+        self.confine(&mut command, slug, offset)?;
+        Ok(command)
+    }
+
+    /// `riarscast <what> <the station's folder> <args>`. It still needs its limits, and
+    /// then `confine`.
+    pub(crate) fn helper(&self, what: &str, slug: &str, args: &[String]) -> Result<Command, String> {
+        let mut command = Command::new(&self.helper);
+        command.arg(what).arg(self.data.station(slug)?.path()).args(args);
         command.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
         #[cfg(unix)]
         command.env_clear();
-        #[cfg(target_os = "linux")]
-        crate::users::limit(&mut command, MEMORY, CPU_SECONDS, self.quota, 64);
-        let user = self.station_users.map(|users| users.id(offset)).transpose()?;
-        crate::users::confine(&mut command, user.map(|id| (id, id)), dir.path())?;
         Ok(command)
+    }
+
+    pub(crate) fn confine(&self, command: &mut Command, slug: &str, offset: u32) -> Result<(), String> {
+        let user = self.station_users.map(|users| users.id(offset)).transpose()?;
+        crate::users::confine(command, user.map(|id| (id, id)), self.data.station(slug)?.path())
     }
 }
 
 fn text(e: std::io::Error) -> String {
     e.to_string()
+}
+
+/// Make a folder that only the station's user may enter.
+pub(crate) fn private_folder(folder: &Path) -> std::io::Result<()> {
+    #[cfg_attr(not(unix), allow(unused_mut))]
+    let mut builder = std::fs::DirBuilder::new();
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+    builder.create(folder)
 }
 
 /// The folder of the recordings, if there is one; a link is refused.
@@ -175,18 +188,14 @@ fn record(input: &mut impl Read, station: &Path, name: &str, quota: u64, keep_da
         Some(folder) => folder,
         None => {
             let folder = station.join(FOLDER);
-            #[cfg_attr(not(unix), allow(unused_mut))]
-            let mut builder = std::fs::DirBuilder::new();
-            #[cfg(unix)]
-            std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
-            builder.create(&folder).map_err(text)?;
+            private_folder(&folder).map_err(text)?;
             folder
         }
     };
     list(&folder, keep_days)?;
     let io = |refusal| format!("{refusal:?}");
     let media = plain_folder(&station.join("media")).map_err(io)?;
-    let used = usage(&media, 0).map_err(io)?.saturating_add(usage(&folder, 0).map_err(io)?);
+    let used = station_usage(&media).map_err(io)?;
     let room = quota.saturating_sub(used);
 
     let path = folder.join(name);
@@ -227,13 +236,18 @@ fn record(input: &mut impl Read, station: &Path, name: &str, quota: u64, keep_da
 }
 
 /// Open one to read, and its size now: one being recorded goes on growing.
-fn open(station: &Path, name: &str) -> Result<Option<(std::fs::File, u64)>, String> {
+pub(crate) fn open(station: &Path, name: &str) -> Result<Option<(std::fs::File, u64)>, String> {
     let Some(folder) = folder(station)? else { return Ok(None) };
+    open_file(&folder.join(name))
+}
+
+/// Open a plain file, never through a link, and its size.
+pub(crate) fn open_file(path: &Path) -> Result<Option<(std::fs::File, u64)>, String> {
     let mut options = std::fs::OpenOptions::new();
     options.read(true);
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::custom_flags(&mut options, libc::O_NOFOLLOW | libc::O_NONBLOCK);
-    let file = match options.open(folder.join(name)) {
+    let file = match options.open(path) {
         Ok(file) => file,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(text(e)),

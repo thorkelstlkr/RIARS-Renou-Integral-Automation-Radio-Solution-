@@ -12,6 +12,7 @@ interface Now {
   name: string;
   playing: boolean;
   requests: boolean;
+  podcasts: boolean;
   artist: string;
   title: string;
   bitrates: { main: number; more: number[]; hls: boolean };
@@ -38,6 +39,13 @@ el("listen").hidden = view === "now";
 
 // The bar has no room for it.
 const showAsk = view === "page" || view === "card" ? askForSongs(slug, texts) : () => {};
+
+const podcasts = el<HTMLAnchorElement>("podcasts");
+podcasts.href = `/podcasts/${slug}`;
+podcasts.textContent = texts.podcasts;
+// The radio goes on meanwhile, and that page cannot be in a frame.
+podcasts.target = "_blank";
+podcasts.rel = "noopener";
 
 let state: StreamState = "off";
 let shownLogo: string | null = null;
@@ -103,6 +111,7 @@ function draw(now: Now): void {
   }
   drawQualities(now.bitrates);
   showAsk(now.requests);
+  podcasts.hidden = !now.podcasts || (view !== "page" && view !== "card");
   el("player").hidden = false;
 }
 

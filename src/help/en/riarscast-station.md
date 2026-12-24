@@ -238,4 +238,4 @@ In the console, **RIARSCast ▸ DJ recordings**; in the simple view, the link wi
 - It records what the DJ sends, in the same quality. If they drop out and connect again, there are two files.
 - The station's DJs can **download** every recording. **Delete** needs the permission **Users** and cannot be undone.
 - They take up the station's space, with the music. When it is full the recording stops; the show stays on air.
-- They never play by themselves and are not in the backups. To broadcast one again, download it and upload it as music.
+- They never play by themselves and are not in the backups. To broadcast one again, download it and upload it as music. To offer it on demand, turn it into an episode of a [podcast](topic:riarscast-podcasts).

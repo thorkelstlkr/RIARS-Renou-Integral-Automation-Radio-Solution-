@@ -1,6 +1,7 @@
 //! The DJs' recorded shows in the panel (docs/riarscast-3b.md). `riarscast recordings`,
 //! run as the station's user, is what touches the files.
 
+use std::process::Command;
 use std::time::Duration;
 
 use axum::body::{Body, Bytes};
@@ -10,7 +11,7 @@ use serde::Deserialize;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 
 use super::api::{audit_entry, no_content, parse, BoxResponse, Ctx};
-use super::{internal, json, json_error};
+use super::{internal, json, json_error, WebState};
 use crate::audit::{Action, Outcome};
 use crate::recordings::{valid_name, Recording, Task, Tool, MAX_KEEP_DAYS};
 
@@ -22,19 +23,27 @@ const STALLED: Duration = Duration::from_secs(60);
 /// Downloads at once, all stations together.
 pub(crate) const MAX_DOWNLOADS: usize = 8;
 
+/// What a process says.
+pub(super) type Output = BufReader<tokio::process::ChildStdout>;
+
 fn slug(ctx: &Ctx) -> String {
     ctx.params.get("slug").cloned().unwrap_or_default()
 }
 
-/// Start the process for `task` in the station of the request.
-async fn start(ctx: &Ctx, task: &Task) -> Result<(tokio::process::Child, BufReader<tokio::process::ChildStdout>), Response> {
-    let Some(uploads) = ctx.state.0.uploads.as_ref() else {
-        return Err(json_error(StatusCode::SERVICE_UNAVAILABLE, "Recordings are off"));
+/// The process that `make` prepares to work with the files of a station, given the offset
+/// of the station's user.
+pub(super) async fn process(state: &WebState, slug: &str, make: impl FnOnce(&Tool, u32) -> Result<Command, String>) -> Result<Command, Response> {
+    let Some(uploads) = state.0.uploads.as_ref() else {
+        return Err(json_error(StatusCode::SERVICE_UNAVAILABLE, "The stations' files are off"));
     };
     let tool = Tool { helper: uploads.helper.clone(), data: uploads.data.clone(), station_users: uploads.station_users, quota: uploads.quota };
-    let (slug, name) = (slug(ctx), slug(ctx));
-    let offset = ctx.state.with_store(move |store| store.station_uid_offset(&name)).await.map_err(internal)?;
-    let mut command = tokio::process::Command::from(tool.command(&slug, offset, task).map_err(internal)?);
+    let name = slug.to_string();
+    let offset = state.with_store(move |store| store.station_uid_offset(&name)).await.map_err(internal)?;
+    make(&tool, offset).map_err(internal)
+}
+
+fn start(command: Command) -> Result<(tokio::process::Child, Output), Response> {
+    let mut command = tokio::process::Command::from(command);
     command.kill_on_drop(true);
     let mut child = command.spawn().map_err(|e| internal(format!("Cannot start the recordings' process: {e}")))?;
     match child.stdout.take() {
@@ -43,21 +52,30 @@ async fn start(ctx: &Ctx, task: &Task) -> Result<(tokio::process::Child, BufRead
     }
 }
 
-/// The one line `task` answers.
-async fn ask(ctx: &Ctx, task: &Task) -> Result<serde_json::Value, Response> {
-    let (mut child, out) = start(ctx, task).await?;
+/// What the process answers, within `limit`.
+pub(super) async fn one_line(command: Command, limit: Duration) -> Result<Vec<u8>, Response> {
+    let (mut child, out) = start(command)?;
     let mut text = Vec::new();
     let answer = async {
         out.take(MAX_ANSWER).read_to_end(&mut text).await?;
         // Waited for, or it stays as a zombie until another process ends.
         child.wait().await
     };
-    match tokio::time::timeout(ANSWER, answer).await {
-        Ok(Ok(_)) => {}
-        Ok(Err(e)) => return Err(internal(format!("The recordings' process failed: {e}"))),
-        Err(_) => return Err(internal("The recordings' process took too long".to_string())),
+    match tokio::time::timeout(limit, answer).await {
+        Ok(Ok(_)) => Ok(text),
+        Ok(Err(e)) => Err(internal(format!("The recordings' process failed: {e}"))),
+        Err(_) => Err(internal("The recordings' process took too long".to_string())),
     }
-    read(&text)
+}
+
+async fn task_process(ctx: &Ctx, task: &Task) -> Result<Command, Response> {
+    let slug = slug(ctx);
+    process(&ctx.state, &slug, |tool, offset| tool.command(&slug, offset, task)).await
+}
+
+/// The one line `task` answers.
+async fn ask(ctx: &Ctx, task: &Task) -> Result<serde_json::Value, Response> {
+    read(&one_line(task_process(ctx, task).await?, ANSWER).await?)
 }
 
 fn read(line: &[u8]) -> Result<serde_json::Value, Response> {
@@ -147,6 +165,53 @@ pub(crate) fn remove(ctx: Ctx) -> BoxResponse {
     })
 }
 
+/// Start a process that says the size of a file in a line and then sends it.
+pub(super) async fn open(command: Command) -> Result<(tokio::process::Child, Output, u64), Response> {
+    let (child, mut out) = start(command)?;
+    let mut line = Vec::new();
+    let first = tokio::time::timeout(ANSWER, (&mut out).take(4096).read_until(b'\n', &mut line)).await;
+    if !matches!(first, Ok(Ok(_))) {
+        return Err(internal("The recordings' process gave no answer".to_string()));
+    }
+    let size = read(&line)?["size"].as_u64().unwrap_or(0);
+    Ok((child, out, size))
+}
+
+/// The next `size` bytes of `out` as the body of an answer, holding `held` meanwhile; `sent`
+/// hears of each piece taken. In a task of its own, so that a browser that stops taking it
+/// does not hold the process, nor its place, for ever.
+pub(super) fn pour(
+    mut child: tokio::process::Child,
+    out: Output,
+    size: u64,
+    held: impl Send + 'static,
+    mut sent: impl FnMut(u64) + Send + 'static,
+) -> Body {
+    let (chunks, mut taken) = tokio::sync::mpsc::channel::<std::io::Result<Bytes>>(2);
+    tokio::spawn(async move {
+        let _held = held;
+        let mut out = out.take(size);
+        loop {
+            let mut chunk = vec![0u8; 64 * 1024];
+            let (piece, length) = match out.read(&mut chunk).await {
+                Ok(0) => break,
+                Ok(n) => {
+                    chunk.truncate(n);
+                    (Ok(Bytes::from(chunk)), n as u64)
+                }
+                Err(e) => (Err(e), 0),
+            };
+            if !matches!(tokio::time::timeout(STALLED, chunks.send(piece)).await, Ok(Ok(()))) {
+                break;
+            }
+            sent(length);
+        }
+        // Whether it has ended or not; and it is waited for.
+        let _ = child.kill().await;
+    });
+    Body::from_stream(futures_util::stream::poll_fn(move |cx| taken.poll_recv(cx)))
+}
+
 /// `GET /api/stations/{slug}/dj/recordings/{name}`: the file, to download.
 pub(crate) fn download(ctx: Ctx) -> BoxResponse {
     Box::pin(async move {
@@ -157,45 +222,15 @@ pub(crate) fn download(ctx: Ctx) -> BoxResponse {
         let Ok(permit) = std::sync::Arc::clone(&ctx.state.0.downloads).try_acquire_owned() else {
             return json_error(StatusCode::SERVICE_UNAVAILABLE, "Too many downloads at once");
         };
-        let (mut child, mut out) = match start(&ctx, &Task::Read { name: name.clone() }).await {
-            Ok(started) => started,
+        let opened = match task_process(&ctx, &Task::Read { name: name.clone() }).await {
+            Ok(command) => open(command).await,
             Err(response) => return response,
         };
-        let mut line = Vec::new();
-        let first = tokio::time::timeout(ANSWER, (&mut out).take(4096).read_until(b'\n', &mut line)).await;
-        if !matches!(first, Ok(Ok(_))) {
-            return internal("The recordings' process gave no answer".to_string());
-        }
-        let size = match read(&line) {
-            Ok(answer) => answer["size"].as_u64().unwrap_or(0),
+        let (child, out, size) = match opened {
+            Ok(opened) => opened,
             Err(response) => return response,
         };
-
-        // In a task of its own, so that a browser that stops taking it does not hold the
-        // process, nor its place, for ever.
-        let (chunks, mut taken) = tokio::sync::mpsc::channel::<std::io::Result<Bytes>>(2);
-        tokio::spawn(async move {
-            let _held = permit;
-            let mut out = out.take(size);
-            loop {
-                let mut chunk = vec![0u8; 64 * 1024];
-                let piece = match out.read(&mut chunk).await {
-                    Ok(0) => break,
-                    Ok(n) => {
-                        chunk.truncate(n);
-                        Ok(Bytes::from(chunk))
-                    }
-                    Err(e) => Err(e),
-                };
-                if !matches!(tokio::time::timeout(STALLED, chunks.send(piece)).await, Ok(Ok(()))) {
-                    break;
-                }
-            }
-            // Whether it has ended or not; and it is waited for.
-            let _ = child.kill().await;
-        });
-        let body = Body::from_stream(futures_util::stream::poll_fn(move |cx| taken.poll_recv(cx)));
-        let mut response = Response::new(body);
+        let mut response = Response::new(pour(child, out, size, permit, |_| {}));
         let headers = response.headers_mut();
         let kind = if name.ends_with(".ogg") { "audio/ogg" } else { "audio/mpeg" };
         headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(kind));

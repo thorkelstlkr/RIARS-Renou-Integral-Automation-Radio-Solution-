@@ -22,6 +22,7 @@ pub mod listen;
 pub mod login;
 pub mod panel;
 pub mod stats;
+pub(crate) mod podcasts;
 pub(crate) mod recordings;
 mod relays;
 pub(crate) mod requests;
@@ -117,6 +118,8 @@ pub(crate) struct WebInner {
     pub dj: Option<djs::DjPanel>,
     /// What the stations tell other services.
     pub sending: webhooks::Sending,
+    /// The audio of the podcasts, for their listeners.
+    pub podcasting: podcasts::public::Podcasting,
     /// The places for downloads of recorded shows.
     pub downloads: Arc<tokio::sync::Semaphore>,
 }
@@ -161,6 +164,7 @@ impl WebState {
             backups: None,
             dj: None,
             sending: webhooks::Sending::default(),
+            podcasting: podcasts::public::Podcasting::default(),
             downloads: Arc::new(tokio::sync::Semaphore::new(recordings::MAX_DOWNLOADS)),
         }))
     }
@@ -275,6 +279,7 @@ pub fn router(state: WebState) -> Router {
         .merge(listen::router(state.clone()))
         .merge(requests::router(state.clone()))
         .merge(hls::router(state.clone()))
+        .merge(podcasts::public::router(state.clone()))
         .merge(console)
         .merge(api::router(state.clone()))
         .merge(crate::proxy::router(state.0.proxy.clone()))

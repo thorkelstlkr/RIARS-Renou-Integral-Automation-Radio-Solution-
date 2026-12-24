@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Müzik yükleme",
     "users": "Kullanıcılar",
-    "dj": "Canlı yayın"
+    "dj": "Canlı yayın",
+    "podcasts": "Podcast'ler"
   },
   "permhint": {
     "view": "İstasyonu, çalanı ve listeyi görmek",
@@ -238,7 +239,8 @@
     "rds": "RDS'yi görmek ve RadioText göndermek",
     "upload": "Tarayıcıdan müzik yüklemek",
     "users": "İstasyonda rol vermek ve almak, kaydını görmek",
-    "dj": "İstasyonun yayın akışında canlı yayın yapmak"
+    "dj": "İstasyonun yayın akışında canlı yayın yapmak",
+    "podcasts": "Podcast oluşturma ve bölümlerini yayımlama"
   },
   "rolesadmin": {
     "title": "Roller",
@@ -454,5 +456,40 @@
     "failed": "Bağlı değil",
     "hls": "HLS de sun",
     "hls_hint": "Telefon ağ değiştirdiğinde çalmaya devam eder. Yaklaşık 20 saniye geç duyulur."
+  },
+  "pod": {
+    "title": "Podcast'ler",
+    "hint": "Her podcast'in herkese açık bir sayfası ve podcast uygulamaları için bir RSS adresi vardır.",
+    "none": "Henüz podcast yok",
+    "new": "Yeni podcast",
+    "name": "Başlık",
+    "address": "Adres",
+    "address_hint": "Küçük harfler, rakamlar ve kısa çizgiler. Sonradan değiştirilemez.",
+    "about": "Açıklama",
+    "author": "Yazar",
+    "email": "E-posta",
+    "email_hint": "RSS'te herkese açıktır. Podcast dizinleri, podcast'in kime ait olduğunu doğrulamak için bu adrese yazar.",
+    "category": "Kategori",
+    "explicit": "Müstehcen içerik",
+    "cover": "Kapak",
+    "cover_hint": "Herhangi bir resim: kare olarak kırpılır",
+    "page": "Herkese açık sayfa",
+    "feed": "RSS adresi",
+    "episodes": "Bölümler",
+    "no_episodes": "Henüz bölüm yok",
+    "upload": "Ses yükle (MP3, M4A)",
+    "recording": "Bir DJ kaydından",
+    "draft": "Taslak",
+    "scheduled": "Zamanlandı",
+    "publish": "Şimdi yayımla",
+    "date": "Yayın tarihi",
+    "date_hint": "Boş: dinleyicilerin görmediği bir taslak",
+    "downloads": "İndirmeler: {{total}} (30 günde {{recent}})",
+    "downloads_hint": "Her dinleyici, bir dakikalık sesten sonra günde bir kez sayılır.",
+    "follow": "RSS ile takip et",
+    "missing": "Burada podcast yok",
+    "all": "Tüm podcast'ler",
+    "back": "15 saniye geri",
+    "ahead": "30 saniye ileri"
   }
 }

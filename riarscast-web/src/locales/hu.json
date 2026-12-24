@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Zenefeltöltés",
     "users": "Felhasználók",
-    "dj": "Élő adás"
+    "dj": "Élő adás",
+    "podcasts": "Podcastok"
   },
   "permhint": {
     "view": "Az állomás, a műsor és a lejátszási lista megtekintése",
@@ -238,7 +239,8 @@
     "rds": "Az RDS megtekintése és RadioText küldése",
     "upload": "Zene feltöltése a böngészőből",
     "users": "Szerepkörök kiosztása és visszavonása az állomáson, a napló megtekintése",
-    "dj": "Élő adás az állomás streamjén"
+    "dj": "Élő adás az állomás streamjén",
+    "podcasts": "Podcastok létrehozása és epizódjaik közzététele"
   },
   "rolesadmin": {
     "title": "Szerepkörök",
@@ -454,5 +456,40 @@
     "failed": "Nincs kapcsolat",
     "hls": "HLS is legyen",
     "hls_hint": "Akkor is szól tovább, ha a telefon hálózatot vált. Körülbelül 20 másodperccel később hallható."
+  },
+  "pod": {
+    "title": "Podcastok",
+    "hint": "Minden podcastnak van nyilvános oldala és RSS-címe a podcastalkalmazásokhoz.",
+    "none": "Még nincsenek podcastok",
+    "new": "Új podcast",
+    "name": "Cím",
+    "address": "Webcím",
+    "address_hint": "Kisbetűk, számok és kötőjelek. Később nem módosítható.",
+    "about": "Leírás",
+    "author": "Szerző",
+    "email": "E-mail",
+    "email_hint": "Nyilvános az RSS-ben. A podcastkatalógusok erre írnak, hogy ellenőrizzék, kié a podcast.",
+    "category": "Kategória",
+    "explicit": "Szókimondó tartalom",
+    "cover": "Borító",
+    "cover_hint": "Bármilyen kép: négyzetesre vágjuk",
+    "page": "Nyilvános oldal",
+    "feed": "RSS-cím",
+    "episodes": "Epizódok",
+    "no_episodes": "Még nincsenek epizódok",
+    "upload": "Hang feltöltése (MP3, M4A)",
+    "recording": "DJ-felvételből",
+    "draft": "Piszkozat",
+    "scheduled": "Ütemezve",
+    "publish": "Közzététel most",
+    "date": "Közzététel dátuma",
+    "date_hint": "Üres: piszkozat, amelyet a hallgatók nem látnak",
+    "downloads": "Letöltések: {{total}} ({{recent}} 30 nap alatt)",
+    "downloads_hint": "Minden hallgató naponta egyszer számít, egy perc hang után.",
+    "follow": "Követés RSS-sel",
+    "missing": "Itt nincs podcast",
+    "all": "Összes podcast",
+    "back": "15 másodperc vissza",
+    "ahead": "30 másodperc előre"
   }
 }

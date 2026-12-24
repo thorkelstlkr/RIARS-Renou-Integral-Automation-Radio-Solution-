@@ -238,4 +238,4 @@ En la consola, **RIARSCast ▸ Grabaciones de los DJ**; en la vista sencilla, el
 - Se graba lo que envía el DJ, con su misma calidad. Si se corta y vuelve a conectar, hay dos archivos.
 - Los DJ de la emisora pueden **descargar** todas las grabaciones. **Borrar** necesita el permiso **Usuarios** y no se puede deshacer.
 - Ocupan el espacio de la emisora, junto con la música. Cuando se llena, la grabación para; el programa sigue en el aire.
-- No suenan solas ni entran en las copias de seguridad. Para volver a emitir una, descárgala y súbela como música.
+- No suenan solas ni entran en las copias de seguridad. Para volver a emitir una, descárgala y súbela como música. Para ofrecerla a la carta, conviértela en un episodio de un [podcast](topic:riarscast-podcasts).
