@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: usar una emisora
 section: remote
 order: 5
-keywords: riarscast, emisora, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, dj remoto, contraseña de dj, horario de dj, zona horaria, grabar dj, grabaciones, peticiones, pedir una canción, peticiones de oyentes, webhook, webhooks, discord, telegram, mastodon, avisos, bot
+keywords: riarscast, emisora, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, mcp, agente de ia, claude, dj remoto, contraseña de dj, horario de dj, zona horaria, grabar dj, grabaciones, peticiones, pedir una canción, peticiones de oyentes, webhook, webhooks, discord, telegram, mastodon, avisos, bot
 ---
 
 # RIARSCast: usar una emisora
@@ -149,6 +149,23 @@ Una clave deja que un programa use las emisoras que elijas, con tus permisos y s
 - **Revocar** la anula al momento. Cambiar la contraseña o la app de autenticación revoca todas.
 
 > Advertencia: quien tenga la clave puede hacer en esas emisoras lo mismo que tú. Guárdala como una contraseña.
+
+### Agentes de IA
+
+Con una clave, un agente de IA como Claude Code puede llevar una emisora por MCP: buscar música, montar listas, preparar la programación y ver qué suena. Al crear la clave se enseña la dirección de cada emisora:
+
+`https://radio.ejemplo.com/api/stations/<nombre-corto>/mcp`
+
+En Claude Code se añade así:
+
+```
+claude mcp add --transport http mi-radio https://radio.ejemplo.com/api/stations/<nombre-corto>/mcp --header "Authorization: Bearer <clave>"
+```
+
+- El agente ve y usa solo lo que permiten tus permisos. Para que solo mire, dale la clave de un usuario que solo pueda ver.
+- No puede parar la emisión, abrir un micrófono ni salir de la carpeta de la emisora.
+- Lo que cambia queda en el **Registro** con el nombre de la clave.
+- Sirve cualquier agente que admita MCP por HTTP y pueda enviar esa cabecera.
 
 ## DJ remoto
 

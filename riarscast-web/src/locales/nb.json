@@ -374,7 +374,8 @@
     "once": "Kopier nøkkelen nå: den vises ikke igjen",
     "revoke": "Trekk tilbake",
     "revoke_all": "Trekk tilbake alle",
-    "exists": "Du har allerede en nøkkel med det navnet"
+    "exists": "Du har allerede en nøkkel med det navnet",
+    "agents": "Adresse for KI-agenter (MCP)"
   },
   "stats": {
     "title": "Statistikk",

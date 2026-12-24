@@ -19,7 +19,13 @@ pub struct ToolDef {
 
 #[derive(Serialize)]
 pub struct ToolList {
-    tools: Vec<ToolDef>,
+    pub(crate) tools: Vec<ToolDef>,
+}
+
+/// The name of every tool, for hosts that keep a table of their own (RIARSCast's
+/// permissions: `crates/riarscast/src/authz/tools.rs`).
+pub fn tool_names() -> Vec<&'static str> {
+    list_tools().tools.iter().map(|tool| tool.name).collect()
 }
 
 pub fn list_tools() -> ToolList {

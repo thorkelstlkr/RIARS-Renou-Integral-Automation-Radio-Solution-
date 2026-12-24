@@ -374,7 +374,8 @@
     "once": "Copia la clave ahora: no se volverá a mostrar",
     "revoke": "Revocar",
     "revoke_all": "Revocar todas",
-    "exists": "Ya tienes una clave con ese nombre"
+    "exists": "Ya tienes una clave con ese nombre",
+    "agents": "Dirección para agentes de IA (MCP)"
   },
   "stats": {
     "title": "Estadísticas",

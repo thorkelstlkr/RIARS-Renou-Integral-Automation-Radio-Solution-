@@ -374,7 +374,8 @@
     "once": "Nokopējiet atslēgu tagad: tā vairs netiks rādīta",
     "revoke": "Atsaukt",
     "revoke_all": "Atsaukt visas",
-    "exists": "Jums jau ir atslēga ar šādu nosaukumu"
+    "exists": "Jums jau ir atslēga ar šādu nosaukumu",
+    "agents": "Adrese MI aģentiem (MCP)"
   },
   "stats": {
     "title": "Statistika",

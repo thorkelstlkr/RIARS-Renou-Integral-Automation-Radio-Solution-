@@ -374,7 +374,8 @@
     "once": "Copiați cheia acum: nu va mai fi afișată",
     "revoke": "Revocă",
     "revoke_all": "Revocă toate",
-    "exists": "Aveți deja o cheie cu acest nume"
+    "exists": "Aveți deja o cheie cu acest nume",
+    "agents": "Adresa pentru agenți IA (MCP)"
   },
   "stats": {
     "title": "Statistici",

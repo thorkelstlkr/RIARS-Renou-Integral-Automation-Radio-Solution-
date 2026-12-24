@@ -374,7 +374,8 @@
     "once": "Másolja ki most a kulcsot: többé nem jelenik meg",
     "revoke": "Visszavonás",
     "revoke_all": "Összes visszavonása",
-    "exists": "Már van ilyen nevű kulcsa"
+    "exists": "Már van ilyen nevű kulcsa",
+    "agents": "Cím MI-ügynököknek (MCP)"
   },
   "stats": {
     "title": "Statisztika",

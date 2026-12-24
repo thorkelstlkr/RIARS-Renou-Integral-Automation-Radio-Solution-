@@ -374,7 +374,8 @@
     "once": "Kopiér nøglen nu: den vises ikke igen",
     "revoke": "Tilbagekald",
     "revoke_all": "Tilbagekald alle",
-    "exists": "Du har allerede en nøgle med det navn"
+    "exists": "Du har allerede en nøgle med det navn",
+    "agents": "Adresse til AI-agenter (MCP)"
   },
   "stats": {
     "title": "Statistik",

@@ -374,7 +374,8 @@
     "once": "Kopieer de sleutel nu: hij wordt niet opnieuw getoond",
     "revoke": "Intrekken",
     "revoke_all": "Alle intrekken",
-    "exists": "Je hebt al een sleutel met die naam"
+    "exists": "Je hebt al een sleutel met die naam",
+    "agents": "Adres voor AI-agenten (MCP)"
   },
   "stats": {
     "title": "Statistieken",

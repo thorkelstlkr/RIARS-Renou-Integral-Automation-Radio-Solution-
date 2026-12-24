@@ -6,6 +6,7 @@ pub mod http;
 pub mod live_tools;
 pub mod metadata_tools;
 pub mod rds_tools;
+pub mod remote;
 pub mod request_tools;
 pub mod tab_tools;
 pub mod tools;
@@ -16,6 +17,7 @@ use riars_core::{AudioEngine, MediaLibrary, Scheduler};
 use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 
+use remote::Profile;
 use tools::handle_tool_call;
 
 /// Everything the tools act on. Shared (`Arc`), so a host that has its own state, like
@@ -183,6 +185,11 @@ impl JsonRpcResponse {
 /// Answer one JSON-RPC message. `None` for a notification, which gets no answer.
 /// Shared by every transport (stdio here, HTTP in `http`).
 pub fn handle_message(state: &McpState, message: &[u8]) -> Option<String> {
+    handle_message_as(state, message, Profile::Full)
+}
+
+/// As `handle_message`, with only the tools of `profile`.
+pub fn handle_message_as(state: &McpState, message: &[u8], profile: Profile) -> Option<String> {
     // Invalid UTF-8 becomes U+FFFD and then a parse error, not a dead server.
     let text = String::from_utf8_lossy(message);
     let trimmed = text.trim();
@@ -213,14 +220,24 @@ pub fn handle_message(state: &McpState, message: &[u8]) -> Option<String> {
             }
         }
         "ping" => JsonRpcResponse::success(id, serde_json::json!({})),
-        "tools/list" => match serde_json::to_value(tools::list_tools_checked()) {
-            Ok(v) => JsonRpcResponse::success(id, v),
-            Err(e) => JsonRpcResponse::error(id, -32603, e.to_string()),
-        },
+        "tools/list" => {
+            let mut list = tools::list_tools_checked();
+            list.tools.retain(|tool| profile.offers(tool.name));
+            match serde_json::to_value(list) {
+                Ok(v) => JsonRpcResponse::success(id, v),
+                Err(e) => JsonRpcResponse::error(id, -32603, e.to_string()),
+            }
+        }
         "tools/call" => {
             let tool_name = request.params["name"].as_str().unwrap_or("");
             let arguments = &request.params["arguments"];
-            match handle_tool_call(tool_name, arguments, state) {
+            let called = if profile.offers(tool_name) {
+                profile.check(tool_name, arguments, state).and_then(|()| handle_tool_call(tool_name, arguments, state))
+            } else {
+                // As if it did not exist.
+                Err(format!("{}: {tool_name}", riars_core::t("unknown_tool")))
+            };
+            match called {
                 Ok(mut result) => {
                     clean_value(&mut result);
                     if let Some(notify) = &state.on_change {

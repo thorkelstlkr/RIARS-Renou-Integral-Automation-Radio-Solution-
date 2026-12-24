@@ -16,7 +16,7 @@ riars-source = { path = "../riars-source" }
 uuid = { workspace = true }
 riars-core = { path = "../riars-core" }
 riars-api = { path = "../riars-api" }
-riars-mcp = { path = "../riars-mcp" }
+riars-mcp = { path = "../riars-mcp", features = ["http"] }
 tokio = { workspace = true }
 log = { workspace = true }
 env_logger = { workspace = true }

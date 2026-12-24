@@ -374,7 +374,8 @@
     "once": "Kopirajte ključ zdaj: ne bo več prikazan",
     "revoke": "Prekliči",
     "revoke_all": "Prekliči vse",
-    "exists": "Ključ s tem imenom že imate"
+    "exists": "Ključ s tem imenom že imate",
+    "agents": "Naslov za agente UI (MCP)"
   },
   "stats": {
     "title": "Statistika",

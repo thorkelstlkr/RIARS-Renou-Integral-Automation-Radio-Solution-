@@ -374,7 +374,8 @@
     "once": "Nukopijuokite raktą dabar: daugiau jis nebus rodomas",
     "revoke": "Atšaukti raktą",
     "revoke_all": "Atšaukti visus",
-    "exists": "Jau turite raktą tokiu pavadinimu"
+    "exists": "Jau turite raktą tokiu pavadinimu",
+    "agents": "Adresas DI agentams (MCP)"
   },
   "stats": {
     "title": "Statistika",

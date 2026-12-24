@@ -16,7 +16,8 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use axum::Router;
 
-use crate::{handle_message, McpState, MAX_LINE, PROTOCOL_VERSIONS};
+use crate::remote::Profile;
+use crate::{handle_message_as, McpState, MAX_LINE, PROTOCOL_VERSIONS};
 
 /// The path agents connect to: `http://127.0.0.1:<port>/mcp`.
 pub const PATH: &str = "/mcp";
@@ -35,6 +36,20 @@ pub fn router(state: Arc<McpState>, token: String, port: u16) -> Router {
         .route(PATH, post(mcp_post).get(not_allowed).delete(not_allowed))
         .layer(DefaultBodyLimit::max(MAX_LINE as usize))
         .with_state(server)
+}
+
+/// The route for a server that checks who asks by itself (`riars-server --remote-profile`,
+/// whose API asks for its token on every route) and has no hardware. Never serve it
+/// without that check: nothing here looks at the token.
+pub fn remote_router(state: Arc<McpState>) -> Router {
+    Router::new()
+        .route(PATH, post(remote_post).get(not_allowed).delete(not_allowed))
+        .layer(DefaultBodyLimit::max(MAX_LINE as usize))
+        .with_state(state)
+}
+
+async fn remote_post(State(state): State<Arc<McpState>>, headers: HeaderMap, body: Bytes) -> Response {
+    reply(state, Profile::Remote, &headers, body).await
 }
 
 /// Serve until `shutdown` completes. Refuses an empty token.
@@ -81,6 +96,11 @@ async fn mcp_post(State(server): State<Arc<Server>>, headers: HeaderMap, body: B
         )
             .into_response();
     }
+    reply(Arc::clone(&server.state), Profile::Full, &headers, body).await
+}
+
+/// The answer to a request that may be served.
+async fn reply(state: Arc<McpState>, profile: Profile, headers: &HeaderMap, body: Bytes) -> Response {
     // After `initialize` the client names the version in a header; one we do not speak
     // is refused, as the spec says.
     if let Some(version) = headers.get("mcp-protocol-version") {
@@ -106,8 +126,7 @@ async fn mcp_post(State(server): State<Arc<Server>>, headers: HeaderMap, body: B
         }
     }
     // Tools take locks and decode audio: off the async workers.
-    let state = Arc::clone(&server.state);
-    let answer = tokio::task::spawn_blocking(move || answer(&state, &body)).await;
+    let answer = tokio::task::spawn_blocking(move || answer(&state, &body, profile)).await;
     match answer {
         Ok(Some(json)) => ([(header::CONTENT_TYPE, "application/json")], json).into_response(),
         // Only notifications: accepted, nothing to say.
@@ -121,14 +140,14 @@ async fn mcp_post(State(server): State<Arc<Server>>, headers: HeaderMap, body: B
 }
 
 /// One message, or a batch (a JSON array) answered as an array.
-fn answer(state: &McpState, body: &[u8]) -> Option<String> {
+fn answer(state: &McpState, body: &[u8], profile: Profile) -> Option<String> {
     let batch = match serde_json::from_slice::<serde_json::Value>(body) {
         Ok(serde_json::Value::Array(items)) => items,
-        _ => return handle_message(state, body),
+        _ => return handle_message_as(state, body, profile),
     };
     let answers: Vec<String> = batch
         .iter()
-        .filter_map(|item| handle_message(state, item.to_string().as_bytes()))
+        .filter_map(|item| handle_message_as(state, item.to_string().as_bytes(), profile))
         .collect();
     (!answers.is_empty()).then(|| format!("[{}]", answers.join(",")))
 }
@@ -418,6 +437,47 @@ mod tests {
             .0,
             200
         );
+    }
+
+    /// Every hidden tool exists, is not offered remotely, and cannot be called there; a
+    /// scheduled event cannot drive the stream either.
+    #[test]
+    fn a_remote_server_hides_hardware_and_stream() {
+        let state = test_state();
+        let ask = |profile, message: serde_json::Value| -> serde_json::Value {
+            serde_json::from_str(&answer(&state, message.to_string().as_bytes(), profile).unwrap()).unwrap()
+        };
+        let call = |name: &str, arguments: serde_json::Value| {
+            serde_json::json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": name, "arguments": arguments } })
+        };
+        let names = |profile| -> Vec<String> {
+            let list = ask(profile, serde_json::from_str(LIST).unwrap());
+            list["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect()
+        };
+        let (full, remote) = (names(Profile::Full), names(Profile::Remote));
+        assert_eq!(full.len(), remote.len() + crate::remote::HIDDEN.len());
+        for hidden in crate::remote::HIDDEN {
+            assert!(full.iter().any(|n| n == hidden), "{hidden} is no tool");
+            assert!(!remote.iter().any(|n| n == hidden), "{hidden} is offered");
+            let refused = ask(Profile::Remote, call(hidden, serde_json::json!({ "muted": true })));
+            assert_eq!(refused["error"]["code"], -32602, "{hidden}: {refused}");
+        }
+
+        let event = |action: &str| {
+            serde_json::json!({ "name": "x", "trigger": { "Daily": { "time": "10:00:00" } }, "action": action })
+        };
+        let refused = ask(Profile::Remote, call("add_scheduled_event", event("StopStreaming")));
+        assert_eq!(refused["result"]["isError"], true, "{refused}");
+        assert!(state.scheduler.lock().unwrap().events().is_empty());
+        let added = ask(Profile::Full, call("add_scheduled_event", event("StopStreaming")));
+        assert_ne!(added["result"]["isError"], true, "{added}");
+        let id = state.scheduler.lock().unwrap().events()[0].id.clone();
+        let toggle = || call("toggle_scheduled_event", serde_json::json!({ "id": id }));
+        // Off is fine, on again is not.
+        assert_ne!(ask(Profile::Remote, toggle())["result"]["isError"], true);
+        assert_eq!(ask(Profile::Remote, toggle())["result"]["isError"], true);
+        assert!(!state.scheduler.lock().unwrap().events()[0].enabled);
+        assert_ne!(ask(Profile::Remote, call("get_status", serde_json::json!({})))["result"]["isError"], true);
     }
 
     #[test]

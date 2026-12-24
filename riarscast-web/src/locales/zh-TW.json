@@ -374,7 +374,8 @@
     "once": "請立即複製金鑰：之後不會再顯示",
     "revoke": "撤銷",
     "revoke_all": "全部撤銷",
-    "exists": "您已有同名的金鑰"
+    "exists": "您已有同名的金鑰",
+    "agents": "AI 代理位址 (MCP)"
   },
   "stats": {
     "title": "統計",

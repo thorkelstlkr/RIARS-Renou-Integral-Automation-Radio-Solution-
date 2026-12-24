@@ -374,7 +374,8 @@
     "once": "Kopiere den Schlüssel jetzt: Er wird nicht noch einmal angezeigt",
     "revoke": "Widerrufen",
     "revoke_all": "Alle widerrufen",
-    "exists": "Du hast schon einen Schlüssel mit diesem Namen"
+    "exists": "Du hast schon einen Schlüssel mit diesem Namen",
+    "agents": "Adresse für KI-Agenten (MCP)"
   },
   "stats": {
     "title": "Statistik",

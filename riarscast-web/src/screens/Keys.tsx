@@ -23,7 +23,7 @@ export default function Keys() {
   const [days, setDays] = useState(90);
   const [current, setCurrent] = useState("");
   /** The new key, shown until the next one or until leaving. */
-  const [fresh, setFresh] = useState<string | null>(null);
+  const [fresh, setFresh] = useState<{ key: string; stations: string[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -46,7 +46,7 @@ export default function Keys() {
     setFresh(null);
     try {
       const made = await api<{ key: string }>("POST", "/api/account/keys", { current, name, days, stations: [...chosen] });
-      setFresh(made?.key ?? null);
+      setFresh(made ? { key: made.key, stations: [...chosen].sort() } : null);
       setName("");
       setChosen(new Set());
       await load();
@@ -167,9 +167,15 @@ export default function Keys() {
           <div className="secret" role="status">
             <p className="notice">{t("keys.once")}</p>
             <code className="secret-key" dir="ltr">
-              {fresh}
+              {fresh.key}
             </code>
-            <CopyButton text={fresh} label={t("secrets.copy")} />
+            <CopyButton text={fresh.key} label={t("secrets.copy")} />
+            <p className="muted">{t("keys.agents")}</p>
+            {fresh.stations.map((slug) => (
+              <code className="secret-key" dir="ltr" key={slug}>
+                {`${window.location.origin}/api/stations/${slug}/mcp`}
+              </code>
+            ))}
           </div>
         )}
         <div className="actions">

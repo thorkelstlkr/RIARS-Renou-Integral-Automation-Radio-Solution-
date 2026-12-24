@@ -4,7 +4,11 @@
 //! to the station with its token and nothing else of the user's, and only plain data
 //! comes back. The events WebSocket is relayed one way, station to user.
 //!
+//! A station's MCP goes the same way, with a rule per tool (`mcp`).
+//!
 //! The session layer of 1e puts `CurrentUser` in the request; tests put it by hand.
+
+mod mcp;
 
 use std::collections::HashMap;
 use std::net::{IpAddr, SocketAddr};
@@ -209,6 +213,7 @@ pub fn router(state: ProxyState) -> Router {
         .route("/api/stations/{slug}/v1/", any(http))
         .route("/api/stations/{slug}/v1/{*rest}", any(http))
         .route("/api/stations/{slug}/ws/events", get(events))
+        .route("/api/stations/{slug}/mcp", any(mcp::serve))
         // The body is read here, with its own limit.
         .layer(axum::extract::DefaultBodyLimit::disable())
         .with_state(state)
@@ -248,6 +253,48 @@ fn split_path(raw: &str) -> Option<(&str, String)> {
     Some((slug, station_path))
 }
 
+/// What `user` may do in the station `slug`, if anything, and the key to its API.
+#[allow(clippy::result_large_err)]
+async fn access_to(state: &ProxyState, user: &CurrentUser, slug: &str) -> Result<(Option<(Station, Access)>, Option<String>), Response> {
+    let (store, data, caller, slug_owned) = (Arc::clone(&state.0.store), state.0.data.clone(), user.clone(), slug.to_string());
+    // The database and the token file are blocking I/O: off the async threads, and the
+    // lock is never held across an await.
+    tokio::task::spawn_blocking(move || {
+        let access = store.lock().unwrap_or_else(|e| e.into_inner()).caller_access(&caller, &slug_owned, crate::store::now_secs()?)?;
+        let token = data.station(&slug_owned).ok().and_then(|dir| dir.read_token());
+        Ok::<_, String>((access, token))
+    })
+    .await
+    .map_err(|e| {
+        log::error!("Proxy: the access check failed: {e}");
+        error(StatusCode::INTERNAL_SERVER_ERROR, "Internal error")
+    })?
+    .map_err(|e| {
+        log::error!("Proxy: {e}");
+        error(StatusCode::INTERNAL_SERVER_ERROR, "Internal error")
+    })
+}
+
+/// The audit line of a refused request: `method` and `path`, or `MCP` and the tool.
+fn log_denied(state: &ProxyState, user: &CurrentUser, ip: Option<IpAddr>, slug: &str, method: &str, path: &str, status: StatusCode) {
+    log::info!("Proxy: denied {} {method} {slug:?} {path:?} ({})", user.username, status.as_u16());
+    let actor = Actor::User { id: user.id, name: user.username.clone() };
+    let mut entry = Entry::new(actor, Action::ProxyDenied, Outcome::Denied).station(slug);
+    entry.ip = ip;
+    let detail = serde_json::json!({ "method": method, "path": path, "key": user.key() });
+    audit::record_later(&state.0.store, entry.detail(detail), crate::store::now_secs().unwrap_or(0));
+}
+
+/// The audit line of a change, with the status its caller gets.
+#[allow(clippy::too_many_arguments)]
+fn log_change(state: &ProxyState, user: &CurrentUser, ip: Option<IpAddr>, slug: &str, method: &str, path: &str, status: StatusCode, done: bool) {
+    let actor = Actor::User { id: user.id, name: user.username.clone() };
+    let mut entry = Entry::new(actor, Action::ProxyChange, if done { Outcome::Ok } else { Outcome::Failed }).station(slug);
+    entry.ip = ip;
+    let detail = serde_json::json!({ "method": method, "path": path, "status": status.as_u16(), "key": user.key() });
+    audit::record_later(&state.0.store, entry.detail(detail), crate::store::now_secs().unwrap_or(0));
+}
+
 /// Steps 1 to 6 of the spec. `Err` is the answer to give (a cold path: its size is
 /// no concern).
 #[allow(clippy::result_large_err)]
@@ -261,31 +308,9 @@ async fn check(state: &ProxyState, user: Option<&CurrentUser>, ip: Option<IpAddr
     if validate_slug(slug).is_err() {
         return Err(not_found());
     }
-    let (store, data, caller, slug_owned) = (Arc::clone(&state.0.store), state.0.data.clone(), user.clone(), slug.to_string());
-    // The database and the token file are blocking I/O: off the async threads, and the
-    // lock is never held across an await.
-    let found = tokio::task::spawn_blocking(move || {
-        let access = store.lock().unwrap_or_else(|e| e.into_inner()).caller_access(&caller, &slug_owned, crate::store::now_secs()?)?;
-        let token = data.station(&slug_owned).ok().and_then(|dir| dir.read_token());
-        Ok::<_, String>((access, token))
-    })
-    .await
-    .map_err(|e| {
-        log::error!("Proxy: the access check failed: {e}");
-        error(StatusCode::INTERNAL_SERVER_ERROR, "Internal error")
-    })?
-    .map_err(|e| {
-        log::error!("Proxy: {e}");
-        error(StatusCode::INTERNAL_SERVER_ERROR, "Internal error")
-    })?;
-    let (access, token) = found;
+    let (access, token) = access_to(state, user, slug).await?;
     let deny = |status: StatusCode, response: Response| {
-        log::info!("Proxy: denied {} {method} {slug:?} {station_path:?} ({})", user.username, status.as_u16());
-        let actor = Actor::User { id: user.id, name: user.username.clone() };
-        let mut entry = Entry::new(actor, Action::ProxyDenied, Outcome::Denied).station(slug);
-        entry.ip = ip;
-        let detail = serde_json::json!({ "method": method.as_str(), "path": station_path, "key": user.key() });
-        audit::record_later(&state.0.store, entry.detail(detail), crate::store::now_secs().unwrap_or(0));
+        log_denied(state, user, ip, slug, method.as_str(), &station_path, status);
         response
     };
     let Some((station, access)) = access else {
@@ -381,6 +406,28 @@ async fn http(axum::extract::State(state): axum::extract::State<ProxyState>, req
     }
 }
 
+/// Sends `upstream` to the station and reads its whole answer; `Err` is what to answer
+/// when there is none.
+#[allow(clippy::result_large_err)]
+async fn send(state: &ProxyState, slug: &str, upstream: axum::http::Request<Full<Bytes>>, limit: Duration) -> Result<(axum::http::response::Parts, Bytes), Response> {
+    let client = state.0.client.clone();
+    let answer = tokio::time::timeout(limit, async move {
+        let response = client.request(upstream).await.map_err(|e| e.to_string())?;
+        let (head, body) = response.into_parts();
+        let body = Limited::new(body, MAX_RESPONSE).collect().await.map_err(|e| e.to_string())?.to_bytes();
+        Ok::<_, String>((head, body))
+    })
+    .await;
+    match answer {
+        Err(_) => Err(error(StatusCode::GATEWAY_TIMEOUT, "The station took too long")),
+        Ok(Err(e)) => {
+            log::warn!("Proxy: station {slug:?}: {e}");
+            Err(error(StatusCode::BAD_GATEWAY, "The station gave an invalid answer"))
+        }
+        Ok(Ok(answer)) => Ok(answer),
+    }
+}
+
 /// Sends `upstream` to the station, passes its answer back and, for a change, writes
 /// the audit line with the status the browser gets.
 #[allow(clippy::too_many_arguments)]
@@ -395,38 +442,21 @@ async fn forward(
     slug: String,
     station_path: String,
 ) -> Response {
-    let client = state.0.client.clone();
-    let answer = tokio::time::timeout(limit, async move {
-        let response = client.request(upstream).await.map_err(|e| e.to_string())?;
-        let (head, body) = response.into_parts();
-        let body = Limited::new(body, MAX_RESPONSE).collect().await.map_err(|e| e.to_string())?.to_bytes();
-        Ok::<_, String>((head, body))
-    })
-    .await;
+    let answer = send(&state, &slug, upstream, limit).await;
     let status = match &answer {
-        Ok(Ok((head, _))) => head.status.as_u16(),
-        _ => 0,
+        Ok((head, _)) => head.status.as_u16(),
+        Err(_) => 0,
     };
     if changes {
         log::info!("Proxy: {} {} {:?} {:?} -> {}", user.username, method, slug, station_path, status);
     }
     let response = match answer {
-        Err(_) => error(StatusCode::GATEWAY_TIMEOUT, "The station took too long"),
-        Ok(Err(e)) => {
-            log::warn!("Proxy: station {slug:?}: {e}");
-            error(StatusCode::BAD_GATEWAY, "The station gave an invalid answer")
-        }
-        Ok(Ok((head, body))) => pass_back(&slug, &station_path, head.status, &head.headers, body),
+        Err(response) => response,
+        Ok((head, body)) => pass_back(&slug, &station_path, head.status, &head.headers, body),
     };
     // What the browser gets, after `pass_back`: not the station's own status.
     if changes {
-        let status = response.status().as_u16();
-        let actor = Actor::User { id: user.id, name: user.username.clone() };
-        let outcome = if response.status().is_success() { Outcome::Ok } else { Outcome::Failed };
-        let mut entry = Entry::new(actor, Action::ProxyChange, outcome).station(&slug);
-        entry.ip = ip;
-        let detail = serde_json::json!({ "method": method.as_str(), "path": station_path, "status": status, "key": user.key() });
-        audit::record_later(&state.0.store, entry.detail(detail), crate::store::now_secs().unwrap_or(0));
+        log_change(&state, &user, ip, &slug, method.as_str(), &station_path, response.status(), response.status().is_success());
     }
     response
 }

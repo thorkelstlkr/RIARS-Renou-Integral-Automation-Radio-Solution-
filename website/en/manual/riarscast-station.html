@@ -169,6 +169,17 @@
 <div class="callout callout-warning">
 <p><strong>Warning:</strong> whoever has the key can do the same as you in those stations. Keep it like a password.</p>
 </div>
+<h3 id="ai-agents">AI agents</h3>
+<p>With a key, an AI agent such as Claude Code can run a station over MCP: search for music, build playlists, prepare the schedule and see what is playing. When the key is made, the address of each station is shown:</p>
+<p><code>https://radio.example.com/api/stations/&lt;short-name&gt;/mcp</code></p>
+<p>In Claude Code, add it like this:</p>
+<pre><code>claude mcp add --transport http my-radio https://radio.example.com/api/stations/&lt;short-name&gt;/mcp --header &quot;Authorization: Bearer &lt;key&gt;&quot;</code></pre>
+<ul>
+<li>The agent sees and uses only what your permissions allow. To let it only look, give it the key of a user who can only view.</li>
+<li>It cannot stop the stream, open a microphone or leave the station's folder.</li>
+<li>What it changes is in the <strong>Audit log</strong> with the key's name.</li>
+<li>Any agent that speaks MCP over HTTP and can send that header will do.</li>
+</ul>
 <h2 id="remote-dj">Remote DJ</h2>
 <p>A DJ can broadcast from home with the permission <strong>Go live</strong>:</p>
 <ol>

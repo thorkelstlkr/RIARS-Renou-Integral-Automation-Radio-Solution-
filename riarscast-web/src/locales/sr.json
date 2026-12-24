@@ -374,7 +374,8 @@
     "once": "Kopirajte ključ sada: neće biti ponovo prikazan",
     "revoke": "Opozovi",
     "revoke_all": "Opozovi sve",
-    "exists": "Već imate ključ sa tim imenom"
+    "exists": "Već imate ključ sa tim imenom",
+    "agents": "Adresa za AI agente (MCP)"
   },
   "stats": {
     "title": "Statistika",
