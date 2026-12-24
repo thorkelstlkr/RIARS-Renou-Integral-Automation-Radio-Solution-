@@ -45,9 +45,14 @@ async fn start(ctx: &Ctx, task: &Task) -> Result<(tokio::process::Child, BufRead
 
 /// The one line `task` answers.
 async fn ask(ctx: &Ctx, task: &Task) -> Result<serde_json::Value, Response> {
-    let (_child, out) = start(ctx, task).await?;
+    let (mut child, out) = start(ctx, task).await?;
     let mut text = Vec::new();
-    match tokio::time::timeout(ANSWER, out.take(MAX_ANSWER).read_to_end(&mut text)).await {
+    let answer = async {
+        out.take(MAX_ANSWER).read_to_end(&mut text).await?;
+        // Waited for, or it stays as a zombie until another process ends.
+        child.wait().await
+    };
+    match tokio::time::timeout(ANSWER, answer).await {
         Ok(Ok(_)) => {}
         Ok(Err(e)) => return Err(internal(format!("The recordings' process failed: {e}"))),
         Err(_) => return Err(internal("The recordings' process took too long".to_string())),
@@ -152,7 +157,7 @@ pub(crate) fn download(ctx: Ctx) -> BoxResponse {
         let Ok(permit) = std::sync::Arc::clone(&ctx.state.0.downloads).try_acquire_owned() else {
             return json_error(StatusCode::SERVICE_UNAVAILABLE, "Too many downloads at once");
         };
-        let (child, mut out) = match start(&ctx, &Task::Read { name: name.clone() }).await {
+        let (mut child, mut out) = match start(&ctx, &Task::Read { name: name.clone() }).await {
             Ok(started) => started,
             Err(response) => return response,
         };
@@ -170,7 +175,7 @@ pub(crate) fn download(ctx: Ctx) -> BoxResponse {
         // process, nor its place, for ever.
         let (chunks, mut taken) = tokio::sync::mpsc::channel::<std::io::Result<Bytes>>(2);
         tokio::spawn(async move {
-            let _held = (permit, child);
+            let _held = permit;
             let mut out = out.take(size);
             loop {
                 let mut chunk = vec![0u8; 64 * 1024];
@@ -186,6 +191,8 @@ pub(crate) fn download(ctx: Ctx) -> BoxResponse {
                     break;
                 }
             }
+            // Whether it has ended or not; and it is waited for.
+            let _ = child.kill().await;
         });
         let body = Body::from_stream(futures_util::stream::poll_fn(move |cx| taken.poll_recv(cx)));
         let mut response = Response::new(body);
