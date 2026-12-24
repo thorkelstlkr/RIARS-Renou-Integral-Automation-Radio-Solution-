@@ -91,12 +91,13 @@ fn world_with(name: &str, permits: usize, trusted_proxy: Option<IpAddr>, max_fil
     let files = std::env::temp_dir().join(format!("riarscast-panel-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&files).unwrap();
     for (file, text) in [("index.html", "<!doctype html><title>RIARSCast</title>"), ("app.js", "console.log(1)"), ("app.css", "body{}"),
+        ("dj-worker.js", "work()"), ("dj-worklet.js", "tick()"),
         ("player.html", "<!doctype html><title>Radio</title>"), ("player.js", "play()"), ("player.css", "p{}")] {
         std::fs::write(files.join(file), text).unwrap();
     }
     let panel = panel::Panel::load(&files).unwrap();
     // The console has a folder of its own, without these.
-    for file in ["player.html", "player.js", "player.css"] {
+    for file in ["dj-worker.js", "dj-worklet.js", "player.html", "player.js", "player.css"] {
         std::fs::remove_file(files.join(file)).unwrap();
     }
     std::fs::create_dir(files.join("assets")).unwrap();
@@ -166,6 +167,24 @@ impl World {
         let bytes = axum::body::to_bytes(body, usize::MAX).await.unwrap();
         let raw = String::from_utf8_lossy(&bytes).into_owned();
         Answer { status: parts.status, headers: parts.headers, body: serde_json::from_str(&raw).unwrap_or_default(), raw }
+    }
+
+    /// Turn the DJs on. They stop when what comes back turns true.
+    fn with_djs(&mut self) -> (crate::dj::Hub, tokio::sync::watch::Sender<bool>) {
+        let hub = crate::dj::Hub::new("127.0.0.1:1".parse().unwrap()).unwrap();
+        let studio = crate::dj::studio::Studio {
+            hub: hub.clone(),
+            store: Arc::clone(&self.store),
+            data: crate::paths::DataDir::open(&self.root).unwrap(),
+            running: Running::default(),
+            recorder: None,
+            now: clock,
+            recheck: Duration::from_millis(50),
+        };
+        let (stop, stopped) = tokio::sync::watch::channel(false);
+        let panel = djs::DjPanel { host: "radio.example.com".into(), port: 8010, tls: true, studio, stop: stopped };
+        Arc::get_mut(&mut self.state.0).unwrap().dj = Some(panel);
+        (hub, stop)
     }
 
     async fn password(&self, user: &str, password: &str, call: &Call) -> Answer {
@@ -529,10 +548,15 @@ async fn the_panel_files_come_with_a_strict_policy_and_nothing_else_does() {
         assert_eq!(answer.status, StatusCode::OK, "{path}");
         assert!(answer.headers["content-type"].to_str().unwrap().starts_with(kind), "{path}");
         let csp = answer.headers["content-security-policy"].to_str().unwrap();
-        assert_eq!(csp, panel::csp(ORIGIN));
+        assert_eq!(csp, format!("{}; media-src 'self' blob:", panel::csp(ORIGIN)));
         assert!(csp.contains("connect-src 'self' ws://localhost:8080;") && csp.contains("script-src 'self';"), "{csp}");
         assert_eq!(answer.headers["x-frame-options"], "DENY");
     }
+    // Only the DJ's worker runs WebAssembly, and it has nothing of the page.
+    assert_eq!(w.call("GET", "/dj-worklet.js", "", &Call::default()).await.status, StatusCode::OK);
+    let worker = w.call("GET", "/dj-worker.js", "", &Call::default()).await;
+    let csp = worker.headers["content-security-policy"].to_str().unwrap();
+    assert_eq!(csp, "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' ws://localhost:8080");
     for path in ["/app.js.map", "/src/main.tsx", "/../Cargo.toml", "/dist/app.js", "/favicon.ico"] {
         assert_eq!(w.call("GET", path, "", &Call::default()).await.status, StatusCode::NOT_FOUND, "{path}");
     }
@@ -923,9 +947,7 @@ async fn each_user_makes_their_own_dj_password() {
     assert_eq!(off.body, serde_json::json!({ "enabled": false }));
     assert_eq!(w.call("POST", "/api/account/dj", "", &ana).await.status, StatusCode::CONFLICT);
 
-    let hub = crate::dj::Hub::new("127.0.0.1:1".parse().unwrap()).unwrap();
-    let panel = djs::DjPanel { hub: hub.clone(), host: "radio.example.com".into(), port: 8010, tls: true };
-    std::sync::Arc::get_mut(&mut w.state.0).unwrap().dj = Some(panel);
+    let (hub, _stop) = w.with_djs();
 
     let none = w.call("GET", "/api/account/dj", "", &ana).await;
     assert_eq!(none.body, serde_json::json!({ "login": "dj-ana", "created_at": null }));
@@ -1457,4 +1479,123 @@ async fn listeners_ask_for_songs_from_the_page_and_not_too_often() {
     assert_eq!(w.call("POST", path, song, &other).await.status, StatusCode::SERVICE_UNAVAILABLE);
     advance(600);
     assert_eq!(w.call("POST", path, song, &guest).await.status, StatusCode::SERVICE_UNAVAILABLE);
+}
+
+type Socket = tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
+
+/// Open the live WebSocket of `uno`; the error is the HTTP status.
+async fn go_live(at: SocketAddr, call: &Call, origin: &str) -> Result<Socket, u16> {
+    use tokio_tungstenite::tungstenite::{client::IntoClientRequest, Error};
+    let mut request = format!("ws://{at}/api/stations/uno/dj/live").into_client_request().unwrap();
+    request.headers_mut().insert("origin", origin.parse().unwrap());
+    if !call.cookies.is_empty() {
+        request.headers_mut().insert("cookie", call.cookies.join("; ").parse().unwrap());
+    }
+    match tokio_tungstenite::connect_async(request).await {
+        Ok((socket, _)) => Ok(socket),
+        Err(Error::Http(answer)) => Err(answer.status().as_u16()),
+        Err(e) => panic!("{e}"),
+    }
+}
+
+/// The next thing the server says: `live`, or why it ended.
+async fn heard(socket: &mut Socket) -> String {
+    use futures_util::StreamExt;
+    let next = tokio::time::timeout(Duration::from_secs(5), socket.next()).await.expect("an answer");
+    let said: serde_json::Value = serde_json::from_str(next.unwrap().unwrap().to_text().unwrap()).unwrap();
+    said["why"].as_str().or(said["type"].as_str()).unwrap().to_string()
+}
+
+#[tokio::test]
+async fn a_dj_goes_live_from_the_panel() {
+    use futures_util::SinkExt;
+    use tokio_tungstenite::tungstenite::Message;
+    let mut w = world("webdj", 2, None);
+    let (hub, stop) = w.with_djs();
+    {
+        let mut store = w.store.lock().unwrap();
+        store.set_station_role("bob", "uno", "dj").unwrap();
+        store.set_station_role("boss", "uno", "dj").unwrap();
+    }
+    let (ana, _) = w.sign_in("ana", &Call::default()).await;
+    let (bob, _) = w.sign_in("bob", &Call::default()).await;
+    let (boss, _) = w.sign_in("boss", &Call { ip: Some("10.0.0.2"), ..Call::default() }).await;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let at = listener.local_addr().unwrap();
+    let app = router(w.state.clone()).into_make_service_with_connect_info::<SocketAddr>();
+    let server = tokio::spawn(async move { axum::serve(listener, app).await });
+
+    // Without a session, or from the page of another site, there is no WebSocket at all.
+    assert_eq!(go_live(at, &Call::default(), ORIGIN).await.err(), Some(401));
+    assert_eq!(go_live(at, &bob, "https://evil.example").await.err(), Some(403));
+    // Ana may only look.
+    assert_eq!(heard(&mut go_live(at, &ana, ORIGIN).await.unwrap()).await, "permission");
+    assert!(hub.info("uno").is_none());
+
+    // No DJ password is needed.
+    let mut socket = go_live(at, &bob, ORIGIN).await.unwrap();
+    assert_eq!(heard(&mut socket).await, "live");
+    assert_eq!(hub.info("uno").unwrap().username, "bob");
+    assert_eq!(heard(&mut go_live(at, &boss, ORIGIN).await.unwrap()).await, "busy");
+    let relay = hub.relay("uno").unwrap();
+    let mut reader = relay.reader().unwrap();
+    let frame = [&[0xFF, 0xFB, 0x90, 0x00][..], &[7; 413]].concat();
+    socket.send(Message::Binary(frame.clone().into())).await.unwrap();
+    let passed = tokio::time::timeout(Duration::from_secs(5), reader.next()).await.unwrap().unwrap();
+    assert_eq!(passed.as_ref(), frame);
+    socket.send(Message::Text(r#"{"title":"Hello\nthere"}"#.into())).await.unwrap();
+    socket.send(Message::Text("not json".into())).await.unwrap();
+    for _ in 0..100 {
+        if !relay.title().is_empty() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert_eq!(relay.title(), "Hellothere");
+
+    // Signing out ends the show.
+    assert_eq!(w.call("POST", "/api/logout", "", &bob).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(heard(&mut socket).await, "permission");
+    assert!(hub.info("uno").is_none());
+
+    // What is not MP3 goes nowhere, and the end of the server ends the show.
+    let mut socket = go_live(at, &boss, ORIGIN).await.unwrap();
+    assert_eq!(heard(&mut socket).await, "live");
+    socket.send(Message::Binary(b"OggS and more".to_vec().into())).await.unwrap();
+    assert_eq!(heard(&mut socket).await, "error");
+    let mut socket = go_live(at, &boss, ORIGIN).await.unwrap();
+    assert_eq!(heard(&mut socket).await, "live");
+    stop.send(true).unwrap();
+    assert_eq!(heard(&mut socket).await, "stopped");
+
+    let audit = w.store.lock().unwrap().audit_page(&Default::default(), None, 50).unwrap();
+    let whys: Vec<_> = audit.iter().filter_map(|l| l.detail["why"].as_str()).collect();
+    assert_eq!(whys, ["RIARSCast stopped", "not MP3", "no longer allowed", "another DJ is live", "no DJ permission in this station"]);
+    server.abort();
+}
+
+#[tokio::test]
+async fn the_panel_too_keeps_to_the_times_of_each_dj() {
+    let mut w = world("webdjtimes", 2, None);
+    let (hub, _stop) = w.with_djs();
+    w.store.lock().unwrap().set_station_role("bob", "uno", "dj").unwrap();
+    let (root, _) = w.sign_in("root", &Call::default()).await;
+    let (bob, _) = w.sign_in("bob", &Call::default()).await;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let at = listener.local_addr().unwrap();
+    let app = router(w.state.clone()).into_make_service_with_connect_info::<SocketAddr>();
+    let server = tokio::spawn(async move { axum::serve(listener, app).await });
+    // T0 is a Wednesday, at 03:33 UTC.
+    let times = |start: u32, end: u32| format!(r#"{{"zone":"UTC","djs":{{"bob":[{{"day":2,"start":{start},"end":{end}}}]}}}}"#);
+    let path = "/api/stations/uno/dj/schedule";
+    assert_eq!(w.call("PUT", path, &times(240, 300), &root).await.status, StatusCode::OK);
+    assert_eq!(heard(&mut go_live(at, &bob, ORIGIN).await.unwrap()).await, "times");
+    assert_eq!(w.call("PUT", path, &times(180, 240), &root).await.status, StatusCode::OK);
+    let mut socket = go_live(at, &bob, ORIGIN).await.unwrap();
+    assert_eq!(heard(&mut socket).await, "live");
+    // Their time ends for good.
+    assert_eq!(w.call("PUT", path, &times(0, 60), &root).await.status, StatusCode::OK);
+    assert_eq!(heard(&mut socket).await, "times");
+    assert!(hub.info("uno").is_none());
+    server.abort();
 }

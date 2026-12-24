@@ -1121,7 +1121,8 @@
       "hint": "Koble til med RIARS (ekstern DJ) eller et hvilket som helst kildeprogram for Icecast, med TLS, i MP3 eller Ogg Vorbis.",
       "once": "Kopier passordet nå: det vises ikke igjen. Det forrige virker ikke lenger.",
       "onAir": "Ekstern DJ på lufta"
-    }
+    },
+    "live": "Gå direkte herfra"
   },
   "web": {
     "stations": "Stasjoner",

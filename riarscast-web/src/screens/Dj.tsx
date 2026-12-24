@@ -150,6 +150,11 @@ export default function Dj({ slug, engine, can, onChange }: DjProps) {
         )}
         {isDj && (
           <>
+            <div className="actions">
+              <a className="btn btn-primary" href={`#/s/${encodeURIComponent(slug)}/live`}>
+                {t("webdj.title")}
+              </a>
+            </div>
             <p className="muted">{t("dj.hint")}</p>
             {(dj.times?.length ?? 0) > 0 && (
               <p>

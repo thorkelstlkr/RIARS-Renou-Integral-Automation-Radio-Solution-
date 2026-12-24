@@ -95,9 +95,23 @@ impl Store {
         if !hash.is_some_and(|hash| same(&hash, &user.secret_hash)) {
             return Ok(Allowed::No);
         }
-        match self.station_access(user.id, slug)? {
+        self.dj_turn(user.id, slug, at)
+    }
+
+    /// The same for who is live from the panel, with their session instead of a password.
+    /// `at` is for the times; the session must be open `now`.
+    pub fn dj_session_allowed(&self, user_id: i64, session: &str, slug: &str, at: i64, now: i64) -> Result<Allowed, String> {
+        if !self.session_alive(session, now)? {
+            return Ok(Allowed::No);
+        }
+        self.dj_turn(user_id, slug, at)
+    }
+
+    /// The role, the station and the times.
+    fn dj_turn(&self, user_id: i64, slug: &str, at: i64) -> Result<Allowed, String> {
+        match self.station_access(user_id, slug)? {
             Some((station, access)) if station.enabled && allows(access, Rule::Perm(Permission::Dj)) => {
-                Ok(if self.dj_time(user.id, station.id, at)? { Allowed::Yes } else { Allowed::NotNow })
+                Ok(if self.dj_time(user_id, station.id, at)? { Allowed::Yes } else { Allowed::NotNow })
             }
             _ => Ok(Allowed::No),
         }

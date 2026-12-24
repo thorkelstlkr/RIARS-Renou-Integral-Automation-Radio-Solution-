@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import logo from "../../public/logo-horizontal-120.png?inline";
 import { api, ApiError, Session, setCsrf, setUnauthorizedHandler } from "./api";
@@ -19,6 +19,8 @@ import Stats from "./screens/Stats";
 import Recordings from "./screens/Recordings";
 import Requests from "./screens/Requests";
 import Webhooks from "./screens/Webhooks";
+import WebDj from "./screens/WebDj";
+import { dropWebDj, webDj } from "./webdj";
 
 type Route =
   | { kind: "stations" }
@@ -29,6 +31,7 @@ type Route =
   | { kind: "station-recordings"; slug: string }
   | { kind: "station-requests"; slug: string }
   | { kind: "station-webhooks"; slug: string }
+  | { kind: "station-live"; slug: string }
   | { kind: "audit" }
   | { kind: "roles" }
   | { kind: "backup" }
@@ -60,6 +63,7 @@ function parseRoute(): { route: Route; known: boolean } {
     if (parts.length === 3 && parts[2] === "recordings") return { route: { kind: "station-recordings", slug }, known: true };
     if (parts.length === 3 && parts[2] === "requests") return { route: { kind: "station-requests", slug }, known: true };
     if (parts.length === 3 && parts[2] === "webhooks") return { route: { kind: "station-webhooks", slug }, known: true };
+    if (parts.length === 3 && parts[2] === "live") return { route: { kind: "station-live", slug }, known: true };
   }
   if (parts[0] === "account" && parts.length === 1) return { route: { kind: "account" }, known: true };
   if (parts[0] === "users" && parts.length === 1) return { route: { kind: "admin" }, known: true };
@@ -112,6 +116,7 @@ export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
+  const dj = useSyncExternalStore(webDj.subscribe, webDj.get);
 
   useEffect(() => {
     const sync = () => {
@@ -129,6 +134,7 @@ export default function App() {
 
   const goToLogin = useCallback(() => {
     dropUploads();
+    dropWebDj();
     setSession(null);
     setNotice(null);
     setCsrf("");
@@ -241,7 +247,8 @@ export default function App() {
     route.kind === "station-stats" ||
     route.kind === "station-recordings" ||
     route.kind === "station-requests" ||
-    route.kind === "station-webhooks";
+    route.kind === "station-webhooks" ||
+    route.kind === "station-live";
   const auditActive = route.kind === "audit";
   const rolesActive = route.kind === "roles";
   const backupActive = route.kind === "backup";
@@ -281,6 +288,11 @@ export default function App() {
           </a>
         </nav>
         <div className="topbar-end">
+          {(dj.state === "live" || dj.state === "reconnecting") && dj.slug && (
+            <a className="badge badge-onair" href={`#/s/${encodeURIComponent(dj.slug)}/live`}>
+              {t(`webdj.${dj.state}`)}
+            </a>
+          )}
           <span className="user">{session.username}</span>
           <select
             className="lang-select"
@@ -363,6 +375,15 @@ export default function App() {
         {route.kind === "station-webhooks" && (
           <Webhooks
             key={`webhooks-${route.slug}`}
+            slug={route.slug}
+            onBack={() => {
+              backToStation(route.slug, session.console);
+            }}
+          />
+        )}
+        {route.kind === "station-live" && (
+          <WebDj
+            key={`live-${route.slug}`}
             slug={route.slug}
             onBack={() => {
               backToStation(route.slug, session.console);

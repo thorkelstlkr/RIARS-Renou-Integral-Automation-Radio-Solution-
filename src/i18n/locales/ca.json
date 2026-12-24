@@ -1107,7 +1107,8 @@
       "hint": "Connecta amb RIARS (DJ remot) o amb qualsevol programa que emeti a Icecast, amb TLS, en MP3 o Ogg Vorbis.",
       "once": "Copia la contrasenya ara: no es torna a mostrar. L'anterior ja no serveix.",
       "onAir": "DJ remot en antena"
-    }
+    },
+    "live": "Emetre des d'aquí"
   },
   "web": {
     "stations": "Emissores",

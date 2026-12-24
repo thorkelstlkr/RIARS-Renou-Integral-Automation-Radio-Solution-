@@ -1127,7 +1127,8 @@
       "hint": "Połącz się przez RIARS (zdalny DJ) lub dowolny program nadający do Icecast, z TLS, w MP3 lub Ogg Vorbis.",
       "once": "Skopiuj hasło teraz: nie zostanie ponownie pokazane. Poprzednie już nie działa.",
       "onAir": "Zdalny DJ na antenie"
-    }
+    },
+    "live": "Nadawaj stąd"
   },
   "web": {
     "stations": "Stacje",

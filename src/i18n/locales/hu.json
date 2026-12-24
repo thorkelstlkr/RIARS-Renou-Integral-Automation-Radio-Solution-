@@ -1121,7 +1121,8 @@
       "hint": "Csatlakozz a RIARS-szal (távoli DJ) vagy bármely Icecast-forrásprogrammal, TLS-sel, MP3 vagy Ogg Vorbis formátumban.",
       "once": "Másold ki most a jelszót: többé nem jelenik meg. A korábbi már nem érvényes.",
       "onAir": "Távoli DJ adásban"
-    }
+    },
+    "live": "Élő adás innen"
   },
   "web": {
     "stations": "Állomások",

@@ -1,5 +1,5 @@
-//! The panel's files (docs/riarscast-1e.md, "Panel (1e-b)"): `index.html`, `app.js` and
-//! `app.css` from `riarscast-web/dist`, read once at start and served from memory with
+//! The panel's files (docs/riarscast-1e.md, "Panel (1e-b)"): `index.html`, `app.js`,
+//! `app.css` and the DJ's two scripts from `riarscast-web/dist`, read once at start and served from memory with
 //! a strict Content-Security-Policy. Nothing else is served from that folder.
 
 use std::path::Path;
@@ -21,6 +21,18 @@ pub fn csp(origin: &str) -> String {
     )
 }
 
+/// The policy of the panel's page: with the songs a DJ plays from their own computer.
+fn page_csp(origin: &str) -> String {
+    format!("{}; media-src 'self' blob:", csp(origin))
+}
+
+/// The policy of the DJ's worker (docs/riarscast-4d.md), which has its own: it alone may run
+/// WebAssembly, and besides that it only connects to the panel.
+fn worker_csp(origin: &str) -> String {
+    let socket = origin.replacen("https://", "wss://", 1).replacen("http://", "ws://", 1);
+    format!("default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' {socket}")
+}
+
 /// The largest panel file accepted.
 const MAX_FILE: u64 = 8 * 1024 * 1024;
 
@@ -29,6 +41,9 @@ pub struct Panel {
     index: Bytes,
     js: Bytes,
     css: Bytes,
+    /// For going live from the browser.
+    dj_worker: Bytes,
+    dj_worklet: Bytes,
     /// The listeners' page, built with the panel.
     pub(crate) player: super::listen::Player,
 }
@@ -45,21 +60,30 @@ impl Panel {
     /// Read the files of `dir`; an error names what is missing.
     pub fn load(dir: &Path) -> Result<Panel, String> {
         let read = |name: &str| read(&dir.join(name));
-        Ok(Panel { index: read("index.html")?, js: read("app.js")?, css: read("app.css")?, player: super::listen::Player::load(dir)? })
+        Ok(Panel {
+            index: read("index.html")?,
+            js: read("app.js")?,
+            css: read("app.css")?,
+            dj_worker: read("dj-worker.js")?,
+            dj_worklet: read("dj-worklet.js")?,
+            player: super::listen::Player::load(dir)?,
+        })
     }
 
     pub(crate) fn router<S: Clone + Send + Sync + 'static>(self, origin: &str) -> Router<S> {
         // `parse_origin` let only plain host characters through.
-        let csp = HeaderValue::from_str(&csp(origin)).expect("a checked origin is a valid header");
+        let policy = |text: String| HeaderValue::from_str(&text).expect("a checked origin is a valid header");
+        let (page, worker) = (policy(page_csp(origin)), policy(worker_csp(origin)));
+        let serve_with = |body: Bytes, kind: &'static str, csp: HeaderValue| move || file(body.clone(), kind, csp.clone());
+        let serve = |body: Bytes, kind: &'static str| serve_with(body, kind, page.clone());
+        const JS: &str = "text/javascript; charset=utf-8";
         let (index, js, css) = (self.index, self.js, self.css);
-        let serve = move |body: Bytes, kind: &'static str| {
-            let csp = csp.clone();
-            move || file(body.clone(), kind, csp.clone())
-        };
         Router::new()
             .route("/", get(serve(index.clone(), "text/html; charset=utf-8")))
             .route("/index.html", get(serve(index, "text/html; charset=utf-8")))
-            .route("/app.js", get(serve(js, "text/javascript; charset=utf-8")))
+            .route("/app.js", get(serve(js, JS)))
+            .route("/dj-worklet.js", get(serve(self.dj_worklet, JS)))
+            .route("/dj-worker.js", get(serve_with(self.dj_worker, JS, worker)))
             .route("/app.css", get(serve(css, "text/css; charset=utf-8")))
     }
 }

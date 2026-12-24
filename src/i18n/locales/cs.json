@@ -1169,7 +1169,8 @@
       "hint": "Připojte se přes RIARS (vzdálený DJ) nebo jakýkoli zdrojový program pro Icecast, s TLS, v MP3 nebo Ogg Vorbis.",
       "once": "Zkopírujte heslo teď: znovu se nezobrazí. Předchozí už neplatí.",
       "onAir": "Vzdálený DJ ve vysílání"
-    }
+    },
+    "live": "Vysílat odtud"
   },
   "web": {
     "stations": "Stanice",

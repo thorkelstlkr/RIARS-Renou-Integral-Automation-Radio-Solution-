@@ -1169,7 +1169,8 @@
       "hint": "Povežite se z RIARS (oddaljeni DJ) ali katerim koli programom za oddajanje na Icecast, s TLS, v MP3 ali Ogg Vorbis.",
       "once": "Geslo kopirajte zdaj: ne bo več prikazano. Prejšnje ne velja več.",
       "onAir": "Oddaljeni DJ v etru"
-    }
+    },
+    "live": "Oddajaj od tukaj"
   },
   "web": {
     "stations": "Postaje",

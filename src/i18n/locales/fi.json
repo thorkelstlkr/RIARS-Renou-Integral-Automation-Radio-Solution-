@@ -1121,7 +1121,8 @@
       "hint": "Yhdistä RIARSilla (etä-DJ) tai millä tahansa Icecast-lähdeohjelmalla, TLS:llä, MP3- tai Ogg Vorbis -muodossa.",
       "once": "Kopioi salasana nyt: sitä ei näytetä uudelleen. Edellinen ei enää toimi.",
       "onAir": "Etä-DJ lähetyksessä"
-    }
+    },
+    "live": "Lähetä suorana täältä"
   },
   "web": {
     "stations": "Asemat",

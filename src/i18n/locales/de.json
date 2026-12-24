@@ -1107,7 +1107,8 @@
       "hint": "Verbinde dich mit RIARS (Remote-DJ) oder einem beliebigen Icecast-Quellprogramm, mit TLS, in MP3 oder Ogg Vorbis.",
       "once": "Kopiere das Passwort jetzt: Es wird nicht noch einmal angezeigt. Das vorherige gilt nicht mehr.",
       "onAir": "Remote-DJ auf Sendung"
-    }
+    },
+    "live": "Von hier live gehen"
   },
   "web": {
     "stations": "Sender",

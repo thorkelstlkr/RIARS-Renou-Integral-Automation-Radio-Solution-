@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: using a station
 section: remote
 order: 5
-keywords: riarscast, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, mcp, ai agent, claude, remote dj, dj password, dj schedule, time zone, record dj, recordings, song requests, ask for a song, listener requests, webhook, webhooks, discord, telegram, mastodon, notices, bot
+keywords: riarscast, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, mcp, ai agent, claude, remote dj, dj password, dj schedule, time zone, go live from the browser, web dj, microphone, record dj, recordings, song requests, ask for a song, listener requests, webhook, webhooks, discord, telegram, mastodon, notices, bot
 ---
 
 # RIARSCast: using a station
@@ -178,6 +178,22 @@ A DJ can broadcast from home with the permission **Go live**:
 Any program that streams to Icecast with TLS, in MP3 or Ogg Vorbis, works too.
 
 The station puts them on air as soon as they sound, and the music comes back when they leave. **Back to the station** takes the air back without waiting, and **Put the DJ on air** returns it. Making another password, deleting it or taking the role away cuts a DJ who is on air within seconds.
+
+### Going live from the browser
+
+To talk and play music without installing anything:
+
+1. In the console, **RIARSCast ▸ Go live from here**; in the simple view, the button of the same name.
+2. Put headphones on and press **Go live**. The browser asks whether it may use the microphone.
+3. **Add songs** takes music from your computer. It plays on the station without being uploaded, and goes down by itself while the microphone is open.
+4. **Close the microphone** silences you and leaves the music. **Stop** gives the air back to the station.
+
+- It needs no DJ password, but it does need the **Go live** permission and, if you have set times, that it is your time.
+- Listeners hear you some seconds later. You do not hear yourself in the headphones.
+- Without headphones, tick **Remove noise and echo**. With them leave it unticked: your voice sounds better.
+- You can go to other pages of the panel while you are live. Closing the tab or opening the console ends it.
+- If the connection is lost, it tries again by itself for five minutes.
+- The panel must be open over HTTPS: without it, browsers do not give the microphone.
 
 ### DJ schedule
 
