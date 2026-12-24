@@ -470,6 +470,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-users.html"/>
   </url>
   <url>
+    <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-podcasts.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-podcasts.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast-podcasts.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-podcasts.html"/>
+  </url>
+  <url>
+    <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast-podcasts.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-podcasts.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast-podcasts.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-podcasts.html"/>
+  </url>
+  <url>
     <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-maintenance.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-maintenance.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast-maintenance.html"/>

@@ -7,7 +7,7 @@ use std::hash::{BuildHasher, RandomState};
 use std::net::IpAddr;
 use std::sync::{Arc, Mutex};
 
-use axum::body::Body;
+use axum::body::{Body, Bytes};
 use axum::extract::{Extension, Path as UrlPath, State};
 use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
@@ -20,6 +20,7 @@ use super::{not_found, picture, process};
 use crate::podcasts::{valid_name, Task};
 use crate::station::validate_slug;
 use crate::store::podcasts::{Episode, Podcast};
+use crate::web::listen::{csp, file};
 use crate::web::{internal, json, json_error, recordings, too_many, ClientIp, WebState};
 
 /// Files sent at once, to everybody and to one address. A player that has enough stops
@@ -100,13 +101,87 @@ impl Drop for Place {
 }
 
 pub(crate) fn router(state: WebState) -> Router {
-    Router::new()
+    let mut pages = Router::new();
+    if let Some([html, js, css]) = state.0.panel.as_ref().map(|panel| panel.player.podcasts.clone()) {
+        let (policy, js_policy, css_policy) = (csp("'none'"), csp("'none'"), csp("'none'"));
+        // What the pages say is in their script; these only change what goes in the head.
+        let (one, one_policy) = (html.clone(), policy.clone());
+        pages = pages
+            .route("/podcasts/{slug}", get(move |state, path| station_page(state, path, html, policy)))
+            .route("/podcasts/{slug}/{podcast}", get(move |state, path| podcast_page(state, path, one, one_policy)))
+            .route("/podcasts.js", get(move || async move { file(js, "text/javascript; charset=utf-8", &js_policy) }))
+            .route("/podcasts.css", get(move || async move { file(css, "text/css; charset=utf-8", &css_policy) }));
+    }
+    pages
         .route("/listen/{slug}/podcasts", get(list))
         .route("/listen/{slug}/podcasts/{podcast}", get(show))
         .route("/podcasts/{slug}/{podcast}/feed.xml", get(feed))
         .route("/podcasts/{slug}/{podcast}/cover", get(cover))
         .route("/podcasts/{slug}/{podcast}/{file}", get(audio))
         .with_state(state)
+}
+
+/// The page with `head` in place of its title, or as it is and 404 when there is nothing.
+fn page(html: &Bytes, head: Option<String>, policy: &HeaderValue) -> Response {
+    let found = head.is_some();
+    let body = match (head, std::str::from_utf8(html)) {
+        (Some(head), Ok(text)) => Bytes::from(text.replacen("<title>Podcasts</title>", &head, 1)),
+        _ => html.clone(),
+    };
+    let mut response = file(body, "text/html; charset=utf-8", policy);
+    if !found {
+        *response.status_mut() = StatusCode::NOT_FOUND;
+    }
+    response
+}
+
+/// `GET /podcasts/{slug}`.
+async fn station_page(State(state): State<WebState>, UrlPath(slug): UrlPath<String>, html: Bytes, policy: HeaderValue) -> Response {
+    if validate_slug(&slug).is_err() {
+        return page(&html, None, &policy);
+    }
+    let now = state.now();
+    let found = state
+        .with_store(move |store| {
+            let Some(station) = store.get(&slug)?.filter(|s| s.enabled) else { return Ok(None) };
+            Ok(store.has_podcasts(&slug, now)?.then_some(station.name))
+        })
+        .await;
+    match found {
+        Ok(name) => page(&html, name.map(|name| format!("<title>Podcasts · {}</title>", escape(&name))), &policy),
+        Err(e) => internal(e),
+    }
+}
+
+/// `GET /podcasts/{slug}/{podcast}`: with what other sites show of a link to it, and where
+/// a podcast application finds its RSS.
+async fn podcast_page(
+    State(state): State<WebState>,
+    UrlPath((slug, podcast)): UrlPath<(String, String)>,
+    html: Bytes,
+    policy: HeaderValue,
+) -> Response {
+    let found = match find(&state, slug.clone(), podcast).await {
+        Ok(found) => found,
+        Err(response) if response.status() == StatusCode::NOT_FOUND => return page(&html, None, &policy),
+        Err(response) => return response,
+    };
+    page(&html, Some(head(&state.0.origin, &slug, &found)), &policy)
+}
+
+fn head(origin: &str, slug: &str, found: &Found) -> String {
+    let about = &found.podcast.about;
+    let (title, station) = (escape(&about.title), escape(&found.station));
+    let short: String = about.description.chars().take(300).collect();
+    let short = escape(&short);
+    let url = format!("{origin}/podcasts/{slug}/{}", found.podcast.slug);
+    let image = found.podcast.cover.map(|at| format!("\n    <meta property=\"og:image\" content=\"{url}/cover?v={at}\" />")).unwrap_or_default();
+    format!(
+        "<title>{title} · {station}</title>\n    <link rel=\"alternate\" type=\"application/rss+xml\" title=\"{title}\" href=\"{url}/feed.xml\" />\n    \
+         <meta name=\"description\" content=\"{short}\" />\n    <meta property=\"og:title\" content=\"{title}\" />\n    \
+         <meta property=\"og:description\" content=\"{short}\" />\n    <meta property=\"og:url\" content=\"{url}\" />\n    \
+         <meta property=\"og:site_name\" content=\"{station}\" />{image}"
+    )
 }
 
 /// Fresh each time: an episode is public from its minute on.
@@ -443,6 +518,9 @@ mod tests {
         let episode = Episode { guid: "0".repeat(32), ext: "m4a".into(), size: 123, duration_ms: 61_900, text };
         let podcast = Podcast { id: 1, slug: "noche".into(), about, cover: Some(7) };
         let found = Found { station: "Ràdio & Uno".into(), look: Default::default(), podcast, episodes: vec![episode] };
+        let html = head("https://radio.example", "uno", &found);
+        assert!(!html.contains("<b>") && !html.contains("\"'") && html.matches('<').count() == 9, "{html}");
+        assert!(html.contains("href=\"https://radio.example/podcasts/uno/noche/feed.xml\"") && html.contains("/noche/cover?v=7\""), "{html}");
         let xml = rss("https://radio.example", "uno", &found);
         let mut reader = quick_xml::Reader::from_str(&xml);
         let (mut texts, mut tags) = (String::new(), 0);

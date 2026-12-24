@@ -6,7 +6,7 @@ Código: `crates/riarscast/src/web/listen.rs` (rutas), `store/pages.rs` (aspecto
 |---|---|---|
 | `GET /listen/{slug}` | cualquiera | La página. No se puede incrustar |
 | `GET /embed/{slug}?view=card\|bar\|now\|page&autoplay=1` | cualquiera | La misma página como widget: la única respuesta de RIARSCast que admite un marco de otra web |
-| `GET /listen/{slug}/now` | cualquiera | Nombre, idioma, aspecto y lo que suena. 404 si la emisora no existe o está desactivada |
+| `GET /listen/{slug}/now` | cualquiera | Nombre, idioma, aspecto, lo que suena y si hay podcasts que enlazar ([riarscast-podcasts.md](riarscast-podcasts.md)). 404 si la emisora no existe o está desactivada |
 | `GET /listen/{slug}/logo` | cualquiera | El logotipo, PNG |
 | `PUT /api/stations/{slug}/page` | `users` en la emisora | `{"style": {…}, "text"}`. El estilo, en [riarscast-templates.md](riarscast-templates.md) |
 | `GET /templates.json` | cualquiera | Las plantillas entre las que se elige |

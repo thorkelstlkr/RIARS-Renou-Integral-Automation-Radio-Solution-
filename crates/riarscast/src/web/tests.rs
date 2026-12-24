@@ -92,12 +92,13 @@ fn world_with(name: &str, permits: usize, trusted_proxy: Option<IpAddr>, max_fil
     std::fs::create_dir_all(&files).unwrap();
     for (file, text) in [("index.html", "<!doctype html><title>RIARSCast</title>"), ("app.js", "console.log(1)"), ("app.css", "body{}"),
         ("dj-worker.js", "work()"), ("dj-worklet.js", "tick()"),
-        ("player.html", "<!doctype html><title>Radio</title>"), ("player.js", "play()"), ("player.css", "p{}"), ("templates.json", "[]")] {
+        ("player.html", "<!doctype html><title>Radio</title>"), ("player.js", "play()"), ("player.css", "p{}"), ("templates.json", "[]"),
+        ("podcasts.html", "<head><title>Podcasts</title></head>"), ("podcasts.js", "list()"), ("podcasts.css", "li{}")] {
         std::fs::write(files.join(file), text).unwrap();
     }
     let panel = panel::Panel::load(&files).unwrap();
     // The console has a folder of its own, without these.
-    for file in ["dj-worker.js", "dj-worklet.js", "player.html", "player.js", "player.css", "templates.json"] {
+    for file in ["dj-worker.js", "dj-worklet.js", "player.html", "player.js", "player.css", "templates.json", "podcasts.html", "podcasts.js", "podcasts.css"] {
         std::fs::remove_file(files.join(file)).unwrap();
     }
     std::fs::create_dir(files.join("assets")).unwrap();
@@ -1496,7 +1497,7 @@ async fn podcasts_are_managed_with_their_permission_and_drafts_are_not_public() 
         assert!(store.add_episode(id, &episode, T0).unwrap());
     }
     let page = "/podcasts/uno/noche";
-    let public = [format!("{page}/feed.xml"), format!("{page}/{guid}.mp3"), "/listen/uno/podcasts/noche".to_string()];
+    let public = ["/podcasts/uno".to_string(), page.to_string(), format!("{page}/feed.xml"), format!("{page}/{guid}.mp3"), "/listen/uno/podcasts/noche".to_string()];
     let head = |status| {
         let (w, public, guest) = (&w, &public, &guest);
         async move {
@@ -1507,20 +1508,32 @@ async fn podcasts_are_managed_with_their_permission_and_drafts_are_not_public() 
     };
     head(StatusCode::NOT_FOUND).await;
     assert_eq!(w.call("GET", "/listen/uno/podcasts", "", &guest).await.body["podcasts"].as_array().unwrap().len(), 0);
+    assert_eq!(w.call("GET", "/listen/uno/now", "", &guest).await.body["podcasts"], false);
     let edit = |at: i64| format!(r#"{{"title":"Dos","description":"x","published_at":{at}}}"#);
     let path = format!("{one}/episodes/{guid}");
     assert_eq!(w.call("PUT", &path, &edit(clock() + 60), &boss).await.status, StatusCode::NO_CONTENT);
     head(StatusCode::NOT_FOUND).await;
     advance(60);
     head(StatusCode::OK).await;
-    let feed = w.call("GET", &public[0], "", &guest).await;
+    let html = w.call("GET", page, "", &guest).await;
+    assert!(html.raw.starts_with("<head><title>Noche · Uno</title>"), "{}", html.raw);
+    assert!(html.raw.contains(&format!("type=\"application/rss+xml\" title=\"Noche\" href=\"{ORIGIN}{page}/feed.xml\"")), "{}", html.raw);
+    assert_eq!((&html.headers["x-frame-options"], &html.headers["content-type"]), (&"DENY".parse().unwrap(), &"text/html; charset=utf-8".parse().unwrap()));
+    assert_eq!(w.call("GET", "/podcasts/uno", "", &guest).await.raw, "<head><title>Podcasts · Uno</title></head>");
+    for bad in ["/podcasts/dos", "/podcasts/Bad_Name", "/podcasts/uno/nope"] {
+        let answer = w.call("GET", bad, "", &guest).await;
+        assert_eq!((answer.status, answer.raw.as_str()), (StatusCode::NOT_FOUND, "<head><title>Podcasts</title></head>"), "{bad}");
+    }
+    assert_eq!(w.call("GET", "/podcasts.js", "", &guest).await.raw, "list()");
+    assert_eq!(w.call("GET", "/listen/uno/now", "", &guest).await.body["podcasts"], true);
+    let feed = w.call("GET", &public[2], "", &guest).await;
     assert!(feed.raw.contains(&format!("{ORIGIN}{page}/{guid}.mp3")), "{}", feed.raw);
     assert_eq!(feed.headers["content-type"], "application/rss+xml; charset=utf-8");
     let part = Call { headers: vec![("range", "bytes=10-19".into())], ..guest.clone() };
-    let answer = w.call("HEAD", &public[1], "", &part).await;
+    let answer = w.call("HEAD", &public[3], "", &part).await;
     assert_eq!((answer.status, &answer.headers["content-range"]), (StatusCode::PARTIAL_CONTENT, &"bytes 10-19/1000".parse().unwrap()));
     let past = Call { headers: vec![("range", "bytes=1000-".into())], ..guest.clone() };
-    assert_eq!(w.call("GET", &public[1], "", &past).await.status, StatusCode::RANGE_NOT_SATISFIABLE);
+    assert_eq!(w.call("GET", &public[3], "", &past).await.status, StatusCode::RANGE_NOT_SATISFIABLE);
     for bad in ["/podcasts/uno/noche/../../x.mp3", "/podcasts/uno/noche/x.mp3", "/podcasts/uno/nope/feed.xml", "/podcasts/dos/noche/feed.xml", "/podcasts/uno/noche/cover"] {
         assert_eq!(w.call("GET", bad, "", &guest).await.status, StatusCode::NOT_FOUND, "{bad}");
     }

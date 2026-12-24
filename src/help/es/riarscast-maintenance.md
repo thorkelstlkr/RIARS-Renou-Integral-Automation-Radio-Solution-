@@ -2,7 +2,7 @@
 id: riarscast-maintenance
 title: RIARSCast: copias y mantenimiento
 section: remote
-order: 7
+order: 8
 keywords: riarscast, copia de seguridad, backup, restaurar, actualizar, docker, consola, restablecer contraseña, desbloquear, problemas, registro, azuracast, importar, migrar
 ---
 
@@ -14,7 +14,7 @@ Todas las órdenes de esta página se escriben en el servidor, dentro de la carp
 
 Una copia es un solo archivo cifrado con las cuentas y con los ajustes, la programación y la biblioteca de cada emisora. Se hace sin parar nada.
 
-> Advertencia: **la música no va en la copia**: guárdala aparte. Sin la frase nadie puede abrir el archivo, tampoco tú: guárdala en otro sitio.
+> Advertencia: **la música y el audio de los podcasts no van en la copia**: guárdalos aparte. Sin la frase nadie puede abrir el archivo, tampoco tú: guárdala en otro sitio.
 
 En el panel, un administrador la descarga en **Copias de seguridad**: escribe dos veces una frase de al menos 12 caracteres, su contraseña y un código de la app.
 

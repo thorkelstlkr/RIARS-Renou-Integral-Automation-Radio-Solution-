@@ -242,7 +242,7 @@ export default function Podcasts({ slug, onBack }: { slug: string; onBack: () =>
               required
               minLength={2}
               maxLength={32}
-              pattern="[a-z][a-z0-9]*(\-[a-z0-9]+)*"
+              pattern="[a-z][a-z0-9]*(-[a-z0-9]+)*"
               autoCapitalize="none"
               value={draft.slug}
               onChange={(event) => setDraft({ ...draft, slug: event.target.value })}
@@ -467,6 +467,11 @@ function PodcastDetail({ station, slug, categories, recordings, onBack }: Detail
                 const file = event.target.files?.[0];
                 event.target.value = "";
                 if (!file) return;
+                // The server refuses the others too, but may cut the upload before saying why.
+                if (!/\.(mp3|m4a)$/i.test(file.name)) {
+                  setError(t("upload.rejected"));
+                  return;
+                }
                 void run(async () => {
                   const headers = { "X-File-Name": encodeURIComponent(file.name) };
                   edit((await send("POST", `${path}/episodes`, file, headers)) as unknown as Episode);

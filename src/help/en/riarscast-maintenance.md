@@ -2,7 +2,7 @@
 id: riarscast-maintenance
 title: RIARSCast: backups and maintenance
 section: remote
-order: 7
+order: 8
 keywords: riarscast, backup, restore, update, docker, console, reset password, unlock, problems, log, azuracast, import, migrate
 ---
 
@@ -14,7 +14,7 @@ All the commands on this page are typed on the server, inside the `docker/riarsc
 
 A backup is a single encrypted file with the accounts and with the settings, schedule and library of every station. It is made without stopping anything.
 
-> Warning: **the music is not in the backup**: keep it apart. Without the passphrase nobody can open the file, not even you: keep it somewhere else.
+> Warning: **the music and the audio of the podcasts are not in the backup**: keep them apart. Without the passphrase nobody can open the file, not even you: keep it somewhere else.
 
 In the panel, an administrator downloads it under **Backups**: type a passphrase of at least 12 characters twice, your password and a code from the app.
 

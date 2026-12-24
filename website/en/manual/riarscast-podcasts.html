@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RIARSCast: podcasts — RIARS manual</title>
+  <meta name="description" content="Each station can have its own podcasts, each one with a public page and an RSS address to follow it from any app. Managing them needs the permission…">
+  <meta name="theme-color" content="#131314">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="RIARSCast: podcasts — RIARS manual">
+  <meta property="og:description" content="Each station can have its own podcasts, each one with a public page and an RSS address to follow it from any app. Managing them needs the permission…">
+  <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast-podcasts.html">
+  <meta property="og:site_name" content="RIARS">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:image" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/og-en.jpg">
+  <link rel="canonical" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast-podcasts.html">
+  <link rel="alternate" hreflang="es" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-podcasts.html">
+  <link rel="alternate" hreflang="en" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast-podcasts.html">
+  <link rel="alternate" hreflang="x-default" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-podcasts.html">
+  <link rel="icon" type="image/png" href="../../img/favicon.png">
+  <link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../style.css">
+  <script src="../../manual.js" defer></script>
+</head>
+<body class="manual-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../en/"><img src="../../img/logo-horizontal.png" alt="RIARS" width="143" height="34" loading="eager"></a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="nav-link" href="../../en/">Home</a>
+        <a class="nav-link manual-link" href="./">Manual</a>
+        <a class="nav-link" href="../../en/#download">Download</a>
+        <a class="lang" href="../../manual/riarscast-podcasts.html" hreflang="es" lang="es" aria-label="Español">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="manual">
+    <div class="wrap manual-layout">
+      <article class="manual-body">
+        <p class="kicker"><a href="./">Manual</a> · Remote control and servers<a class="to-toc" href="#manual-toc">Contents</a></p>
+        <h1 id="riarscast-podcasts">RIARSCast: podcasts</h1>
+<p>Each station can have its own podcasts, each one with a public page and an RSS address to follow it from any app. Managing them needs the permission <strong>Podcasts</strong>: the station's manager already has it, and an administrator can give it in a <a href="riarscast-users.html">custom role</a>.</p>
+<p>Open them from the menu <strong>RIARSCast ▸ Podcasts</strong> of the console, or with the link <strong>Podcasts</strong> in the station's simple view.</p>
+<h2 id="making-a-podcast">Making a podcast</h2>
+<ol>
+<li>Press <strong>New podcast</strong>.</li>
+<li>Type the <strong>Title</strong> and the <strong>Address</strong>, for example <code>the-evening-show</code>. Choose it well: it cannot be changed later, so that nobody who follows it loses it.</li>
+<li>Fill in the <strong>Description</strong>, the language and the <strong>Category</strong>. If you leave <strong>Author</strong> empty, the station's name is shown.</li>
+<li>Press <strong>Create</strong>.</li>
+<li>Under <strong>Cover</strong>, choose a picture. It is cropped to a square.</li>
+</ol>
+<p>Tick <strong>Explicit content</strong> if it is not for everybody. The <strong>Email</strong> is optional, but everyone can see it in the RSS: use one of the station's, not your own.</p>
+<h2 id="adding-an-episode">Adding an episode</h2>
+<ul>
+<li><strong>Upload audio (MP3, M4A)</strong> keeps a file from your computer, of up to 500 MB.</li>
+<li><strong>From a DJ recording</strong> copies one of the <a href="riarscast-station.html">recorded shows</a>. The recording stays where it was, and the episode is not deleted with it. It must be an MP3, and over.</li>
+</ul>
+<p>The episode comes in as a <strong>Draft</strong>: only you and whoever manages the podcasts see it. Listen to it, press <strong>Edit</strong> to give it a good title and a description, and then:</p>
+<ul>
+<li><strong>Publish now</strong> shows it at once.</li>
+<li>In <strong>Edit</strong>, a <strong>Publication date</strong> to come leaves it <strong>Scheduled</strong>: it comes out by itself at that time.</li>
+<li>An empty date makes it a draft again and it is no longer seen. Whoever has already downloaded it keeps it.</li>
+</ul>
+<p><strong>Delete</strong> removes the episode and its audio, and cannot be undone. A podcast can only be deleted once it has no episodes.</p>
+<h2 id="the-public-page">The public page</h2>
+<p>It is at the address of the server, followed by <code>/podcasts/</code>, the station's short name and the podcast's address. For example, <code>https://radio.example.com/podcasts/uno/the-evening-show</code>. Without the last part, the page shows all the station's podcasts.</p>
+<p>The listeners' page links to it once an episode is published, and it has the same look. Change it for both at once in <strong>Broadcast ▸ Page and widgets</strong> in the console.</p>
+<p>A podcast with no published episode is not shown.</p>
+<h2 id="being-found-in-the-apps">Being found in the apps</h2>
+<p>The <strong>RSS address</strong> is the one apps use. Anyone can paste it into theirs to follow the podcast.</p>
+<p>For it to appear as well when people search in Apple Podcasts, Spotify and other directories, submit it once to each one:</p>
+<ol>
+<li>Add the cover and the email, and publish at least one episode.</li>
+<li>Check that the address begins with <code>https</code> and opens from outside your network.</li>
+<li>Sign in with your account on the directory's website for creators, choose to add a podcast that already exists and paste the <strong>RSS address</strong>.</li>
+<li>If it asks for a code, it sends it to the podcast's email.</li>
+</ol>
+<p>Each directory decides whether to accept it and how long it takes. New episodes reach them by themselves, each at its own pace.</p>
+<h2 id="downloads">Downloads</h2>
+<p>Each episode shows its downloads since the beginning and those of the last 30 days. Each listener counts once a day, after a minute of audio: opening and closing it does not count, nor does listening again that day.</p>
+<p>Nobody's IP address is kept. Two people in the same home with the same app count as one. Listening from the panel does not count.</p>
+<h2 id="space-and-backups">Space and backups</h2>
+<ul>
+<li>Episodes take up the station's space, with the music and the recordings.</li>
+<li>They do not join the library, and the station never puts them on air.</li>
+<li><a href="riarscast-maintenance.html">Backups</a> keep the podcasts, their texts, covers and downloads, but <strong>not the audio</strong>. Keep it somewhere else.</li>
+</ul>
+        <nav class="manual-pager" aria-label="Manual contents">
+          <a class="prev" href="riarscast-users.html" rel="prev"><span>Previous</span>RIARSCast: users and permissions</a>
+          <a class="next" href="riarscast-maintenance.html" rel="next"><span>Next</span>RIARSCast: backups and maintenance</a>
+        </nav>
+        <p class="manual-edit"><a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/src/help/en/riarscast-podcasts.md" target="_blank" rel="noopener">Improve this page on GitHub</a></p>
+      </article>
+      <aside class="manual-toc" id="manual-toc">
+        <div class="manual-search" data-no-results="No results.">
+          <label class="visually-hidden" for="manual-q">Search the manual</label>
+          <input id="manual-q" type="search" placeholder="Search the manual" autocomplete="off" spellcheck="false">
+          <ol class="manual-results" hidden></ol>
+        </div>
+        <nav aria-label="Manual contents">
+          <p class="manual-toc-title"><a href="./">User manual</a></p>
+          <h2>Getting started</h2>
+          <ul>
+            <li><a href="welcome.html">Welcome to RIARS</a></li>
+            <li><a href="first-steps.html">First steps</a></li>
+            <li><a href="main-window.html">The main window</a></li>
+          </ul>
+          <h2>On air</h2>
+          <ul>
+            <li><a href="library.html">Media library</a></li>
+            <li><a href="playlist.html">Playlist</a></li>
+            <li><a href="playback.html">Playback</a></li>
+            <li><a href="crossfade.html">Crossfade</a></li>
+            <li><a href="dead-air.html">Silence detector</a></li>
+            <li><a href="streaming.html">Streaming</a></li>
+            <li><a href="normalization.html">Loudness normalisation</a></li>
+            <li><a href="sound-cards.html">Sound cards and pre-listening</a></li>
+            <li><a href="live.html">Live broadcasting</a></li>
+            <li><a href="metadata.html">Complete metadata</a></li>
+            <li><a href="rds.html">RDS</a></li>
+            <li><a href="remote-dj.html">Remote DJ</a></li>
+            <li><a href="receive-dj.html">Receiving a remote DJ</a></li>
+          </ul>
+          <h2>Scheduling</h2>
+          <ul>
+            <li><a href="events.html">Scheduled events</a></li>
+          </ul>
+          <h2>Automation</h2>
+          <ul>
+            <li><a href="automation-overview.html">Automation overview</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="clocks.html">Format clocks</a></li>
+            <li><a href="grid.html">The grid</a></li>
+            <li><a href="imaging.html">Station imaging</a></li>
+            <li><a href="station-settings.html">Station settings</a></li>
+            <li><a href="preview.html">Preview</a></li>
+            <li><a href="intro-outro.html">Intros, outros and talking over the intro</a></li>
+          </ul>
+          <h2>Advertising</h2>
+          <ul>
+            <li><a href="advertisers-campaigns.html">Advertisers and campaigns</a></li>
+            <li><a href="sponsorships.html">Sponsorships</a></li>
+            <li><a href="delivery.html">Delivery report</a></li>
+          </ul>
+          <h2>Logs</h2>
+          <ul>
+            <li><a href="proof-of-play.html">Proof of play</a></li>
+          </ul>
+          <h2>Remote control and servers</h2>
+          <ul>
+            <li><a href="web-panel.html">Web console</a></li>
+            <li><a href="headless-server.html">Headless server</a></li>
+            <li><a href="api-agents.html">API and AI agents</a></li>
+            <li><a href="riarscast.html">RIARSCast: installing and first station</a></li>
+            <li><a href="riarscast-station.html">RIARSCast: using a station</a></li>
+            <li><a href="riarscast-users.html">RIARSCast: users and permissions</a></li>
+            <li><a href="riarscast-podcasts.html" aria-current="page">RIARSCast: podcasts</a></li>
+            <li><a href="riarscast-maintenance.html">RIARSCast: backups and maintenance</a></li>
+          </ul>
+          <h2>Reference</h2>
+          <ul>
+            <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+            <li><a href="troubleshooting.html">Troubleshooting</a></li>
+            <li><a href="glossary.html">Glossary</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <img src="../../img/logo-horizontal.png" alt="RIARS" width="117" height="28" loading="lazy">
+        <p>RIARS — Renou Integral Automation Radio Solution. Free software under the MIT licence.</p>
+        <p>© 2026 RIARS Contributors</p>
+        <p>Made by <a href="https://www.kikesilva.es" target="_blank" rel="noopener">Kike Silva</a> · <a href="https://www.paypal.me/kikesilva" target="_blank" rel="noopener">Support the project</a></p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/LICENSE" target="_blank" rel="noopener">Licence</a>
+        <a href="../../en/code-signing.html">Code signing policy</a>
+        <a href="../../en/privacy.html">Privacy</a>
+        <a href="../../" hreflang="es" lang="es">Español</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

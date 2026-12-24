@@ -448,7 +448,10 @@ fieldset.field {
 }
 
 .pod-edit {
-  flex-basis: 100%;
+  flex: 0 0 100%;
+}
+
+.pod-edit > * {
   max-width: 640px;
 }
 

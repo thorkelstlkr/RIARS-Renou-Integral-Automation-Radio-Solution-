@@ -1,23 +1,45 @@
 # Podcasts (fase 5)
 
-Borrador: aún no hay código.
+Cada emisora puede tener varios podcasts, con una página pública y RSS. Se gestionan en el panel con el permiso `podcasts`.
 
-## Qué hace
+## Dónde está
 
-Cada emisora puede tener varios podcasts. Cada uno tiene título, descripción, idioma, autor, categoría, portada y episodios. Los oyentes los ven en una página pública y los siguen en cualquier aplicación por RSS.
+| Archivo | Qué hace |
+|---|---|
+| `crates/riarscast/src/podcasts.rs` | `riarscast podcasts`: el proceso que guarda, copia, lee y borra el audio, con el usuario de la emisora |
+| `store/podcasts.rs` | Tablas `podcasts`, `episodes` y `episode_downloads` (esquema 24), límites y validación |
+| `web/podcasts.rs` | API del panel |
+| `riarscast-web/src/screens/Podcasts.tsx` | La pantalla del panel |
+| `riarscast-web/player/podcasts.{html,ts,css}` | La página pública. Es el mismo Vite que el de la página de los oyentes, con `--mode podcasts` |
+| `web/podcasts/public.rs` | Páginas, RSS, portadas, audio con `Range`, límites y recuento de descargas |
 
-## Dónde vive
+## El audio
 
-- **Módulo propio en `riarscast`** (`podcasts.rs`, `store/podcasts.rs`, `web/podcasts.rs`) y pantalla en `riarscast-web`. No se usa el servidor de Illa Sonora.
-- **Archivos en `stations/<slug>/podcasts/`**, junto a `media` y no dentro: la automatización no los emite. Cuentan en la cuota de la emisora, como `recordings`.
-- El disco lo toca un proceso aparte con el usuario de la emisora, como en las subidas y las grabaciones (`users::confine`, `users::limit`). El nombre del archivo lo pone RIARSCast (un número y la extensión), nunca el usuario.
-- Los datos, en `riarscast.db` (esquema 24): podcasts, episodios y descargas por día.
+- Está en `stations/<slug>/podcasts/`, junto a `media` y no dentro: la automatización no lo emite. Música, grabaciones y podcasts comparten `--station-quota-gb` (`upload::station_usage`).
+- RIARSCast pone el nombre, `<guid>.mp3` o `<guid>.m4a`; nadie más. El `guid` no cambia nunca, para que las aplicaciones no repitan el episodio.
+- Antes de guardarlo se decodifica, como la música, y se mide lo que dura sumando sus paquetes. El RSS necesita la duración y el tamaño.
+- La fila se escribe cuando el archivo ya está guardado; si no se puede escribir, el archivo se borra. Al borrar, primero va el archivo.
+- Una grabación de un DJ se copia. Debe ser MP3 y llevar 10 segundos sin cambiar; si no, 409.
+- Subir música, subir un episodio y copiar una grabación comparten el turno: una cosa a la vez por emisora.
+- No entra en las copias de seguridad, como la música. Los textos, las portadas y las descargas sí, porque están en `riarscast.db`.
 
-## Episodios
+## API del panel
 
-- Se suben desde el panel, o se crean desde una grabación de un DJ, que se copia.
-- MP3 o M4A, comprobados con el decodificador antes de guardarlos. Duración y tamaño se calculan al subirlos, porque el RSS los necesita.
-- Estados: borrador, programado (fecha futura) y publicado. Lo no publicado responde 404 en todas las direcciones públicas.
+Todas bajo `/api/stations/{slug}/podcasts` y con el permiso `podcasts`. Los cambios van a la auditoría: `podcast.set`, `podcast.delete`, `podcast.episode` y `podcast.episode_delete`.
+
+| Ruta | Qué hace |
+|---|---|
+| `GET` · `POST` | Lista con las categorías · crea. La dirección (`slug`) no se cambia después |
+| `GET` · `PUT` · `DELETE /{podcast}` | Con sus episodios y las descargas de 30 días · cambia los datos · borra; 409 si tiene episodios |
+| `GET` · `PUT` · `DELETE /{podcast}/cover` | La portada: JPEG cuadrado de 1400 a 3000 píxeles y 2 MB. El panel convierte cualquier imagen |
+| `POST /{podcast}/episodes` | El cuerpo es el audio y `X-File-Name` su nombre, como en `/upload` |
+| `POST /{podcast}/episodes/recording` | `{"recording": "…"}` |
+| `PUT` · `DELETE /{podcast}/episodes/{guid}` | Título, descripción y `published_at` · borra |
+| `GET /{podcast}/episodes/{guid}/audio` | Para oír un borrador. No cuenta como descarga |
+
+`published_at` son segundos Unix: sin valor es un borrador, y una fecha futura lo programa. No hay ninguna tarea que publique: se compara con la hora en cada petición.
+
+Como mucho, 50 podcasts por emisora y 2000 episodios por podcast.
 
 ## Direcciones públicas
 
@@ -26,29 +48,26 @@ Cada emisora puede tener varios podcasts. Cada uno tiene título, descripción, 
 | `/podcasts/<slug>` | Los podcasts de la emisora |
 | `/podcasts/<slug>/<podcast>` | Un podcast, sus episodios y el reproductor |
 | `/podcasts/<slug>/<podcast>/feed.xml` | RSS 2.0 con las etiquetas de iTunes |
-| `/podcasts/<slug>/<podcast>/<episodio>.<ext>` | El audio, con `Range` y `HEAD` |
+| `/podcasts/<slug>/<podcast>/<guid>.<ext>` | El audio, con `HEAD` y un `Range` |
 | `/podcasts/<slug>/<podcast>/cover` | La portada |
+| `/listen/<slug>/podcasts` y `/listen/<slug>/podcasts/<podcast>` | Los datos de las páginas, en JSON |
 
-El aspecto es el de la página de los oyentes: `style.css` y `dress` de `src/web/look/`, con la misma plantilla de la emisora y sin colores propios (`docs/riarscast-templates.md`).
+Un borrador, un episodio cuya hora no ha llegado, un podcast sin nada publicado o una emisora desactivada responden 404 en todas.
 
-## Seguridad
+Las páginas llevan la plantilla de la emisora: `style.css` y `dress` de `src/web/look/`, sin colores propios (`docs/riarscast-templates.md`).
 
-- Permiso nuevo `podcasts` para gestionar; cada cambio va a la auditoría.
-- Título y descripción son texto plano, escapado en el XML y en la página. Sin HTML.
-- Límite de descargas a la vez, en total y por dirección, con lugares distintos de los de las grabaciones. Una descarga parada se corta.
-- Un `Range` incorrecto responde 416; solo se admite un tramo por petición.
-- El identificador (`guid`) de un episodio no cambia nunca, para que las aplicaciones no lo repitan.
+## Límites y seguridad
 
-## Estadísticas
+- 64 archivos enviándose a la vez y 12 por dirección (429), aparte de las descargas de grabaciones. Quien deja de recibir 60 segundos pierde su sitio; el reproductor pide el resto cuando lo necesita.
+- Un tramo por petición. Varios, o uno que no se entiende, dan el archivo entero; uno que se sale, 416. `HEAD` se responde sin abrir el archivo. `ETag` es el `guid`, y vale para `If-Range`.
+- Los textos son texto plano, escapado en el XML y en las páginas. El correo electrónico solo sale en el RSS.
 
-Descargas por episodio y día, sin guardar direcciones IP. Cuenta una por oyente, episodio y día, con una clave en memoria que cambia cada día. Los tramos de una misma escucha no suman.
+## Descargas
 
-## Pasos
+Cuenta una por oyente, episodio y día (UTC), cuando se le ha enviado un minuto de audio o el episodio entero. Los tramos de una misma escucha se suman.
 
-1. Base de datos, proceso de archivos y API del panel.
-2. RSS, audio con `Range` y límites.
-3. Pantalla del panel (39 idiomas).
-4. Página pública con las plantillas.
-5. Estadísticas, manual y prueba de extremo a extremo.
+Un oyente es su dirección y su aplicación. De eso solo queda en memoria un número calculado con una clave que cambia cada día y en cada arranque, hasta 200 000. Al llegar a ese tope se empieza de cero, y alguien podría contar dos veces. En la base de datos solo está el total de cada episodio y día.
 
-La aplicación para oyentes va aparte.
+## Fuera de esta fase
+
+La aplicación para oyentes, los capítulos, las transcripciones y el paso automático de las grabaciones a episodios.
