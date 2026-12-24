@@ -50,7 +50,7 @@
   },
   "isAccessibleForFree": true,
   "license": "https://opensource.org/licenses/MIT",
-  "softwareVersion": "0.9.2 beta",
+  "softwareVersion": "0.10.0 beta",
   "downloadUrl": "https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest",
   "softwareHelp": "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/",
   "image": "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/og-es.jpg",
@@ -99,7 +99,7 @@
             <a class="btn btn-primary" href="#download">Descargar gratis</a>
             <a class="btn btn-ghost" href="#modes">Ver cómo se emite</a>
           </div>
-          <p class="note">Versión 0.9.2 beta para Windows, macOS, Linux y Raspberry Pi. Código abierto, licencia MIT</p>
+          <p class="note">Versión 0.10.0 beta para Windows, macOS, Linux y Raspberry Pi. Código abierto, licencia MIT</p>
         </div>
       </div>
     </section>
@@ -232,9 +232,12 @@
         <div class="facts">
           <div><h3>Cada persona, lo suyo</h3><p>Invitaciones, roles por emisora y permisos que decides tú. Los administradores entran siempre con verificación en dos pasos.</p></div>
           <div><h3>Música desde el navegador</h3><p>Sube carpetas enteras, muévelas y renómbralas. RIARS busca la intro, el final y la sonoridad de cada canción nueva.</p></div>
-          <div><h3>Página para oyentes y widgets</h3><p>Cada emisora tiene su página, con logotipo y colores propios, y un reproductor para pegar en tu web.</p></div>
+          <div><h3>Página para oyentes y widgets</h3><p>Cada emisora tiene su página y un reproductor para pegar en tu web. Elige entre 50 plantillas y cambia lo que quieras. También acepta peticiones de canciones.</p></div>
           <div><h3>DJ con su propia clave</h3><p>Cada locutor crea su contraseña de directo. Si la quitas, se corta en segundos. La conexión va siempre cifrada.</p></div>
+          <div><h3>Horario y grabación de los DJ</h3><p>Decide cuándo puede salir al aire cada uno. Si quieres, graba sus programas para descargarlos o convertirlos en episodios.</p></div>
           <div><h3>Copias cifradas y registro</h3><p>Una copia con cuentas, ajustes y programación, que solo se abre con tu frase, y un registro de quién hizo qué. La música se copia aparte.</p></div>
+          <div><h3>Pódcast</h3><p>Sube un episodio o aprovecha la grabación de un programa. Cada pódcast tiene su página, con el mismo aspecto que la de la emisora, y su RSS.</p></div>
+          <div><h3>Avisos</h3><p>Discord, Telegram, Mastodon o tu propia web se enteran de lo que suena y de si la emisora se cae.</p></div>
           <div><h3>Claves para tus programas</h3><p>Conecta tu web o tus scripts con claves que caducan y que solo valen para las emisoras que elijas.</p></div>
         </div>
         <p class="notice"><strong>RIARSCast está en desarrollo.</strong> No viene en las descargas de RIARS: se instala con Docker desde el repositorio. Pruébalo, pero no dependas todavía de él para una emisora en antena. <a href="manual/riarscast.html">Cómo instalarlo</a></p>
@@ -313,16 +316,16 @@
             <tr><th scope="row">Campañas con informe para el anunciante</th><td data-label="RIARS" class="yes">Sí</td><td data-label="AzuraCast">No consta</td><td data-label="Icecast">No</td></tr>
             <tr><th scope="row">Intro, final y sonoridad</th><td data-label="RIARS" class="yes">Sí, con identificativos sobre la intro</td><td data-label="AzuraCast" class="yes">Sí, AutoCue y ReplayGain</td><td data-label="Icecast">No</td></tr>
             <tr class="band"><th scope="colgroup" colspan="4">Directo y gestión</th></tr>
-            <tr><th scope="row">DJ remotos</th><td data-label="RIARS" class="yes">Con la versión DJ u otro programa</td><td data-label="AzuraCast" class="yes">Con otro programa o desde el navegador</td><td data-label="Icecast" class="yes">Con cualquier programa compatible</td></tr>
+            <tr><th scope="row">DJ remotos</th><td data-label="RIARS" class="yes">Con la versión DJ, otro programa o, en RIARSCast, el navegador</td><td data-label="AzuraCast" class="yes">Con otro programa o desde el navegador</td><td data-label="Icecast" class="yes">Con cualquier programa compatible</td></tr>
             <tr><th scope="row">Varias emisoras en un servidor</th><td data-label="RIARS" class="some">Con RIARSCast, en desarrollo</td><td data-label="AzuraCast" class="yes">Sí</td><td data-label="Icecast">Varios puntos de montaje</td></tr>
             <tr><th scope="row">Roles y verificación en dos pasos</th><td data-label="RIARS" class="some">Con RIARSCast</td><td data-label="AzuraCast" class="yes">Sí, también passkeys</td><td data-label="Icecast">No</td></tr>
             <tr><th scope="row">Página para oyentes y widgets</th><td data-label="RIARS" class="some">Con RIARSCast</td><td data-label="AzuraCast" class="yes">Sí</td><td data-label="Icecast">Página de estado</td></tr>
-            <tr><th scope="row">Asistentes de IA (MCP)</th><td data-label="RIARS" class="yes">Sí, 103 herramientas</td><td data-label="AzuraCast">No consta</td><td data-label="Icecast">No</td></tr>
+            <tr><th scope="row">Asistentes de IA (MCP)</th><td data-label="RIARS" class="yes">Sí, 106 herramientas</td><td data-label="AzuraCast">No consta</td><td data-label="Icecast">No</td></tr>
             <tr class="band"><th scope="colgroup" colspan="4">Para los oyentes</th></tr>
-            <tr><th scope="row">Formatos de emisión</th><td data-label="RIARS">Solo MP3</td><td data-label="AzuraCast" class="yes">MP3, AAC, Opus, FLAC y HLS</td><td data-label="Icecast" class="yes">MP3, Vorbis, Opus y WebM</td></tr>
-            <tr><th scope="row">Peticiones de canciones</th><td data-label="RIARS">Previsto</td><td data-label="AzuraCast" class="yes">Sí</td><td data-label="Icecast">No</td></tr>
-            <tr><th scope="row">Pódcast</th><td data-label="RIARS">Previsto</td><td data-label="AzuraCast" class="yes">Sí</td><td data-label="Icecast">No</td></tr>
-            <tr><th scope="row">Estadísticas de oyentes</th><td data-label="RIARS" class="some">Por horas, con RIARSCast</td><td data-label="AzuraCast" class="yes">Detalladas, con informes</td><td data-label="Icecast">Las del momento</td></tr>
+            <tr><th scope="row">Formatos de emisión</th><td data-label="RIARS">Solo MP3, también en HLS con RIARSCast</td><td data-label="AzuraCast" class="yes">MP3, AAC, Opus, FLAC y HLS</td><td data-label="Icecast" class="yes">MP3, Vorbis, Opus y WebM</td></tr>
+            <tr><th scope="row">Peticiones de canciones</th><td data-label="RIARS" class="some">Con RIARSCast</td><td data-label="AzuraCast" class="yes">Sí</td><td data-label="Icecast">No</td></tr>
+            <tr><th scope="row">Pódcast</th><td data-label="RIARS" class="some">Con RIARSCast</td><td data-label="AzuraCast" class="yes">Sí</td><td data-label="Icecast">No</td></tr>
+            <tr><th scope="row">Estadísticas de oyentes</th><td data-label="RIARS" class="some">Por canción y país, con RIARSCast</td><td data-label="AzuraCast" class="yes">Detalladas, con informes</td><td data-label="Icecast">Las del momento</td></tr>
             <tr class="band"><th scope="colgroup" colspan="4">Instalación</th></tr>
             <tr><th scope="row">Cómo se instala</th><td data-label="RIARS">Instalador, un solo archivo en servidores o Docker con RIARSCast</td><td data-label="AzuraCast">Docker o Podman</td><td data-label="Icecast">Paquete del sistema o instalador</td></tr>
             <tr><th scope="row">Estado</th><td data-label="RIARS">Beta, reciente</td><td data-label="AzuraCast" class="yes">Con versiones desde 2017</td><td data-label="Icecast" class="yes">Con muchos años de uso</td></tr>
@@ -331,7 +334,7 @@
         </table>
         <div class="choose">
           <div><h3>Elige RIARS si</h3><p>emites por FM, vendes publicidad, haces directo desde un estudio o quieres el mismo programa en tu ordenador, junto al transmisor y en un servidor.</p></div>
-          <div><h3>Elige AzuraCast si</h3><p>solo emites por Internet y necesitas hoy pódcast, peticiones, otros formatos de audio o un proyecto con años de uso. Con la versión DJ de RIARS también puedes salir al aire en él.</p></div>
+          <div><h3>Elige AzuraCast si</h3><p>solo emites por Internet y necesitas hoy otros formatos de audio o un proyecto con años de uso. Con la versión DJ de RIARS también puedes salir al aire en él.</p></div>
           <div><h3>Usa Icecast solo si</h3><p>ya tienes quien genere el programa y solo te falta repartirlo. RIARS emite a cualquier Icecast.</p></div>
         </div>
         <p class="note">Comparación hecha el 17 de diciembre de 2026 con RIARS 0.9.0 y su código en desarrollo, AzuraCast 0.24.1 e Icecast 2, según la documentación de <a href="https://www.azuracast.com/docs/" target="_blank" rel="noopener">AzuraCast</a> e <a href="https://icecast.org/" target="_blank" rel="noopener">Icecast</a>. «No consta» quiere decir que no lo hemos encontrado en ella. Si ves un error, <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/issues" target="_blank" rel="noopener">avísanos</a>.</p>
@@ -343,7 +346,7 @@
         <h2>Una emisora que se maneja hablando</h2>
         <div class="two-col">
           <div>
-            <p>El Model Context Protocol (MCP) es el estándar abierto con el que los asistentes de IA usan herramientas externas. RIARS trae un servidor MCP. En la app lo activas en Automatización ▸ Agentes de IA; en un equipo sin pantalla, arrancas <code>riars-server --mcp-stdio</code>. Lo añades a Claude u otro cliente compatible y el asistente ve 103 herramientas con sus parámetros descritos y validados.</p>
+            <p>El Model Context Protocol (MCP) es el estándar abierto con el que los asistentes de IA usan herramientas externas. RIARS trae un servidor MCP. En la app lo activas en Automatización ▸ Agentes de IA; en un equipo sin pantalla, arrancas <code>riars-server --mcp-stdio</code>. Lo añades a Claude u otro cliente compatible y el asistente ve 106 herramientas con sus parámetros descritos y validados.</p>
             <ul class="checks">
               <li><strong>Llamadas estructuradas.</strong> Cada herramienta tiene un esquema JSON; si un dato no cuadra, RIARS lo rechaza con un error claro en vez de adivinar.</li>
               <li><strong>Lo mismo que hace un operador.</strong> Reproducir, programar, abrir el micro, lanzar jingles y revisar qué ha sonado.</li>
@@ -366,7 +369,7 @@
         </div>
 
         <div class="sub">
-          <h3>103 herramientas, en seis grupos</h3>
+          <h3>106 herramientas, en seis grupos</h3>
           <div class="grid tools">
             <article class="card">
               <h3>Reproducción, listas y programación</h3>
@@ -384,9 +387,9 @@
             </article>
             <article class="card">
               <h3>Directo</h3>
-              <p>Modo de reproducción, micrófono y banco de sonidos.</p>
+              <p>Modo de reproducción, micrófono, banco de sonidos y peticiones de los oyentes.</p>
               <div class="chips">
-                <span class="chip">get_live_status</span><span class="chip">set_play_mode</span><span class="chip">set_microphone</span><span class="chip">list_cart_banks</span><span class="chip">get_cart_bank</span><span class="chip">fire_cart</span><span class="chip">stop_carts</span><span class="chip">set_stop_after</span><span class="chip">set_remote_dj</span>
+                <span class="chip">get_live_status</span><span class="chip">set_play_mode</span><span class="chip">set_microphone</span><span class="chip">list_cart_banks</span><span class="chip">get_cart_bank</span><span class="chip">fire_cart</span><span class="chip">stop_carts</span><span class="chip">set_stop_after</span><span class="chip">set_remote_dj</span><span class="chip">get_song_requests</span><span class="chip">set_song_request_config</span><span class="chip">answer_song_request</span>
               </div>
             </article>
             <article class="card">
@@ -498,7 +501,7 @@ curl -X POST -H "Authorization: Bearer MI_TOKEN" \
     <section id="download">
       <div class="wrap">
         <h2>Descarga RIARS</h2>
-        <p class="lead">Instaladores de la versión 0.9.2 beta, la última publicada en GitHub. Gratis y sin registro. Es una beta: tiene todas sus funciones, pero aún le falta rodaje en emisoras reales.</p>
+        <p class="lead">Instaladores de la versión 0.10.0 beta, la última publicada en GitHub. Gratis y sin registro. Es una beta: tiene todas sus funciones, pero aún le falta rodaje en emisoras reales.</p>
         <div class="grid downloads">
           <article class="card dl" id="dl-windows">
             <h3>Windows</h3>
