@@ -436,5 +436,14 @@
     "end_error": "Kết nối thất bại",
     "end_mic": "Không dùng được micrô. Hãy cho phép trong trình duyệt và kiểm tra micrô đã cắm.",
     "end_secure": "Trình duyệt này không thể phát trực tiếp từ địa chỉ này: cần HTTPS."
+  },
+  "streams": {
+    "title": "Chất lượng âm thanh",
+    "main": "Luồng chính",
+    "more": "Thêm ở mức",
+    "hint": "Mỗi mức chất lượng thêm có địa chỉ riêng và dùng nhiều bộ xử lý và mạng của máy chủ hơn.",
+    "cut": "Đổi luồng chính sẽ làm mất tiếng vài giây.",
+    "saved": "Đã lưu",
+    "quality": "Chất lượng"
   }
 }

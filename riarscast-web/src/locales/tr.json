@@ -436,5 +436,14 @@
     "end_error": "Bağlantı kurulamadı",
     "end_mic": "Mikrofon kullanılamıyor. Tarayıcıda izin ver ve takılı olduğunu kontrol et.",
     "end_secure": "Bu tarayıcı bu adresten canlı yayın yapamaz: HTTPS gerekir."
+  },
+  "streams": {
+    "title": "Ses kalitesi",
+    "main": "Ana yayın",
+    "more": "Ayrıca",
+    "hint": "Her ek kalitenin kendi adresi vardır ve sunucunun işlemcisini ve ağını daha çok kullanır.",
+    "cut": "Ana yayını değiştirmek sesi birkaç saniye keser.",
+    "saved": "Kaydedildi",
+    "quality": "Kalite"
   }
 }

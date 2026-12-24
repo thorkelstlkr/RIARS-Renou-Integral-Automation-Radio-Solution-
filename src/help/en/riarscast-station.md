@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: using a station
 section: remote
 order: 5
-keywords: riarscast, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, mcp, ai agent, claude, remote dj, dj password, dj schedule, time zone, go live from the browser, web dj, microphone, record dj, recordings, song requests, ask for a song, listener requests, webhook, webhooks, discord, telegram, mastodon, notices, bot
+keywords: riarscast, sound quality, bitrate, kbps, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, mcp, ai agent, claude, remote dj, dj password, dj schedule, time zone, go live from the browser, web dj, microphone, record dj, recordings, song requests, ask for a song, listener requests, webhook, webhooks, discord, telegram, mastodon, notices, bot
 ---
 
 # RIARSCast: using a station
@@ -121,6 +121,15 @@ In the console, the station can choose by itself among all the music you have up
 3. Press **Play**.
 
 For something more elaborate, set up [clocks](topic:clocks) and a [grid](topic:grid).
+
+## Sound quality
+
+A station can stream at several qualities at once, so that listeners with a poor connection can choose a lighter one. An administrator opens the **simple view** and, in **Sound quality**:
+
+1. Chooses the **Main stream**. Its address does not change. Saving cuts the sound for a few seconds only if this one changed.
+2. In **Also at**, ticks up to three more and presses **Save**.
+
+The addresses are shown below, such as `https://radio.example.com/uno.64.mp3`. The listeners' page shows a selector to choose one. Each quality uses more of the server's processor and network. The statistics add up the listeners of all of them.
 
 ## RDS
 

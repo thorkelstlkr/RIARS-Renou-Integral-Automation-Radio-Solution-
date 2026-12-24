@@ -436,5 +436,14 @@
     "end_error": "Koneksi gagal",
     "end_mic": "Mikrofon tidak dapat digunakan. Izinkan di peramban dan pastikan sudah terpasang.",
     "end_secure": "Peramban ini tidak dapat siaran dari alamat ini: perlu HTTPS."
+  },
+  "streams": {
+    "title": "Kualitas suara",
+    "main": "Siaran utama",
+    "more": "Juga pada",
+    "hint": "Setiap kualitas tambahan punya alamat sendiri dan memakai lebih banyak prosesor dan jaringan server.",
+    "cut": "Mengubah siaran utama memutus suara beberapa detik.",
+    "saved": "Tersimpan",
+    "quality": "Kualitas"
   }
 }

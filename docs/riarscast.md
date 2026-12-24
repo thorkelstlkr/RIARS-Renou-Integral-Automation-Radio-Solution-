@@ -139,7 +139,8 @@ Lista hecha a partir de las funciones que AzuraCast anuncia; se revisará contra
 | Webhooks (Discord, Telegram, Mastodon, genérico) | 4 | `docs/riarscast-4b.md`. Los envía riarscast, con las reglas de "Salidas" |
 | MCP por emisora para agentes de IA | 4 | `docs/riarscast-4c.md` |
 | DJ desde el navegador (Web DJ) | 4 | `docs/riarscast-4d.md` |
-| Varios montajes por emisora (bitrates, formatos) y HLS | 5 | |
+| Varias calidades por emisora (bitrates) | 5 | `docs/riarscast-5a.md` |
+| HLS | 5 | |
 | Podcasts con RSS | 5 | |
 | Retransmitir a servidores externos (relays) | 5 | |
 | Acceso SFTP para subir música | Fuera | Superficie de ataque grande; la subida web lo cubre |

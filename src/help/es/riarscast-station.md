@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: usar una emisora
 section: remote
 order: 5
-keywords: riarscast, emisora, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, mcp, agente de ia, claude, dj remoto, contraseña de dj, horario de dj, zona horaria, emitir desde el navegador, web dj, micrófono, grabar dj, grabaciones, peticiones, pedir una canción, peticiones de oyentes, webhook, webhooks, discord, telegram, mastodon, avisos, bot
+keywords: riarscast, emisora, calidad del sonido, bitrate, kbps, rds, codificador rds, estadísticas, oyentes, países, csv, canciones más emitidas, subir música, reproducir, sonar sin parar, automatización, consola, abrir consola, clave de api, api, curl, mcp, agente de ia, claude, dj remoto, contraseña de dj, horario de dj, zona horaria, emitir desde el navegador, web dj, micrófono, grabar dj, grabaciones, peticiones, pedir una canción, peticiones de oyentes, webhook, webhooks, discord, telegram, mastodon, avisos, bot
 ---
 
 # RIARSCast: usar una emisora
@@ -121,6 +121,15 @@ En la consola, la emisora puede elegir ella sola entre toda la música que hayas
 3. Pulsa **Reproducir**.
 
 Para algo más elaborado, monta [relojes](topic:clocks) y una [parrilla](topic:grid).
+
+## Calidad del sonido
+
+Una emisora puede sonar a la vez con varias calidades, para que quien tenga mala conexión elija una más ligera. Un administrador abre la **vista sencilla** y, en **Calidad del sonido**:
+
+1. Elige la **Emisión principal**. Su dirección no cambia. Al guardar, el sonido se corta unos segundos solo si has cambiado esta.
+2. En **También a**, marca hasta tres más y pulsa **Guardar**.
+
+Debajo salen las direcciones, por ejemplo `https://radio.ejemplo.com/uno.64.mp3`. En la página de oyentes aparece un selector para elegir. Cada calidad gasta más procesador y red del servidor. Las estadísticas suman los oyentes de todas.
 
 ## RDS
 

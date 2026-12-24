@@ -35,6 +35,9 @@ pub struct AppState {
     pub api_token: String,
     /// Icecast streaming; `None` without a sound card (nothing to stream).
     pub stream: Option<Arc<riars_stream::StreamService>>,
+    /// More streams of the same sound, for whoever started this server with
+    /// `--stream-outputs` (RIARSCast); otherwise their routes answer 404.
+    pub outputs: Option<riars_stream::outputs::Outputs>,
     /// Receives a remote DJ; `None` in tests.
     pub dj: Option<riars_stream::receive::DjInputService>,
     /// RDS texts for external encoders, following what is on air.
@@ -347,6 +350,9 @@ async fn auto_advance(state: Arc<AppState>, stop: Arc<std::sync::atomic::AtomicB
         if let Some(stream) = &state.stream {
             if let Some(title) = title.filter(|t| *t != last_title) {
                 stream.set_title(&title);
+                if let Some(outputs) = &state.outputs {
+                    outputs.set_title(&title);
+                }
                 last_title = title;
             }
         }

@@ -7,10 +7,9 @@ use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::time::{Duration, Instant};
 
-use crate::station::Station;
+use crate::station::{validate_slug, Station};
+use crate::store::streams::{mount, read_mount};
 
-/// Bitrate of every station for now; a setting of the panel later.
-pub const BITRATE: u32 = 128;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(1);
 const IO_TIMEOUT: Duration = Duration::from_secs(5);
 const SCAN_TIMEOUT: Duration = Duration::from_secs(300);
@@ -33,30 +32,47 @@ pub fn split_host(stream_host: &str) -> Result<(String, u16), String> {
     Ok((host.to_string(), port))
 }
 
-/// The JSON body of `stream/start` (riars-core `IcecastConfig`).
-pub fn start_body(station: &Station, stream_host: &str, password: &str) -> Result<String, String> {
+/// The JSON body of `stream/start` (riars-core `IcecastConfig`), at `bitrate`.
+pub fn start_body(station: &Station, stream_host: &str, password: &str, bitrate: u32) -> Result<String, String> {
+    Ok(icecast_config(station, stream_host, password, station.mount(), bitrate)?.to_string())
+}
+
+/// The JSON body of `stream/outputs`: the station's other streams.
+pub fn outputs_body(station: &Station, stream_host: &str, password: &str, more: &[u32]) -> Result<String, String> {
+    let configs: Result<Vec<_>, _> = more
+        .iter()
+        .map(|&kbps| icecast_config(station, stream_host, password, mount(&station.slug, Some(kbps)), kbps))
+        .collect();
+    Ok(serde_json::Value::Array(configs?).to_string())
+}
+
+fn icecast_config(station: &Station, stream_host: &str, password: &str, mount: String, bitrate: u32) -> Result<serde_json::Value, String> {
     let (host, port) = split_host(stream_host)?;
-    let body = serde_json::json!({
+    Ok(serde_json::json!({
         "host": host,
         "port": port,
-        "mount": station.mount(),
+        "mount": mount,
         "username": station.slug,
         "password": password,
-        "bitrate": BITRATE,
+        "bitrate": bitrate,
         "format": "Mp3",
         "station_name": station.name,
         "station_description": "",
         "station_genre": "",
         "station_url": "",
         "encoder_quality": "Fast",
-    });
-    Ok(body.to_string())
+    }))
 }
 
 /// Call `stream/start` on the station's riars-server at 127.0.0.1:`port`. Errors carry
 /// only the status line, never the response body (it echoes the password).
 pub fn post_start(port: u16, token: &str, body: &str) -> Result<(), String> {
     request(port, token, "POST", "/api/v1/stream/start", body, IO_TIMEOUT)
+}
+
+/// `PUT /api/v1/stream/outputs`: the station's other streams, all of them.
+pub fn put_outputs(port: u16, token: &str, body: &str) -> Result<(), String> {
+    request(port, token, "PUT", "/api/v1/stream/outputs", body, IO_TIMEOUT)
 }
 
 /// `PUT /api/v1/dj`: where the station hears its DJ (`dj::Hub::station_config`).
@@ -90,11 +106,11 @@ pub fn icecast_status(host: &str) -> Result<serde_json::Value, String> {
     read_json(&mut socket, deadline)
 }
 
-/// Icecast's list of the listeners of `/<slug>.mp3` (docs/riarscast-stats-1.md), as XML.
+/// Icecast's list of the listeners of `mount`, one of a station's (docs/riarscast-stats-1.md), as XML.
 /// It needs Icecast's admin password, which goes in no error.
-pub fn icecast_listclients(host: &str, admin_password: &str, slug: &str) -> Result<String, String> {
-    if slug.is_empty() || !slug.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-') {
-        return Err("not a station name".to_string());
+pub fn icecast_listclients(host: &str, admin_password: &str, mount: &str) -> Result<String, String> {
+    if !read_mount(mount).is_some_and(|(slug, _)| validate_slug(slug).is_ok()) {
+        return Err("not a station's stream".to_string());
     }
     let addr = host.to_socket_addrs().map_err(|e| e.to_string())?.next().ok_or("no address")?;
     let mut socket = TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT).map_err(|e| e.to_string())?;
@@ -102,7 +118,7 @@ pub fn icecast_listclients(host: &str, admin_password: &str, slug: &str) -> Resu
     socket.set_write_timeout(Some(IO_TIMEOUT)).map_err(|e| e.to_string())?;
     let credentials = data_encoding::BASE64.encode(format!("admin:{admin_password}").as_bytes());
     let request = format!(
-        "GET /admin/listclients?mount=/{slug}.mp3 HTTP/1.0\r\nHost: {host}\r\nAuthorization: Basic {credentials}\r\nConnection: close\r\n\r\n"
+        "GET /admin/listclients?mount={mount} HTTP/1.0\r\nHost: {host}\r\nAuthorization: Basic {credentials}\r\nConnection: close\r\n\r\n"
     );
     socket.write_all(request.as_bytes()).map_err(|e| e.to_string())?;
     let deadline = Instant::now() + IO_TIMEOUT;
@@ -289,7 +305,7 @@ mod tests {
 
     #[test]
     fn the_body_is_what_riars_server_expects() {
-        let body = start_body(&station(), "icecast:8000", "p").unwrap();
+        let body = start_body(&station(), "icecast:8000", "p", 192).unwrap();
         let value: serde_json::Value = serde_json::from_str(&body).unwrap();
         assert_eq!(value["host"], "icecast");
         assert_eq!(value["port"], 8000);
@@ -385,7 +401,7 @@ mod tests {
     #[test]
     fn the_listeners_are_asked_with_the_admin_password() {
         let (port, server) = serve_once("HTTP/1.0 200 OK\r\nContent-Type: text/xml\r\n\r\n<icestats/>");
-        let xml = icecast_listclients(&format!("127.0.0.1:{port}"), "s3cret", "uno-2").unwrap();
+        let xml = icecast_listclients(&format!("127.0.0.1:{port}"), "s3cret", "/uno-2.mp3").unwrap();
         assert_eq!(xml, "<icestats/>");
         let request = server.join().unwrap();
         assert!(request.starts_with("GET /admin/listclients?mount=/uno-2.mp3 HTTP/1.0\r\n"));
@@ -396,7 +412,7 @@ mod tests {
     #[test]
     fn a_refused_list_hides_the_password_and_odd_names_are_not_asked() {
         let (port, server) = serve_once("HTTP/1.0 401 Authentication Required\r\n\r\nno");
-        let e = icecast_listclients(&format!("127.0.0.1:{port}"), "s3cret", "uno").unwrap_err();
+        let e = icecast_listclients(&format!("127.0.0.1:{port}"), "s3cret", "/uno.64.mp3").unwrap_err();
         assert!(!e.contains("s3cret"));
         server.join().unwrap();
         for slug in ["", "Uno", "uno&x", "uno/../a", "uno mp3"] {

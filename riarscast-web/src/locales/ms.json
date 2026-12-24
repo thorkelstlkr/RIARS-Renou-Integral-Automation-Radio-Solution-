@@ -436,5 +436,14 @@
     "end_error": "Sambungan gagal",
     "end_mic": "Mikrofon tidak dapat digunakan. Benarkan dalam pelayar dan pastikan ia dipasang.",
     "end_secure": "Pelayar ini tidak boleh bersiaran dari alamat ini: HTTPS diperlukan."
+  },
+  "streams": {
+    "title": "Kualiti bunyi",
+    "main": "Strim utama",
+    "more": "Juga pada",
+    "hint": "Setiap kualiti tambahan ada alamat sendiri dan menggunakan lebih banyak pemproses dan rangkaian pelayan.",
+    "cut": "Menukar strim utama memutuskan bunyi beberapa saat.",
+    "saved": "Disimpan",
+    "quality": "Kualiti"
   }
 }

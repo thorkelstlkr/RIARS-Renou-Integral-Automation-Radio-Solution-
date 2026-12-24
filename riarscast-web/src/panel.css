@@ -746,3 +746,11 @@ span.tile-logo { background: var(--bg-panel); }
 @media (max-width: 800px) {
   .webdj { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Sound quality (docs/riarscast-5a.md). */
+.bitrates { flex-direction: row; flex-wrap: wrap; gap: 8px 16px; }
+.bitrates legend { float: inline-start; width: 100%; padding: 0; }
+.bitrates label { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; }
+.addresses { margin: 0; padding: 0; list-style: none; text-align: start; }
+.addresses li { overflow-wrap: anywhere; line-height: 1.8; }
+.addresses a { color: inherit; text-underline-offset: 3px; }

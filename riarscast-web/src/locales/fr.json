@@ -436,5 +436,14 @@
     "end_error": "La connexion a échoué",
     "end_mic": "Le micro est inutilisable. Autorisez-le dans le navigateur et vérifiez qu'il est branché.",
     "end_secure": "Ce navigateur ne peut pas passer en direct depuis cette adresse : il faut HTTPS."
+  },
+  "streams": {
+    "title": "Qualité du son",
+    "main": "Flux principal",
+    "more": "Aussi à",
+    "hint": "Chaque qualité ajoutée a sa propre adresse et utilise davantage le processeur et le réseau du serveur.",
+    "cut": "Changer le flux principal coupe le son quelques secondes.",
+    "saved": "Enregistré",
+    "quality": "Qualité"
   }
 }

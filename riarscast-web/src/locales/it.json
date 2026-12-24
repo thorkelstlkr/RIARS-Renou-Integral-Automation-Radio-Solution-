@@ -436,5 +436,14 @@
     "end_error": "La connessione non è riuscita",
     "end_mic": "Impossibile usare il microfono. Consentilo nel browser e controlla che sia collegato.",
     "end_secure": "Questo browser non può andare in diretta da questo indirizzo: serve HTTPS."
+  },
+  "streams": {
+    "title": "Qualità del suono",
+    "main": "Flusso principale",
+    "more": "Anche a",
+    "hint": "Ogni qualità in più ha un suo indirizzo e usa di più il processore e la rete del server.",
+    "cut": "Cambiare il flusso principale interrompe il suono per qualche secondo.",
+    "saved": "Salvato",
+    "quality": "Qualità"
   }
 }

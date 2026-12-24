@@ -436,5 +436,14 @@
     "end_error": "Conexiunea a eșuat",
     "end_mic": "Microfonul nu poate fi folosit. Permite-l în browser și verifică dacă este conectat.",
     "end_secure": "Acest browser nu poate transmite de la această adresă: este nevoie de HTTPS."
+  },
+  "streams": {
+    "title": "Calitatea sunetului",
+    "main": "Fluxul principal",
+    "more": "Și la",
+    "hint": "Fiecare calitate în plus are propria adresă și folosește mai mult procesorul și rețeaua serverului.",
+    "cut": "Schimbarea fluxului principal întrerupe sunetul câteva secunde.",
+    "saved": "Salvat",
+    "quality": "Calitate"
   }
 }

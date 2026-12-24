@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 const locales = fileURLToPath(new URL("../src/locales/", import.meta.url));
 const KEYS = ["listen", "stop_listening", "connecting", "no_signal", "nothing"];
 const texts = Object.fromEntries(readdirSync(locales).map((file) => {
-  const { station, ask } = JSON.parse(readFileSync(locales + file, "utf8")) as Record<string, Record<string, string>>;
-  return [file.replace(/\.json$/, ""), { ...Object.fromEntries(KEYS.map((key) => [key, station[key]])), ...ask }];
+  const { station, ask, streams } = JSON.parse(readFileSync(locales + file, "utf8")) as Record<string, Record<string, string>>;
+  return [file.replace(/\.json$/, ""), { ...Object.fromEntries(KEYS.map((key) => [key, station[key]])), ...ask, quality: streams.quality }];
 }));
 
 export default defineConfig({

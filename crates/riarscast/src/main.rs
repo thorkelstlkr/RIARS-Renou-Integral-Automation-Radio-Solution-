@@ -186,7 +186,7 @@ enum Command {
         auth_base: String,
         #[arg(long, default_value_t = 1000)]
         max_listeners: u32,
-        #[arg(long, default_value_t = 100)]
+        #[arg(long, default_value_t = 500)]
         max_sources: u32,
         /// Icecast's own files (web/ and admin/)
         #[arg(long, default_value = "/usr/share/icecast2")]

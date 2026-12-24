@@ -18,6 +18,8 @@ h1 { font-size: 28px; font-weight: 600; line-height: 1.2; overflow-wrap: anywher
 #listen { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 500; cursor: pointer; flex-shrink: 0; }
 #listen:hover { filter: brightness(1.08); }
 #listen:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+#quality { min-height: 44px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--text) 24%, transparent); border-radius: 12px; background: var(--panel); color: var(--soft); font: inherit; cursor: pointer; }
+#quality:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
 /* Asking for a song. */
 #ask { width: min(420px, 100%); }

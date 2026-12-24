@@ -436,5 +436,14 @@
     "end_error": "Savienojums neizdevās",
     "end_mic": "Mikrofonu nevar izmantot. Atļauj to pārlūkprogrammā un pārbaudi, vai tas ir pievienots.",
     "end_secure": "Šī pārlūkprogramma nevar raidīt no šīs adreses: vajadzīgs HTTPS."
+  },
+  "streams": {
+    "title": "Skaņas kvalitāte",
+    "main": "Galvenā straume",
+    "more": "Arī ar",
+    "hint": "Katrai papildu kvalitātei ir sava adrese, un tā vairāk noslogo servera procesoru un tīklu.",
+    "cut": "Mainot galveno straumi, skaņa uz dažām sekundēm pārtrūkst.",
+    "saved": "Saglabāts",
+    "quality": "Kvalitāte"
   }
 }

@@ -436,5 +436,14 @@
     "end_error": "La connexió ha fallat",
     "end_mic": "No es pot fer servir el micròfon. Permet-lo al navegador i comprova que està endollat.",
     "end_secure": "Aquest navegador no pot emetre des d'aquesta adreça: cal HTTPS."
+  },
+  "streams": {
+    "title": "Qualitat del so",
+    "main": "Emissió principal",
+    "more": "També a",
+    "hint": "Cada qualitat afegida té la seva adreça i gasta més processador i xarxa del servidor.",
+    "cut": "Canviar l'emissió principal talla el so uns segons.",
+    "saved": "Desat",
+    "quality": "Qualitat"
   }
 }

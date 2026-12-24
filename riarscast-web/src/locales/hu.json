@@ -436,5 +436,14 @@
     "end_error": "A kapcsolódás nem sikerült",
     "end_mic": "A mikrofon nem használható. Engedélyezd a böngészőben, és ellenőrizd, hogy csatlakoztatva van-e.",
     "end_secure": "Ez a böngésző erről a címről nem tud élőben adni: HTTPS kell hozzá."
+  },
+  "streams": {
+    "title": "Hangminőség",
+    "main": "Fő adatfolyam",
+    "more": "Ezeken is",
+    "hint": "Minden további minőségnek saját címe van, és jobban terheli a szerver processzorát és hálózatát.",
+    "cut": "A fő adatfolyam módosítása néhány másodpercre megszakítja a hangot.",
+    "saved": "Mentve",
+    "quality": "Minőség"
   }
 }

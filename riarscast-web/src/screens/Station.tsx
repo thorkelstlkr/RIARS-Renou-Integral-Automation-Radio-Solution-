@@ -9,6 +9,7 @@ import {
   Playlist,
   Station as StationInfo,
 } from "../api";
+import Bitrates from "./Bitrates";
 import Dj from "./Dj";
 import RdsHosts from "./RdsHosts";
 import Upload from "./Upload";
@@ -351,6 +352,7 @@ export default function Station({ slug, hasConsole, onBack, onOpenUsers, onOpenA
       )}
 
       {can("upload") && <Upload slug={station.slug} />}
+      {station.role === "admin" && <Bitrates slug={station.slug} />}
       {station.role === "admin" && <RdsHosts slug={station.slug} />}
     </section>
   );

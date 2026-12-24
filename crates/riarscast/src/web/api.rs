@@ -23,6 +23,7 @@ use crate::authz::roles::{RoleChange, RoleEdit};
 use crate::authz::{allows, Permission, Perms, Rule};
 use crate::proxy::CurrentUser;
 use crate::station::NewStation;
+use crate::store::streams::Bitrates;
 use crate::store::AddRefused;
 
 /// Largest body of an own-API request.
@@ -130,6 +131,8 @@ pub(crate) fn api_routes() -> Vec<ApiRoute> {
         route!(POST, "/api/stations/{slug}/enable", Need::Admin, enable),
         route!(POST, "/api/stations/{slug}/disable", Need::Admin, disable),
         route!(POST, "/api/stations/{slug}/restart", Need::Admin, restart),
+        route!(GET, "/api/stations/{slug}/bitrates", Need::Admin, bitrates),
+        route!(PUT, "/api/stations/{slug}/bitrates", Need::Admin, set_bitrates),
         route!(GET, "/api/stations/{slug}/rds-hosts", Need::Admin, rds_hosts),
         route!(PUT, "/api/stations/{slug}/rds-hosts", Need::Admin, set_rds_hosts),
         route!(GET, "/api/stations/{slug}/roles", Need::Station(Permission::Users), roles),
@@ -445,6 +448,40 @@ fn restart(ctx: Ctx) -> BoxResponse {
             }
             Ok(StatusCode::CONFLICT) => json_error(StatusCode::CONFLICT, "The station is disabled"),
             Ok(_) => json_error(StatusCode::NOT_FOUND, "Not found"),
+            Err(e) => internal(e),
+        }
+    })
+}
+
+/// `GET /api/stations/{slug}/bitrates`: what the station streams at.
+fn bitrates(ctx: Ctx) -> BoxResponse {
+    Box::pin(async move {
+        let slug = slug(&ctx);
+        match ctx.state.with_store(move |store| store.bitrates(&slug)).await {
+            Ok(bitrates) => json(StatusCode::OK, &serde_json::json!(bitrates)),
+            Err(e) => internal(e),
+        }
+    })
+}
+
+/// `PUT /api/stations/{slug}/bitrates`: the supervisor starts and stops the streams.
+fn set_bitrates(ctx: Ctx) -> BoxResponse {
+    Box::pin(async move {
+        let wanted = match parse::<Bitrates>(&ctx).map(Bitrates::checked) {
+            Ok(Ok(wanted)) => wanted,
+            Ok(Err(why)) => return json_error(StatusCode::BAD_REQUEST, &why),
+            Err(response) => return response,
+        };
+        let (slug, new) = (slug(&ctx), wanted.clone());
+        let slug_db = slug.clone();
+        match ctx.state.with_store(move |store| store.set_bitrates(&slug_db, &new)).await {
+            Ok(true) => {
+                let entry = audit_entry(&ctx, Action::StationBitrates, Outcome::Ok).station(&slug);
+                let more = wanted.more.iter().map(u32::to_string).collect::<Vec<_>>().join(" ");
+                ctx.state.audit(entry.detail(serde_json::json!({ "main": wanted.main, "more": more }))).await;
+                json(StatusCode::OK, &serde_json::json!(wanted))
+            }
+            Ok(false) => json_error(StatusCode::NOT_FOUND, "Not found"),
             Err(e) => internal(e),
         }
     })

@@ -436,5 +436,14 @@
     "end_error": "The connection failed",
     "end_mic": "The microphone cannot be used. Allow it in the browser and check that it is plugged in.",
     "end_secure": "This browser cannot go live from this address: it needs HTTPS."
+  },
+  "streams": {
+    "title": "Sound quality",
+    "main": "Main stream",
+    "more": "Also at",
+    "hint": "Each extra quality has its own address and uses more of the server's processor and network.",
+    "cut": "Changing the main stream cuts the sound for a few seconds.",
+    "saved": "Saved",
+    "quality": "Quality"
   }
 }

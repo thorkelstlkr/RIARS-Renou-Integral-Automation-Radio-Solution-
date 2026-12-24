@@ -189,6 +189,8 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("POST", "/api/v1/live/preload", HIDDEN),
     // Hidden: RIARSCast owns the stream.
     ("GET", "/api/v1/stream", HIDDEN),
+    ("GET", "/api/v1/stream/outputs", HIDDEN),
+    ("PUT", "/api/v1/stream/outputs", HIDDEN),
     ("POST", "/api/v1/stream/start", HIDDEN),
     ("POST", "/api/v1/stream/stop", HIDDEN),
     // Hidden: the external cue detector is a server-side program.

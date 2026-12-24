@@ -113,7 +113,9 @@ struct Slot {
     /// When the running process started, whether RIARSCast has started its stream,
     /// and when to try that again.
     started_at: Instant,
-    stream_started: bool,
+    /// What was started, in kbps, and its other streams: the body sent.
+    streaming: Option<u32>,
+    outputs: Option<String>,
     next_stream_try: Instant,
     /// The station knows where to hear its DJ, and when to try that again.
     dj_set: bool,
@@ -210,7 +212,8 @@ fn reconcile(config: &Config, store: &mut Store, stations: &[Station], slots: &m
             next_start: now,
             restarts: Restarts::default(),
             started_at: now,
-            stream_started: false,
+            streaming: None,
+            outputs: None,
             next_stream_try: now,
             dj_set: false,
             next_dj_try: now,
@@ -223,7 +226,7 @@ fn reconcile(config: &Config, store: &mut Store, stations: &[Station], slots: &m
                         publish_when_answering(config, station, slot, now);
                     }
                     if slot.answering {
-                        start_stream(config, station, slot, now);
+                        start_streams(config, store, station, slot, now);
                         set_dj(config, station, slot, now);
                     }
                     continue;
@@ -253,7 +256,8 @@ fn reconcile(config: &Config, store: &mut Store, stations: &[Station], slots: &m
                 slot.child = Some(child);
                 slot.started_at = now;
                 slot.answering = false;
-                slot.stream_started = false;
+                slot.streaming = None;
+                slot.outputs = None;
                 slot.next_stream_try = now + STREAM_FIRST_TRY;
                 slot.dj_set = false;
             }
@@ -296,23 +300,39 @@ fn publish_when_answering(config: &Config, station: &Station, slot: &mut Slot, n
     }
 }
 
-/// Once a new riars-server answers, start its stream to the shared Icecast. Until then,
-/// try again every few seconds; say so once if it takes long.
-fn start_stream(config: &Config, station: &Station, slot: &mut Slot, now: Instant) {
-    if slot.stream_started || now < slot.next_stream_try {
+/// Once a new riars-server answers, start its streams to the shared Icecast, and again
+/// when their bitrates change. Until then, try again every few seconds; say so once if it
+/// takes long.
+fn start_streams(config: &Config, store: &Store, station: &Station, slot: &mut Slot, now: Instant) {
+    if now < slot.next_stream_try {
         return;
     }
     let result = (|| {
+        let wanted = store.bitrates(&station.slug)?;
         let dir = config.data.station(&station.slug)?;
-        let body = crate::stream::start_body(station, &config.stream_host, &dir.source_password()?)?;
+        let password = dir.source_password()?;
+        let outputs = crate::stream::outputs_body(station, &config.stream_host, &password, &wanted.more)?;
+        if slot.streaming == Some(wanted.main) && slot.outputs.as_ref() == Some(&outputs) {
+            return Ok(());
+        }
         let token = dir.read_token().ok_or("the station has no token")?;
-        crate::stream::post_start(station.port, &token, &body)
+        if slot.streaming != Some(wanted.main) {
+            let body = crate::stream::start_body(station, &config.stream_host, &password, wanted.main)?;
+            crate::stream::post_start(station.port, &token, &body)?;
+            slot.streaming = Some(wanted.main);
+            log::info!("Station {}: streaming to {}{} at {} kbps", station.slug, config.stream_host, station.mount(), wanted.main);
+        }
+        if slot.outputs.as_ref() != Some(&outputs) {
+            crate::stream::put_outputs(station.port, &token, &outputs)?;
+            slot.outputs = Some(outputs);
+            if !wanted.more.is_empty() {
+                log::info!("Station {}: streaming also at {:?} kbps", station.slug, wanted.more);
+            }
+        }
+        Ok::<_, String>(())
     })();
     match result {
-        Ok(()) => {
-            slot.stream_started = true;
-            log::info!("Station {}: streaming to {}{}", station.slug, config.stream_host, station.mount());
-        }
+        Ok(()) => {}
         Err(e) => {
             slot.next_stream_try = now + STREAM_RETRY;
             let waited = now.duration_since(slot.started_at);
@@ -396,7 +416,8 @@ fn start(config: &Config, store: &mut Store, station: &Station) -> Result<Child,
         .arg("--media-root")
         .arg(dir.media())
         .arg("--stream-host")
-        .arg(&config.stream_host);
+        .arg(&config.stream_host)
+        .arg("--stream-outputs");
     if let Some(hub) = &config.dj {
         command.arg("--stream-host").arg(hub.feed_addr().to_string());
     }

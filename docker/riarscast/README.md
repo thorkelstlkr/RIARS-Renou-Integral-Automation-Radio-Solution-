@@ -70,7 +70,7 @@ After `/v1/` come the routes of the RIARS API that RIARSCast lets through. The e
 
 - Remote DJs connect to port 8010 with TLS. They can only send audio to the stations where they have the permission: that port reaches neither the panel, nor Icecast, nor the stations.
 
-- Only Caddy publishes ports. The panel, Icecast and its administration stay on the containers' own network. Caddy sends only `/<short-name>.mp3` to Icecast.
+- Only Caddy publishes ports. The panel, Icecast and its administration stay on the containers' own network. Caddy sends only `/<short-name>.mp3` and its other qualities (`/<short-name>.64.mp3`) to Icecast.
 - RIARSCast runs as the user `riarscast`, with no capability beyond starting and stopping the stations as their own users.
 - Each station runs as its own system user, with no capabilities, and can read only its own folder (`docs/riarscast-1f.md`).
 - The panel requires TOTP from administrators and checks the origin and a CSRF token on every change.

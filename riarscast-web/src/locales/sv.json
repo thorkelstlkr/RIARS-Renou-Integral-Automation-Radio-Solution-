@@ -436,5 +436,14 @@
     "end_error": "Anslutningen misslyckades",
     "end_mic": "Mikrofonen kan inte användas. Tillåt den i webbläsaren och kontrollera att den är ansluten.",
     "end_secure": "Den här webbläsaren kan inte sända från den här adressen: det kräver HTTPS."
+  },
+  "streams": {
+    "title": "Ljudkvalitet",
+    "main": "Huvudström",
+    "more": "Även i",
+    "hint": "Varje extra kvalitet har en egen adress och använder mer av serverns processor och nätverk.",
+    "cut": "När huvudströmmen ändras bryts ljudet några sekunder.",
+    "saved": "Sparat",
+    "quality": "Kvalitet"
   }
 }
