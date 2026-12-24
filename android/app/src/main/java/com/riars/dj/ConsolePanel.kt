@@ -82,6 +82,10 @@ class ConsolePanel(private val activity: Activity, root: View) {
     private var pickedName = ""
     private var pickedLabel: TextView? = null
     private var pickedFill: ((String) -> Unit)? = null
+    /** The slot of the open edit window and what it says now. */
+    private var editing: (() -> JSONObject)? = null
+    /** An edit window to open again, once the buttons are here. */
+    private var unfinished: JSONObject? = null
 
     init {
         mic.setOnClickListener { runCatching { Native.setMic(!micOpen) }.onFailure { say(it.message) } }
@@ -115,6 +119,11 @@ class ConsolePanel(private val activity: Activity, root: View) {
         if (seen != Studio.done && !Studio.busy) {
             seen = Studio.done
             showButtons()
+        }
+        val again = unfinished
+        if (again != null && seen >= 0 && !Studio.busy) {
+            unfinished = null
+            edit(again.getInt("slot"), again)
         }
         val console = status.getJSONObject("console")
         val nowPlaying = console.getLong("playing")
@@ -191,20 +200,29 @@ class ConsolePanel(private val activity: Activity, root: View) {
         tile.contentDescription = null
     }
 
-    private fun edit(slot: Int) {
+    /** The open edit window, or the one still waiting to open again, as text to keep. */
+    fun draft(): String? = (editing?.invoke() ?: unfinished)?.toString()
+
+    fun restore(draft: String) {
+        unfinished = runCatching { JSONObject(draft) }.getOrNull()?.takeIf { it.optInt("slot", -1) in 0 until SLOTS }
+    }
+
+    /** The window to change a button; [draft] is what was in it before Android closed it. */
+    private fun edit(slot: Int, draft: JSONObject? = null) {
         if (Studio.busy) {
             say(activity.getString(R.string.console_busy))
             return
         }
         val current = buttons[slot]
-        picked = null
-        pickedName = ""
+        val look = draft ?: current
+        picked = draft?.optString("uri")?.takeIf { it.isNotEmpty() }?.let(Uri::parse)
+        pickedName = draft?.optString("sound") ?: ""
         val form = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(8), dp(24), 0)
         }
         val name = EditText(activity).apply {
-            setText(current?.getString("name") ?: "")
+            setText(look?.getString("name") ?: "")
             hint = activity.getString(R.string.button_name)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             filters = arrayOf(InputFilter.LengthFilter(MAX_NAME))
@@ -215,7 +233,7 @@ class ConsolePanel(private val activity: Activity, root: View) {
         form.addView(label(R.string.button_name))
         form.addView(name)
 
-        var color = current?.getString("color") ?: colors[slot % colors.size][0]
+        var color = look?.getString("color") ?: colors[slot % colors.size][0]
         val swatches = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
         fun paintSwatches() {
             for (n in 0 until swatches.childCount) {
@@ -242,7 +260,7 @@ class ConsolePanel(private val activity: Activity, root: View) {
         val volume = label(0)
         val gain = SeekBar(activity).apply {
             max = MAX_GAIN - MIN_GAIN
-            progress = (current?.getDouble("gain_db")?.toInt() ?: 0).coerceIn(MIN_GAIN, MAX_GAIN) - MIN_GAIN
+            progress = (look?.getDouble("gain_db")?.toInt() ?: 0).coerceIn(MIN_GAIN, MAX_GAIN) - MIN_GAIN
             minimumHeight = dp(48)
         }
         fun showVolume() {
@@ -268,11 +286,12 @@ class ConsolePanel(private val activity: Activity, root: View) {
                 })
             }
         }
-        modes.check(ids[MODES.indexOf(current?.getString("mode") ?: "Once").coerceAtLeast(0)])
+        modes.check(ids[MODES.indexOf(look?.getString("mode") ?: "Once").coerceAtLeast(0)])
         form.addView(label(R.string.button_mode))
         form.addView(modes)
 
         val sound = label(if (current == null) R.string.button_no_sound else R.string.button_keeps)
+        if (picked != null) sound.text = activity.getString(R.string.button_new_sound, pickedName)
         pickedLabel = sound
         pickedFill = { chosen -> if (name.text.isBlank()) name.setText(chosen.substringBeforeLast('.').trim().take(MAX_NAME)) }
         form.addView(sound)
@@ -281,6 +300,13 @@ class ConsolePanel(private val activity: Activity, root: View) {
             isAllCaps = false
             setOnClickListener { pick() }
         }, LinearLayout.LayoutParams(-2, dp(48)).apply { topMargin = dp(4); bottomMargin = dp(8) })
+
+        fun chosen() = JSONObject()
+            .put("name", name.text.toString().trim())
+            .put("color", color)
+            .put("gain_db", (gain.progress + MIN_GAIN).toDouble())
+            .put("mode", MODES[ids.indexOf(modes.checkedRadioButtonId).coerceAtLeast(0)])
+        editing = { chosen().put("slot", slot).put("uri", picked?.toString() ?: "").put("sound", pickedName) }
 
         val dialog = AlertDialog.Builder(activity)
             .setTitle(activity.getString(R.string.button_title, slot + 1))
@@ -292,6 +318,7 @@ class ConsolePanel(private val activity: Activity, root: View) {
         dialog.setOnDismissListener {
             pickedLabel = null
             pickedFill = null
+            editing = null
         }
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -299,20 +326,15 @@ class ConsolePanel(private val activity: Activity, root: View) {
                     name.error = activity.getString(R.string.button_need_name)
                     return@setOnClickListener
                 }
-                val look = JSONObject()
-                    .put("name", name.text.toString().trim())
-                    .put("color", color)
-                    .put("gain_db", (gain.progress + MIN_GAIN).toDouble())
-                    .put("mode", MODES[ids.indexOf(modes.checkedRadioButtonId).coerceAtLeast(0)])
-                    .toString()
-                val chosen = picked
+                val saved = chosen().toString()
+                val file = picked
                 when {
-                    chosen != null -> {
-                        import(slot, chosen, pickedName, look)
+                    file != null -> {
+                        import(slot, file, pickedName, saved)
                         dialog.dismiss()
                     }
                     current != null -> {
-                        work({ Native.editButton(slot, look) }) {}
+                        work({ Native.editButton(slot, saved) }) {}
                         dialog.dismiss()
                     }
                     else -> say(activity.getString(R.string.button_need_sound))
@@ -336,6 +358,11 @@ class ConsolePanel(private val activity: Activity, root: View) {
         uri ?: return
         picked = uri
         pickedName = runCatching { describe(uri).first }.getOrNull() ?: "sound"
+        // The window is not back yet: it opens with this sound.
+        unfinished?.apply {
+            put("uri", uri.toString()).put("sound", pickedName)
+            if (getString("name").isBlank()) put("name", pickedName.substringBeforeLast('.').trim().take(MAX_NAME))
+        }
         pickedLabel?.text = activity.getString(R.string.button_new_sound, pickedName)
         pickedFill?.invoke(pickedName)
     }

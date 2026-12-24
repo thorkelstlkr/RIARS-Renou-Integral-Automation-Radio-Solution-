@@ -51,6 +51,7 @@ class MainActivity : Activity() {
         connection.setOnClickListener { startActivity(Intent(this, ConnectionActivity::class.java)) }
         findViewById<Button>(R.id.tips).setOnClickListener { WelcomeActivity.show(this) }
         console = ConsolePanel(this, window.decorView)
+        savedInstanceState?.getString("edit")?.let(console::restore)
         air.setOnClickListener { if (AirService.since == 0L) goOnAir() else askToLeave() }
     }
 
@@ -62,6 +63,12 @@ class MainActivity : Activity() {
         ready = config != null
         station.text = config?.let { "${it.getString("host")}:${it.getInt("port")}" } ?: getString(R.string.no_connection)
         refresh.run()
+    }
+
+    /** Android may close this screen while the DJ picks a sound: the edit window comes back. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        console.draft()?.let { outState.putString("edit", it) }
     }
 
     override fun onStop() {
