@@ -59,18 +59,6 @@ impl McpState {
 }
 
 #[cfg(test)]
-mod protocol_tests {
-    #[test]
-    fn the_version_follows_the_client() {
-        let ask = |v: &str| super::protocol_version(&serde_json::json!({ "protocolVersion": v }));
-        assert_eq!(ask("2024-11-05"), "2024-11-05");
-        assert_eq!(ask("2025-03-26"), "2025-03-26");
-        assert_eq!(ask("1999-01-01"), "2025-06-18");
-        assert_eq!(super::protocol_version(&serde_json::Value::Null), "2025-06-18");
-    }
-}
-
-#[cfg(test)]
 pub(crate) fn test_analyzer() -> &'static riars_core::analysis::BatchAnalyzer {
     static ANALYZER: std::sync::OnceLock<riars_core::analysis::BatchAnalyzer> =
         std::sync::OnceLock::new();
@@ -413,5 +401,17 @@ async fn follow_title(state: Arc<McpState>) {
             stream.set_title(&title);
             last = title;
         }
+    }
+}
+
+#[cfg(test)]
+mod protocol_tests {
+    #[test]
+    fn the_version_follows_the_client() {
+        let ask = |v: &str| super::protocol_version(&serde_json::json!({ "protocolVersion": v }));
+        assert_eq!(ask("2024-11-05"), "2024-11-05");
+        assert_eq!(ask("2025-03-26"), "2025-03-26");
+        assert_eq!(ask("1999-01-01"), "2025-06-18");
+        assert_eq!(super::protocol_version(&serde_json::Value::Null), "2025-06-18");
     }
 }
