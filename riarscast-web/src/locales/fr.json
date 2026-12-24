@@ -296,6 +296,34 @@
     "download": "Télécharger",
     "confirm": "Supprimer {{name}} ? C'est irréversible."
   },
+  "ask": {
+    "ask": "Demander une chanson",
+    "search": "Titre ou artiste",
+    "none": "Cette chanson n'est pas là",
+    "queued": "Elle passera bientôt",
+    "waiting": "La station décidera",
+    "already": "Quelqu'un l'a déjà demandée",
+    "recent": "Elle vient de passer. Essayez-en une autre",
+    "full": "Trop de demandes. Réessayez plus tard",
+    "refused": "Impossible de la demander maintenant",
+    "wait": "Vous venez d'en demander une. Attendez quelques minutes"
+  },
+  "requests": {
+    "title": "Demandes de chansons",
+    "none": "Aucune demande en attente",
+    "accept": "Accepter",
+    "remove": "Retirer",
+    "enabled": "Accepter les demandes des auditeurs",
+    "hint": "Les auditeurs demandent des chansons sur la page de la station. Elles passent entre les autres quand la station est en mode automatique.",
+    "approve": "Quelqu'un de la station accepte chacune",
+    "gap_minutes": "Minutes entre deux demandes",
+    "song_minutes": "Minutes avant de pouvoir redemander une chanson",
+    "artist_minutes": "Minutes avant de pouvoir redemander un artiste",
+    "max_waiting": "Demandes en attente au maximum",
+    "categories": "Chansons que l'on peut demander",
+    "categories_hint": "Sans rien cocher : toutes celles qui ne sont dans aucune catégorie de jingles, de publicités ou d'émissions.",
+    "saved": "Enregistré"
+  },
   "backup": {
     "title": "Sauvegardes",
     "hint": "Un fichier chiffré avec les comptes et les réglages, la programmation et la bibliothèque de chaque station, fait sans les arrêter. La musique n'y est pas. Sans la phrase secrète, il est impossible de l'ouvrir : gardez-la ailleurs",

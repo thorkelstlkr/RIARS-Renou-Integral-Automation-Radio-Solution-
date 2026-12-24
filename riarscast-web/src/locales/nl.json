@@ -296,6 +296,34 @@
     "download": "Downloaden",
     "confirm": "{{name}} verwijderen? Dit kan niet ongedaan worden gemaakt."
   },
+  "ask": {
+    "ask": "Een nummer aanvragen",
+    "search": "Titel of artiest",
+    "none": "Dat nummer is er niet",
+    "queued": "Het komt binnenkort",
+    "waiting": "Het station beslist",
+    "already": "Iemand heeft het al aangevraagd",
+    "recent": "Het is net gedraaid. Probeer een ander",
+    "full": "Te veel aanvragen. Probeer het later",
+    "refused": "Dit kan nu niet worden aangevraagd",
+    "wait": "Je hebt er net een aangevraagd. Wacht een paar minuten"
+  },
+  "requests": {
+    "title": "Verzoeknummers",
+    "none": "Geen aanvragen in de wachtrij",
+    "accept": "Accepteren",
+    "remove": "Verwijderen",
+    "enabled": "Aanvragen van luisteraars toestaan",
+    "hint": "Luisteraars vragen nummers aan op de pagina van het station. Ze komen tussen de andere terwijl het station in de automatische modus staat.",
+    "approve": "Iemand van het station accepteert elke aanvraag",
+    "gap_minutes": "Minuten tussen twee aanvragen",
+    "song_minutes": "Minuten tot een nummer weer kan worden aangevraagd",
+    "artist_minutes": "Minuten tot een artiest weer kan worden aangevraagd",
+    "max_waiting": "Hoogste aantal wachtende aanvragen",
+    "categories": "Nummers die kunnen worden aangevraagd",
+    "categories_hint": "Zonder keuze: alle nummers die niet in een categorie met jingles, spots of programma's staan.",
+    "saved": "Opgeslagen"
+  },
   "backup": {
     "title": "Back-ups",
     "hint": "Een versleuteld bestand met de accounts en de instellingen, de planning en de bibliotheek van elk station, gemaakt terwijl ze draaien. De muziek zit er niet in. Zonder de wachtwoordzin kan het niet worden geopend: bewaar die ergens anders",

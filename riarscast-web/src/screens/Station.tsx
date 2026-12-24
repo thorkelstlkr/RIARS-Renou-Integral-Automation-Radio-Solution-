@@ -233,6 +233,9 @@ export default function Station({ slug, hasConsole, onBack, onOpenUsers, onOpenA
         >
           {t("nav.stats")}
         </button>
+        <a className="link-button" href={`#/s/${encodeURIComponent(station.slug)}/requests`}>
+          {t("requests.title")}
+        </a>
         {can("dj") && (
           <a className="link-button" href={`#/s/${encodeURIComponent(station.slug)}/recordings`}>
             {t("rec.title")}

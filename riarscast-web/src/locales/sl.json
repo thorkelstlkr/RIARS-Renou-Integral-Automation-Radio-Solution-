@@ -296,6 +296,34 @@
     "download": "Prenesi",
     "confirm": "Izbrišem {{name}}? Tega ni mogoče razveljaviti."
   },
+  "ask": {
+    "ask": "Zaželi si skladbo",
+    "search": "Naslov ali izvajalec",
+    "none": "Te skladbe ni",
+    "queued": "Kmalu bo na sporedu",
+    "waiting": "Odločila bo postaja",
+    "already": "Nekdo si jo je že zaželel",
+    "recent": "Pravkar je bila na sporedu. Poskusite drugo",
+    "full": "Preveč želja. Poskusite pozneje",
+    "refused": "Zdaj si je ni mogoče zaželeti",
+    "wait": "Eno ste si pravkar zaželeli. Počakajte nekaj minut"
+  },
+  "requests": {
+    "title": "Glasbene želje",
+    "none": "Ni čakajočih želja",
+    "accept": "Sprejmi",
+    "remove": "Odstrani",
+    "enabled": "Sprejemaj želje poslušalcev",
+    "hint": "Poslušalci si zaželijo skladbe na strani postaje. Predvajajo se med drugimi, ko je postaja v samodejnem načinu.",
+    "approve": "Vsako željo sprejme nekdo s postaje",
+    "gap_minutes": "Minute med dvema željama",
+    "song_minutes": "Minute, preden si je skladbo spet mogoče zaželeti",
+    "artist_minutes": "Minute, preden si je izvajalca spet mogoče zaželeti",
+    "max_waiting": "Največ čakajočih želja",
+    "categories": "Skladbe, ki si jih je mogoče zaželeti",
+    "categories_hint": "Brez izbire: vse, ki niso v kategoriji napovednikov, oglasov ali oddaj.",
+    "saved": "Shranjeno"
+  },
   "backup": {
     "title": "Varnostne kopije",
     "hint": "Šifrirana datoteka z računi ter nastavitvami, sporedom in knjižnico vsake postaje, narejena med njihovim delovanjem. Glasba ni vključena. Brez geselske fraze je ni mogoče odpreti: shranite jo drugje",

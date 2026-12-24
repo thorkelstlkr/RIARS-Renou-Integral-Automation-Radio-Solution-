@@ -438,6 +438,10 @@ fn pass_back(slug: &str, station_path: &str, status: StatusCode, headers: &Heade
         log::warn!("Proxy: station {slug:?} answered {} to {station_path:?}", status.as_u16());
         return error(StatusCode::BAD_GATEWAY, "The station gave an invalid answer");
     }
+    // "Done, nothing to say" has no body and so no type.
+    if status == StatusCode::NO_CONTENT && body.is_empty() {
+        return (status, [(header::CACHE_CONTROL, "no-store")]).into_response();
+    }
     let content_type = headers.get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or("");
     let media = content_type.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
     if !ALLOWED_TYPES.contains(&media.as_str()) {

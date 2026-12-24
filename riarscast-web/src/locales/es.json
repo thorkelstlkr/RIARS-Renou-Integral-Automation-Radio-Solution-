@@ -296,6 +296,34 @@
     "download": "Descargar",
     "confirm": "¿Borrar {{name}}? No se puede deshacer."
   },
+  "ask": {
+    "ask": "Pedir una canción",
+    "search": "Título o artista",
+    "none": "No está esa canción",
+    "queued": "Sonará pronto",
+    "waiting": "La emisora decidirá",
+    "already": "Alguien ya la ha pedido",
+    "recent": "Acaba de sonar. Prueba con otra",
+    "full": "Hay demasiadas peticiones. Prueba más tarde",
+    "refused": "Ahora no se puede pedir",
+    "wait": "Acabas de pedir una. Espera unos minutos"
+  },
+  "requests": {
+    "title": "Peticiones de canciones",
+    "none": "No hay peticiones en espera",
+    "accept": "Aceptar",
+    "remove": "Quitar",
+    "enabled": "Admitir peticiones de los oyentes",
+    "hint": "Los oyentes piden canciones en la página de la emisora. Suenan entre las demás mientras la emisora está en modo automático.",
+    "approve": "Alguien de la emisora acepta cada una",
+    "gap_minutes": "Minutos entre dos peticiones",
+    "song_minutes": "Minutos hasta poder pedir otra vez una canción",
+    "artist_minutes": "Minutos hasta poder pedir otra vez a un artista",
+    "max_waiting": "Máximo de peticiones en espera",
+    "categories": "Canciones que se pueden pedir",
+    "categories_hint": "Sin marcar ninguna: todas las que no están en una categoría de cuñas, anuncios o programas.",
+    "saved": "Guardado"
+  },
   "backup": {
     "title": "Copias de seguridad",
     "hint": "Un archivo cifrado con las cuentas y los ajustes, la programación y la biblioteca de cada emisora, hecho sin pararlas. La música no va incluida. Sin la frase no se puede abrir: guárdala en otro sitio",

@@ -296,6 +296,34 @@
     "download": "Baixa",
     "confirm": "Vols esborrar {{name}}? No es pot desfer."
   },
+  "ask": {
+    "ask": "Demana una cançó",
+    "search": "Títol o artista",
+    "none": "No hi ha aquesta cançó",
+    "queued": "Sonarà aviat",
+    "waiting": "L'emissora decidirà",
+    "already": "Algú ja l'ha demanada",
+    "recent": "Acaba de sonar. Prova'n una altra",
+    "full": "Hi ha massa peticions. Prova-ho més tard",
+    "refused": "Ara no es pot demanar",
+    "wait": "Acabes de demanar-ne una. Espera uns minuts"
+  },
+  "requests": {
+    "title": "Peticions de cançons",
+    "none": "No hi ha peticions en espera",
+    "accept": "Accepta",
+    "remove": "Treu",
+    "enabled": "Admet peticions dels oients",
+    "hint": "Els oients demanen cançons a la pàgina de l'emissora. Sonen entre les altres mentre l'emissora està en mode automàtic.",
+    "approve": "Algú de l'emissora n'accepta cada una",
+    "gap_minutes": "Minuts entre dues peticions",
+    "song_minutes": "Minuts fins a poder tornar a demanar una cançó",
+    "artist_minutes": "Minuts fins a poder tornar a demanar un artista",
+    "max_waiting": "Màxim de peticions en espera",
+    "categories": "Cançons que es poden demanar",
+    "categories_hint": "Sense marcar-ne cap: totes les que no són en una categoria de falques, anuncis o programes.",
+    "saved": "Desat"
+  },
   "backup": {
     "title": "Còpies de seguretat",
     "hint": "Un fitxer xifrat amb els comptes i la configuració, la programació i la biblioteca de cada emissora, fet sense aturar-les. La música no hi va inclosa. Sense la frase no es pot obrir: desa-la en un altre lloc",

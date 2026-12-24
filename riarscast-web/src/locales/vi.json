@@ -296,6 +296,34 @@
     "download": "Tải xuống",
     "confirm": "Xóa {{name}}? Không thể hoàn tác."
   },
+  "ask": {
+    "ask": "Yêu cầu bài hát",
+    "search": "Tên bài hoặc nghệ sĩ",
+    "none": "Không có bài này",
+    "queued": "Bài sẽ sớm được phát",
+    "waiting": "Đài sẽ quyết định",
+    "already": "Đã có người yêu cầu",
+    "recent": "Bài vừa được phát. Hãy thử bài khác",
+    "full": "Quá nhiều yêu cầu. Hãy thử lại sau",
+    "refused": "Hiện không thể yêu cầu bài này",
+    "wait": "Bạn vừa yêu cầu một bài. Hãy đợi vài phút"
+  },
+  "requests": {
+    "title": "Yêu cầu bài hát",
+    "none": "Không có yêu cầu nào đang chờ",
+    "accept": "Chấp nhận",
+    "remove": "Gỡ bỏ",
+    "enabled": "Nhận yêu cầu của người nghe",
+    "hint": "Người nghe yêu cầu bài hát trên trang của đài. Bài được phát xen kẽ khi đài ở chế độ tự động.",
+    "approve": "Có người ở đài chấp nhận từng yêu cầu",
+    "gap_minutes": "Số phút giữa hai yêu cầu",
+    "song_minutes": "Số phút trước khi một bài có thể được yêu cầu lại",
+    "artist_minutes": "Số phút trước khi một nghệ sĩ có thể được yêu cầu lại",
+    "max_waiting": "Số yêu cầu chờ tối đa",
+    "categories": "Các bài có thể yêu cầu",
+    "categories_hint": "Khi không chọn mục nào: mọi bài không thuộc danh mục nhạc hiệu, quảng cáo hoặc chương trình.",
+    "saved": "Đã lưu"
+  },
   "backup": {
     "title": "Bản sao lưu",
     "hint": "Tệp được mã hóa chứa các tài khoản cùng cài đặt, lịch phát và thư viện của từng đài, tạo trong khi đài vẫn chạy. Không bao gồm nhạc. Không có cụm mật khẩu thì không thể mở tệp: hãy cất nó ở nơi khác",

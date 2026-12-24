@@ -296,6 +296,34 @@
     "download": "Ladda ner",
     "confirm": "Ta bort {{name}}? Det går inte att ångra."
   },
+  "ask": {
+    "ask": "Önska en låt",
+    "search": "Titel eller artist",
+    "none": "Den låten finns inte",
+    "queued": "Den spelas snart",
+    "waiting": "Stationen bestämmer",
+    "already": "Någon har redan önskat den",
+    "recent": "Den har just spelats. Prova en annan",
+    "full": "För många önskningar. Försök senare",
+    "refused": "Den kan inte önskas nu",
+    "wait": "Du har just önskat en. Vänta några minuter"
+  },
+  "requests": {
+    "title": "Låtönskningar",
+    "none": "Inga önskningar väntar",
+    "accept": "Godkänn",
+    "remove": "Ta bort",
+    "enabled": "Ta emot önskningar från lyssnare",
+    "hint": "Lyssnare önskar låtar på stationens sida. De spelas mellan de andra medan stationen är i automatiskt läge.",
+    "approve": "Någon på stationen godkänner varje önskning",
+    "gap_minutes": "Minuter mellan två önskningar",
+    "song_minutes": "Minuter tills en låt kan önskas igen",
+    "artist_minutes": "Minuter tills en artist kan önskas igen",
+    "max_waiting": "Högsta antal väntande önskningar",
+    "categories": "Låtar som kan önskas",
+    "categories_hint": "Utan val: alla låtar som inte finns i en kategori med jinglar, reklam eller program.",
+    "saved": "Sparat"
+  },
   "backup": {
     "title": "Säkerhetskopior",
     "hint": "En krypterad fil med kontona samt varje stations inställningar, schema och bibliotek, gjord medan de körs. Musiken ingår inte. Utan lösenfrasen går filen inte att öppna: spara den på ett annat ställe",

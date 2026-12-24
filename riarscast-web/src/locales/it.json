@@ -296,6 +296,34 @@
     "download": "Scarica",
     "confirm": "Eliminare {{name}}? Non si può annullare."
   },
+  "ask": {
+    "ask": "Richiedi un brano",
+    "search": "Titolo o artista",
+    "none": "Questo brano non c'è",
+    "queued": "Andrà in onda presto",
+    "waiting": "Deciderà l'emittente",
+    "already": "Qualcuno l'ha già richiesto",
+    "recent": "È appena andato in onda. Provane un altro",
+    "full": "Troppe richieste. Riprova più tardi",
+    "refused": "Ora non si può richiedere",
+    "wait": "Ne hai appena richiesto uno. Aspetta qualche minuto"
+  },
+  "requests": {
+    "title": "Richieste di brani",
+    "none": "Nessuna richiesta in attesa",
+    "accept": "Accetta",
+    "remove": "Rimuovi",
+    "enabled": "Accetta richieste dagli ascoltatori",
+    "hint": "Gli ascoltatori richiedono brani nella pagina dell'emittente. Vanno in onda tra gli altri quando l'emittente è in modalità automatica.",
+    "approve": "Qualcuno dell'emittente accetta ciascuna",
+    "gap_minutes": "Minuti tra due richieste",
+    "song_minutes": "Minuti prima di poter richiedere di nuovo un brano",
+    "artist_minutes": "Minuti prima di poter richiedere di nuovo un artista",
+    "max_waiting": "Massimo di richieste in attesa",
+    "categories": "Brani che si possono richiedere",
+    "categories_hint": "Senza selezionarne: tutti quelli che non sono in una categoria di jingle, spot o programmi.",
+    "saved": "Salvato"
+  },
   "backup": {
     "title": "Copie di sicurezza",
     "hint": "Un file cifrato con gli account e le impostazioni, la programmazione e la libreria di ogni stazione, creato senza fermarle. La musica non è inclusa. Senza la frase non si può aprire: conservala altrove",

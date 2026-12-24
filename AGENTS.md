@@ -63,6 +63,8 @@ Completing missing track metadata (MusicBrainz, optional AcoustID fingerprints, 
 
 Long-term automation (categories, format clocks, dayparts grid, playlist generator, proof-of-play log) lives in `riars-core/src/automation/` and is described in `docs/automation.md`; its data is in the library database. Proof-of-play lines older than `AutomationConfig.log_keep_months` (13 by default, 0 keeps them all) are deleted at start and once a day.
 
+Song requests (`/api/v1/requests`, MCP `get_song_requests` etc.) live in `riars-core/src/automation/requests.rs`, off by default: the rules, the queue, and `runner::tick`, which puts the next one after the song on air in automatic mode. RIARSCast offers them to listeners on its public pages (`docs/riarscast-4a.md`).
+
 Playlist tabs (`/api/v1/playlist/tabs`, MCP `list_playlist_tabs` etc.) are lists open for editing next to the one on air; only the on-air tab plays (`riars-core/src/playlist/tabs.rs`, stored in the library database by `riars-core/src/library/tabs.rs`). Putting a tab on air never cuts: the track playing ends first.
 
 Receiving a remote DJ (`/api/v1/dj`, MCP `set_remote_dj` and `remote_dj` in `get_live_status`): `riars-stream/src/receive.rs` reads a mount of an Icecast server on its own thread, decodes MP3 or Ogg Vorbis and hands a lock-free ring (`riars-core/src/audio/dj.rs`) to the engine through `AudioEngine::dj_link`. `AudioEngine::poll` decides when the DJ is on air, so all three hosts behave alike; the music stands still meanwhile and the show goes to the proof-of-play log. Settings are in `riars_dj_input.json` next to the library database; `--stream-host` limits the servers, and `--remote-profile` hides `/api/v1/dj`.

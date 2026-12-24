@@ -296,6 +296,34 @@
     "download": "Stiahnuť",
     "confirm": "Vymazať {{name}}? Nedá sa to vrátiť."
   },
+  "ask": {
+    "ask": "Požiadať o pesničku",
+    "search": "Názov alebo interpret",
+    "none": "Taká pesnička tu nie je",
+    "queued": "Čoskoro zaznie",
+    "waiting": "Rozhodne stanica",
+    "already": "Niekto o ňu už požiadal",
+    "recent": "Práve hrala. Skúste inú",
+    "full": "Priveľa želaní. Skúste to neskôr",
+    "refused": "Teraz o ňu nemožno požiadať",
+    "wait": "O jednu ste práve požiadali. Počkajte pár minút"
+  },
+  "requests": {
+    "title": "Pesničky na želanie",
+    "none": "Žiadne želania nečakajú",
+    "accept": "Prijať",
+    "remove": "Odobrať",
+    "enabled": "Prijímať želania poslucháčov",
+    "hint": "Poslucháči žiadajú o pesničky na stránke stanice. Hrajú medzi ostatnými, keď je stanica v automatickom režime.",
+    "approve": "Každé želanie prijme niekto zo stanice",
+    "gap_minutes": "Minúty medzi dvoma želaniami",
+    "song_minutes": "Minúty, kým možno o pesničku požiadať znova",
+    "artist_minutes": "Minúty, kým možno o interpreta požiadať znova",
+    "max_waiting": "Najviac čakajúcich želaní",
+    "categories": "Pesničky, o ktoré možno požiadať",
+    "categories_hint": "Bez výberu: všetky, ktoré nie sú v kategórii zvučiek, reklám alebo relácií.",
+    "saved": "Uložené"
+  },
   "backup": {
     "title": "Zálohy",
     "hint": "Šifrovaný súbor s účtami a s nastaveniami, programom a knižnicou každej stanice, vytvorený počas ich behu. Hudba v ňom nie je. Bez prístupovej frázy sa nedá otvoriť: uložte si ju inde",

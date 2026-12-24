@@ -296,6 +296,34 @@
     "download": "Lejupielādēt",
     "confirm": "Dzēst {{name}}? To nevar atsaukt."
   },
+  "ask": {
+    "ask": "Pieteikt dziesmu",
+    "search": "Nosaukums vai izpildītājs",
+    "none": "Šādas dziesmas nav",
+    "queued": "Tā drīz skanēs",
+    "waiting": "Izlems stacija",
+    "already": "Kāds to jau ir pieteicis",
+    "recent": "Tā tikko skanēja. Mēģiniet citu",
+    "full": "Pārāk daudz pieteikumu. Mēģiniet vēlāk",
+    "refused": "Tagad to nevar pieteikt",
+    "wait": "Jūs tikko vienu pieteicāt. Uzgaidiet dažas minūtes"
+  },
+  "requests": {
+    "title": "Dziesmu pieteikumi",
+    "none": "Neviens pieteikums negaida",
+    "accept": "Pieņemt",
+    "remove": "Noņemt",
+    "enabled": "Pieņemt klausītāju pieteikumus",
+    "hint": "Klausītāji piesaka dziesmas stacijas lapā. Tās skan starp citām, kamēr stacija ir automātiskajā režīmā.",
+    "approve": "Katru pieņem kāds no stacijas",
+    "gap_minutes": "Minūtes starp diviem pieteikumiem",
+    "song_minutes": "Minūtes, līdz dziesmu var pieteikt vēlreiz",
+    "artist_minutes": "Minūtes, līdz izpildītāju var pieteikt vēlreiz",
+    "max_waiting": "Gaidošo pieteikumu maksimums",
+    "categories": "Dziesmas, ko var pieteikt",
+    "categories_hint": "Neko neatzīmējot: visas, kas nav džinglu, reklāmu vai raidījumu kategorijā.",
+    "saved": "Saglabāts"
+  },
   "backup": {
     "title": "Rezerves kopijas",
     "hint": "Šifrēts fails ar kontiem un katras stacijas iestatījumiem, grafiku un bibliotēku, izveidots, tām darbojoties. Mūzika nav iekļauta. Bez piekļuves frāzes to nevar atvērt: glabājiet to citur",

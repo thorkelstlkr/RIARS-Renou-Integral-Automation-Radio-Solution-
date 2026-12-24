@@ -288,6 +288,8 @@ async fn only_plain_data_comes_back() {
         w.answer(200, bad, "<script>alert(1)</script>");
         assert_eq!(w.get(&w.admin, "/api/stations/uno/v1/status").await.0, StatusCode::BAD_GATEWAY, "{bad:?}");
     }
+    w.answer(204, "", "");
+    assert_eq!(w.get(&w.admin, "/api/stations/uno/v1/status").await.0, StatusCode::NO_CONTENT);
     w.answer(400, "application/json; charset=utf-8", "{\"error\":\"x\"}");
     let (status, _, body) = w.get(&w.admin, "/api/stations/uno/v1/status").await;
     assert_eq!((status, body.as_str()), (StatusCode::BAD_REQUEST, "{\"error\":\"x\"}"));

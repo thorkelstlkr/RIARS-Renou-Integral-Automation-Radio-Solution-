@@ -296,6 +296,34 @@
     "download": "Unduh",
     "confirm": "Hapus {{name}}? Tidak dapat dibatalkan."
   },
+  "ask": {
+    "ask": "Minta lagu",
+    "search": "Judul atau artis",
+    "none": "Lagu itu tidak ada",
+    "queued": "Akan segera diputar",
+    "waiting": "Stasiun yang memutuskan",
+    "already": "Sudah ada yang memintanya",
+    "recent": "Baru saja diputar. Coba yang lain",
+    "full": "Terlalu banyak permintaan. Coba nanti",
+    "refused": "Sekarang tidak bisa diminta",
+    "wait": "Anda baru saja meminta satu. Tunggu beberapa menit"
+  },
+  "requests": {
+    "title": "Permintaan lagu",
+    "none": "Tidak ada permintaan yang menunggu",
+    "accept": "Terima",
+    "remove": "Hapus",
+    "enabled": "Terima permintaan pendengar",
+    "hint": "Pendengar meminta lagu di halaman stasiun. Lagu diputar di antara yang lain selama stasiun dalam mode otomatis.",
+    "approve": "Seseorang di stasiun menerima setiap permintaan",
+    "gap_minutes": "Menit antara dua permintaan",
+    "song_minutes": "Menit sampai sebuah lagu bisa diminta lagi",
+    "artist_minutes": "Menit sampai seorang artis bisa diminta lagi",
+    "max_waiting": "Permintaan menunggu paling banyak",
+    "categories": "Lagu yang bisa diminta",
+    "categories_hint": "Tanpa pilihan: semua lagu yang tidak berada dalam kategori jingle, iklan, atau acara.",
+    "saved": "Tersimpan"
+  },
   "backup": {
     "title": "Cadangan",
     "hint": "Berkas terenkripsi berisi akun serta pengaturan, jadwal, dan pustaka setiap stasiun, dibuat saat stasiun berjalan. Musik tidak disertakan. Tanpa frasa sandi, berkas tidak dapat dibuka: simpan frasa itu di tempat lain",

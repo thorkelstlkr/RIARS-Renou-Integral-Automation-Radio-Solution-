@@ -296,6 +296,34 @@
     "download": "Descarcă",
     "confirm": "Ștergeți {{name}}? Nu se poate anula."
   },
+  "ask": {
+    "ask": "Cere o melodie",
+    "search": "Titlu sau artist",
+    "none": "Nu există această melodie",
+    "queued": "Va fi difuzată curând",
+    "waiting": "Postul va decide",
+    "already": "Cineva a cerut-o deja",
+    "recent": "Tocmai a fost difuzată. Încercați alta",
+    "full": "Prea multe cereri. Încercați mai târziu",
+    "refused": "Acum nu poate fi cerută",
+    "wait": "Tocmai ați cerut una. Așteptați câteva minute"
+  },
+  "requests": {
+    "title": "Cereri de melodii",
+    "none": "Nicio cerere în așteptare",
+    "accept": "Acceptă",
+    "remove": "Elimină",
+    "enabled": "Primește cereri de la ascultători",
+    "hint": "Ascultătorii cer melodii pe pagina postului. Sunt difuzate printre celelalte cât timp postul este în modul automat.",
+    "approve": "Cineva de la post acceptă fiecare cerere",
+    "gap_minutes": "Minute între două cereri",
+    "song_minutes": "Minute până când o melodie poate fi cerută din nou",
+    "artist_minutes": "Minute până când un artist poate fi cerut din nou",
+    "max_waiting": "Maximum de cereri în așteptare",
+    "categories": "Melodii care pot fi cerute",
+    "categories_hint": "Fără nicio bifă: toate cele care nu sunt într-o categorie de jingle-uri, reclame sau emisiuni.",
+    "saved": "Salvat"
+  },
   "backup": {
     "title": "Copii de siguranță",
     "hint": "Un fișier criptat cu conturile și cu setările, programarea și biblioteca fiecărui post, făcut fără a le opri. Muzica nu este inclusă. Fără fraza de acces nu poate fi deschis: păstrați-o în altă parte",

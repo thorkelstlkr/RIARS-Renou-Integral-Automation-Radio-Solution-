@@ -32,7 +32,7 @@ rpassword = "7"
 tokio = { workspace = true }
 log = { workspace = true }
 env_logger = { workspace = true }
-axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "form", "ws"] }
+axum = { version = "0.8", default-features = false, features = ["json", "query", "http1", "tokio", "form", "ws"] }
 # The proxy to each station (docs/riarscast-1d.md): a plain HTTP/1 client that follows
 # no redirects and reads no proxy settings, and the WebSocket to the station.
 hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"] }

@@ -296,6 +296,34 @@
     "download": "Atsisiųsti",
     "confirm": "Ištrinti {{name}}? To negalima atšaukti."
   },
+  "ask": {
+    "ask": "Prašyti dainos",
+    "search": "Pavadinimas arba atlikėjas",
+    "none": "Tokios dainos nėra",
+    "queued": "Netrukus skambės",
+    "waiting": "Nuspręs stotis",
+    "already": "Kažkas jau paprašė",
+    "recent": "Ką tik skambėjo. Bandykite kitą",
+    "full": "Per daug prašymų. Bandykite vėliau",
+    "refused": "Dabar jos prašyti negalima",
+    "wait": "Ką tik prašėte vienos. Palaukite kelias minutes"
+  },
+  "requests": {
+    "title": "Dainų prašymai",
+    "none": "Laukiančių prašymų nėra",
+    "accept": "Priimti",
+    "remove": "Pašalinti",
+    "enabled": "Priimti klausytojų prašymus",
+    "hint": "Klausytojai prašo dainų stoties puslapyje. Jos skamba tarp kitų, kai stotis veikia automatiniu režimu.",
+    "approve": "Kiekvieną priima kas nors iš stoties",
+    "gap_minutes": "Minutės tarp dviejų prašymų",
+    "song_minutes": "Minutės, kol dainos vėl galima prašyti",
+    "artist_minutes": "Minutės, kol atlikėjo vėl galima prašyti",
+    "max_waiting": "Daugiausia laukiančių prašymų",
+    "categories": "Dainos, kurių galima prašyti",
+    "categories_hint": "Nieko nepažymėjus: visos, kurios nėra šaukinių, reklamų ar laidų kategorijoje.",
+    "saved": "Išsaugota"
+  },
   "backup": {
     "title": "Atsarginės kopijos",
     "hint": "Šifruotas failas su paskyromis ir kiekvienos stoties nustatymais, tvarkaraščiu bei biblioteka, sukuriamas joms veikiant. Muzika neįtraukta. Be slaptafrazės jo atidaryti neįmanoma: laikykite ją kitur",

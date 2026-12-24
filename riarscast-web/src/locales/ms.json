@@ -296,6 +296,34 @@
     "download": "Muat turun",
     "confirm": "Padam {{name}}? Tidak boleh dibuat asal."
   },
+  "ask": {
+    "ask": "Minta lagu",
+    "search": "Tajuk atau artis",
+    "none": "Lagu itu tiada",
+    "queued": "Akan dimainkan tidak lama lagi",
+    "waiting": "Stesen akan memutuskan",
+    "already": "Sudah ada yang memintanya",
+    "recent": "Baru sahaja dimainkan. Cuba yang lain",
+    "full": "Terlalu banyak permintaan. Cuba kemudian",
+    "refused": "Tidak boleh diminta sekarang",
+    "wait": "Anda baru meminta satu. Tunggu beberapa minit"
+  },
+  "requests": {
+    "title": "Permintaan lagu",
+    "none": "Tiada permintaan menunggu",
+    "accept": "Terima",
+    "remove": "Buang",
+    "enabled": "Terima permintaan pendengar",
+    "hint": "Pendengar meminta lagu di halaman stesen. Lagu dimainkan antara yang lain semasa stesen dalam mod automatik.",
+    "approve": "Seseorang di stesen menerima setiap permintaan",
+    "gap_minutes": "Minit antara dua permintaan",
+    "song_minutes": "Minit sehingga sesebuah lagu boleh diminta semula",
+    "artist_minutes": "Minit sehingga seseorang artis boleh diminta semula",
+    "max_waiting": "Permintaan menunggu paling banyak",
+    "categories": "Lagu yang boleh diminta",
+    "categories_hint": "Tanpa pilihan: semua lagu yang tiada dalam kategori jingle, iklan atau rancangan.",
+    "saved": "Disimpan"
+  },
   "backup": {
     "title": "Sandaran",
     "hint": "Fail disulitkan yang mengandungi akaun serta tetapan, jadual dan pustaka setiap stesen, dibuat semasa stesen berjalan. Muzik tidak disertakan. Tanpa frasa laluan, fail tidak boleh dibuka: simpan frasa itu di tempat lain",

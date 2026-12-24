@@ -296,6 +296,34 @@
     "download": "Herunterladen",
     "confirm": "{{name}} löschen? Das lässt sich nicht rückgängig machen."
   },
+  "ask": {
+    "ask": "Einen Titel wünschen",
+    "search": "Titel oder Interpret",
+    "none": "Diesen Titel gibt es nicht",
+    "queued": "Er läuft bald",
+    "waiting": "Der Sender entscheidet",
+    "already": "Jemand hat ihn schon gewünscht",
+    "recent": "Er lief gerade. Versuchen Sie einen anderen",
+    "full": "Zu viele Wünsche. Versuchen Sie es später",
+    "refused": "Er kann gerade nicht gewünscht werden",
+    "wait": "Sie haben gerade einen gewünscht. Warten Sie ein paar Minuten"
+  },
+  "requests": {
+    "title": "Musikwünsche",
+    "none": "Keine Wünsche in der Warteschlange",
+    "accept": "Annehmen",
+    "remove": "Entfernen",
+    "enabled": "Wünsche der Hörer annehmen",
+    "hint": "Hörer wünschen sich Titel auf der Seite des Senders. Sie laufen zwischen den anderen, solange der Sender im Automatikmodus ist.",
+    "approve": "Jemand vom Sender nimmt jeden Wunsch an",
+    "gap_minutes": "Minuten zwischen zwei Wünschen",
+    "song_minutes": "Minuten, bis ein Titel wieder gewünscht werden kann",
+    "artist_minutes": "Minuten, bis ein Interpret wieder gewünscht werden kann",
+    "max_waiting": "Höchstzahl wartender Wünsche",
+    "categories": "Titel, die man sich wünschen kann",
+    "categories_hint": "Ohne Auswahl: alle Titel, die in keiner Kategorie für Jingles, Werbung oder Sendungen sind.",
+    "saved": "Gespeichert"
+  },
   "backup": {
     "title": "Sicherungen",
     "hint": "Eine verschlüsselte Datei mit den Konten sowie den Einstellungen, dem Programmplan und der Bibliothek jedes Senders, erstellt im laufenden Betrieb. Die Musik ist nicht enthalten. Ohne die Passphrase lässt sie sich nicht öffnen: Bewahre sie woanders auf",

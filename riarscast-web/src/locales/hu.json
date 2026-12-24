@@ -296,6 +296,34 @@
     "download": "Letöltés",
     "confirm": "Törli ezt: {{name}}? Nem vonható vissza."
   },
+  "ask": {
+    "ask": "Szám kérése",
+    "search": "Cím vagy előadó",
+    "none": "Nincs ilyen szám",
+    "queued": "Hamarosan szól",
+    "waiting": "Az állomás dönt",
+    "already": "Valaki már kérte",
+    "recent": "Most szólt. Próbáljon másikat",
+    "full": "Túl sok a kérés. Próbálja később",
+    "refused": "Most nem kérhető",
+    "wait": "Az imént kért egyet. Várjon néhány percet"
+  },
+  "requests": {
+    "title": "Zenei kérések",
+    "none": "Nincs várakozó kérés",
+    "accept": "Elfogadás",
+    "remove": "Eltávolítás",
+    "enabled": "A hallgatók kéréseinek fogadása",
+    "hint": "A hallgatók az állomás oldalán kérnek számokat. A többi között szólnak, amíg az állomás automata módban van.",
+    "approve": "Minden kérést elfogad valaki az állomáson",
+    "gap_minutes": "Percek két kérés között",
+    "song_minutes": "Percek, amíg egy szám újra kérhető",
+    "artist_minutes": "Percek, amíg egy előadó újra kérhető",
+    "max_waiting": "Legtöbb várakozó kérés",
+    "categories": "Kérhető számok",
+    "categories_hint": "Kijelölés nélkül: minden szám, amely nincs szignálok, reklámok vagy műsorok kategóriájában.",
+    "saved": "Mentve"
+  },
   "backup": {
     "title": "Biztonsági mentések",
     "hint": "Titkosított fájl a fiókokkal, valamint minden állomás beállításaival, műsorrendjével és könyvtárával; működés közben készül. A zene nincs benne. A jelmondat nélkül nem nyitható meg: tárolja máshol",
