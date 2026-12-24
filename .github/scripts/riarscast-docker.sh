@@ -59,6 +59,11 @@ ffmpeg -hide_banner -loglevel error -nostdin -re -f lavfi -i sine=frequency=440:
   -content_type audio/mpeg -f mp3 -tls 1 "icecast://dj-dora:$DJ_PW@localhost:8010/radio-a-dj" &
 DJ_PID=$!
 expect "listeners hear the DJ" "yes" "$(wait_loud yes)"
+# The other bitrate (docs/riarscast-5a.md), with a real Icecast and through Caddy.
+light() { timeout 20 ffmpeg -hide_banner -nostdin -tls_verify 0 -i https://localhost/radio-a.64.mp3 -t 3 -af volumedetect -f null - 2>&1; }
+expect "the light stream sounds at 64 kbps" "yes" "$(light | tee light.txt | grep -q '64 kb/s' && grep -q 'mean_volume: -[12]' light.txt && echo yes || echo no)"
+expect "a bitrate nobody chose is not there" "404" "$(code https://localhost/radio-a.96.mp3)"
+rm -f light.txt
 expect "the audit has the DJ's address, not Caddy's" "0" \
   "$($DC logs riarscast 2>&1 | grep 'is live in radio-a' | grep -c '172.30.53.10 ')"
 kill "$DJ_PID"; wait "$DJ_PID" 2>/dev/null

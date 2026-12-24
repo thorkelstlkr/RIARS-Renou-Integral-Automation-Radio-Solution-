@@ -436,5 +436,14 @@
     "end_error": "Tilkoblingen mislyktes",
     "end_mic": "Mikrofonen kan ikke brukes. Tillat den i nettleseren og sjekk at den er koblet til.",
     "end_secure": "Denne nettleseren kan ikke gå direkte fra denne adressen: det krever HTTPS."
+  },
+  "streams": {
+    "title": "Lydkvalitet",
+    "main": "Hovedstrøm",
+    "more": "Også med",
+    "hint": "Hver ekstra kvalitet har sin egen adresse og bruker mer av tjenerens prosessor og nettverk.",
+    "cut": "Når hovedstrømmen endres, blir lyden borte i noen sekunder.",
+    "saved": "Lagret",
+    "quality": "Kvalitet"
   }
 }

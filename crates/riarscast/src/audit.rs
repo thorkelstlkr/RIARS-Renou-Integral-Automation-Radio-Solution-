@@ -77,6 +77,7 @@ actions! {
     StationDisable => "station.disable",
     StationRestart => "station.restart",
     StationPage => "station.page",
+    StationBitrates => "station.bitrates",
     StationRdsHosts => "station.rds_hosts",
     Upload => "upload",
     ProxyChange => "proxy.change",

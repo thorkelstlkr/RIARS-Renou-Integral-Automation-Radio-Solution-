@@ -436,5 +436,14 @@
     "end_error": "Forbindelsen mislykkedes",
     "end_mic": "Mikrofonen kan ikke bruges. Tillad den i browseren, og kontrollér, at den er tilsluttet.",
     "end_secure": "Denne browser kan ikke gå live fra denne adresse: det kræver HTTPS."
+  },
+  "streams": {
+    "title": "Lydkvalitet",
+    "main": "Hovedstream",
+    "more": "Også ved",
+    "hint": "Hver ekstra kvalitet har sin egen adresse og bruger mere af serverens processor og netværk.",
+    "cut": "Når hovedstreamen ændres, afbrydes lyden i nogle sekunder.",
+    "saved": "Gemt",
+    "quality": "Kvalitet"
   }
 }

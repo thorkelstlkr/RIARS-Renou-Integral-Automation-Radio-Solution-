@@ -436,5 +436,14 @@
     "end_error": "Yhteys epäonnistui",
     "end_mic": "Mikrofonia ei voi käyttää. Salli se selaimessa ja tarkista, että se on kytketty.",
     "end_secure": "Tämä selain ei voi lähettää tästä osoitteesta: tarvitaan HTTPS."
+  },
+  "streams": {
+    "title": "Äänenlaatu",
+    "main": "Päästriimi",
+    "more": "Myös",
+    "hint": "Jokaisella lisälaadulla on oma osoite, ja se kuormittaa enemmän palvelimen suoritinta ja verkkoa.",
+    "cut": "Päästriimin vaihtaminen katkaisee äänen muutamaksi sekunniksi.",
+    "saved": "Tallennettu",
+    "quality": "Laatu"
   }
 }

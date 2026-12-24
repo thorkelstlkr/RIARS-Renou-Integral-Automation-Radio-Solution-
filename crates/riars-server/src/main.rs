@@ -27,6 +27,11 @@ struct Cli {
     #[arg(long = "stream-host", value_name = "HOST[:PORT]")]
     stream_hosts: Vec<String>,
 
+    /// Accept more streams at once over the API (`/api/v1/stream/outputs`), for the program
+    /// that started this server (RIARSCast). They are not limited by --stream-host.
+    #[arg(long, hide = true)]
+    stream_outputs: bool,
+
     /// Send RDS over TCP or UDP only to the --rds-host given; to nowhere without any.
     #[arg(long)]
     rds_restrict: bool,
@@ -144,7 +149,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     .unwrap_or_else(|_| panic!("{}", t("engine_init_failed")));
     log::info!("Audio output: {}", engine.output_device().unwrap_or("none"));
-    let stream = engine.take_stream_tap().map(riars_stream::StreamService::new);
+    let (tap, outputs) = match engine.take_stream_tap() {
+        Some(tap) if cli.stream_outputs => {
+            let (tap, outputs) = riars_stream::outputs::Outputs::split(tap);
+            (Some(tap), Some(outputs))
+        }
+        tap => (tap, None),
+    };
+    let stream = tap.map(riars_stream::StreamService::new);
     let mut library = MediaLibrary::open(&cli.db_path).unwrap_or_else(|_| panic!("{}", t("library_init_failed")));
     // The schedule lives next to the library database.
     let schedule_path = std::path::Path::new(&cli.db_path).with_file_name("riars_schedule.json");
@@ -262,6 +274,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             _ => stored_token(&std::path::Path::new(&cli.db_path).with_file_name("riars_api_token"))?,
         };
         let state = Arc::new(AppState {
+            outputs,
             api_token,
             stream: stream.map(Arc::new),
             dj: Some(dj),

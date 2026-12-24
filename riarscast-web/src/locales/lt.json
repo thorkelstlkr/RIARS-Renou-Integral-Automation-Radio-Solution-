@@ -436,5 +436,14 @@
     "end_error": "Prisijungti nepavyko",
     "end_mic": "Mikrofono naudoti negalima. Leiskite jį naršyklėje ir patikrinkite, ar jis prijungtas.",
     "end_secure": "Ši naršyklė negali transliuoti iš šio adreso: reikia HTTPS."
+  },
+  "streams": {
+    "title": "Garso kokybė",
+    "main": "Pagrindinis srautas",
+    "more": "Taip pat",
+    "hint": "Kiekviena papildoma kokybė turi savo adresą ir labiau apkrauna serverio procesorių bei tinklą.",
+    "cut": "Pakeitus pagrindinį srautą garsas nutrūksta kelioms sekundėms.",
+    "saved": "Įrašyta",
+    "quality": "Kokybė"
   }
 }

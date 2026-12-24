@@ -7,6 +7,7 @@ pub mod direct;
 pub mod dj;
 mod icy;
 pub mod link;
+pub mod outputs;
 pub mod receive;
 mod socket;
 mod util;
@@ -56,6 +57,8 @@ struct Control {
     last_config: Option<IcecastConfig>,
     /// Icecast servers `start` may connect to (`host` or `host:port`); empty means any.
     allowed_hosts: Vec<String>,
+    /// The service is gone: the worker ends.
+    closed: bool,
 }
 
 struct Inner {
@@ -67,6 +70,15 @@ struct Inner {
 pub struct StreamService {
     inner: Arc<Inner>,
     _thread: JoinHandle<()>,
+}
+
+impl Drop for StreamService {
+    fn drop(&mut self) {
+        let mut control = self.inner.control.lock().unwrap_or_else(|e| e.into_inner());
+        control.closed = true;
+        control.config = None;
+        control.generation += 1;
+    }
 }
 
 impl StreamService {
@@ -242,6 +254,7 @@ fn run(inner: Arc<Inner>, mut tap: StreamTap) {
     let mut backoff = Duration::from_secs(1);
     loop {
         let (config, generation) = match inner.control.lock() {
+            Ok(c) if c.closed => return,
             Ok(c) => (c.config.clone(), c.generation),
             Err(_) => return,
         };

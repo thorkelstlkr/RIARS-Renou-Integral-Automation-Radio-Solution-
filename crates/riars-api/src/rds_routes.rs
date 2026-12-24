@@ -94,6 +94,7 @@ mod tests {
             schedule_path: temp_path(".schedule.json"),
             api_token: "t".into(),
             stream: None,
+            outputs: None,
             dj: None,
             rds: Arc::new(riars_rds::RdsService::new(Some(temp_path(".rds.json")))),
             session: Arc::new(Mutex::new(SessionSaver::new(temp_path(".session.json")))),

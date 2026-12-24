@@ -127,11 +127,11 @@ async fn now(State(state): State<WebState>, UrlPath(slug): UrlPath<String>) -> R
     let name = slug.clone();
     let found = state
         .with_store(move |store| match store.get(&name)? {
-            Some(station) if station.enabled => Ok(Some((station, store.look(&name)?))),
+            Some(station) if station.enabled => Ok(Some((station, store.look(&name)?, store.bitrates(&name)?))),
             _ => Ok(None),
         })
         .await;
-    let (station, look) = match found {
+    let (station, look, bitrates) = match found {
         Ok(Some(found)) => found,
         Ok(None) => return not_found(),
         Err(e) => return internal(e),
@@ -140,6 +140,7 @@ async fn now(State(state): State<WebState>, UrlPath(slug): UrlPath<String>) -> R
     answer["name"] = station.name.into();
     answer["lang"] = station.lang.into();
     answer["look"] = serde_json::json!(look);
+    answer["bitrates"] = serde_json::json!(bitrates);
     let mut response = json(StatusCode::OK, &answer);
     response.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
     response

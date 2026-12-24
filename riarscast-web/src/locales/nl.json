@@ -436,5 +436,14 @@
     "end_error": "De verbinding is mislukt",
     "end_mic": "De microfoon kan niet worden gebruikt. Sta hem toe in de browser en controleer of hij is aangesloten.",
     "end_secure": "Deze browser kan vanaf dit adres niet live gaan: daarvoor is HTTPS nodig."
+  },
+  "streams": {
+    "title": "Geluidskwaliteit",
+    "main": "Hoofdstream",
+    "more": "Ook op",
+    "hint": "Elke extra kwaliteit heeft een eigen adres en gebruikt meer van de processor en het netwerk van de server.",
+    "cut": "Als je de hoofdstream wijzigt, valt het geluid enkele seconden weg.",
+    "saved": "Opgeslagen",
+    "quality": "Kwaliteit"
   }
 }

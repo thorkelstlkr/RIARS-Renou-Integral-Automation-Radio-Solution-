@@ -436,5 +436,14 @@
     "end_error": "La conexión ha fallado",
     "end_mic": "No se puede usar el micrófono. Permítelo en el navegador y comprueba que está enchufado.",
     "end_secure": "Este navegador no puede emitir desde esta dirección: hace falta HTTPS."
+  },
+  "streams": {
+    "title": "Calidad del sonido",
+    "main": "Emisión principal",
+    "more": "También a",
+    "hint": "Cada calidad añadida tiene su propia dirección y gasta más procesador y red del servidor.",
+    "cut": "Cambiar la emisión principal corta el sonido unos segundos.",
+    "saved": "Guardado",
+    "quality": "Calidad"
   }
 }

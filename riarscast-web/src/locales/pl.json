@@ -436,5 +436,14 @@
     "end_error": "Połączenie nie powiodło się",
     "end_mic": "Nie można użyć mikrofonu. Zezwól na niego w przeglądarce i sprawdź, czy jest podłączony.",
     "end_secure": "Ta przeglądarka nie może nadawać z tego adresu: potrzebny jest HTTPS."
+  },
+  "streams": {
+    "title": "Jakość dźwięku",
+    "main": "Główny strumień",
+    "more": "Także w",
+    "hint": "Każda dodatkowa jakość ma własny adres i bardziej obciąża procesor oraz sieć serwera.",
+    "cut": "Zmiana głównego strumienia przerywa dźwięk na kilka sekund.",
+    "saved": "Zapisano",
+    "quality": "Jakość"
   }
 }

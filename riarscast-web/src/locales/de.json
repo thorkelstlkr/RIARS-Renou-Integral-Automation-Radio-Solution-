@@ -436,5 +436,14 @@
     "end_error": "Die Verbindung ist fehlgeschlagen",
     "end_mic": "Das Mikrofon kann nicht benutzt werden. Erlaube es im Browser und prüfe, ob es angeschlossen ist.",
     "end_secure": "Dieser Browser kann von dieser Adresse nicht live gehen: Dafür ist HTTPS nötig."
+  },
+  "streams": {
+    "title": "Klangqualität",
+    "main": "Hauptstream",
+    "more": "Zusätzlich mit",
+    "hint": "Jede weitere Qualität hat eine eigene Adresse und belastet Prozessor und Netz des Servers stärker.",
+    "cut": "Eine Änderung des Hauptstreams unterbricht den Ton für einige Sekunden.",
+    "saved": "Gespeichert",
+    "quality": "Qualität"
   }
 }

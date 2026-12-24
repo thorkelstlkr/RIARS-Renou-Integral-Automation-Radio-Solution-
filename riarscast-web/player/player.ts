@@ -11,6 +11,7 @@ interface Now {
   requests: boolean;
   artist: string;
   title: string;
+  bitrates: { main: number; more: number[] };
   look: { theme: string; accent: string; text: string; logo: number | null };
 }
 
@@ -87,6 +88,7 @@ function draw(now: Now): void {
       artwork: logo ? [{ src: logo, type: "image/png" }] : [],
     });
   }
+  drawQualities(now.bitrates);
   showAsk(now.requests);
   el("player").hidden = false;
 }
@@ -104,12 +106,38 @@ async function refresh(): Promise<void> {
   } catch { /* asked again in a moment */ }
 }
 
-const stream = liveStream(`/${slug}.mp3`, show);
-el("listen").addEventListener("click", stream.toggle);
+let stream = liveStream(`/${slug}.mp3`, show);
+
+/** The qualities to choose from, when there are more than one and room for them. */
+const quality = el<HTMLSelectElement>("quality");
+let shownQualities = "";
+function drawQualities({ main, more }: Now["bitrates"]): void {
+  const next = [main, ...more].join();
+  if (next === shownQualities) return;
+  shownQualities = next;
+  const chosen = quality.value;
+  // The main one keeps its address whatever its bitrate.
+  quality.replaceChildren(new Option(`${main} kbps`, ""), ...more.map((kbps) => new Option(`${kbps} kbps`, `.${kbps}`)));
+  quality.value = chosen;
+  if (quality.selectedIndex < 0) {
+    quality.value = "";
+    change();
+  }
+  quality.hidden = more.length === 0 || (view !== "page" && view !== "card");
+}
+function change(): void {
+  const listening = state === "on" || state === "connecting";
+  stream.stop();
+  stream = liveStream(`/${slug}${quality.value}.mp3`, show);
+  if (listening) stream.toggle();
+}
+quality.setAttribute("aria-label", texts.quality);
+quality.addEventListener("change", change);
+el("listen").addEventListener("click", () => stream.toggle());
 if ("mediaSession" in navigator) {
   navigator.mediaSession.setActionHandler("play", () => { if (state === "off" || state === "failed") stream.toggle(); });
-  navigator.mediaSession.setActionHandler("pause", stream.stop);
-  navigator.mediaSession.setActionHandler("stop", stream.stop);
+  navigator.mediaSession.setActionHandler("pause", () => stream.stop());
+  navigator.mediaSession.setActionHandler("stop", () => stream.stop());
 }
 show("off");
 if (view === "page" || (view !== "now" && new URLSearchParams(location.search).get("autoplay") === "1")) {

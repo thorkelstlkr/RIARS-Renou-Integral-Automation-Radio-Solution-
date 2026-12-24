@@ -436,5 +436,14 @@
     "end_error": "Spojení selhalo",
     "end_mic": "Mikrofon nelze použít. Povolte ho v prohlížeči a zkontrolujte, zda je připojený.",
     "end_secure": "Tento prohlížeč nemůže z této adresy vysílat: je potřeba HTTPS."
+  },
+  "streams": {
+    "title": "Kvalita zvuku",
+    "main": "Hlavní stream",
+    "more": "Také v",
+    "hint": "Každá další kvalita má vlastní adresu a víc zatěžuje procesor a síť serveru.",
+    "cut": "Změna hlavního streamu přeruší zvuk na několik sekund.",
+    "saved": "Uloženo",
+    "quality": "Kvalita"
   }
 }

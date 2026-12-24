@@ -5,6 +5,7 @@ pub mod listeners;
 pub mod plays;
 pub mod rds;
 pub mod stats;
+pub mod streams;
 pub mod pages;
 pub mod webhooks;
 
@@ -17,7 +18,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 19;
+pub const SCHEMA_VERSION: i64 = 20;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -264,6 +265,15 @@ CREATE TABLE station_rds_hosts (
   PRIMARY KEY (station_id, host)
 ) WITHOUT ROWID;";
 
+/// What each station streams at, when it is not the usual (docs/riarscast-5a.md): `more`
+/// holds bitrates apart from each other by a space.
+const SCHEMA_20: &str = "\
+CREATE TABLE station_bitrates (
+  station_id INTEGER PRIMARY KEY REFERENCES stations(id) ON DELETE CASCADE,
+  main INTEGER NOT NULL,
+  more TEXT NOT NULL
+);";
+
 /// What each station tells other services (docs/riarscast-4b.md). `url` and `secret` may
 /// hold a password.
 const SCHEMA_19: &str = "\
@@ -445,6 +455,10 @@ impl Store {
             if version == 18 {
                 tx.execute_batch(SCHEMA_19).map_err(|e| format!("Cannot add the webhooks to {path}: {e}"))?;
                 version = 19;
+            }
+            if version == 19 {
+                tx.execute_batch(SCHEMA_20).map_err(|e| format!("Cannot add the bitrates to {path}: {e}"))?;
+                version = 20;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))

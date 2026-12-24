@@ -436,5 +436,14 @@
     "end_error": "Povezivanje nije uspelo",
     "end_mic": "Mikrofon ne može da se koristi. Dozvolite ga u pregledaču i proverite da li je priključen.",
     "end_secure": "Ovaj pregledač ne može da emituje sa ove adrese: potreban je HTTPS."
+  },
+  "streams": {
+    "title": "Kvalitet zvuka",
+    "main": "Glavni strim",
+    "more": "Takođe na",
+    "hint": "Svaki dodatni kvalitet ima svoju adresu i više opterećuje procesor i mrežu servera.",
+    "cut": "Promena glavnog strima prekida zvuk na nekoliko sekundi.",
+    "saved": "Sačuvano",
+    "quality": "Kvalitet"
   }
 }

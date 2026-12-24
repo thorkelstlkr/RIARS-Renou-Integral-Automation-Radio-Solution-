@@ -74,6 +74,7 @@ pub fn api_routes() -> Router<Arc<AppState>> {
         .route("/library/scan", post(library_scan))
         .route("/library/query", get(library_query))
         .route("/stream", get(stream_get))
+        .route("/stream/outputs", get(outputs_get).put(outputs_set))
         .route("/stream/start", post(stream_start))
         .route("/stream/stop", post(stream_stop))
         .route("/schedule", get(schedule_get))
@@ -248,6 +249,21 @@ fn stream_service(state: &AppState) -> Result<&StreamService, ApiError> {
 async fn stream_get(State(state): State<Arc<AppState>>) -> Result<Json<StreamResponse>, ApiError> {
     let service = stream_service(&state)?;
     Ok(Json(stream_info(service)))
+}
+
+fn outputs(state: &AppState) -> Result<&riars_stream::outputs::Outputs, ApiError> {
+    state.outputs.as_ref().ok_or_else(|| ApiError(StatusCode::NOT_FOUND, "Not found".to_string()))
+}
+
+async fn outputs_get(State(state): State<Arc<AppState>>) -> Result<Json<Vec<riars_stream::outputs::OutputStatus>>, ApiError> {
+    Ok(Json(outputs(&state)?.status()))
+}
+
+/// Replace them all; those that do not change go on without a cut.
+async fn outputs_set(State(state): State<Arc<AppState>>, Json(configs): Json<Vec<IcecastConfig>>) -> Result<Json<Vec<riars_stream::outputs::OutputStatus>>, ApiError> {
+    let outputs = outputs(&state)?;
+    outputs.set(configs)?;
+    Ok(Json(outputs.status()))
 }
 
 async fn stream_start(State(state): State<Arc<AppState>>, Json(config): Json<IcecastConfig>) -> Result<Json<StreamResponse>, ApiError> {

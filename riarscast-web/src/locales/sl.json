@@ -436,5 +436,14 @@
     "end_error": "Povezava ni uspela",
     "end_mic": "Mikrofona ni mogoče uporabiti. Dovolite ga v brskalniku in preverite, ali je priključen.",
     "end_secure": "Ta brskalnik s tega naslova ne more oddajati: potreben je HTTPS."
+  },
+  "streams": {
+    "title": "Kakovost zvoka",
+    "main": "Glavni tok",
+    "more": "Tudi pri",
+    "hint": "Vsaka dodatna kakovost ima svoj naslov in bolj obremeni procesor in omrežje strežnika.",
+    "cut": "Sprememba glavnega toka za nekaj sekund prekine zvok.",
+    "saved": "Shranjeno",
+    "quality": "Kakovost"
   }
 }

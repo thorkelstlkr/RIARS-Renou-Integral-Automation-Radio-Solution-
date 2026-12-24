@@ -436,5 +436,14 @@
     "end_error": "A conexão falhou",
     "end_mic": "Não é possível usar o microfone. Permita-o no navegador e verifique se está conectado.",
     "end_secure": "Este navegador não pode transmitir deste endereço: é preciso HTTPS."
+  },
+  "streams": {
+    "title": "Qualidade do som",
+    "main": "Transmissão principal",
+    "more": "Também em",
+    "hint": "Cada qualidade extra tem seu próprio endereço e usa mais processador e rede do servidor.",
+    "cut": "Mudar a transmissão principal corta o som por alguns segundos.",
+    "saved": "Salvo",
+    "quality": "Qualidade"
   }
 }
