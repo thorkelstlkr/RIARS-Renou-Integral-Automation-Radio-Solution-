@@ -1,8 +1,8 @@
 ---
 id: riarscast-station
 title: RIARSCast: using a station
-section: remote
-order: 5
+section: riarscast
+order: 2
 keywords: riarscast, sound quality, bitrate, kbps, hls, m3u8, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, mcp, ai agent, claude, remote dj, dj password, dj schedule, time zone, go live from the browser, web dj, microphone, record dj, recordings, song requests, ask for a song, listener requests, webhook, webhooks, discord, telegram, mastodon, notices, bot
 ---
 

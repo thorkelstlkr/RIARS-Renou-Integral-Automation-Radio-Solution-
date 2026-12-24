@@ -1,8 +1,8 @@
 ---
 id: riarscast-podcasts
 title: RIARSCast: podcasts
-section: remote
-order: 7
+section: riarscast
+order: 4
 keywords: riarscast, podcast, podcasts, episodio, rss, feed, portada, apple podcasts, spotify, borrador, programar, publicar, descargas, grabación, programa a la carta, m4a, mp3
 ---
 

@@ -6,6 +6,7 @@ export const SECTIONS = [
   "advertising",
   "logs",
   "remote",
+  "riarscast",
   "reference",
 ] as const;
 

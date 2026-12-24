@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RIARSCast: installing and first station — RIARS manual</title>
-  <meta name="description" content="RIARSCast runs many stations on one Linux server. Each is a RIARS of its own, with its music, schedule and users, and all are run from the browser with…">
+  <meta name="description" content="RIARSCast runs many stations on one Linux server. It is another program of the RIARS family: it is installed and updated on its own, with its own…">
   <meta name="theme-color" content="#131314">
   <meta property="og:type" content="article">
   <meta property="og:title" content="RIARSCast: installing and first station — RIARS manual">
-  <meta property="og:description" content="RIARSCast runs many stations on one Linux server. Each is a RIARS of its own, with its music, schedule and users, and all are run from the browser with…">
+  <meta property="og:description" content="RIARSCast runs many stations on one Linux server. It is another program of the RIARS family: it is installed and updated on its own, with its own…">
   <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast.html">
   <meta property="og:site_name" content="RIARS">
   <meta property="og:locale" content="en_GB">
@@ -40,11 +40,11 @@
   <main id="main" class="manual">
     <div class="wrap manual-layout">
       <article class="manual-body">
-        <p class="kicker"><a href="./">Manual</a> · Remote control and servers<a class="to-toc" href="#manual-toc">Contents</a></p>
+        <p class="kicker"><a href="./">Manual</a> · RIARSCast<a class="to-toc" href="#manual-toc">Contents</a></p>
         <h1 id="riarscast-installing-and-first-station">RIARSCast: installing and first station</h1>
-<p><strong>RIARSCast</strong> runs many stations on one Linux server. Each is a RIARS of its own, with its music, schedule and users, and all are run from the browser with the same interface as the app. It includes the server for the listeners (Icecast) and HTTPS encryption.</p>
+<p><strong>RIARSCast</strong> runs many stations on one Linux server. It is another program of the RIARS family: it is installed and updated on its own, with its own versions, and the RIARS engine is already inside. Each station is independent, with its music, schedule and users, and all are run from the browser with the same interface as the app. It includes the server for the listeners (Icecast) and HTTPS encryption.</p>
 <div class="callout callout-warning">
-<p><strong>Warning:</strong> RIARSCast is in development and is not part of the RIARS downloads. Try it, but do not rely on it yet for a station on air.</p>
+<p><strong>Warning:</strong> RIARSCast is in development. Try it, but do not rely on it yet for a station on air.</p>
 </div>
 <h2 id="riarscast-or-riars-server">RIARSCast or RIARS Server?</h2>
 <ul>
@@ -59,12 +59,12 @@
 </ul>
 <p>The HTTPS certificate is obtained and renewed by itself.</p>
 <h2 id="installing-it">Installing it</h2>
-<p>Download the project and go to the Docker folder:</p>
-<pre><code>git clone https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution- riars
-cd riars/docker/riarscast
+<p>Download <code>riarscast-docker.tar.gz</code> on the server. The <a href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/riarscast.html#install" target="_blank" rel="noopener">RIARSCast page</a> always has the link to the latest version, with the command ready to copy. Unpack it in a folder of its own:</p>
+<pre><code>mkdir riarscast &amp;&amp; cd riarscast
+tar xzf ~/riarscast-docker.tar.gz
 cp .env.example .env</code></pre>
-<p>Open the <code>.env</code> file and put your domain in <code>RIARSCAST_DOMAIN</code>. Then start it. The first time takes a while, because it compiles the program:</p>
-<pre><code>docker compose up -d --build</code></pre>
+<p>Open the <code>.env</code> file and put your domain in <code>RIARSCAST_DOMAIN</code>. Then start it. Docker downloads the images, ready made:</p>
+<pre><code>docker compose up -d</code></pre>
 <h3 id="creating-the-administrator">Creating the administrator</h3>
 <p>With the user name you like:</p>
 <pre><code>docker compose exec riarscast riarscast create-admin ana</code></pre>
@@ -144,6 +144,9 @@ cp .env.example .env</code></pre>
             <li><a href="web-panel.html">Web console</a></li>
             <li><a href="headless-server.html">Headless server</a></li>
             <li><a href="api-agents.html">API and AI agents</a></li>
+          </ul>
+          <h2>RIARSCast</h2>
+          <ul>
             <li><a href="riarscast.html" aria-current="page">RIARSCast: installing and first station</a></li>
             <li><a href="riarscast-station.html">RIARSCast: using a station</a></li>
             <li><a href="riarscast-users.html">RIARSCast: users and permissions</a></li>
