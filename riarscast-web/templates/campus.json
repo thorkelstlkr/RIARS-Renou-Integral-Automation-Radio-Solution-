@@ -1,0 +1,17 @@
+{
+  "name": "Campus",
+  "ground": "#fbfaf5",
+  "accent": "#2554b1",
+  "second": "#f49434",
+  "layout": "band",
+  "pattern": "plain",
+  "title": "slab",
+  "text": "humanist",
+  "weight": "heavy",
+  "letters": "normal",
+  "corners": "soft",
+  "border": "none",
+  "logo": "circle",
+  "button": "solid",
+  "motion": "still"
+}

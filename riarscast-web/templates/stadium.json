@@ -1,0 +1,17 @@
+{
+  "name": "Stadium",
+  "ground": "#2b174f",
+  "accent": "#f9dc10",
+  "second": "#5f2eb8",
+  "layout": "poster",
+  "pattern": "slope",
+  "title": "poster",
+  "text": "condensed",
+  "weight": "regular",
+  "letters": "capitals",
+  "corners": "square",
+  "border": "none",
+  "logo": "plain",
+  "button": "solid",
+  "motion": "bars"
+}

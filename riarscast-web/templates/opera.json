@@ -1,0 +1,17 @@
+{
+  "name": "Opera",
+  "ground": "#1f1230",
+  "accent": "#d1c647",
+  "second": "#512b82",
+  "layout": "center",
+  "pattern": "plain",
+  "title": "didone",
+  "text": "didone",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "square",
+  "border": "line",
+  "logo": "arch",
+  "button": "outline",
+  "motion": "still"
+}

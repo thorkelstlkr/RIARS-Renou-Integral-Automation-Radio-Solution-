@@ -1,0 +1,17 @@
+{
+  "name": "Harbour",
+  "ground": "#131d39",
+  "accent": "#ee942b",
+  "second": "#617ed1",
+  "layout": "split",
+  "pattern": "lines",
+  "title": "humanist",
+  "text": "humanist",
+  "weight": "medium",
+  "letters": "normal",
+  "corners": "soft",
+  "border": "none",
+  "logo": "circle",
+  "button": "solid",
+  "motion": "still"
+}

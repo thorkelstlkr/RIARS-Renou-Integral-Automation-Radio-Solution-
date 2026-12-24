@@ -36,13 +36,15 @@ pub struct Player {
     html: Bytes,
     js: Bytes,
     css: Bytes,
+    /// The looks to choose from, for the console.
+    templates: Bytes,
 }
 
 impl Player {
-    /// `player.html`, `player.js` and `player.css` of the panel's folder.
+    /// `player.html`, `player.js`, `player.css` and `templates.json` of the panel's folder.
     pub fn load(dir: &Path) -> Result<Player, String> {
         let read = |name: &str| super::panel::read(&dir.join(name));
-        Ok(Player { html: read("player.html")?, js: read("player.js")?, css: read("player.css")? })
+        Ok(Player { html: read("player.html")?, js: read("player.js")?, css: read("player.css")?, templates: read("templates.json")? })
     }
 }
 
@@ -195,7 +197,7 @@ pub(crate) fn router(state: WebState) -> Router {
         }
     };
     let (js, css, csp) = (player.js.clone(), player.css.clone(), closed.clone());
-    let css_csp = closed.clone();
+    let (css_csp, templates_csp, templates) = (closed.clone(), closed.clone(), player.templates.clone());
     Router::new()
         .route("/listen/{slug}", get(page(closed, false)))
         .route("/embed/{slug}", get(page(open, true)))
@@ -203,6 +205,7 @@ pub(crate) fn router(state: WebState) -> Router {
         .route("/listen/{slug}/logo", get(logo))
         .route("/player.js", get(move || async move { file(js, "text/javascript; charset=utf-8", &csp) }))
         .route("/player.css", get(move || async move { file(css, "text/css; charset=utf-8", &css_csp) }))
+        .route("/templates.json", get(move || async move { file(templates, "application/json", &templates_csp) }))
         .with_state(state)
 }
 
@@ -210,7 +213,7 @@ fn slug_of(ctx: &Ctx) -> String {
     ctx.params.get("slug").cloned().unwrap_or_default()
 }
 
-/// `PUT /api/stations/{slug}/page`: the colours and the text.
+/// `PUT /api/stations/{slug}/page`: the style and the text.
 pub(crate) fn set_look(ctx: Ctx) -> BoxResponse {
     Box::pin(async move {
         let look: Look = match parse(&ctx) {
@@ -221,7 +224,7 @@ pub(crate) fn set_look(ctx: Ctx) -> BoxResponse {
             return json_error(StatusCode::BAD_REQUEST, &e);
         }
         let slug = slug_of(&ctx);
-        let detail = serde_json::json!({ "theme": look.theme, "accent": look.accent, "text": look.text });
+        let detail = serde_json::json!({ "style": look.style, "text": look.text });
         let station = slug.clone();
         if let Err(e) = ctx.state.with_store(move |store| store.set_look(&station, &look)).await {
             return internal(e);

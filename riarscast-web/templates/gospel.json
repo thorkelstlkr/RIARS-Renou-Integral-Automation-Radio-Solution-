@@ -1,0 +1,17 @@
+{
+  "name": "Gospel",
+  "ground": "#ebeaf6",
+  "accent": "#403399",
+  "second": "#ebc247",
+  "layout": "side",
+  "pattern": "rays",
+  "title": "oldstyle",
+  "text": "humanist",
+  "weight": "medium",
+  "letters": "normal",
+  "corners": "soft",
+  "border": "none",
+  "logo": "arch",
+  "button": "solid",
+  "motion": "still"
+}

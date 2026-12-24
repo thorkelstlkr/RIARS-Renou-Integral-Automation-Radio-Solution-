@@ -1,0 +1,17 @@
+{
+  "name": "Carnival",
+  "ground": "#f5e63d",
+  "accent": "#6f2bca",
+  "second": "#f4e225",
+  "layout": "center",
+  "pattern": "checks",
+  "title": "poster",
+  "text": "rounded",
+  "weight": "regular",
+  "letters": "capitals",
+  "corners": "full",
+  "border": "shadow",
+  "logo": "circle",
+  "button": "solid",
+  "motion": "spin"
+}

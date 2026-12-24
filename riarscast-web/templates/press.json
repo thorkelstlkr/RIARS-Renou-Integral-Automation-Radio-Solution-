@@ -1,0 +1,17 @@
+{
+  "name": "Press",
+  "ground": "#f3f0e8",
+  "accent": "#b3192c",
+  "second": "#51804d",
+  "layout": "poster",
+  "pattern": "lines",
+  "title": "didone",
+  "text": "oldstyle",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "square",
+  "border": "line",
+  "logo": "plain",
+  "button": "outline",
+  "motion": "still"
+}

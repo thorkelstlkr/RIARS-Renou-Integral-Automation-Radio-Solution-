@@ -1,0 +1,17 @@
+{
+  "name": "Transistor",
+  "ground": "#e6d4cb",
+  "accent": "#c75723",
+  "second": "#409196",
+  "layout": "split",
+  "pattern": "dots",
+  "title": "geometric",
+  "text": "geometric",
+  "weight": "medium",
+  "letters": "normal",
+  "corners": "full",
+  "border": "none",
+  "logo": "circle",
+  "button": "circle",
+  "motion": "spin"
+}

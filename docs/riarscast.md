@@ -140,6 +140,7 @@ Lista hecha a partir de las funciones que AzuraCast anuncia; se revisará contra
 | MCP por emisora para agentes de IA | 4 | `docs/riarscast-4c.md` |
 | DJ desde el navegador (Web DJ) | 4 | `docs/riarscast-4d.md` |
 | Varias calidades por emisora (bitrates) | 5 | `docs/riarscast-5a.md` |
+| Plantillas para la página y los widgets | 5 | `docs/riarscast-templates.md` |
 | HLS | 5 | |
 | Podcasts con RSS | 5 | |
 | Retransmitir a servidores externos (relays) | 5 | `docs/riarscast-5b.md` |

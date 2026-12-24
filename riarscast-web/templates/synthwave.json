@@ -1,0 +1,17 @@
+{
+  "name": "Synthwave",
+  "ground": "#2d0b2b",
+  "accent": "#fa42f0",
+  "second": "#adee2b",
+  "layout": "center",
+  "pattern": "grid",
+  "title": "condensed",
+  "text": "condensed",
+  "weight": "heavy",
+  "letters": "capitals",
+  "corners": "soft",
+  "border": "line",
+  "logo": "circle",
+  "button": "outline",
+  "motion": "bars"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Blues",
+  "ground": "#162341",
+  "accent": "#ef9739",
+  "second": "#315dc4",
+  "layout": "split",
+  "pattern": "plain",
+  "title": "slab",
+  "text": "humanist",
+  "weight": "medium",
+  "letters": "normal",
+  "corners": "soft",
+  "border": "none",
+  "logo": "plain",
+  "button": "solid",
+  "motion": "bars"
+}

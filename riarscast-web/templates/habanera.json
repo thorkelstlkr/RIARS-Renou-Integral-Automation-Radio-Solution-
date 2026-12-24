@@ -1,0 +1,17 @@
+{
+  "name": "Habanera",
+  "ground": "#0f331e",
+  "accent": "#4dcb82",
+  "second": "#eb5c47",
+  "layout": "band",
+  "pattern": "scales",
+  "title": "slab",
+  "text": "oldstyle",
+  "weight": "medium",
+  "letters": "normal",
+  "corners": "soft",
+  "border": "none",
+  "logo": "vinyl",
+  "button": "circle",
+  "motion": "spin"
+}

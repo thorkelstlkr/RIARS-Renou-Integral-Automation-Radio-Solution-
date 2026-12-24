@@ -1,0 +1,17 @@
+{
+  "name": "Vaporwave",
+  "ground": "#f6dfe7",
+  "accent": "#e0296a",
+  "second": "#88ca72",
+  "layout": "card",
+  "pattern": "grid",
+  "title": "didone",
+  "text": "system",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "square",
+  "border": "shadow",
+  "logo": "plain",
+  "button": "solid",
+  "motion": "still"
+}
