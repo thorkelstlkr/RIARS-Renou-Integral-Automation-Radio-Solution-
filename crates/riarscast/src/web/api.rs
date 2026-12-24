@@ -104,6 +104,8 @@ pub(crate) fn api_routes() -> Vec<ApiRoute> {
         route!(DELETE, "/api/account/keys", Need::Session, super::keys::revoke_all),
         route!(DELETE, "/api/account/keys/{id}", Need::Session, super::keys::revoke),
         route!(GET, "/api/stations/{slug}/dj", Need::Station(Permission::View), super::djs::station),
+        route!(GET, "/api/stations/{slug}/dj/schedule", Need::Station(Permission::Users), super::djs::schedule),
+        route!(PUT, "/api/stations/{slug}/dj/schedule", Need::Station(Permission::Users), super::djs::set_schedule),
         route!(GET, "/api/users", Need::Admin, users),
         route!(PUT, "/api/users/{username}/admin", Need::Admin, make_admin),
         route!(DELETE, "/api/users/{username}/admin", Need::Admin, unmake_admin),

@@ -16,9 +16,10 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{watch, OwnedSemaphorePermit, Semaphore};
 use tokio::task::JoinSet;
 
-use super::accounts::DjUser;
+use super::accounts::{Allowed, DjUser};
 use super::chunked::Chunked;
 use super::relay::{Kind, Writer};
+use super::times::GRACE;
 use super::{slug_of, Hub, Place};
 use crate::audit::{self, Action, Actor, Entry, Outcome};
 use crate::paths::DataDir;
@@ -410,9 +411,18 @@ impl State {
         }
     }
 
-    async fn allowed(&self, user: &DjUser, slug: &str) -> Result<bool, String> {
+    async fn allowed(&self, user: &DjUser, slug: &str, at: i64) -> Result<Allowed, String> {
         let (user, slug) = (user.clone(), slug.to_string());
-        self.with_store(move |store| store.dj_allowed(&user, &slug)).await
+        self.with_store(move |store| store.dj_allowed(&user, &slug, at)).await
+    }
+
+    /// The same for who is live: when their time ends they have `GRACE` more.
+    async fn may_stay(&self, user: &DjUser, slug: &str) -> Result<Allowed, String> {
+        let now = (self.ingress.now)();
+        match self.allowed(user, slug, now).await? {
+            Allowed::NotNow => self.allowed(user, slug, now - GRACE).await,
+            other => Ok(other),
+        }
     }
 
     async fn title(&self, mut socket: TcpStream, head: &Head, user: &DjUser) {
@@ -430,10 +440,11 @@ impl State {
     async fn source(&self, mut socket: TcpStream, head: &Head, rest: Vec<u8>, user: DjUser, ip: IpAddr, stop: watch::Receiver<bool>) {
         let entry = |action, outcome| Entry::new(Actor::User { id: user.id, name: user.username.clone() }, action, outcome).ip(ip);
         let wanted = match source(head) {
-            Ok(wanted) => match self.allowed(&user, &wanted.slug).await {
-                Ok(true) => Ok(wanted),
+            Ok(wanted) => match self.allowed(&user, &wanted.slug, (self.ingress.now)()).await {
+                Ok(Allowed::Yes) => Ok(wanted),
+                Ok(Allowed::NotNow) => Err((FORBIDDEN, "outside the times of this DJ")),
                 // The same for a station that does not exist.
-                Ok(false) => Err((FORBIDDEN, "no DJ permission in this station")),
+                Ok(Allowed::No) => Err((FORBIDDEN, "no DJ permission in this station")),
                 Err(e) => {
                     log::error!("DJ: {e}");
                     return answer(&mut socket, "500 Internal Server Error", "Internal error").await;
@@ -518,9 +529,10 @@ impl State {
                         }
                     }
                 },
-                _ = recheck.tick() => match self.allowed(user, slug).await {
-                    Ok(true) => {}
-                    Ok(false) => return "no longer allowed",
+                _ = recheck.tick() => match self.may_stay(user, slug).await {
+                    Ok(Allowed::Yes) => {}
+                    Ok(Allowed::NotNow) => return "their time is over",
+                    Ok(Allowed::No) => return "no longer allowed",
                     // A busy database is no reason to cut a programme.
                     Err(e) => log::warn!("DJ: {e}"),
                 },

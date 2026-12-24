@@ -276,6 +276,16 @@
     "hint": "Povežite se z RIARS (oddaljeni DJ) ali katerim koli programom za oddajanje na Icecast, s TLS, v MP3 ali Ogg Vorbis.",
     "once": "Geslo kopirajte zdaj: ne bo več prikazano. Prejšnje ne velja več."
   },
+  "djtimes": {
+    "title": "Urnik DJ-jev",
+    "hint": "Vsak DJ lahko oddaja v živo le ob svojih urah. Brez njih kadar koli. Ob koncu ostane še pet minut za slovo.",
+    "zone": "Časovni pas",
+    "any": "Kadar koli",
+    "day": "Dan",
+    "from": "Od",
+    "to": "Do",
+    "saved": "Urnik shranjen"
+  },
   "backup": {
     "title": "Varnostne kopije",
     "hint": "Šifrirana datoteka z računi ter nastavitvami, sporedom in knjižnico vsake postaje, narejena med njihovim delovanjem. Glasba ni vključena. Brez geselske fraze je ni mogoče odpreti: shranite jo drugje",

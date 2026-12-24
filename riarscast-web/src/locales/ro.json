@@ -276,6 +276,16 @@
     "hint": "Conectează-te cu RIARS (DJ la distanță) sau cu orice program care transmite către Icecast, cu TLS, în MP3 sau Ogg Vorbis.",
     "once": "Copiază parola acum: nu va mai fi afișată. Cea anterioară nu mai este valabilă."
   },
+  "djtimes": {
+    "title": "Programul DJ-ilor",
+    "hint": "Fiecare DJ poate emite în direct doar la orele sale. Fără ore, oricând. La final mai rămân cinci minute pentru rămas-bun.",
+    "zone": "Fus orar",
+    "any": "Oricând",
+    "day": "Ziua",
+    "from": "De la",
+    "to": "Până la",
+    "saved": "Program salvat"
+  },
   "backup": {
     "title": "Copii de siguranță",
     "hint": "Un fișier criptat cu conturile și cu setările, programarea și biblioteca fiecărui post, făcut fără a le opri. Muzica nu este inclusă. Fără fraza de acces nu poate fi deschis: păstrați-o în altă parte",

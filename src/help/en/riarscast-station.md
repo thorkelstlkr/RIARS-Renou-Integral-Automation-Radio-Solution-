@@ -3,7 +3,7 @@ id: riarscast-station
 title: RIARSCast: using a station
 section: remote
 order: 5
-keywords: riarscast, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, remote dj, dj password
+keywords: riarscast, station, rds, rds encoder, statistics, listeners, countries, csv, most played songs, upload music, play, non-stop, automation, console, open console, api key, api, curl, remote dj, dj password, dj schedule, time zone
 ---
 
 # RIARSCast: using a station
@@ -133,3 +133,13 @@ A DJ can broadcast from home with the permission **Go live**:
 Any program that streams to Icecast with TLS, in MP3 or Ogg Vorbis, works too.
 
 The station puts them on air as soon as they sound, and the music comes back when they leave. **Back to the station** takes the air back without waiting, and **Put the DJ on air** returns it. Making another password, deleting it or taking the role away cuts a DJ who is on air within seconds.
+
+### DJ schedule
+
+Whoever has the permission **Users** can say when each DJ broadcasts: in the station's **Users**, under **DJ schedule**.
+
+1. Choose the station's **time zone**.
+2. For each DJ, press **Add** and set the day, the start and the end. If it ends after midnight, just put that time: it is taken as the next day.
+3. Press **Save**.
+
+A DJ without times can go live at any hour. With times, their program only connects within them. When their time ends they have five more minutes to say goodbye; then they are cut and the music comes back. Each DJ sees their times in the simple view.

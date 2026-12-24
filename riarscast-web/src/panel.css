@@ -604,6 +604,12 @@ body {
   user-select: all;
 }
 
+.dj-zone { max-width: 320px; }
+.dj-times { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid var(--border); }
+.dj-times legend { float: inline-start; padding: 0; font-weight: 500; overflow-wrap: anywhere; }
+.dj-time { display: flex; flex-wrap: wrap; gap: 8px; }
+.dj-time input { color-scheme: dark; }
+
 /* The front page: cards on two columns, in the order and width each user chose. */
 .dash-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .dash-head > div, .tile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

@@ -948,7 +948,7 @@ async fn each_user_makes_their_own_dj_password() {
     let station = w.call("GET", "/api/stations/uno/dj", "", &ana).await;
     let expected = serde_json::json!({
         "enabled": true, "host": "radio.example.com", "port": 8010, "tls": true, "mount": "/uno-dj",
-        "live": { "username": "ana", "since": 7 },
+        "live": { "username": "ana", "since": 7 }, "zone": null, "times": [],
     });
     assert_eq!(station.body, expected);
     drop(live);
@@ -1309,4 +1309,38 @@ async fn only_administrators_say_where_rds_may_go() {
     assert_eq!(store.get("uno").unwrap().unwrap().start_request, 1);
     let lines = store.audit_page(&Default::default(), None, 50).unwrap();
     assert_eq!(lines.iter().filter(|l| l.action == "station.rds_hosts").count(), 1);
+}
+
+#[tokio::test]
+async fn whoever_manages_users_sets_when_the_djs_are_live() {
+    let world = world("dj-schedule", 4, None);
+    let (boss, _) = world.sign_in("boss", &Call::default()).await;
+    let (bob, _) = world.sign_in("bob", &Call::default()).await;
+    let path = "/api/stations/uno/dj/schedule";
+    world.store.lock().unwrap().set_station_role("ana", "uno", "dj").unwrap();
+    let (ana, _) = world.sign_in("ana", &Call::default()).await;
+    let times = r#"{"zone":"Europe/Madrid","djs":{"ana":[{"day":4,"start":1200,"end":1320}]}}"#;
+    for method in ["GET", "PUT"] {
+        assert_eq!(world.call(method, path, times, &ana).await.status, StatusCode::FORBIDDEN);
+        assert_eq!(world.call(method, path, times, &bob).await.status, StatusCode::NOT_FOUND);
+        assert_eq!(world.call(method, "/api/stations/dos/dj/schedule", times, &boss).await.status, StatusCode::NOT_FOUND);
+    }
+    let empty = world.call("GET", path, "", &boss).await.body;
+    assert!(empty["zone"].is_null() && empty["djs"]["ana"] == serde_json::json!([]), "{empty}");
+
+    let saved = world.call("PUT", path, times, &boss).await;
+    assert_eq!(saved.status, StatusCode::OK, "{}", saved.raw);
+    assert_eq!(saved.body, serde_json::from_str::<serde_json::Value>(times).map(|mut t| { t["djs"]["boss"] = serde_json::json!([]); t }).unwrap());
+    for bad in [
+        r#"{"zone":"Mars","djs":{}}"#,
+        r#"{"zone":"UTC","djs":{"bob":[]}}"#,
+        r#"{"zone":"UTC","djs":{"ana":[{"day":7,"start":0,"end":1}]}}"#,
+        r#"{"zone":"UTC","djs":{"ana":[{"day":1,"start":-1,"end":1}]}}"#,
+        "{}",
+    ] {
+        assert_eq!(world.call("PUT", path, bad, &boss).await.status, StatusCode::BAD_REQUEST, "{bad}");
+    }
+    assert_eq!(world.call("GET", path, "", &boss).await.body, saved.body, "a refused change changes nothing");
+    let lines = world.store.lock().unwrap().audit_page(&Default::default(), None, 50).unwrap();
+    assert_eq!(lines.iter().filter(|l| l.action == "dj.schedule").count(), 1);
 }

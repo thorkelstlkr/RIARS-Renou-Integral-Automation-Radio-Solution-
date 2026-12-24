@@ -276,6 +276,16 @@
     "hint": "Kết nối bằng RIARS (DJ từ xa) hoặc bất kỳ phần mềm nguồn Icecast nào, có TLS, định dạng MP3 hoặc Ogg Vorbis.",
     "once": "Hãy sao chép mật khẩu ngay: nó sẽ không hiện lại. Mật khẩu trước không còn dùng được."
   },
+  "djtimes": {
+    "title": "Lịch của DJ",
+    "hint": "Mỗi DJ chỉ được phát trực tiếp trong giờ của mình. Nếu không đặt giờ thì lúc nào cũng được. Khi hết giờ, còn năm phút để chào tạm biệt.",
+    "zone": "Múi giờ",
+    "any": "Bất cứ lúc nào",
+    "day": "Ngày",
+    "from": "Từ",
+    "to": "Đến",
+    "saved": "Đã lưu lịch"
+  },
   "backup": {
     "title": "Bản sao lưu",
     "hint": "Tệp được mã hóa chứa các tài khoản cùng cài đặt, lịch phát và thư viện của từng đài, tạo trong khi đài vẫn chạy. Không bao gồm nhạc. Không có cụm mật khẩu thì không thể mở tệp: hãy cất nó ở nơi khác",

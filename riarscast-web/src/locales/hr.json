@@ -276,6 +276,16 @@
     "hint": "Povežite se s RIARS-om (udaljeni DJ) ili bilo kojim programom za emitiranje na Icecast, s TLS-om, u MP3 ili Ogg Vorbis formatu.",
     "once": "Kopirajte lozinku sada: neće se ponovno prikazati. Prethodna više ne vrijedi."
   },
+  "djtimes": {
+    "title": "Raspored DJ-eva",
+    "hint": "Svaki DJ može emitirati uživo samo u svojim terminima. Bez njih u bilo koje vrijeme. Na kraju ostaje još pet minuta za pozdrav.",
+    "zone": "Vremenska zona",
+    "any": "U bilo koje vrijeme",
+    "day": "Dan",
+    "from": "Od",
+    "to": "Do",
+    "saved": "Raspored spremljen"
+  },
   "backup": {
     "title": "Sigurnosne kopije",
     "hint": "Šifrirana datoteka s računima te postavkama, rasporedom i bibliotekom svake postaje, napravljena dok rade. Glazba nije uključena. Bez zaporne fraze ne može se otvoriti: čuvajte je na drugom mjestu",

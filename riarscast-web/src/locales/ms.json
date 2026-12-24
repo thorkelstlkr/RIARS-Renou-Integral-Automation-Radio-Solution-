@@ -276,6 +276,16 @@
     "hint": "Sambung dengan RIARS (DJ jauh) atau mana-mana program sumber Icecast, dengan TLS, dalam MP3 atau Ogg Vorbis.",
     "once": "Salin kata laluan sekarang: ia tidak akan dipaparkan lagi. Yang sebelumnya tidak lagi sah."
   },
+  "djtimes": {
+    "title": "Jadual DJ",
+    "hint": "Setiap DJ hanya boleh bersiaran langsung pada waktunya. Tanpa waktu, bila-bila masa. Apabila masa tamat, ada lima minit lagi untuk mengucapkan selamat tinggal.",
+    "zone": "Zon waktu",
+    "any": "Bila-bila masa",
+    "day": "Hari",
+    "from": "Dari",
+    "to": "Hingga",
+    "saved": "Jadual disimpan"
+  },
   "backup": {
     "title": "Sandaran",
     "hint": "Fail disulitkan yang mengandungi akaun serta tetapan, jadual dan pustaka setiap stesen, dibuat semasa stesen berjalan. Muzik tidak disertakan. Tanpa frasa laluan, fail tidak boleh dibuka: simpan frasa itu di tempat lain",

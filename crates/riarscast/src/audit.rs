@@ -86,6 +86,7 @@ actions! {
     KeyCreate => "key.create",
     KeyFirstUse => "key.first_use",
     KeyRevoke => "key.revoke",
+    DjSchedule => "dj.schedule",
     DjCredential => "dj.credential",
     DjConnect => "dj.connect",
     DjDisconnect => "dj.disconnect",

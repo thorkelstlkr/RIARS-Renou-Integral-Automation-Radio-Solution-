@@ -276,6 +276,16 @@
     "hint": "Opret forbindelse med RIARS (ekstern DJ) eller et andet kildeprogram til Icecast, med TLS, i MP3 eller Ogg Vorbis.",
     "once": "Kopiér adgangskoden nu: den vises ikke igen. Den tidligere virker ikke længere."
   },
+  "djtimes": {
+    "title": "DJ-tidsplan",
+    "hint": "Hver DJ kan kun gå live på sine egne tider. Uden tider når som helst. Når tiden er slut, er der fem minutter til at sige farvel.",
+    "zone": "Tidszone",
+    "any": "Når som helst",
+    "day": "Dag",
+    "from": "Fra",
+    "to": "Til",
+    "saved": "Tidsplan gemt"
+  },
   "backup": {
     "title": "Sikkerhedskopier",
     "hint": "En krypteret fil med konti samt indstillinger, programplan og bibliotek for hver station, lavet mens de kører. Musikken er ikke med. Uden adgangssætningen kan filen ikke åbnes: gem den et andet sted",

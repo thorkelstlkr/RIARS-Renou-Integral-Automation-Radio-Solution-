@@ -276,6 +276,16 @@
     "hint": "Yhdistä RIARSilla (etä-DJ) tai millä tahansa Icecast-lähdeohjelmalla, TLS:llä, MP3- tai Ogg Vorbis -muodossa.",
     "once": "Kopioi salasana nyt: sitä ei näytetä uudelleen. Edellinen ei enää toimi."
   },
+  "djtimes": {
+    "title": "DJ-aikataulu",
+    "hint": "Kukin DJ voi lähettää suoraa vain omina aikoinaan. Ilman aikoja milloin tahansa. Ajan päätyttyä on viisi minuuttia aikaa hyvästellä.",
+    "zone": "Aikavyöhyke",
+    "any": "Milloin tahansa",
+    "day": "Päivä",
+    "from": "Alkaa",
+    "to": "Päättyy",
+    "saved": "Aikataulu tallennettu"
+  },
   "backup": {
     "title": "Varmuuskopiot",
     "hint": "Salattu tiedosto, jossa ovat tilit sekä jokaisen aseman asetukset, ohjelma-aikataulu ja kirjasto; se tehdään asemien ollessa käynnissä. Musiikki ei sisälly siihen. Ilman tunnuslausetta tiedostoa ei voi avata: säilytä se muualla",

@@ -276,6 +276,16 @@
     "hint": "Verbinde dich mit RIARS (Remote-DJ) oder einem beliebigen Icecast-Quellprogramm, mit TLS, in MP3 oder Ogg Vorbis.",
     "once": "Kopiere das Passwort jetzt: Es wird nicht noch einmal angezeigt. Das vorherige gilt nicht mehr."
   },
+  "djtimes": {
+    "title": "DJ-Zeitplan",
+    "hint": "Jeder DJ kann nur zu seinen Zeiten live gehen. Ohne Zeiten jederzeit. Nach dem Ende bleiben fünf Minuten zum Verabschieden.",
+    "zone": "Zeitzone",
+    "any": "Jederzeit",
+    "day": "Tag",
+    "from": "Von",
+    "to": "Bis",
+    "saved": "Zeitplan gespeichert"
+  },
   "backup": {
     "title": "Sicherungen",
     "hint": "Eine verschlüsselte Datei mit den Konten sowie den Einstellungen, dem Programmplan und der Bibliothek jedes Senders, erstellt im laufenden Betrieb. Die Musik ist nicht enthalten. Ohne die Passphrase lässt sie sich nicht öffnen: Bewahre sie woanders auf",
