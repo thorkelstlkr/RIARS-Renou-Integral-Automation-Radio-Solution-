@@ -104,6 +104,7 @@ actions! {
     ConsoleStationEnable => "console.station_enable",
     ConsoleStationDisable => "console.station_disable",
     ConsoleRdsHosts => "console.rds_hosts",
+    ConsoleStationImport => "console.station_import",
     ConsoleSourcePassword => "console.source_password",
 }
 

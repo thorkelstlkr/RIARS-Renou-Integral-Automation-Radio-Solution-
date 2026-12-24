@@ -420,7 +420,7 @@ fn version(text: &str) -> Option<(u64, u64, u64)> {
 
 /// Lock the file at `path`, or `None` when another process holds it. It is owner-only: a
 /// station's process that could open it could also lock it, and stop every backup.
-fn lock(path: &Path) -> Result<Option<File>, String> {
+pub(crate) fn lock(path: &Path) -> Result<Option<File>, String> {
     let mut options = std::fs::OpenOptions::new();
     options.create(true).truncate(false).write(true);
     #[cfg(unix)]

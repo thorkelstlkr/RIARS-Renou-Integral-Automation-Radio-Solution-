@@ -162,6 +162,24 @@ expect "in the age format" "age-encryption.org/v1" "$(head -1 body.txt)"
 capped $R restore copy.age --replace --passphrase-file phrase.txt 2>running.log
 expect "nothing is restored while riarscast runs" "yes" "$(grep -q 'stop it first' running.log && echo yes || echo no)"
 
+# An AzuraCast station from a folder (docs/riarscast-2f.md): in through B's own user.
+mkdir -p azura/media/Pop; cp tone.mp3 "azura/media/Pop/Una canción.mp3"; cp tone.mp3 azura/media/two.mp3; cp fake.mp3 azura/media/fake.mp3
+printf '#EXTM3U\nPop/Una canción.mp3\ntwo.mp3\nlost.mp3\n' > azura/Night.m3u; chmod -R go+rX azura
+$R station import radio-b azura 2>nocaps-import.log
+expect "without capabilities an import fails" "1" "$?"
+capped $R station import radio-b azura --dry-run > import.txt; expect "a trial import works" "0" "$?"
+B=data/stations/radio-b/media
+expect "and changes nothing" "" "$(sudo ls -A "$B")"
+capped $R station import radio-b azura > import.txt 2>/dev/null; expect "an import works while the stations run" "0" "$?"
+expect "the text called .mp3 is left out" "yes" "$(grep -q 'Music: 2 new, 0 already there, 1 left out' import.txt && echo yes || echo no)"
+expect "the music belongs to the station's user, owner-only" "$UB 600" "$(sudo stat -c '%u %a' "$B/Pop/Una canción.mp3")"
+capped $R station import radio-b azura > import.txt 2>/dev/null
+expect "a second import copies nothing" "yes" "$(grep -q 'Music: 0 new, 2 already there, 1 left out' import.txt && echo yes || echo no)"
+expect "nothing else is left in the folder" "Pop two.mp3 " "$(sudo ls -A "$B" | tr '\n' ' ')"
+TOKEN=$(cat data/secrets/radio-b/riarscast_token); PORT=$($R station list | awk '$1 == "radio-b" {print $3}')
+expect "the station has the playlist, once" "1" \
+  "$(curl -s -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:$PORT/api/v1/playlists" | grep -o '"name":"Night"' | wc -l)"
+
 # If riarscast dies, its stations go with it.
 sudo kill -KILL "$RPID"
 for i in $(seq 1 10); do [ -z "$(stations)" ] && break; sleep 1; done

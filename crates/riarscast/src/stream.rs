@@ -204,6 +204,13 @@ pub fn scan_media(port: u16, token: &str, media: &std::path::Path) -> Result<(),
     request(port, token, "POST", "/api/v1/library/scan", &body, SCAN_TIMEOUT)
 }
 
+/// One request to the station on 127.0.0.1, with the JSON it answers.
+pub fn ask(port: u16, token: &str, method: &str, path: &str, body: &serde_json::Value) -> Result<serde_json::Value, String> {
+    let deadline = Instant::now() + SCAN_TIMEOUT;
+    let mut socket = send(port, token, method, path, &body.to_string(), SCAN_TIMEOUT)?;
+    read_json(&mut socket, deadline)
+}
+
 fn send(port: u16, token: &str, method: &str, path: &str, body: &str, timeout: Duration) -> Result<TcpStream, String> {
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let mut socket = TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT).map_err(|e| e.to_string())?;

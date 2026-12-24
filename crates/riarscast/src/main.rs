@@ -121,6 +121,9 @@ enum Command {
         size: u64,
         #[arg(long)]
         quota: u64,
+        /// For `station import`: leave a file already there as it is
+        #[arg(long)]
+        import: bool,
     },
     /// Write an encrypted backup of the accounts and the stations, without their music,
     /// while they run (docs/riarscast-2e.md)
@@ -237,6 +240,23 @@ enum StationCommand {
         #[arg(long)]
         none: bool,
     },
+    /// Bring in the music and the playlists of an AzuraCast station from a folder of this
+    /// server, while `run` runs the station: its music in media/ and its playlists
+    /// exported as M3U or PLS next to it. It can run again: what is there is left alone
+    Import {
+        slug: String,
+        /// The folder; riarscast only reads it
+        folder: PathBuf,
+        /// Say what would be brought in and change nothing
+        #[arg(long)]
+        dry_run: bool,
+        /// The largest file taken, in MB (as `run --upload-max-mb`)
+        #[arg(long, default_value_t = 500, value_parser = clap::value_parser!(u64).range(1..=1_000_000))]
+        max_mb: u64,
+        /// How much music the station may hold, in GB (as `run --station-quota-gb`)
+        #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u64).range(1..=1_000_000))]
+        quota_gb: u64,
+    },
     /// Give the station a new Icecast source password and restart it if it runs
     NewSourcePassword { slug: String },
 }
@@ -245,13 +265,14 @@ fn main() {
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
     let cli = Cli::parse();
     // Before the data folder is opened: this runs as the station's user, who cannot.
-    if let Command::CheckUpload { media, name, folders, size, quota } = &cli.command {
+    if let Command::CheckUpload { media, name, folders, size, quota, import } = &cli.command {
         let job = riarscast::upload::Job {
             media: media.clone(),
             name: name.clone(),
             folders: folders.clone(),
             size: *size,
             quota: *quota,
+            import: *import,
         };
         std::process::exit(riarscast::upload::run_check(&job));
     }
@@ -490,6 +511,22 @@ fn station(data: &DataDir, command: StationCommand) -> Result<(), String> {
                 println!("{slug} may send RDS to {} destinations; a running station restarts with them", hosts.len());
                 console::audit(data, Action::ConsoleRdsHosts, Some(&slug), json!({ "hosts": hosts.join(" ") }));
             }
+        }
+        StationCommand::Import { slug, folder, dry_run, max_mb, quota_gb } => {
+            let station = store.get(&slug)?.ok_or_else(|| format!("No station \"{slug}\""))?;
+            drop(store);
+            let options = riarscast::import::Options {
+                helper: own_binary()?,
+                max_file: max_mb * 1024 * 1024,
+                quota: quota_gb * 1024 * 1024 * 1024,
+                dry_run,
+            };
+            let (done, result) = riarscast::import::run(data, &station, &folder, &options);
+            if done.any() && !dry_run {
+                let detail = json!({ "files": done.imported, "refused": done.refused, "playlists": done.lists });
+                console::audit(data, Action::ConsoleStationImport, Some(&slug), detail);
+            }
+            result?;
         }
         StationCommand::NewSourcePassword { slug } => {
             if store.get(&slug)?.is_none() {
