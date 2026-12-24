@@ -1,0 +1,17 @@
+{
+  "name": "RIARS",
+  "ground": "#141416",
+  "accent": "#e93550",
+  "second": "#469438",
+  "layout": "center",
+  "pattern": "plain",
+  "title": "system",
+  "text": "system",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "soft",
+  "border": "none",
+  "logo": "plain",
+  "button": "solid",
+  "motion": "still"
+}

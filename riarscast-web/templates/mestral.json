@@ -1,0 +1,17 @@
+{
+  "name": "Mestral",
+  "ground": "#0d1b26",
+  "accent": "#4ca1e6",
+  "second": "#e48944",
+  "layout": "split",
+  "pattern": "lines",
+  "title": "grotesque",
+  "text": "grotesque",
+  "weight": "heavy",
+  "letters": "normal",
+  "corners": "square",
+  "border": "none",
+  "logo": "plain",
+  "button": "solid",
+  "motion": "bars"
+}

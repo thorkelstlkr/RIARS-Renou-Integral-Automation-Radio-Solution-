@@ -1,14 +1,15 @@
 # RIARSCast: página para los oyentes y widgets
 
-Código: `crates/riarscast/src/web/listen.rs` (rutas), `store/pages.rs` (aspecto y logotipo), `riarscast-web/player/` (la página) y `src/web/CastPageDialog.tsx` (el menú de la consola).
+Código: `crates/riarscast/src/web/listen.rs` (rutas), `store/pages.rs` (aspecto y logotipo; los aspectos, en [riarscast-templates.md](riarscast-templates.md)), `riarscast-web/player/` (la página) y `src/web/CastPageDialog.tsx` (el menú de la consola).
 
 | Ruta | Quién | Qué |
 |---|---|---|
 | `GET /listen/{slug}` | cualquiera | La página. No se puede incrustar |
-| `GET /embed/{slug}?view=card\|bar\|now&autoplay=1` | cualquiera | La misma página como widget: la única respuesta de RIARSCast que admite un marco de otra web |
+| `GET /embed/{slug}?view=card\|bar\|now\|page&autoplay=1` | cualquiera | La misma página como widget: la única respuesta de RIARSCast que admite un marco de otra web |
 | `GET /listen/{slug}/now` | cualquiera | Nombre, idioma, aspecto y lo que suena. 404 si la emisora no existe o está desactivada |
 | `GET /listen/{slug}/logo` | cualquiera | El logotipo, PNG |
-| `PUT /api/stations/{slug}/page` | `users` en la emisora | `{"theme": "dark"\|"light", "accent": "#rrggbb", "text"}` |
+| `PUT /api/stations/{slug}/page` | `users` en la emisora | `{"style": {…}, "text"}`. El estilo, en [riarscast-templates.md](riarscast-templates.md) |
+| `GET /templates.json` | cualquiera | Las plantillas entre las que se elige |
 | `PUT`, `DELETE /api/stations/{slug}/logo` | `users` en la emisora | El cuerpo es un PNG de 1 MB y 1024 × 1024 como mucho |
 
 - **Nada nuevo sale fuera**: el artista y el título son los que ya lleva la emisión. De `GET /api/v1/status` solo se copian esos dos campos.

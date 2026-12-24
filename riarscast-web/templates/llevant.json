@@ -1,0 +1,17 @@
+{
+  "name": "Llevant",
+  "ground": "#fbe8e4",
+  "accent": "#ee4b2b",
+  "second": "#3fa678",
+  "layout": "center",
+  "pattern": "fade",
+  "title": "oldstyle",
+  "text": "humanist",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "full",
+  "border": "none",
+  "logo": "circle",
+  "button": "circle",
+  "motion": "spin"
+}

@@ -68,9 +68,11 @@ jobs:
       - run: node scripts/check-locales.mjs
       # The online manual (website/manual/, website/en/manual/) is generated from src/help/.
       - run: node scripts/build-manual.mjs --check
-      # The RIARSCast panel: riarscast serves exactly these three files.
+      # The looks of the listeners' page: complementary colours, texts easy to read.
+      - run: node scripts/check-templates.mjs
+      # The RIARSCast panel: riarscast serves exactly these files.
       - run: npm run panel:build
-      - run: test "$(ls riarscast-web/dist | sort | xargs)" = "app.css app.js dj-worker.js dj-worklet.js index.html player.css player.html player.js"
+      - run: test "$(ls riarscast-web/dist | sort | xargs)" = "app.css app.js dj-worker.js dj-worklet.js index.html player.css player.html player.js templates.json"
       # The web console of riars-server: the desktop interface built for the browser.
       - run: npm run console:build
       # What each of its commands needs in RIARSCast, against RIARSCast's own route table.

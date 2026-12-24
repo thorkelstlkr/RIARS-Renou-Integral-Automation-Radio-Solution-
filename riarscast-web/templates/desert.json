@@ -1,0 +1,17 @@
+{
+  "name": "Desert",
+  "ground": "#ebdbc2",
+  "accent": "#424a8a",
+  "second": "#d4a454",
+  "layout": "band",
+  "pattern": "slope",
+  "title": "geometric",
+  "text": "humanist",
+  "weight": "medium",
+  "letters": "normal",
+  "corners": "soft",
+  "border": "none",
+  "logo": "circle",
+  "button": "solid",
+  "motion": "still"
+}

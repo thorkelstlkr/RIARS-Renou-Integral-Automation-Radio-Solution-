@@ -1,0 +1,17 @@
+{
+  "name": "Lounge",
+  "ground": "#222d1b",
+  "accent": "#c4649d",
+  "second": "#668b4b",
+  "layout": "side",
+  "pattern": "fade",
+  "title": "geometric",
+  "text": "humanist",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "round",
+  "border": "none",
+  "logo": "circle",
+  "button": "circle",
+  "motion": "spin"
+}

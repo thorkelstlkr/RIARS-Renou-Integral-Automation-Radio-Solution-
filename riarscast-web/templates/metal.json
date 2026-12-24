@@ -1,0 +1,17 @@
+{
+  "name": "Metal",
+  "ground": "#121212",
+  "accent": "#ec1713",
+  "second": "#5a725b",
+  "layout": "poster",
+  "pattern": "lines",
+  "title": "condensed",
+  "text": "condensed",
+  "weight": "heavy",
+  "letters": "capitals",
+  "corners": "square",
+  "border": "none",
+  "logo": "plain",
+  "button": "solid",
+  "motion": "bars"
+}

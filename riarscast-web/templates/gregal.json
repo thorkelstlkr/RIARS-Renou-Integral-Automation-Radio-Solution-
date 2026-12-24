@@ -1,0 +1,17 @@
+{
+  "name": "Gregal",
+  "ground": "#eef4f6",
+  "accent": "#2b8bab",
+  "second": "#ec8b51",
+  "layout": "split",
+  "pattern": "plain",
+  "title": "geometric",
+  "text": "geometric",
+  "weight": "medium",
+  "letters": "normal",
+  "corners": "round",
+  "border": "none",
+  "logo": "plain",
+  "button": "solid",
+  "motion": "still"
+}

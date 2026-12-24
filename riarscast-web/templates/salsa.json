@@ -1,0 +1,17 @@
+{
+  "name": "Salsa",
+  "ground": "#fbf6ec",
+  "accent": "#f32c16",
+  "second": "#22a04c",
+  "layout": "band",
+  "pattern": "rays",
+  "title": "poster",
+  "text": "humanist",
+  "weight": "regular",
+  "letters": "capitals",
+  "corners": "round",
+  "border": "none",
+  "logo": "circle",
+  "button": "solid",
+  "motion": "bars"
+}

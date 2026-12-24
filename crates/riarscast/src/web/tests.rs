@@ -92,12 +92,12 @@ fn world_with(name: &str, permits: usize, trusted_proxy: Option<IpAddr>, max_fil
     std::fs::create_dir_all(&files).unwrap();
     for (file, text) in [("index.html", "<!doctype html><title>RIARSCast</title>"), ("app.js", "console.log(1)"), ("app.css", "body{}"),
         ("dj-worker.js", "work()"), ("dj-worklet.js", "tick()"),
-        ("player.html", "<!doctype html><title>Radio</title>"), ("player.js", "play()"), ("player.css", "p{}")] {
+        ("player.html", "<!doctype html><title>Radio</title>"), ("player.js", "play()"), ("player.css", "p{}"), ("templates.json", "[]")] {
         std::fs::write(files.join(file), text).unwrap();
     }
     let panel = panel::Panel::load(&files).unwrap();
     // The console has a folder of its own, without these.
-    for file in ["dj-worker.js", "dj-worklet.js", "player.html", "player.js", "player.css"] {
+    for file in ["dj-worker.js", "dj-worklet.js", "player.html", "player.js", "player.css", "templates.json"] {
         std::fs::remove_file(files.join(file)).unwrap();
     }
     std::fs::create_dir(files.join("assets")).unwrap();
@@ -1200,7 +1200,11 @@ async fn anyone_sees_the_listeners_page_and_only_managers_change_it() {
         assert_eq!(w.call("GET", path, "", &guest).await.status, StatusCode::NOT_FOUND, "{path}");
     }
 
-    let look = r##"{"theme":"light","accent":"#112233","text":"Hola"}"##;
+    let style: serde_json::Value = serde_json::from_str(include_str!("../../../../riarscast-web/templates/riars.json")).unwrap();
+    let mut style = style.as_object().unwrap().clone();
+    style.remove("name");
+    style["accent"] = "#112233".into();
+    let look = &serde_json::json!({ "style": style, "text": "Hola" }).to_string();
     let (boss, _) = w.sign_in("boss", &guest).await;
     let (ana, _) = w.sign_in("ana", &guest).await;
     assert_eq!(w.call("PUT", "/api/stations/uno/page", look, &guest).await.status, StatusCode::UNAUTHORIZED);
@@ -1214,7 +1218,7 @@ async fn anyone_sees_the_listeners_page_and_only_managers_change_it() {
     let large = "x".repeat(crate::store::pages::LOGO_MAX + 1);
     assert_eq!(w.call("PUT", "/api/stations/uno/logo", &large, &boss).await.status, StatusCode::PAYLOAD_TOO_LARGE);
     let now = w.call("GET", "/listen/uno/now", "", &guest).await;
-    assert_eq!(now.body["look"], serde_json::json!({ "theme": "light", "accent": "#112233", "text": "Hola", "logo": null }));
+    assert_eq!(now.body["look"], serde_json::json!({ "style": style, "text": "Hola", "logo": null }));
 }
 
 #[tokio::test]

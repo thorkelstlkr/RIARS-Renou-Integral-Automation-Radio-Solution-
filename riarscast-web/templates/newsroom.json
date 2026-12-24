@@ -1,0 +1,17 @@
+{
+  "name": "Newsroom",
+  "ground": "#ffffff",
+  "accent": "#ca1e16",
+  "second": "#246b2e",
+  "layout": "side",
+  "pattern": "plain",
+  "title": "slab",
+  "text": "grotesque",
+  "weight": "heavy",
+  "letters": "normal",
+  "corners": "square",
+  "border": "line",
+  "logo": "plain",
+  "button": "solid",
+  "motion": "still"
+}

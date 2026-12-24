@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
 import Dialog from "../menu/Dialog";
 import { can, listenersPage } from "../platform";
 import { Copy } from "./CastDialogs";
+import StylePicker from "./look/StylePicker";
+import { asStyle, type Style } from "./look/style";
 
 const S: Record<string, React.CSSProperties> = {
   btn: { padding: "6px 12px", borderRadius: "var(--radius)", background: "var(--bg-panel)", fontSize: 13 },
@@ -11,18 +13,20 @@ const S: Record<string, React.CSSProperties> = {
   fields: { display: "grid", gridTemplateColumns: "auto 1fr", alignItems: "center", gap: "12px 16px", marginBottom: 24 },
   name: { color: "var(--text-secondary)" },
   logo: { width: 48, height: 48, objectFit: "contain", borderRadius: 4, background: "var(--bg-panel)" },
-  color: { width: 48, height: 32, padding: 2 },
-  frame: { display: "block", width: "100%", border: 0, borderRadius: 8, margin: "12px 0" },
+  frame: { display: "block", border: 0 },
+  halves: { display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 24 },
+  half: { flex: "1 1 min(100%, 440px)", minWidth: 0 },
+  screen: { overflow: "hidden", margin: "12px 0", borderRadius: 8 },
   code: { width: "100%", resize: "none", fontFamily: "var(--font-mono)", fontSize: 12 },
   hint: { color: "var(--text-secondary)", margin: "0 0 8px" },
   error: { color: "var(--red)", marginTop: 12 },
 };
 
-interface Look { theme: "dark" | "light"; accent: string; text: string; logo: number | null }
+interface Look { style: Style; text: string; logo: number | null }
 interface Page { name: string; look: Look }
 
 /** The widgets of `riarscast-web/player`, with the height each one needs. */
-const WIDGETS = { card: 340, bar: 80, now: 80 } as const;
+const WIDGETS = { page: 600, card: 380, bar: 80, now: 80 } as const;
 type Widget = keyof typeof WIDGETS;
 
 const LOGO_SIDE = 512;
@@ -46,16 +50,30 @@ export default function CastPageDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const [page, setPage] = useState<Page | null>(null);
   const [look, setLook] = useState<Look | null>(null);
-  const [widget, setWidget] = useState<Widget>("card");
+  const [widget, setWidget] = useState<Widget>("page");
   const [autoplay, setAutoplay] = useState(false);
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const picker = useRef<HTMLInputElement>(null);
+  const preview = useRef<HTMLIFrameElement>(null);
+  /** The whole page is shown as on a computer, made smaller to fit. */
+  const [scale, setScale] = useState(1);
+  const screen = useCallback((box: HTMLDivElement | null) => {
+    if (!box) return;
+    const watch = new ResizeObserver(([{ contentRect }]) => setScale(widget === "page" ? Math.min(1, contentRect.width / 1000) : 1));
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, [widget]);
 
   useEffect(() => {
     invoke<Page>("cast_page").then((next) => { setPage(next); setLook(next.look); }).catch((e) => setError(String(e)));
   }, []);
+
+  // The preview wears what is chosen before it is saved.
+  const style = look?.style;
+  const wear = () => preview.current?.contentWindow?.postMessage({ style }, location.origin);
+  useEffect(wear, [style]);
 
   /** Make a change, then show the page as it is now; what is typed and not saved stays. */
   const change = async (what: () => Promise<unknown>) => {
@@ -82,13 +100,15 @@ export default function CastPageDialog({ onClose }: { onClose: () => void }) {
   const address = listenersPage("embed") + `?view=${widget}`;
   const sounds = autoplay && widget !== "now";
   const code = `<iframe src="${address}${sounds ? "&amp;autoplay=1" : ""}" title="${escaped(page?.name ?? "")}" width="100%" height="${WIDGETS[widget]}" style="border:0"${sounds ? ' allow="autoplay"' : ""}></iframe>`;
-  const changed = look && page && (look.theme !== page.look.theme || look.accent !== page.look.accent || look.text !== page.look.text);
+  const changed = look && page && (look.text !== page.look.text || JSON.stringify(asStyle(look.style)) !== JSON.stringify(asStyle(page.look.style)));
 
   return (
-    <Dialog title={t("cast.page.title")} width={640} onClose={onClose}>
+    <Dialog title={t("cast.page.title")} width={1240} onClose={onClose}>
       {look && page && (
-        <>
+        <div style={S.halves}>
           {can("users") && (
+            <div style={S.half}>
+            <StylePicker style={look.style} onChange={(next) => setLook({ ...look, style: next })} />
             <div style={S.fields}>
               <span style={S.name}>{t("cast.page.logo")}</span>
               <div style={S.row}>
@@ -100,27 +120,22 @@ export default function CastPageDialog({ onClose }: { onClose: () => void }) {
                 <input ref={picker} type="file" accept="image/*" hidden
                   onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void setLogo(file); }} />
               </div>
-              <label style={S.name} htmlFor="page-theme">{t("cast.page.theme")}</label>
-              <select id="page-theme" value={look.theme} style={{ justifySelf: "start" }}
-                onChange={(e) => setLook({ ...look, theme: e.target.value as Look["theme"] })}>
-                <option value="dark">{t("cast.page.dark")}</option>
-                <option value="light">{t("cast.page.light")}</option>
-              </select>
-              <label style={S.name} htmlFor="page-accent">{t("cast.page.accent")}</label>
-              <input id="page-accent" type="color" value={look.accent} style={S.color} onChange={(e) => setLook({ ...look, accent: e.target.value })} />
               <label style={S.name} htmlFor="page-text">{t("cast.page.text")}</label>
               <input id="page-text" value={look.text} maxLength={160} onChange={(e) => setLook({ ...look, text: e.target.value })} />
-              <span />
-              <div style={S.row}>
-                <button type="button" style={S.btn} disabled={busy || !changed}
-                  onClick={() => void change(() => invoke("cast_page_save", { theme: look.theme, accent: look.accent, text: look.text }))}>
-                  {t("rds.save")}
-                </button>
-                <a href={listenersPage("listen")} target="_blank" rel="noreferrer" style={{ color: "var(--text-secondary)" }}>{t("cast.openStream")}</a>
-              </div>
+            </div>
             </div>
           )}
-          <p style={S.hint}>{t("cast.page.widgets")}</p>
+          <div style={{ ...S.half, position: "sticky", top: 0 }}>
+            {can("users") && (
+                <div style={{ ...S.row, gap: 16, marginBottom: 16 }}>
+                  <button type="button" style={S.btn} disabled={busy || !changed}
+                    onClick={() => void change(() => invoke("cast_page_save", { style: look.style, text: look.text }))}>
+                    {t("rds.save")}
+                  </button>
+                  <a href={listenersPage("listen")} target="_blank" rel="noreferrer" style={{ color: "var(--text-secondary)" }}>{t("cast.openStream")}</a>
+                </div>
+            )}
+          <p style={S.hint}>{t("cast.page.preview")}</p>
           <div style={S.row}>
             {(Object.keys(WIDGETS) as Widget[]).map((kind) => (
               <button key={kind} type="button" aria-pressed={widget === kind} onClick={() => setWidget(kind)}
@@ -135,10 +150,14 @@ export default function CastPageDialog({ onClose }: { onClose: () => void }) {
               </label>
             )}
           </div>
-          <iframe key={`${widget}${revision}`} src={address} title={t(`cast.page.${widget}`)} height={WIDGETS[widget]} style={S.frame} />
+          <div ref={screen} style={{ ...S.screen, height: WIDGETS[widget] * scale }}>
+            <iframe key={`${widget}${revision}`} ref={preview} onLoad={wear} src={address} title={t(`cast.page.${widget}`)}
+              style={{ ...S.frame, width: `${100 / scale}%`, height: WIDGETS[widget], transform: `scale(${scale})`, transformOrigin: "0 0" }} />
+          </div>
           <textarea readOnly rows={3} dir="ltr" value={code} style={S.code} aria-label={t("cast.page.widgets")} onFocus={(e) => e.target.select()} />
           <div style={{ ...S.row, marginTop: 8 }}><Copy text={code} /></div>
-        </>
+          </div>
+        </div>
       )}
       {error && <p role="alert" style={S.error}>{error}</p>}
     </Dialog>

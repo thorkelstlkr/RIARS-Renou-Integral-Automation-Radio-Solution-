@@ -1,0 +1,17 @@
+{
+  "name": "Reggae",
+  "ground": "#24290a",
+  "accent": "#c8ec13",
+  "second": "#b125d0",
+  "layout": "band",
+  "pattern": "stripes",
+  "title": "slab",
+  "text": "humanist",
+  "weight": "heavy",
+  "letters": "normal",
+  "corners": "soft",
+  "border": "none",
+  "logo": "circle",
+  "button": "solid",
+  "motion": "bars"
+}

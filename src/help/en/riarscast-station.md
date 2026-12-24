@@ -51,9 +51,13 @@ Nobody's IP address is kept. For the country, RIARSCast downloads DB-IP's free b
 
 Each station has a page with its name, its logo, what is playing and the player: the address of the server, followed by `/listen/` and the short name. Anyone who can reach the server can open it, without an account. It starts by itself; if the browser does not allow it, it starts when the page is touched.
 
-In **Broadcast ▸ Page and widgets**, whoever can manage the station's users changes the logo, the theme, the colour and the text. The logo is saved when you choose it; the rest, with **Save**.
+In **Broadcast ▸ Page and widgets**, whoever can manage the station's users changes the logo, the text and the look. The logo is saved when you choose it; the rest, with **Save**.
 
-To put the station on another website, choose **Player**, **Bar** or **Now playing**, copy the code and paste it there. Only people who can reach the server see it: if it is on a private network, others do not.
+- **Templates**: there are 50. Press one to see it in the **Preview**, as the page and as each widget. Listeners notice nothing until you save.
+- **Customise**: change the colours, the layout, the background's pattern, the fonts, the corners, the border, the button and what moves while it plays. With **Keep them complementary**, changing one colour moves the others so that they still match. Texts adjust by themselves to stay easy to read.
+- **Save as a file** and **Open a file** take your design to another station.
+
+To put the station on another website, choose **Page**, **Player**, **Bar** or **Now playing**, copy the code and paste it there. Only people who can reach the server see it: if it is on a private network, others do not.
 
 ### Song requests
 

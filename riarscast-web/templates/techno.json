@@ -1,0 +1,17 @@
+{
+  "name": "Techno",
+  "ground": "#0b0b0c",
+  "accent": "#80f906",
+  "second": "#d926a5",
+  "layout": "poster",
+  "pattern": "grid",
+  "title": "mono",
+  "text": "mono",
+  "weight": "medium",
+  "letters": "capitals",
+  "corners": "square",
+  "border": "line",
+  "logo": "plain",
+  "button": "solid",
+  "motion": "bars"
+}

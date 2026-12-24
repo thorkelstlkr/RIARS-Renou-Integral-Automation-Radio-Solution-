@@ -11,7 +11,20 @@ const texts = Object.fromEntries(readdirSync(locales).map((file) => {
   return [file.replace(/\.json$/, ""), { ...Object.fromEntries(KEYS.map((key) => [key, station[key]])), ...ask, quality: streams.quality }];
 }));
 
+// The looks to choose from (docs/riarscast-templates.md), as one file: RIARS's own first.
+const folder = fileURLToPath(new URL("../templates/", import.meta.url));
+const first = (file: string) => (file === "riars.json" ? "" : file);
+const templates = readdirSync(folder).filter((file) => file.endsWith(".json"))
+  .sort((a, b) => (first(a) < first(b) ? -1 : 1))
+  .map((file) => JSON.parse(readFileSync(folder + file, "utf8")) as unknown);
+
 export default defineConfig({
+  plugins: [{
+    name: "templates",
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "templates.json", source: JSON.stringify(templates) });
+    },
+  }],
   root: fileURLToPath(new URL(".", import.meta.url)),
   base: "/",
   define: { __TEXTS__: JSON.stringify(texts) },

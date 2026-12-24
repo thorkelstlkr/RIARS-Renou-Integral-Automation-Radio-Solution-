@@ -1,0 +1,17 @@
+{
+  "name": "Terminal",
+  "ground": "#080b09",
+  "accent": "#4de236",
+  "second": "#d14761",
+  "layout": "card",
+  "pattern": "lines",
+  "title": "mono",
+  "text": "mono",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "square",
+  "border": "line",
+  "logo": "plain",
+  "button": "outline",
+  "motion": "bars"
+}

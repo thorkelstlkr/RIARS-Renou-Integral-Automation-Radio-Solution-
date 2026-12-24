@@ -1,0 +1,17 @@
+{
+  "name": "Rockabilly",
+  "ground": "#d6ebd9",
+  "accent": "#30913e",
+  "second": "#ea453e",
+  "layout": "center",
+  "pattern": "checks",
+  "title": "hand",
+  "text": "rounded",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "round",
+  "border": "thick",
+  "logo": "circle",
+  "button": "solid",
+  "motion": "spin"
+}

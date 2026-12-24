@@ -1,0 +1,17 @@
+{
+  "name": "Bauhaus",
+  "ground": "#f3eee2",
+  "accent": "#dc1818",
+  "second": "#209720",
+  "layout": "split",
+  "pattern": "blocks",
+  "title": "geometric",
+  "text": "geometric",
+  "weight": "heavy",
+  "letters": "normal",
+  "corners": "square",
+  "border": "thick",
+  "logo": "circle",
+  "button": "solid",
+  "motion": "still"
+}

@@ -19,7 +19,7 @@ pub const PORT_MIN: u16 = 31100;
 pub const PORT_MAX: u16 = 31999;
 
 /// The schema this build knows; `open` brings older databases up to it.
-pub const SCHEMA_VERSION: i64 = 21;
+pub const SCHEMA_VERSION: i64 = 22;
 
 /// Accounts (docs/riarscast-1c.md). `is_admin` is the global administrator; roles per
 /// station come in schema 3.
@@ -281,6 +281,10 @@ CREATE TABLE relays (
   UNIQUE (station_id, host, mount)
 );";
 
+/// The look of each page as JSON (docs/riarscast-templates.md); without one, the `theme`
+/// and `accent` it had.
+const SCHEMA_22: &str = "ALTER TABLE station_pages ADD COLUMN style TEXT;";
+
 /// What each station streams at, when it is not the usual (docs/riarscast-5a.md): `more`
 /// holds bitrates apart from each other by a space.
 const SCHEMA_20: &str = "\
@@ -479,6 +483,10 @@ impl Store {
             if version == 20 {
                 tx.execute_batch(SCHEMA_21).map_err(|e| format!("Cannot add the relays to {path}: {e}"))?;
                 version = 21;
+            }
+            if version == 21 {
+                tx.execute_batch(SCHEMA_22).map_err(|e| format!("Cannot add the templates to {path}: {e}"))?;
+                version = 22;
             }
             debug_assert_eq!(version, SCHEMA_VERSION);
             tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))

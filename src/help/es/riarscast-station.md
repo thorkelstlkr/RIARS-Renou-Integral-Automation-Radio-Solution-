@@ -51,9 +51,13 @@ No se guarda la dirección IP de nadie. Para el país, RIARSCast descarga una ve
 
 Cada emisora tiene una página con su nombre, su logotipo, lo que suena y el reproductor: la dirección del servidor, seguida de `/listen/` y el nombre corto. La puede abrir cualquiera que llegue al servidor, sin cuenta. Empieza a sonar sola; si el navegador no lo permite, suena al tocar la página.
 
-En **Emisión ▸ Página y widgets**, quien puede gestionar los usuarios de la emisora cambia el logotipo, el tema, el color y el texto. El logotipo se guarda al elegirlo; lo demás, con **Guardar**.
+En **Emisión ▸ Página y widgets**, quien puede gestionar los usuarios de la emisora cambia el logotipo, el texto y el aspecto. El logotipo se guarda al elegirlo; lo demás, con **Guardar**.
 
-Para poner la emisora en otra web, elige **Reproductor**, **Barra** o **Sonando ahora**, copia el código y pégalo en esa web. Solo lo verá quien llegue al servidor: si está en una red privada, los demás no.
+- **Plantillas**: hay 50. Pulsa una y la verás en la **Vista previa**, en la página y en cada widget. Los oyentes no notan nada hasta que guardas.
+- **Personalizar**: cambia los colores, la distribución, el dibujo del fondo, la letra, las esquinas, el borde, el botón y lo que se mueve mientras suena. Con **Mantenerlos complementarios**, al cambiar un color los otros se mueven para seguir combinando. Los textos se ajustan solos para leerse bien.
+- **Guardar en un archivo** y **Abrir un archivo** llevan tu diseño a otra emisora.
+
+Para poner la emisora en otra web, elige **Página**, **Reproductor**, **Barra** o **Sonando ahora**, copia el código y pégalo en esa web. Solo lo verá quien llegue al servidor: si está en una red privada, los demás no.
 
 ### Peticiones de canciones
 

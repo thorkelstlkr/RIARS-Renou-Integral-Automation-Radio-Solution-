@@ -1,0 +1,17 @@
+{
+  "name": "Kids",
+  "ground": "#fddbb9",
+  "accent": "#1f5cd6",
+  "second": "#fa9938",
+  "layout": "center",
+  "pattern": "dots",
+  "title": "rounded",
+  "text": "rounded",
+  "weight": "heavy",
+  "letters": "normal",
+  "corners": "full",
+  "border": "thick",
+  "logo": "circle",
+  "button": "circle",
+  "motion": "spin"
+}

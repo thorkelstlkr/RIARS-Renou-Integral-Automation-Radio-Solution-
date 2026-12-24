@@ -7,25 +7,30 @@
   </head>
   <body>
     <main id="player" hidden>
-      <div id="logo" aria-hidden="true"></div>
-      <div id="texts">
-        <h1 id="name"></h1>
-        <p id="text"></p>
-        <p id="now" aria-live="polite"><strong id="title"></strong><span id="artist"></span></p>
+      <div id="cover"><div id="logo" aria-hidden="true"></div></div>
+      <div id="body">
+        <div id="texts">
+          <h1 id="name"></h1>
+          <p id="text"></p>
+          <p id="now" aria-live="polite"><strong id="title"></strong><span id="artist"></span></p>
+          <div id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div id="controls">
+          <button id="listen" type="button">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path id="icon" fill="currentColor" /></svg>
+            <span id="label" role="status"></span>
+          </button>
+          <select id="quality" hidden></select>
+        </div>
+        <section id="ask" hidden>
+          <button id="open" type="button" aria-expanded="false" aria-controls="form"></button>
+          <form id="form" hidden>
+            <input id="search" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" />
+            <p id="answer" role="status"></p>
+            <ul id="songs"></ul>
+          </form>
+        </section>
       </div>
-      <button id="listen" type="button">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path id="icon" fill="currentColor" /></svg>
-        <span id="label" role="status"></span>
-      </button>
-      <select id="quality" hidden></select>
-      <section id="ask" hidden>
-        <button id="open" type="button" aria-expanded="false" aria-controls="form"></button>
-        <form id="form" hidden>
-          <input id="search" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" />
-          <p id="answer" role="status"></p>
-          <ul id="songs"></ul>
-        </form>
-      </section>
     </main>
     <script type="module" src="./player.ts"></script>
   </body>

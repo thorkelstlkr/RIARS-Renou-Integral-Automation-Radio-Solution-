@@ -1,0 +1,17 @@
+{
+  "name": "Funk",
+  "ground": "#fbd3d0",
+  "accent": "#ec2213",
+  "second": "#30a64a",
+  "layout": "center",
+  "pattern": "rings",
+  "title": "rounded",
+  "text": "rounded",
+  "weight": "heavy",
+  "letters": "normal",
+  "corners": "full",
+  "border": "thick",
+  "logo": "circle",
+  "button": "solid",
+  "motion": "spin"
+}

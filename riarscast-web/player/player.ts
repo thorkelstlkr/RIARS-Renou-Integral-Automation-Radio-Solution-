@@ -1,6 +1,9 @@
 // The listeners' page (docs/riarscast-listen.md): `/listen/<station>`, and the widgets for
-// other websites, `/embed/<station>?view=card|bar|now`. It knows nothing of the panel.
+// other websites, `/embed/<station>?view=card|bar|now|page`. It knows nothing of the panel.
+import "../../src/web/look/style.css";
 import "./player.css";
+import { asStyle, dress, type Style } from "../../src/web/look/style";
+import plain from "../templates/riars.json";
 import { isRtl, preferredLanguage } from "../../src/i18n/languages";
 import { askForSongs } from "./ask";
 import { liveStream, type StreamState } from "../../src/web/stream";
@@ -12,7 +15,7 @@ interface Now {
   artist: string;
   title: string;
   bitrates: { main: number; more: number[] };
-  look: { theme: string; accent: string; text: string; logo: number | null };
+  look: { style: unknown; text: string; logo: number | null };
 }
 
 /** From the panel's own texts, put here by vite.config.ts. */
@@ -23,7 +26,8 @@ const STOP = "M6 6h12v12H6z";
 const lang = preferredLanguage();
 const texts = __TEXTS__[lang] ?? __TEXTS__.en;
 const [, kind, slug] = location.pathname.split("/");
-const view = kind === "embed" ? new URLSearchParams(location.search).get("view") ?? "card" : "page";
+const options = new URLSearchParams(location.search);
+const view = kind === "embed" ? options.get("view") ?? "card" : "page";
 const el = <T extends Element = HTMLElement>(id: string) => document.getElementById(id) as unknown as T;
 
 const root = document.documentElement;
@@ -40,6 +44,7 @@ let shownLogo: string | null = null;
 
 function show(next: StreamState): void {
   state = next;
+  root.classList.toggle("on", next === "on");
   const busy = state === "on" || state === "connecting";
   el("label").textContent = texts[({ off: "listen", connecting: "connecting", on: "stop_listening", failed: "no_signal" } as const)[state]];
   el("listen").title = el("label").textContent ?? "";
@@ -47,19 +52,27 @@ function show(next: StreamState): void {
   if ("mediaSession" in navigator) navigator.mediaSession.playbackState = state === "on" ? "playing" : "none";
 }
 
-/** Black or white, whichever reads better on `accent`. */
-function over(accent: string): string {
-  const [r, g, b] = [1, 3, 5].map((at) => {
-    const c = parseInt(accent.slice(at, at + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? "#000" : "#fff";
+/** Widgets have no room for most layouts. */
+function wear(style: Style): void {
+  const blocks = view === "card" && (style.layout === "split" || style.layout === "band");
+  dress(root, view === "page" || blocks ? style : { ...style, layout: "center" });
 }
+const usual = asStyle(plain) as Style;
+wear(usual);
+
+// The console shows here a style that is not saved yet. Nobody else can: it must come
+// from this same address.
+let tried = false;
+window.addEventListener("message", (event) => {
+  if (event.origin !== location.origin || event.source !== window.parent) return;
+  const style = asStyle((event.data as { style?: unknown } | null)?.style);
+  if (!style) return;
+  tried = true;
+  wear(style);
+});
 
 function draw(now: Now): void {
-  root.classList.toggle("light", now.look.theme === "light");
-  root.style.setProperty("--accent", now.look.accent);
-  root.style.setProperty("--on-accent", over(now.look.accent));
+  if (!tried) wear(asStyle(now.look.style) ?? usual);
   el("name").textContent = now.name;
   el("text").textContent = now.look.text;
   el("text").hidden = now.look.text === "";
@@ -140,7 +153,7 @@ if ("mediaSession" in navigator) {
   navigator.mediaSession.setActionHandler("stop", () => stream.stop());
 }
 show("off");
-if (view === "page" || (view !== "now" && new URLSearchParams(location.search).get("autoplay") === "1")) {
+if (kind === "listen" || (view !== "now" && options.get("autoplay") === "1")) {
   // It starts by itself; where the browser does not let it, with the first touch or key.
   stream.toggle();
   const start = (e: Event) => {

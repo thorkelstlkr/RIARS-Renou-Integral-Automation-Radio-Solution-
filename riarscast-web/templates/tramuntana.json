@@ -1,0 +1,17 @@
+{
+  "name": "Tramuntana",
+  "ground": "#11282c",
+  "accent": "#ee6f2b",
+  "second": "#2e8b9e",
+  "layout": "side",
+  "pattern": "lines",
+  "title": "humanist",
+  "text": "humanist",
+  "weight": "medium",
+  "letters": "normal",
+  "corners": "soft",
+  "border": "none",
+  "logo": "circle",
+  "button": "solid",
+  "motion": "spin"
+}

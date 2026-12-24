@@ -1,0 +1,17 @@
+{
+  "name": "Bossa",
+  "ground": "#f7f2ea",
+  "accent": "#399130",
+  "second": "#dd5f6e",
+  "layout": "center",
+  "pattern": "scales",
+  "title": "oldstyle",
+  "text": "humanist",
+  "weight": "regular",
+  "letters": "normal",
+  "corners": "round",
+  "border": "none",
+  "logo": "circle",
+  "button": "solid",
+  "motion": "spin"
+}
