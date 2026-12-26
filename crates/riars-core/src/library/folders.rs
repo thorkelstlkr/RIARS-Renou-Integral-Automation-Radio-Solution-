@@ -445,6 +445,13 @@ impl MediaLibrary {
         Ok(self.folder_paths()?.iter().any(|f| is_within(path, f)))
     }
 
+    /// Whether `path`, which must exist, is a library folder or inside one, with links and
+    /// `..` resolved on both sides. A library folder that cannot be opened is skipped.
+    pub fn holds_resolved(&self, path: &str) -> Result<bool, String> {
+        let real = resolved(path)?;
+        Ok(self.folder_paths()?.iter().filter_map(|f| resolved(f).ok()).any(|f| is_within(&real, &f)))
+    }
+
     /// Remember `path` as a library folder; returns it as stored. Adding a folder
     /// twice is not an error. Scanning it is the caller's job.
     pub fn add_folder(&mut self, path: &str) -> Result<String, String> {

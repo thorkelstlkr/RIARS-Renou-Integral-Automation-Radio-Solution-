@@ -7,6 +7,7 @@ mod dj_routes;
 mod live_routes;
 mod metadata_routes;
 mod rds_routes;
+mod recording_routes;
 mod request_routes;
 mod tab_routes;
 pub mod routes;
@@ -38,6 +39,9 @@ pub struct AppState {
     /// More streams of the same sound, for whoever started this server with
     /// `--stream-outputs` (RIARSCast); otherwise their routes answer 404.
     pub outputs: Option<riars_stream::outputs::Outputs>,
+    /// Records what goes on air (`riars_stream::record`); `None` on a remote server, where
+    /// RIARSCast keeps each station's files within its quota, and without audio output.
+    pub recorder: Option<Arc<riars_stream::record::Recorder>>,
     /// Receives a remote DJ; `None` in tests.
     pub dj: Option<riars_stream::receive::DjInputService>,
     /// RDS texts for external encoders, following what is on air.
@@ -90,6 +94,8 @@ pub const LOCAL_ONLY_ROUTES: &[&str] = &[
     "/api/v1/rds/mpx/devices",
     // Not a device, but RIARSCast has uploads of its own, with a quota per station.
     "/api/v1/library/upload",
+    // Not a device either: recordings would fill the station's disk past its quota.
+    "/api/v1/recording",
 ];
 
 /// The router; with `remote_profile` (`riars-server --remote-profile`) without the

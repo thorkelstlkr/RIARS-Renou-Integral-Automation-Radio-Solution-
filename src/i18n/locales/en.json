@@ -965,7 +965,21 @@
     "directMonitor": "The sound card already plays the microphone (direct monitoring)",
     "directMonitorHint": "Tick this if you hear yourself twice, the second time with a delay, like an echo. The card already sends the microphone to its output, so RIARS adds it only to the Internet stream; the music still ducks.",
     "chooseFile": "Choose file…",
-    "searchLibrary": "Search the library…"
+    "searchLibrary": "Search the library…",
+    "rec": {
+      "start": "Record",
+      "stop": "Stop",
+      "recording": "Recording {{time}} · {{size}}",
+      "hint": "Records what goes on air to MP3, one file per hour.",
+      "settings": "Recording settings",
+      "quality": "Quality",
+      "keepDays": "Days to keep",
+      "keepHint": "(0 = forever)",
+      "folder": "Folder:",
+      "change": "Change…",
+      "default": "Back to the default",
+      "open": "Open the folder"
+    }
   },
   "metadata": {
     "title": "Complete metadata",

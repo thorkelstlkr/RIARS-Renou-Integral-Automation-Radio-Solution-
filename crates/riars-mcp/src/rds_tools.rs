@@ -103,6 +103,7 @@ mod tests {
             schedule_path: base.with_extension("schedule.json"),
             session: Arc::new(Mutex::new(SessionSaver::new(base.with_extension("session.json")))),
             automation: Arc::new(Mutex::new(Automation::new())),
+            recorder: None,
             on_change: None,
         }
     }

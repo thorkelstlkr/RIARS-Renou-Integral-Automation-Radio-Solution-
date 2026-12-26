@@ -175,6 +175,10 @@ pub const ROUTES: &[(&str, &str, Rule)] = &[
     ("GET", "/api/v1/rds/mpx/devices", HIDDEN),
     // RIARSCast has uploads of its own, with a quota per station.
     ("POST", "/api/v1/library/upload", HIDDEN),
+    // Recording what goes on air would fill the station's disk past its quota; a remote
+    // riars-server has no recorder anyway.
+    ("GET", "/api/v1/recording", HIDDEN),
+    ("PUT", "/api/v1/recording", HIDDEN),
     // The sound bank goes with a microphone: here that is the remote DJ's, in their own RIARS.
     ("GET", "/api/v1/live/active-bank", HIDDEN),
     ("GET", "/api/v1/live/banks", HIDDEN),

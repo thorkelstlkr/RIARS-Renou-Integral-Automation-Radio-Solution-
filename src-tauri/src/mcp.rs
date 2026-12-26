@@ -151,6 +151,7 @@ fn tool_state(app: &AppHandle) -> riars_mcp::McpState {
         library: Arc::clone(&state.library),
         scheduler: Arc::clone(&state.scheduler),
         stream: state.stream.clone(),
+        recorder: state.recorder.clone(),
         rds: Arc::clone(&state.rds),
         schedule_path: state.schedule_path.clone(),
         session: Arc::clone(&state.session),

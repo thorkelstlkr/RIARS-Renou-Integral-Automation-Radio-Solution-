@@ -19,6 +19,7 @@ mod live_cmds;
 mod mcp;
 mod metadata_cmds;
 mod rds_cmds;
+mod recording_cmds;
 mod tab_cmds;
 mod updates;
 
@@ -39,6 +40,8 @@ pub struct AppState {
     pub library: Arc<Mutex<MediaLibrary>>,
     /// Icecast streaming; `None` without a sound card.
     pub stream: Option<Arc<StreamService>>,
+    /// Records what goes on air; `None` without a sound card.
+    pub recorder: Option<Arc<riars_stream::record::Recorder>>,
     /// Receives a remote DJ.
     pub dj_input: riars_stream::receive::DjInputService,
     /// Last title sent to the stream, to send it only when the track changes.
@@ -662,7 +665,20 @@ pub fn run() {
                 None => AudioEngine::new(),
             }
             .expect("Failed to initialize audio engine");
-            let stream = engine.take_stream_tap().map(StreamService::new);
+            // What goes on air is recorded from a copy of the stream's tap.
+            let (tap, recorder) = match engine.take_stream_tap() {
+                Some(tap) => {
+                    let (tap, copy) = riars_stream::tee::tee(tap);
+                    let recorder = riars_stream::record::Recorder::new(
+                        copy,
+                        data_dir.join(riars_core::recording::SETTINGS_FILE),
+                        data_dir.join(riars_core::recording::DEFAULT_FOLDER),
+                    );
+                    (Some(tap), Some(Arc::new(recorder)))
+                }
+                None => (None, None),
+            };
+            let stream = tap.map(StreamService::new);
             if let Some(tap) = engine.take_mpx_tap() {
                 rds.set_mpx_tap(tap);
             }
@@ -678,6 +694,7 @@ pub fn run() {
             app.manage(AppState {
                 dj_input,
                 stream: stream.map(Arc::new),
+                recorder,
                 stream_title: Mutex::new(String::new()),
                 rds: Arc::new(rds),
                 scheduler: Arc::new(Mutex::new(scheduler)),
@@ -692,6 +709,12 @@ pub fn run() {
                 _instance: instance,
                 mcp: Mutex::new(mcp::McpRuntime::new(data_dir.join(mcp::SETTINGS_FILE))),
             });
+            {
+                let state = app.state::<AppState>();
+                if let Some(recorder) = &state.recorder {
+                    recorder.set_folder_check(riars_stream::record::library_check(Arc::downgrade(&state.library)));
+                }
+            }
             // The MCP server, if the operator turned it on last time.
             mcp::start_if_enabled(app.handle());
 
@@ -821,6 +844,10 @@ pub fn run() {
             rds_cmds::rds_set_config,
             rds_cmds::rds_set_text,
             rds_cmds::rds_mpx_devices,
+            recording_cmds::recording_get,
+            recording_cmds::recording_set,
+            recording_cmds::recording_set_folder,
+            recording_cmds::recording_open_folder,
             stream_start,
             stream_stop,
             engine_load_track,
@@ -945,6 +972,14 @@ pub fn run() {
             live_cmds::live_stop,
             live_cmds::playlist_set_stop_after,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running RIARS");
+        .build(tauri::generate_context!())
+        .expect("error while running RIARS")
+        .run(|app, event| {
+            // Finish the hour being recorded, so it is not left as `.part`.
+            if let tauri::RunEvent::Exit = event {
+                if let Some(recorder) = app.try_state::<AppState>().and_then(|state| state.recorder.clone()) {
+                    recorder.close();
+                }
+            }
+        });
 }

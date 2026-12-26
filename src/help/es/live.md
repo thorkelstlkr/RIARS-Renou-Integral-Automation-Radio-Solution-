@@ -3,12 +3,12 @@ id: live
 title: Emisión en directo
 section: onair
 order: 9
-keywords: directo, micrófono, mic, banco de sonidos, cartwall, botonera, jingles, efectos, modo manual, asistido, en el aire, locutor, eco, monitor directo
+keywords: directo, grabar, grabación, logger, grabar el programa, micrófono, mic, banco de sonidos, cartwall, botonera, jingles, efectos, modo manual, asistido, en el aire, locutor, eco, monitor directo
 ---
 
 # Emisión en directo
 
-La pestaña **En directo** (**Ctrl+8**) reúne lo que necesita un locutor: el **micrófono**, el **banco de sonidos** y el **modo** en que avanza la lista.
+La pestaña **En directo** (**Ctrl+8**) reúne lo que necesita un locutor: el **micrófono**, la **grabación** del programa, el **banco de sonidos** y el **modo** en que avanza la lista.
 
 ## Micrófono
 
@@ -37,6 +37,18 @@ RIARS no devuelve el micrófono por los auriculares de [preescucha](topic:sound-
 Muchas interfaces de audio (por ejemplo, una Roland UA-4FX) envían la entrada del micrófono directamente a su salida, sin retraso. Si RIARS también lo saca por esa tarjeta, te oyes dos veces: la segunda llega unas décimas tarde y suena a eco. Si la salida de la tarjeta es tu señal al aire, los oyentes también lo oyen.
 
 Marca **La tarjeta ya saca el micrófono (monitor directo)**. RIARS deja entonces de sacar el micrófono por la tarjeta, que ya lo hace sin retraso, y lo añade solo a la [emisión por Internet](topic:streaming). La música sigue bajando al abrir el micrófono y el medidor sigue funcionando. Si tu interfaz no tiene monitor directo, deja la casilla sin marcar: si no, el micrófono no saldría por la tarjeta.
+
+## Grabar lo que sale al aire
+
+El botón **Grabar** guarda en MP3 todo lo que sale al aire: la música, el micrófono, el banco de sonidos y los DJ remotos, tal como lo oyen los oyentes (silenciar los altavoces del estudio no le afecta). Sirve como registro del programa (*logger*) y para sacar después programas o podcasts.
+
+- Hace **un archivo por hora**, con la fecha y la hora de inicio en el nombre: `2027-01-15 20-00.mp3`. Mientras se escribe acaba en `.part`; al cerrar la hora se queda en `.mp3`.
+- **Sigue grabando tras reiniciar** el programa, hasta que pulses **Parar**.
+- Con el engranaje eliges la **calidad** (128 kbps ocupan cerca de 1 MB por minuto) y los **días que se guardan**: los archivos más viejos se borran solos. Con 0 no se borra nunca nada.
+- La carpeta es `recordings`, junto a la biblioteca. En la aplicación de escritorio puedes elegir otra con **Cambiar…** y abrirla con **Abrir la carpeta**. No puede estar dentro de una carpeta de la [biblioteca](topic:library): las grabaciones entrarían en ella y la automatización las emitiría.
+- Si en el disco quedan menos de 512 MB, la grabación **se pausa** y lo avisa; sigue sola cuando vuelve a haber sitio.
+
+En el [servidor sin pantalla](topic:headless-server) se graba igual, desde el [panel web](topic:web-panel), la API (`/api/v1/recording`) o un agente de IA. En una emisora de [RIARSCast](topic:riarscast) no aparece: allí el servidor controla el disco de cada emisora.
 
 ## Banco de sonidos
 

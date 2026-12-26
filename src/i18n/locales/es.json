@@ -965,7 +965,21 @@
     "directMonitor": "La tarjeta ya saca el micrófono (monitor directo)",
     "directMonitorHint": "Márcalo si te oyes dos veces, la segunda con retraso, como un eco. La tarjeta ya envía el micrófono a su salida, así que RIARS lo añade solo a la emisión por Internet; la música sigue bajando.",
     "chooseFile": "Elegir archivo…",
-    "searchLibrary": "Buscar en la biblioteca…"
+    "searchLibrary": "Buscar en la biblioteca…",
+    "rec": {
+      "start": "Grabar",
+      "stop": "Parar",
+      "recording": "Grabando {{time}} · {{size}}",
+      "hint": "Graba lo que sale al aire en MP3, un archivo por hora.",
+      "settings": "Ajustes de la grabación",
+      "quality": "Calidad",
+      "keepDays": "Días que se guardan",
+      "keepHint": "(0 = siempre)",
+      "folder": "Carpeta:",
+      "change": "Cambiar…",
+      "default": "Volver a la de siempre",
+      "open": "Abrir la carpeta"
+    }
   },
   "metadata": {
     "title": "Completar metadatos",
