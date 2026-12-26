@@ -17,6 +17,7 @@ mod dj_cmds;
 mod folder_cmds;
 mod live_cmds;
 mod mcp;
+mod open;
 mod metadata_cmds;
 mod rds_cmds;
 mod recording_cmds;
@@ -575,7 +576,7 @@ fn reveal_in_folder(path: String) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     let result = std::process::Command::new("open").arg("-R").arg(file).spawn();
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    let result = std::process::Command::new("xdg-open").arg(file.parent().unwrap_or(file)).spawn();
+    let result = open::system_open(file.parent().unwrap_or(file));
     result.map(|_| ()).map_err(|e| e.to_string())
 }
 

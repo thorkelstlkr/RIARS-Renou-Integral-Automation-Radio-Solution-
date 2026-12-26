@@ -89,11 +89,5 @@ pub fn open_about_link(link: String) -> Result<(), String> {
 
 /// Hand a fixed https address to the system browser.
 fn open_in_browser(url: &str) -> Result<(), String> {
-    #[cfg(target_os = "windows")]
-    let mut command = std::process::Command::new("explorer");
-    #[cfg(target_os = "macos")]
-    let mut command = std::process::Command::new("open");
-    #[cfg(all(unix, not(target_os = "macos")))]
-    let mut command = std::process::Command::new("xdg-open");
-    command.arg(url).spawn().map(|_| ()).map_err(|e| format!("Cannot open the browser: {e}"))
+    crate::open::system_open(url).map_err(|e| format!("Cannot open the browser: {e}"))
 }
