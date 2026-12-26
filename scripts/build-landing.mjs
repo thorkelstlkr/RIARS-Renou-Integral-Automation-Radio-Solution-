@@ -60,6 +60,14 @@ const hreflangLines = (indent) => [
   `${indent}<link rel="alternate" hreflang="x-default" href="${BASE}">`,
 ].join("\n");
 
+// The language menu in the header: every page, this one marked, each name in its own language.
+const langMenu = (self, code, label) => `<details class="lang-menu">
+          <summary class="lang" aria-label="${esc(label)}">${esc(code)}</summary>
+          <div class="lang-menu-list">
+            ${ALL.map((p) => `<a href="${p.url}" hreflang="${p.hreflang}" lang="${p.hreflang}"${p.url === self ? ' aria-current="page"' : ""}>${esc(p.name)}</a>`).join("\n            ")}
+          </div>
+        </details>`;
+
 const langList = (self) => ALL.filter((p) => p.url !== self)
   .map((p) => `<a href="${p.url}" hreflang="${p.hreflang}" lang="${p.hreflang}">${esc(p.name)}</a>`).join("\n          ");
 
@@ -135,7 +143,7 @@ ${JSON.stringify(ld, null, 2)}
         <a class="nav-link" href="#features">${esc(t.navFeatures)}</a>
         <a class="nav-link" href="#download">${esc(t.navDownload)}</a>
         <a class="nav-link manual-link" href="../en/manual/" hreflang="en">${esc(t.navManual)}</a>
-        <a class="lang" href="#languages" aria-label="${esc(t.langs)}">${esc(t.hreflang.split("-")[0].toUpperCase())}</a>
+        ${langMenu(t.url, t.hreflang.split("-")[0].toUpperCase(), t.langs)}
         <a class="btn btn-ghost" href="${REPO}" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
@@ -274,11 +282,18 @@ function put(file, text) {
 
 for (const t of pages) put(join(SITE, t.folder, "index.html"), page(t));
 
-// The hand-written home pages: their hreflang block and their list of languages.
+// The hand-written home pages: their hreflang block, their language menu and their list of languages.
 const BEGIN = "<!-- languages: written by scripts/build-landing.mjs -->";
 const END = "<!-- /languages -->";
-for (const [file, self] of [[join(SITE, "index.html"), BASE], [join(SITE, "en", "index.html"), `${BASE}en/`]]) {
+const MENU_BEGIN = "<!-- language menu: written by scripts/build-landing.mjs -->";
+const MENU_END = "<!-- /language menu -->";
+for (const [file, self, code, label] of [
+  [join(SITE, "index.html"), BASE, "ES", "Idioma"],
+  [join(SITE, "en", "index.html"), `${BASE}en/`, "EN", "Language"],
+]) {
   let s = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+  if (!s.includes(MENU_BEGIN)) throw new Error(`${file} has no ${MENU_BEGIN} block`);
+  s = s.replace(new RegExp(`${MENU_BEGIN}[\\s\\S]*?${MENU_END}`), `${MENU_BEGIN}\n        ${langMenu(self, code, label)}\n        ${MENU_END}`);
   s = s.replace(/(  <link rel="alternate" hreflang="[^"]+" href="[^"]+">\n)+/, `${hreflangLines("  ")}\n`);
   const block = `${BEGIN}\n      <nav id="languages" class="lang-list" aria-label="Languages">\n          ${langList(self)}\n      </nav>\n      ${END}`;
   if (s.includes(BEGIN)) s = s.replace(new RegExp(`${BEGIN}[\\s\\S]*?${END}`), block);

@@ -64,3 +64,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (event.key === "ArrowLeft") show(index - 1);
   });
 });
+// The language menu in the header closes on a click outside it or on Escape. Without this
+// script it still opens and closes from its own button.
+document.addEventListener("DOMContentLoaded", () => {
+  const menu = document.querySelector("details.lang-menu");
+  if (!menu) return;
+  document.addEventListener("click", (event) => {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  });
+  menu.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu.open) {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    }
+  });
+});

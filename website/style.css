@@ -118,6 +118,18 @@ section { padding-block: 96px; }
 .site-nav a:hover { color: var(--text); }
 .site-nav .lang { color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; font-size: 0.85rem; }
 .site-nav .lang:hover { border-color: var(--accent); }
+/* Language menu in the header (scripts/build-landing.mjs writes it) */
+.lang-menu { position: relative; }
+.lang-menu summary { cursor: pointer; list-style: none; user-select: none; white-space: nowrap; }
+.lang-menu summary::-webkit-details-marker { display: none; }
+.lang-menu summary::after { content: ""; display: inline-block; margin-inline-start: 6px; border: 4px solid transparent; border-top-color: currentColor; border-bottom: 0; vertical-align: middle; }
+.lang-menu[open] summary { border-color: var(--accent); }
+.lang-menu summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lang-menu-list { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); z-index: 50; display: grid; grid-template-columns: repeat(2, max-content); gap: 2px 8px; padding: 8px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
+.site-nav .lang-menu-list a { display: block; padding: 6px 10px; border-radius: 4px; font-weight: 500; white-space: nowrap; }
+.site-nav .lang-menu-list a:hover, .site-nav .lang-menu-list a:focus-visible { background: var(--input); color: var(--text); }
+.site-nav .lang-menu-list a[aria-current="page"] { color: var(--text); background: var(--input); }
+@media (max-width: 480px) { .lang-menu-list { grid-template-columns: max-content; max-height: 70vh; overflow-y: auto; } }
 .site-nav .btn { min-height: 38px; padding: 8px 14px; color: var(--text); }
 
 /* Hero: studio photo behind the text, darkened on the text side */
