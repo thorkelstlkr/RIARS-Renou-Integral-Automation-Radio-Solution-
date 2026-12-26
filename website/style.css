@@ -599,6 +599,14 @@ section { padding-block: 96px; }
 .pick .where { margin-top: auto; font-size: 0.9rem; }
 .pick .btn { margin-top: 8px; }
 
+/* The map of the family (mapa.html) */
+.map { margin: 40px 0 0; padding: 16px; overflow-x: auto; background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius); }
+.map img { display: block; width: 100%; min-width: 720px; height: auto; }
+.need-table thead th { width: auto; }
+@media (min-width: 760px) { .need-table tbody th { width: 44%; } }
+.suite.cast-row { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
+.cast-row .part p { max-width: 80ch; }
+
 /* The page of RIARSCast */
 .brand-cast { color: var(--text); font-size: 1.25rem; font-weight: 700; text-decoration: none; }
 .cast-top { padding-bottom: 72px; }
