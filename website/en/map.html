@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The RIARS map: what you need for your radio</title>
+  <meta name="description" content="RIARS and RIARSCast on one page: what each program is, what to install for the radio you want to make, and on what computer.">
+  <meta name="theme-color" content="#131314">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The RIARS map: what you need for your radio">
+  <meta property="og:description" content="RIARS and RIARSCast on one page: what each program is, what to install for the radio you want to make, and on what computer.">
+  <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/map.html">
+  <meta property="og:site_name" content="RIARS">
+  <meta property="og:locale" content="en_GB">
+  <link rel="canonical" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/map.html">
+  <link rel="alternate" hreflang="es" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/mapa.html">
+  <link rel="alternate" hreflang="en" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/map.html">
+  <link rel="alternate" hreflang="x-default" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/mapa.html">
+  <link rel="icon" type="image/png" href="../img/favicon.png">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../script.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="../img/logo-horizontal.png" alt="RIARS" width="143" height="34" loading="eager"></a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="nav-link" href="./">RIARS</a>
+        <a class="nav-link" href="riarscast.html">RIARSCast</a>
+        <a class="nav-link" href="#need">What you need</a>
+        <a class="nav-link" href="#pieces">The pieces</a>
+        <a class="nav-link manual-link" href="manual/">Manual</a>
+        <a class="nav-link" href="./#download">Download</a>
+        <a class="lang" href="../mapa.html" hreflang="es" lang="es" aria-label="Español">ES</a>
+        <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="top" class="cast-top">
+      <div class="wrap">
+        <h1>The RIARS map</h1>
+        <p class="lead"><strong>RIARS</strong> makes a radio: it schedules the music, plays the ads, opens the mic and broadcasts on FM, online or both. <strong>RIARSCast</strong> hosts several radios on one server, each with its own people, listeners and page. You do not need one to use the other.</p>
+        <figure class="map">
+          <img src="../img/map/family-en.svg" width="960" height="500" alt="On the left, RIARS: the studio app and RIARS Server broadcast to the FM transmitter and to Icecast, and the DJ version goes live from home. On the right, RIARSCast: several stations on a server with Docker, with their listeners and a web panel; the DJ version can go on air in them too.">
+        </figure>
+        <ul class="legend" aria-label="Diagram legend"><li class="fm">FM signal</li><li class="net">Audio over the Internet</li><li class="live">Presenter live</li><li class="ctl">Control</li></ul>
+      </div>
+    </section>
+
+    <section id="need" class="alt">
+      <div class="wrap">
+        <h2>What do you need?</h2>
+        <p class="lead">Find the radio you want to make. Rows can be combined: many stations use two or three at once.</p>
+        <table class="compare need-table">
+          <thead><tr><th scope="col">If you want to…</th><th scope="col">Install</th><th scope="col">On</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Make the radio from the studio, with a mic and a sound card</th><td data-label="Install" class="yes">RIARS, the studio app</td><td data-label="On">A PC with Windows, macOS or Linux</td></tr>
+            <tr><th scope="row">Have the radio run on its own next to the transmitter, with no screen</th><td data-label="Install" class="yes">RIARS Server</td><td data-label="On">A Raspberry Pi or a PC with Linux</td></tr>
+            <tr><th scope="row">Run an online-only radio that keeps going with your computer off</th><td data-label="Install" class="yes">RIARS Server and an Icecast</td><td data-label="On">A rented Linux server</td></tr>
+            <tr><th scope="row">Go live from home on a station that is somewhere else</th><td data-label="Install" class="yes">RIARS, in its DJ version</td><td data-label="On">Your computer</td></tr>
+            <tr><th scope="row">Run several stations, with presenters, permissions and a listeners’ page</th><td data-label="Install" class="yes">RIARSCast</td><td data-label="On">A Linux server with Docker and a domain</td></tr>
+            <tr><th scope="row">Have an AI assistant help you schedule</th><td data-label="Install" class="yes">Nothing else: RIARS has it built in</td><td data-label="On">Claude or another MCP-compatible assistant</td></tr>
+          </tbody>
+        </table>
+        <p class="note">To broadcast on FM you also need a transmitter with an MPX input and a 192 kHz sound card, or an RDS encoder that RIARS sends the texts to. <a href="./#modes">See the eight ways to broadcast</a></p>
+      </div>
+    </section>
+
+    <section id="pieces">
+      <div class="wrap">
+        <h2>The pieces</h2>
+        <p class="lead">RIARS is three pieces of one program, with the same engine, interface and manual. RIARSCast is the other program of the family.</p>
+        <div class="grid suite">
+          <article class="part">
+            <h3>Studio app</h3>
+            <p>The whole station on your computer: clocks and grid, ads, mic and sound bank, recording of what goes on air, RDS and the FM signal.</p>
+            <p class="where">Windows, macOS and Linux</p>
+            <a href="manual/first-steps.html">How it works</a>
+          </article>
+          <article class="part">
+            <h3>RIARS Server</h3>
+            <p>The same station with no screen. It starts with the computer and is run from any browser.</p>
+            <p class="where">Linux, Windows and Raspberry Pi</p>
+            <a href="manual/headless-server.html">How it works</a>
+          </article>
+          <article class="part">
+            <h3>DJ version</h3>
+            <p>The app cut down to what you need to go on air on another station: RIARS, AzuraCast or any Icecast.</p>
+            <p class="where">Comes inside the app</p>
+            <a href="manual/remote-dj.html">How it works</a>
+          </article>
+        </div>
+        <div class="grid suite cast-row">
+          <article class="part">
+            <h3>RIARSCast <span class="state">In development</span></h3>
+            <p>Many stations on one server, kept apart from each other. Users with roles and two-step verification, DJs from their app or the browser, a listeners’ page with 50 templates, song requests, podcasts, statistics and notices to Discord, Telegram or Mastodon. Each station is run with the same console as RIARS Server.</p>
+            <p class="where">Linux server with Docker</p>
+            <a href="riarscast.html">About RIARSCast</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="help" class="alt">
+      <div class="wrap">
+        <h2>Where to look when you get lost</h2>
+        <div class="grid suite">
+          <article class="part">
+            <h3>How to use something</h3>
+            <p>The manual, in English and Spanish. In the app, press F1.</p>
+            <a href="manual/">Open the manual</a>
+          </article>
+          <article class="part">
+            <h3>Which station to set up</h3>
+            <p>Eight common setups, with what each one needs.</p>
+            <a href="./#modes">See the ways to broadcast</a>
+          </article>
+          <article class="part">
+            <h3>How it is made</h3>
+            <p>The code, with a description of each part and the design decisions.</p>
+            <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">See it on GitHub</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <img src="../img/logo-horizontal.png" alt="RIARS" width="117" height="28" loading="lazy">
+        <p>RIARS — Renou Integral Automation Radio Solution. Free software under the MIT licence.</p>
+        <p>© 2026 RIARS Contributors</p>
+        <p>Made by <a href="https://www.kikesilva.es" target="_blank" rel="noopener">Kike Silva</a> · <a href="https://www.paypal.me/kikesilva" target="_blank" rel="noopener">Support the project</a></p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/LICENSE" target="_blank" rel="noopener">Licence</a>
+        <a href="code-signing.html">Code signing policy</a>
+        <a href="manual/">Manual</a>
+        <a href="map.html">Map</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="../mapa.html" hreflang="es" lang="es">Español</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
