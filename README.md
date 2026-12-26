@@ -6,7 +6,7 @@
 [![CI](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/actions/workflows/ci.yml/badge.svg)](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Automatización de radio completa, de la parrilla al transmisor. Gratis, open source y multiplataforma: lleva una emisora entera las 24 horas, emite por Internet y por FM con RDS, y si quieres, un asistente de IA puede manejarla contigo.
+Automatización de radio completa, de la parrilla al transmisor. Gratis, open source y multiplataforma: lleva una emisora entera las 24 horas, emite por Internet y por FM con RDS, y si quieres, un asistente de IA puede manejarla contigo. En 39 idiomas.
 
 **[Descargar](#descargar)** · **[Web](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/)** · **[Manual](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/)** · **[In English](#in-english)**
 
@@ -22,7 +22,8 @@ RIARS is free, open-source (MIT) radio automation that runs a whole station 24/7
 - **Sound**: EBU R128 normalization, crossfades, silence detector, intro and outro detection
 - **Broadcast**: Icecast streaming, RDS (PS, RadioText, RT+) to external encoders, and a built-in FM stereo encoder that generates the full MPX signal with RDS on a 192 kHz sound card. Remote DJ mode to go on air in an AzuraCast or Icecast station elsewhere, and receiving remote DJs, from an Icecast mount or connected directly to `riars-server` with a connection code. TLS for all of them
 - **Control**: REST + WebSocket API, a web console that is the desktop interface in the browser, and an MCP server for AI agents such as Claude
-- **Platforms**: desktop app for Windows, macOS and Linux; headless server for Raspberry Pi and Linux servers
+- **Platforms**: desktop app for Windows, macOS and Linux; headless server for Raspberry Pi and Linux servers; RIARS DJ for Android, to go on air from the phone (beta)
+- **39 languages**: Arabic, Bulgarian, Catalan, Chinese (simplified and traditional), Croatian, Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hungarian, Indonesian, Italian, Japanese, Korean, Latvian, Lithuanian, Malay, Norwegian, Persian, Polish, Portuguese (Brazil and Portugal), Romanian, Russian, Serbian, Slovak, Slovenian, Spanish, Swedish, Thai, Turkish, Ukrainian and Vietnamese. The manual is in English and Spanish. A native speaker reviewing one of them is a big help
 - **Several stations on one server?** That is [RIARSCast](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/riarscast.html), a separate program of the same family, in development: a Linux server with users, a web panel, listeners and remote DJs, as an alternative to AzuraCast. It lives in this repository and has its own versions and downloads
 
 [Download the latest release](#descargar) and read the [English manual](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/). Issues and discussions in English or Spanish are welcome.
