@@ -1,6 +1,6 @@
 # RIARS DJ para Android
 
-Estado: prueba. Micrófono, consola de 12 botones y «Salir al aire». No está publicada. La web la presenta como «en pruebas», sin descarga.
+Estado: beta. Micrófono, consola de 12 botones y «Salir al aire». Publicada desde la 0.1.0 en las versiones de GitHub (etiquetas `android-v*`).
 
 ## Para qué
 
@@ -32,8 +32,19 @@ En un móvil Xiaomi (Poco M8 Pro) contra RIARSCast: sale al aire, sigue con la p
 2. Un rato sin cobertura.
 3. Una llamada entrante en directo.
 
-## Antes de publicarla
+## Versiones y publicación
 
-- Una clave de firma propia. El APK de prueba se firma con una distinta en cada compilación: para poner otro hay que desinstalar el anterior, y se pierde la conexión guardada.
+La app tiene sus propias versiones, aparte de las de RIARS: `riarsDjVersion` en `android/gradle.properties`, y las notas de cada una en `android/CHANGELOG.md`. El número interno de Android sale de la versión (0.1.0 es 100, 1.2.3 es 10203), así que cada versión se instala encima de la anterior.
+
+Para publicar una:
+
+1. Sube `riarsDjVersion` y escribe sus notas en `android/CHANGELOG.md`, en un PR.
+2. Tras fusionarlo, crea la etiqueta `android-vX.Y.Z` sobre `main` y súbela.
+3. `.github/workflows/android-release.yml` compila el APK firmado y deja un borrador de versión, marcado como prerelease para que «latest» siga siendo de RIARS. Revísalo y publícalo a mano.
+
+La clave de firma está en los secretos del repositorio (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`) y una copia la guarda el responsable del proyecto. Sin ella no se puede actualizar la app: habría que publicarla como una app nueva. Los APK de los PR siguen firmados con la clave de prueba y no se instalan encima del publicado.
+
+## Pendiente
+
 - Los textos de los errores de conexión llegan en inglés, como en el escritorio.
 - Título, nivel del micrófono antes de salir, lector de código QR y grabación.
