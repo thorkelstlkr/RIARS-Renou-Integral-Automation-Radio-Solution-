@@ -8,7 +8,7 @@
 
 Automatización de radio completa, de la parrilla al transmisor. Gratis, open source y multiplataforma: lleva una emisora entera las 24 horas, emite por Internet y por FM con RDS, y si quieres, un asistente de IA puede manejarla contigo. En 39 idiomas.
 
-**[Descargar](#descargar)** · **[Web](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/)** · **[Manual](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/)** · **[In English](#in-english)**
+**[Descargar](#descargar)** · **[Web](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/)** · **[Manual](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/)** · **[In English](#in-english)** · **[简体中文](README.zh-CN.md)**
 
 ![La ventana principal de RIARS: lo que suena, lo siguiente, la lista en antena, la biblioteca, el vúmetro y el estado de la automatización](website/img/screens/playlist-es-1600.jpg)
 
