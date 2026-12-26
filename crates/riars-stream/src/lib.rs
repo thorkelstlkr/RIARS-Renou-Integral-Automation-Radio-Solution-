@@ -9,7 +9,9 @@ mod icy;
 pub mod link;
 pub mod outputs;
 pub mod receive;
+pub mod record;
 mod socket;
+pub mod tee;
 mod util;
 
 use std::io::{Read, Write};
@@ -424,7 +426,7 @@ fn read_status_line(socket: &mut Socket) -> Result<String, String> {
         .ok_or_else(|| "Empty reply from Icecast".to_string())
 }
 
-fn new_encoder(sample_rate: u32, kbps: u32, quality: EncoderQuality) -> Result<Encoder, String> {
+pub(crate) fn new_encoder(sample_rate: u32, kbps: u32, quality: EncoderQuality) -> Result<Encoder, String> {
     let mut builder = Builder::new().ok_or("Cannot create MP3 encoder")?;
     builder.set_num_channels(2).map_err(|e| e.to_string())?;
     builder.set_sample_rate(sample_rate).map_err(|e| e.to_string())?;

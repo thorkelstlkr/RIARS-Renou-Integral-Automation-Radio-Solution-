@@ -32,6 +32,9 @@ pub const HIDDEN: &[&str] = &[
     "stream_start",
     "stream_stop",
     "stream_status",
+    // Recordings would fill the station's disk past the quota the supervisor keeps.
+    "get_recording",
+    "set_recording",
 ];
 
 const STREAM_MANAGED: &str = "Streaming is managed by the server";

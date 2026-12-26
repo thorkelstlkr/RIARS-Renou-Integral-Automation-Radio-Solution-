@@ -6,6 +6,7 @@ pub mod http;
 pub mod live_tools;
 pub mod metadata_tools;
 pub mod rds_tools;
+pub mod recording_tools;
 pub mod remote;
 pub mod request_tools;
 pub mod tab_tools;
@@ -31,6 +32,8 @@ pub struct McpState {
     pub scheduler: Arc<Mutex<Scheduler>>,
     /// Icecast streaming; `None` without a sound card.
     pub stream: Option<Arc<riars_stream::StreamService>>,
+    /// Records what goes on air; `None` on a remote server and without audio output.
+    pub recorder: Option<Arc<riars_stream::record::Recorder>>,
     /// RDS texts for external encoders, following what is on air.
     pub rds: Arc<riars_rds::RdsService>,
     /// Where the schedule is saved after every change.

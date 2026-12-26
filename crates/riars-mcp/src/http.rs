@@ -233,6 +233,7 @@ mod tests {
                 base.with_extension("session.json"),
             ))),
             automation: Arc::new(Mutex::new(riars_core::automation::Automation::new())),
+            recorder: None,
             on_change: None,
         })
     }
@@ -296,6 +297,7 @@ mod tests {
         let seen = Arc::new(Mutex::new(Vec::new()));
         let seen_by_hook = Arc::clone(&seen);
         let state = Arc::new(McpState {
+            recorder: None,
             on_change: Some(Arc::new(move |tool: &str| {
                 seen_by_hook.lock().unwrap().push(tool.to_string())
             })),

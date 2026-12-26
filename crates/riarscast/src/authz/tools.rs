@@ -130,6 +130,9 @@ pub const TOOLS: &[(&str, Rule, Does)] = &[
     ("stream_start", Rule::Hidden, Change),
     ("stream_stop", Rule::Hidden, Change),
     ("stream_status", Rule::Hidden, Read),
+    // Recording what goes on air would fill the station's disk past its quota.
+    ("get_recording", Rule::Hidden, Read),
+    ("set_recording", Rule::Hidden, Change),
 ];
 
 /// Tools that scan or decode audio and may take minutes.

@@ -116,3 +116,43 @@ export const live = {
   setStopAfter: (itemId: string, value: boolean, tab: string | null = null) =>
     invoke<void>("playlist_set_stop_after", { itemId, value, tab }),
 };
+
+/** Recording what goes on air (the logger); Rust: riars_core::recording, riars_stream::record. */
+export interface RecordingConfig {
+  enabled: boolean;
+  /** MP3 kbps */
+  bitrate: number;
+  /** Older files are deleted; 0 keeps them all. */
+  keep_days: number;
+  /** Chosen in the desktop app; null is the folder next to the library database. */
+  folder: string | null;
+}
+
+export interface RecordingStatus {
+  recording: boolean;
+  /** The file being written, one per hour. */
+  file: string | null;
+  /** Unix seconds recording was switched on. */
+  since: number | null;
+  bytes: number;
+  last_error: string | null;
+}
+
+export interface RecordingInfo {
+  config: RecordingConfig;
+  folder: string;
+  status: RecordingStatus;
+}
+
+export const RECORDING_BITRATES = [64, 96, 128, 160, 192, 256, 320];
+
+export const recording = {
+  get: () => invoke<RecordingInfo>("recording_get"),
+  /** Missing values stay as they are. */
+  set: (change: { enabled?: boolean; bitrate?: number; keepDays?: number }) =>
+    invoke<RecordingInfo>("recording_set", change),
+  /** Desktop only: null goes back to the folder next to the library database. */
+  setFolder: (folder: string | null) => invoke<RecordingInfo>("recording_set_folder", { folder }),
+  /** Desktop only. */
+  openFolder: () => invoke<void>("recording_open_folder"),
+};

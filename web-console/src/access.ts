@@ -47,7 +47,7 @@ const NEEDS: Record<Exclude<Permission, "users" | "dj" | "podcasts"> | "none", s
     live_banks live_bank live_active_bank
     live_save_bank live_delete_bank live_set_active_bank live_set_button live_clear_button live_fire live_stop
     live_mic_config live_set_mic_config live_input_devices live_preload stream_get stream_start stream_stop
-    dj_input_get dj_input_set dj_input_code rds_mpx_devices`,
+    dj_input_get dj_input_set dj_input_code rds_mpx_devices recording_get recording_set`,
 };
 
 const table = new Map<string, Permission | "none">();
