@@ -53,11 +53,5 @@ pub fn recording_set_folder(folder: Option<String>, state: State<AppState>) -> R
 pub fn recording_open_folder(state: State<AppState>) -> Result<(), String> {
     let folder = std::path::PathBuf::from(recorder(&state)?.info().folder);
     std::fs::create_dir_all(&folder).map_err(|e| format!("Cannot make {}: {e}", folder.display()))?;
-    #[cfg(target_os = "windows")]
-    let result = std::process::Command::new("explorer").arg(&folder).spawn();
-    #[cfg(target_os = "macos")]
-    let result = std::process::Command::new("open").arg(&folder).spawn();
-    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    let result = std::process::Command::new("xdg-open").arg(&folder).spawn();
-    result.map(|_| ()).map_err(|e| e.to_string())
+    crate::open::system_open(&folder).map_err(|e| e.to_string())
 }
