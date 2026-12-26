@@ -5,6 +5,7 @@ import { fmtDuration } from "../automation/api";
 import { useOnAir } from "../automation/useOnAir";
 import CartGrid from "./CartGrid";
 import MicSettingsDialog from "./MicSettingsDialog";
+import RecordStrip from "./RecordStrip";
 import { live, type LiveStatus, type PlayMode } from "./api";
 import { IconSettings } from "../components/icons";
 
@@ -199,6 +200,8 @@ export default function LivePanel({ isDj }: { isDj: boolean }) {
         <button style={S.gear} onClick={() => setSettings(true)}
           title={t("live.micSettings")} aria-label={t("live.micSettings")}><IconSettings /></button>
       </div>
+
+      <RecordStrip />
 
       <div style={S.section}>
         <span style={S.sectionTitle}>{t("live.playMode")}</span>

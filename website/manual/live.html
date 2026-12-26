@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Emisión en directo — Manual de RIARS</title>
-  <meta name="description" content="La pestaña En directo (Ctrl+8) reúne lo que necesita un locutor: el micrófono, el banco de sonidos y el modo en que avanza la lista.">
+  <meta name="description" content="La pestaña En directo (Ctrl+8) reúne lo que necesita un locutor: el micrófono, la grabación del programa, el banco de sonidos y el modo en que avanza la…">
   <meta name="theme-color" content="#131314">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Emisión en directo — Manual de RIARS">
-  <meta property="og:description" content="La pestaña En directo (Ctrl+8) reúne lo que necesita un locutor: el micrófono, el banco de sonidos y el modo en que avanza la lista.">
+  <meta property="og:description" content="La pestaña En directo (Ctrl+8) reúne lo que necesita un locutor: el micrófono, la grabación del programa, el banco de sonidos y el modo en que avanza la…">
   <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/live.html">
   <meta property="og:site_name" content="RIARS">
   <meta property="og:locale" content="es_ES">
@@ -42,7 +42,7 @@
       <article class="manual-body">
         <p class="kicker"><a href="./">Manual</a> · En antena<a class="to-toc" href="#manual-toc">Índice</a></p>
         <h1 id="emision-en-directo">Emisión en directo</h1>
-<p>La pestaña <strong>En directo</strong> (<strong>Ctrl+8</strong>) reúne lo que necesita un locutor: el <strong>micrófono</strong>, el <strong>banco de sonidos</strong> y el <strong>modo</strong> en que avanza la lista.</p>
+<p>La pestaña <strong>En directo</strong> (<strong>Ctrl+8</strong>) reúne lo que necesita un locutor: el <strong>micrófono</strong>, la <strong>grabación</strong> del programa, el <strong>banco de sonidos</strong> y el <strong>modo</strong> en que avanza la lista.</p>
 <h2 id="microfono">Micrófono</h2>
 <ul>
 <li>El botón <strong>MIC</strong> (o <strong>F9</strong> desde cualquier pestaña) lo abre y lo cierra, con un fundido corto para que no se oiga ningún golpe. Mientras está abierto, el botón se pone rojo y aparece <strong>En el aire</strong>.</li>
@@ -68,6 +68,16 @@
 <h3 id="si-te-oyes-con-eco">Si te oyes con eco</h3>
 <p>Muchas interfaces de audio (por ejemplo, una Roland UA-4FX) envían la entrada del micrófono directamente a su salida, sin retraso. Si RIARS también lo saca por esa tarjeta, te oyes dos veces: la segunda llega unas décimas tarde y suena a eco. Si la salida de la tarjeta es tu señal al aire, los oyentes también lo oyen.</p>
 <p>Marca <strong>La tarjeta ya saca el micrófono (monitor directo)</strong>. RIARS deja entonces de sacar el micrófono por la tarjeta, que ya lo hace sin retraso, y lo añade solo a la <a href="streaming.html">emisión por Internet</a>. La música sigue bajando al abrir el micrófono y el medidor sigue funcionando. Si tu interfaz no tiene monitor directo, deja la casilla sin marcar: si no, el micrófono no saldría por la tarjeta.</p>
+<h2 id="grabar-lo-que-sale-al-aire">Grabar lo que sale al aire</h2>
+<p>El botón <strong>Grabar</strong> guarda en MP3 todo lo que sale al aire: la música, el micrófono, el banco de sonidos y los DJ remotos, tal como lo oyen los oyentes (silenciar los altavoces del estudio no le afecta). Sirve como registro del programa (<em>logger</em>) y para sacar después programas o podcasts.</p>
+<ul>
+<li>Hace <strong>un archivo por hora</strong>, con la fecha y la hora de inicio en el nombre: <code>2027-01-15 20-00.mp3</code>. Mientras se escribe acaba en <code>.part</code>; al cerrar la hora se queda en <code>.mp3</code>.</li>
+<li><strong>Sigue grabando tras reiniciar</strong> el programa, hasta que pulses <strong>Parar</strong>.</li>
+<li>Con el engranaje eliges la <strong>calidad</strong> (128 kbps ocupan cerca de 1 MB por minuto) y los <strong>días que se guardan</strong>: los archivos más viejos se borran solos. Con 0 no se borra nunca nada.</li>
+<li>La carpeta es <code>recordings</code>, junto a la biblioteca. En la aplicación de escritorio puedes elegir otra con <strong>Cambiar…</strong> y abrirla con <strong>Abrir la carpeta</strong>. No puede estar dentro de una carpeta de la <a href="library.html">biblioteca</a>: las grabaciones entrarían en ella y la automatización las emitiría.</li>
+<li>Si en el disco quedan menos de 512 MB, la grabación <strong>se pausa</strong> y lo avisa; sigue sola cuando vuelve a haber sitio.</li>
+</ul>
+<p>En el <a href="headless-server.html">servidor sin pantalla</a> se graba igual, desde el <a href="web-panel.html">panel web</a>, la API (<code>/api/v1/recording</code>) o un agente de IA. En una emisora de <a href="riarscast.html">RIARSCast</a> no aparece: allí el servidor controla el disco de cada emisora.</p>
 <h2 id="banco-de-sonidos">Banco de sonidos</h2>
 <p>Una rejilla de <strong>6 × 4 botones</strong> con <strong>8 páginas</strong> para jingles, efectos, cortinillas y camas musicales. Puedes tener varios bancos, por ejemplo uno por programa, y elegir el activo arriba.</p>
 <ul>
@@ -163,9 +173,13 @@
             <li><a href="web-panel.html">Consola web</a></li>
             <li><a href="headless-server.html">Servidor sin pantalla (Raspberry Pi)</a></li>
             <li><a href="api-agents.html">API y agentes de IA</a></li>
+          </ul>
+          <h2>RIARSCast</h2>
+          <ul>
             <li><a href="riarscast.html">RIARSCast: instalación y primera emisora</a></li>
             <li><a href="riarscast-station.html">RIARSCast: usar una emisora</a></li>
             <li><a href="riarscast-users.html">RIARSCast: usuarios y permisos</a></li>
+            <li><a href="riarscast-podcasts.html">RIARSCast: podcasts</a></li>
             <li><a href="riarscast-maintenance.html">RIARSCast: copias y mantenimiento</a></li>
           </ul>
           <h2>Referencia</h2>

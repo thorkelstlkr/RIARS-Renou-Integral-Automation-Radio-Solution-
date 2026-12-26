@@ -22,14 +22,17 @@
           </button>
           <select id="quality" hidden></select>
         </div>
-        <section id="ask" hidden>
-          <button id="open" type="button" aria-expanded="false" aria-controls="form"></button>
-          <form id="form" hidden>
-            <input id="search" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" />
-            <p id="answer" role="status"></p>
-            <ul id="songs"></ul>
-          </form>
-        </section>
+        <div id="more">
+          <section id="ask" hidden>
+            <button id="open" type="button" aria-expanded="false" aria-controls="form"></button>
+            <form id="form" hidden>
+              <input id="search" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" />
+              <p id="answer" role="status"></p>
+              <ul id="songs"></ul>
+            </form>
+          </section>
+          <a id="podcasts" hidden></a>
+        </div>
       </div>
     </main>
     <script type="module" src="./player.ts"></script>

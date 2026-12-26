@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.2 beta"
+    "version": "RIARS v0.11.1 beta"
   },
   "transport": {
     "mute": "将本机扬声器静音（播出继续）",
@@ -773,6 +773,7 @@
       "advertising": "广告",
       "logs": "日志",
       "remote": "远程控制和服务器",
+      "riarscast": "RIARSCast",
       "reference": "参考"
     }
   },
@@ -1088,6 +1089,7 @@
     "openStream": "在其他标签页中打开直播",
     "recordings": "DJ 录音",
     "requests": "听众点歌",
+    "podcasts": "播客",
     "hooks": "发给其他服务的通知",
     "stats": "统计",
     "simple": "简洁视图",

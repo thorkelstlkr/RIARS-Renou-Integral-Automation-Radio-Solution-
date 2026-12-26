@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Încărcare muzică",
     "users": "Utilizatori",
-    "dj": "Emisie live"
+    "dj": "Emisie live",
+    "podcasts": "Podcasturi"
   },
   "permhint": {
     "view": "Să vadă postul, ce rulează și playlistul",
@@ -238,7 +239,8 @@
     "rds": "Să vadă RDS și să trimită un RadioText",
     "upload": "Încărcarea muzicii din browser",
     "users": "Acordarea și retragerea rolurilor în post și vederea jurnalului",
-    "dj": "Emisie live pe streamul postului"
+    "dj": "Emisie live pe streamul postului",
+    "podcasts": "Crearea podcasturilor și publicarea episoadelor"
   },
   "rolesadmin": {
     "title": "Roluri",
@@ -454,5 +456,40 @@
     "failed": "Neconectat",
     "hls": "Oferă și HLS",
     "hls_hint": "Continuă să se audă când telefonul schimbă rețeaua. Se aude cu circa 20 de secunde mai târziu."
+  },
+  "pod": {
+    "title": "Podcasturi",
+    "hint": "Fiecare podcast are o pagină publică și o adresă RSS pentru aplicațiile de podcasturi.",
+    "none": "Încă nu există podcasturi",
+    "new": "Podcast nou",
+    "name": "Titlu",
+    "address": "Adresă",
+    "address_hint": "Litere mici, cifre și cratime. Nu poate fi schimbată ulterior.",
+    "about": "Descriere",
+    "author": "Autor",
+    "email": "E-mail",
+    "email_hint": "Este public în RSS. Directoarele de podcasturi scriu la el ca să verifice al cui este podcastul.",
+    "category": "Categorie",
+    "explicit": "Conținut explicit",
+    "cover": "Copertă",
+    "cover_hint": "Orice imagine: se decupează pătrat",
+    "page": "Pagină publică",
+    "feed": "Adresă RSS",
+    "episodes": "Episoade",
+    "no_episodes": "Încă nu există episoade",
+    "upload": "Încarcă audio (MP3, M4A)",
+    "recording": "Dintr-o înregistrare de DJ",
+    "draft": "Ciornă",
+    "scheduled": "Programat",
+    "publish": "Publică acum",
+    "date": "Data publicării",
+    "date_hint": "Gol: o ciornă pe care ascultătorii nu o văd",
+    "downloads": "Descărcări: {{total}} ({{recent}} în 30 de zile)",
+    "downloads_hint": "Fiecare ascultător contează o dată pe zi, după un minut de audio.",
+    "follow": "Urmărește prin RSS",
+    "missing": "Aici nu există niciun podcast",
+    "all": "Toate podcasturile",
+    "back": "Înapoi 15 secunde",
+    "ahead": "Înainte 30 de secunde"
   }
 }

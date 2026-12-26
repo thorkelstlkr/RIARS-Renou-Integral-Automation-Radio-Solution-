@@ -9,7 +9,7 @@ export const isHosted: boolean = isWeb && location.pathname.startsWith("/station
 /** The permissions of RIARSCast the interface looks at (`authz/mod.rs`). */
 export type Permission =
   | "view" | "playback" | "playlists" | "library" | "automation" | "schedule" | "ads" | "rds"
-  | "upload" | "users" | "dj";
+  | "upload" | "users" | "dj" | "podcasts";
 
 export interface HostedStation { slug: string; name: string; running: boolean; permissions: string[] }
 

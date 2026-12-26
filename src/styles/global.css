@@ -5,6 +5,10 @@
  * else (selection, menus, primary buttons) stays neutral.
  */
 :root {
+  /* The app is always dark: tell the system, so the lists it draws itself (the open
+     list of a select on Linux, date pickers, scrollbars) are dark too. */
+  color-scheme: dark;
+
   /* Graphite ramp, darkest to lightest. */
   --bg-primary: #141415;
   --bg-secondary: #19191b;
@@ -95,6 +99,13 @@ input, select, textarea {
   font: inherit;
   outline: none;
   transition: border-color 120ms var(--ease);
+}
+
+/* WebKitGTK draws the open list with the GTK theme, which can be light: give the
+   options their own colours instead of inheriting the light text of the select. */
+option, optgroup {
+  background-color: var(--bg-panel);
+  color: var(--text-primary);
 }
 
 input:focus, select:focus, textarea:focus {

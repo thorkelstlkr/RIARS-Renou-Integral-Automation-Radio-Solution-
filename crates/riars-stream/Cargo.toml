@@ -9,6 +9,8 @@ riars-core = { path = "../riars-core" }
 log = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+# The hour of local time each recording file belongs to (`record.rs`).
+chrono = { workspace = true }
 mp3lame-encoder = "0.2"
 # Decoding a remote DJ: MP3 and Ogg Vorbis.
 symphonia = { version = "0.5", default-features = false, features = ["mp3", "ogg", "vorbis"] }

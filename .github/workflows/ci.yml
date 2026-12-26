@@ -52,6 +52,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash .github/scripts/riarscast-docker.sh
+      - name: Install from riarscast-docker.tar.gz, with the images just built
+        run: bash .github/scripts/riarscast-bundle.sh "$(sed -n 's/^version = "\(.*\)"$/\1/p' crates/riarscast/Cargo.toml)" --local
 
   frontend:
     name: Frontend types
@@ -72,7 +74,7 @@ jobs:
       - run: node scripts/check-templates.mjs
       # The RIARSCast panel: riarscast serves exactly these files.
       - run: npm run panel:build
-      - run: test "$(ls riarscast-web/dist | sort | xargs)" = "app.css app.js dj-worker.js dj-worklet.js index.html player.css player.html player.js templates.json"
+      - run: test "$(ls riarscast-web/dist | sort | xargs)" = "app.css app.js dj-worker.js dj-worklet.js index.html player.css player.html player.js podcasts.css podcasts.html podcasts.js templates.json"
       # The web console of riars-server: the desktop interface built for the browser.
       - run: npm run console:build
       # What each of its commands needs in RIARSCast, against RIARSCast's own route table.

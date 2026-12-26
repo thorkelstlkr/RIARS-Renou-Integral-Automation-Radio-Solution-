@@ -67,7 +67,7 @@
             <li><a href="streaming.html">Streaming</a><p>RIARS can send the output of the station to an Icecast server as an MP3 stream. Listeners then connect to the Icecast server, not to RIARS directly…</p></li>
             <li><a href="normalization.html">Loudness normalisation</a><p>Every file is mastered at a different level: a recent song sounds much louder than one from the 80s, and a jingle can be very quiet. Normalisation…</p></li>
             <li><a href="sound-cards.html">Sound cards and pre-listening</a><p>RIARS can use two sound cards: one for on air (what the station sends out) and one for pre-listening (hearing something on headphones without it…</p></li>
-            <li><a href="live.html">Live broadcasting</a><p>The On air tab (Ctrl+8) brings together what a presenter needs: the microphone, the sound bank and the mode the playlist moves on in.</p></li>
+            <li><a href="live.html">Live broadcasting</a><p>The On air tab (Ctrl+8) brings together what a presenter needs: the microphone, the recording of the show, the sound bank and the mode the playlist…</p></li>
             <li><a href="metadata.html">Complete metadata</a><p>RIARS can look up what your library tracks are missing in open catalogues: title, artist, album, year, genre and cover. Looking up changes nothing…</p></li>
             <li><a href="rds.html">RDS</a><p>RIARS sends the RDS texts to your RDS encoder, the box that puts them into the FM signal (or the one built into the transmitter). Listeners' radios…</p></li>
             <li><a href="remote-dj.html">Remote DJ</a><p>RIARS can be used in two ways:</p></li>
@@ -113,9 +113,15 @@
             <li><a href="web-panel.html">Web console</a><p>The headless server (riars-server) is run from the browser with the same interface as the desktop app: playlist tabs, library, schedule, clocks…</p></li>
             <li><a href="headless-server.html">Headless server</a><p>riars-server runs RIARS without a window on Linux, including a Raspberry Pi. It hosts the REST API, the WebSocket and the browser panel, and can run…</p></li>
             <li><a href="api-agents.html">API and AI agents</a><p>RIARS exposes its controls to other programs through a REST API, a WebSocket for events and a Model Context Protocol (MCP) server. This is how an AI…</p></li>
-            <li><a href="riarscast.html">RIARSCast: installing and first station</a><p>RIARSCast runs many stations on one Linux server. Each is a RIARS of its own, with its music, schedule and users, and all are run from the browser…</p></li>
+          </ul>
+        </section>
+        <section class="manual-section" aria-labelledby="s-riarscast">
+          <h2 id="s-riarscast">RIARSCast</h2>
+          <ul>
+            <li><a href="riarscast.html">RIARSCast: installing and first station</a><p>RIARSCast runs many stations on one Linux server. It is another program of the RIARS family: it is installed and updated on its own, with its own…</p></li>
             <li><a href="riarscast-station.html">RIARSCast: using a station</a><p>The front page shows your stations at a glance: which are on air and since when, what is playing, the listeners, the hours on air and, for…</p></li>
             <li><a href="riarscast-users.html">RIARSCast: users and permissions</a><p>Each person has their own account and, in each station, a role that says what they can do there. Somebody can run one station, be a DJ in another and…</p></li>
+            <li><a href="riarscast-podcasts.html">RIARSCast: podcasts</a><p>Each station can have its own podcasts, each one with a public page and an RSS address to follow it from any app. Managing them needs the permission…</p></li>
             <li><a href="riarscast-maintenance.html">RIARSCast: backups and maintenance</a><p>All the commands on this page are typed on the server, inside the docker/riarscast folder of the project.</p></li>
           </ul>
         </section>

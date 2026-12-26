@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.2 beta"
+    "version": "RIARS v0.11.1 beta"
   },
   "transport": {
     "mute": "Nutildyti šio kompiuterio garsiakalbius (eteris tęsiasi)",
@@ -824,6 +824,7 @@
       "advertising": "Reklama",
       "logs": "Žurnalai",
       "remote": "Nuotolinis valdymas ir serveriai",
+      "riarscast": "RIARSCast",
       "reference": "Žinynas"
     }
   },
@@ -1160,6 +1161,7 @@
     "openStream": "Atidaryti transliaciją kitame skirtuke",
     "recordings": "Didžėjų įrašai",
     "requests": "Dainų prašymai",
+    "podcasts": "Tinklalaidės",
     "hooks": "Pranešimai kitoms paslaugoms",
     "stats": "Statistika",
     "simple": "Paprastas rodinys",

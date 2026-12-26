@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.2 beta"
+    "version": "RIARS v0.11.1 beta"
   },
   "transport": {
     "mute": "Tắt loa của máy tính này (phát sóng vẫn tiếp tục)",
@@ -773,6 +773,7 @@
       "advertising": "Quảng cáo",
       "logs": "Nhật ký",
       "remote": "Điều khiển từ xa và máy chủ",
+      "riarscast": "RIARSCast",
       "reference": "Tham khảo"
     }
   },
@@ -1088,6 +1089,7 @@
     "openStream": "Mở luồng phát trong thẻ khác",
     "recordings": "Bản ghi của DJ",
     "requests": "Yêu cầu bài hát",
+    "podcasts": "Podcast",
     "hooks": "Thông báo tới dịch vụ khác",
     "stats": "Thống kê",
     "simple": "Chế độ xem đơn giản",

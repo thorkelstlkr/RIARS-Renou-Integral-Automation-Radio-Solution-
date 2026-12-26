@@ -18,7 +18,7 @@ const SITE = join(ROOT, "website");
 const BASE = "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/";
 const REPO = "https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-";
 
-const SECTIONS = ["start", "onair", "scheduling", "automation", "advertising", "logs", "remote", "reference"];
+const SECTIONS = ["start", "onair", "scheduling", "automation", "advertising", "logs", "remote", "riarscast", "reference"];
 
 // Site languages: Spanish at the root, English under /en/. `dir` is relative to website/.
 const LANGS = {
@@ -61,6 +61,7 @@ const LANGS = {
         advertising: "Publicidad",
         logs: "Registros",
         remote: "Control remoto y servidores",
+        riarscast: "RIARSCast",
         reference: "Referencia",
       },
     },
@@ -104,6 +105,7 @@ const LANGS = {
         advertising: "Advertising",
         logs: "Logs",
         remote: "Remote control and servers",
+        riarscast: "RIARSCast",
         reference: "Reference",
       },
     },

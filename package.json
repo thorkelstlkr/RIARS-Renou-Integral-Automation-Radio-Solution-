@@ -1,7 +1,7 @@
 {
   "name": "riars",
   "private": true,
-  "version": "0.9.2",
+  "version": "0.11.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "manual": "node scripts/build-manual.mjs",
     "diagrams": "node scripts/build-diagrams.mjs",
-    "panel:build": "tsc -p riarscast-web && vite build --config riarscast-web/vite.config.ts && vite build --config riarscast-web/player/vite.config.ts && vite build --config riarscast-web/dj/vite.config.ts",
+    "panel:build": "tsc -p riarscast-web && vite build --config riarscast-web/vite.config.ts && vite build --config riarscast-web/player/vite.config.ts && vite build --config riarscast-web/player/vite.config.ts --mode podcasts && vite build --config riarscast-web/dj/vite.config.ts",
     "console:build": "tsc -p web-console && vite build --config web-console/vite.config.ts",
     "console:check": "node scripts/check-console-access.mjs",
     "console:dev": "vite --config web-console/vite.config.ts",

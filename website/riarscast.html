@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RIARSCast: varias radios en un servidor</title>
+  <meta name="description" content="Aloja varias emisoras de radio por Internet en tu propio servidor Linux: panel web, equipos con permisos, página para oyentes, pódcast, estadísticas y DJ remotos. Gratis y de código abierto. En desarrollo.">
+  <meta name="theme-color" content="#131314">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RIARSCast: varias radios en un servidor">
+  <meta property="og:description" content="Aloja varias emisoras de radio por Internet en tu propio servidor Linux: panel web, equipos con permisos, página para oyentes, pódcast, estadísticas y DJ remotos. Gratis y de código abierto. En desarrollo.">
+  <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/riarscast.html">
+  <meta property="og:site_name" content="RIARSCast">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:image" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/screens/dashboard-es-1600.jpg">
+  <meta property="og:image:width" content="1600">
+  <meta property="og:image:height" content="900">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/riarscast.html">
+  <link rel="alternate" hreflang="es" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/riarscast.html">
+  <link rel="alternate" hreflang="en" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/riarscast.html">
+  <link rel="alternate" hreflang="x-default" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/riarscast.html">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "RIARSCast",
+  "description": "Aloja varias emisoras de radio por Internet en tu propio servidor Linux: panel web, equipos con permisos, página para oyentes, pódcast, estadísticas y DJ remotos. Gratis y de código abierto. En desarrollo.",
+  "url": "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/riarscast.html",
+  "inLanguage": "es",
+  "applicationCategory": "MultimediaApplication",
+  "applicationSubCategory": "Radio streaming server",
+  "operatingSystem": "Linux",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+  "softwareVersion": "0.10.1",
+  "softwareHelp": "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast.html",
+  "screenshot": ["https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/screens/dashboard-es-1600.jpg", "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/screens/console-es-1600.jpg"]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand brand-cast" href="#top">RIARSCast</a>
+      <nav class="site-nav" aria-label="Principal">
+        <a class="nav-link" href="./">RIARS</a>
+        <a class="nav-link" href="#what">Qué hace</a>
+        <a class="nav-link" href="#family">RIARS y RIARSCast</a>
+        <a class="nav-link" href="./#compare">Comparativa</a>
+        <a class="nav-link" href="#install">Instalar</a>
+        <a class="nav-link manual-link" href="manual/riarscast.html">Manual</a>
+        <a class="lang" href="en/riarscast.html" hreflang="en" lang="en" aria-label="English">EN</a>
+        <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="top" class="cast-top">
+      <div class="wrap">
+        <h1>Varias radios en un servidor</h1>
+        <p class="lead">RIARSCast aloja tus emisoras en un servidor Linux. Cada una suena sola las 24 horas, con su música, su equipo y su página para oyentes, y todo se maneja desde el navegador.</p>
+        <div class="buttons">
+          <a class="btn btn-primary" href="#install">Instalar RIARSCast</a>
+          <a class="btn btn-ghost" href="manual/riarscast.html">Leer el manual</a>
+        </div>
+        <p class="note">Versión 0.10.1, en desarrollo. Código abierto, licencia MIT</p>
+      </div>
+    </section>
+
+    <section id="what" class="alt">
+      <div class="wrap">
+        <h2>Todas tus emisoras de un vistazo</h2>
+        <p class="lead">El panel de entrada enseña qué suena en cada una, cuánta gente escucha y cuántas horas lleva en antena, y cada cual lo ordena a su gusto.</p>
+        <div class="cast-shots">
+          <figure class="shot">
+            <a href="img/screens/dashboard-es-1600.jpg"><img src="img/screens/dashboard-es-1600.jpg" srcset="img/screens/dashboard-es-800.jpg 800w, img/screens/dashboard-es-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 800px" width="1600" height="900" alt="Panel de RIARSCast con tres emisoras en el aire, sus oyentes y sus horas de emisión" loading="lazy"></a>
+            <figcaption><strong>Panel de entrada</strong> <span>Emisoras de ejemplo.</span></figcaption>
+          </figure>
+          <figure class="shot phone">
+            <a href="img/screens/listen-phone.jpg"><img src="img/screens/listen-phone.jpg" width="585" height="1170" alt="Página para oyentes en un móvil: logotipo, canción que suena y botón de escuchar" loading="lazy"></a>
+            <figcaption><strong>Página para oyentes</strong></figcaption>
+          </figure>
+        </div>
+        <div class="facts">
+          <div><h3>Cada persona, lo suyo</h3><p>Invitaciones, roles por emisora y permisos que decides tú. Los administradores entran siempre con verificación en dos pasos.</p></div>
+          <div><h3>Música desde el navegador</h3><p>Sube carpetas enteras, muévelas y renómbralas. RIARS busca la intro, el final y la sonoridad de cada canción nueva.</p></div>
+          <div><h3>Página para oyentes y widgets</h3><p>Cada emisora tiene su página y un reproductor para pegar en tu web. Elige entre 50 plantillas y cambia lo que quieras. También acepta peticiones de canciones.</p></div>
+          <div><h3>DJ con su propia clave</h3><p>Cada locutor crea su contraseña de directo. Si la quitas, se corta en segundos. La conexión va siempre cifrada.</p></div>
+          <div><h3>Horario y grabación de los DJ</h3><p>Decide cuándo puede salir al aire cada uno. Si quieres, graba sus programas para descargarlos o convertirlos en episodios.</p></div>
+          <div><h3>Copias cifradas y registro</h3><p>Una copia con cuentas, ajustes y programación, que solo se abre con tu frase, y un registro de quién hizo qué. La música se copia aparte.</p></div>
+          <div><h3>Pódcast</h3><p>Sube un episodio o aprovecha la grabación de un programa. Cada pódcast tiene su página, con el mismo aspecto que la de la emisora, y su RSS.</p></div>
+          <div><h3>Avisos</h3><p>Discord, Telegram, Mastodon o tu propia web se enteran de lo que suena y de si la emisora se cae.</p></div>
+          <div><h3>Claves para tus programas</h3><p>Conecta tu web o tus scripts con claves que caducan y que solo valen para las emisoras que elijas.</p></div>
+        </div>
+        <p class="notice"><strong>RIARSCast está en desarrollo.</strong> Pruébalo, pero no dependas todavía de él para una emisora en antena.</p>
+      </div>
+    </section>
+
+    <section id="console">
+      <div class="wrap">
+        <h2>Cada emisora, con la consola de RIARS</h2>
+        <p class="lead">Al abrir una emisora encuentras las mismas pantallas que en la app de RIARS: biblioteca, lista de reproducción, relojes, parrilla, categorías y publicidad.</p>
+        <figure class="shot lone">
+          <a href="img/screens/console-es-1600.jpg"><img src="img/screens/console-es-1600.jpg" srcset="img/screens/console-es-800.jpg 800w, img/screens/console-es-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 1080px" width="1600" height="900" alt="La consola de RIARS en un navegador, con la lista en antena, la biblioteca y el vúmetro" loading="lazy"></a>
+          <figcaption><strong>Consola de una emisora</strong> <span>Se abre en el navegador, sin instalar nada.</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="family" class="alt">
+      <div class="wrap">
+        <h2>En qué se diferencia de RIARS</h2>
+        <div class="two-col">
+          <p><a href="./"><strong>RIARS</strong></a> hace una emisora: es la app del estudio o el equipo sin pantalla junto al transmisor. Usa tarjetas de sonido y puede salir por FM.</p>
+          <p><strong>RIARSCast</strong> aloja varias emisoras por Internet en un servidor, con usuarios, permisos y oyentes. No usa tarjetas de sonido ni genera la señal de FM.</p>
+        </div>
+        <div class="facts">
+          <div><h3>¿Tengo que instalar RIARS antes?</h3><p>No. RIARSCast ya lleva dentro el motor de RIARS, uno por emisora.</p></div>
+          <div><h3>¿Sirven juntos?</h3><p>Sí. Con la versión DJ de RIARS sales al aire en una emisora de RIARSCast, y RIARS puede retransmitir por FM lo que suena en ella.</p></div>
+          <div><h3>¿Tienen la misma versión?</h3><p>No. Cada uno tiene su numeración, sus notas y sus descargas. Actualizar uno no cambia el otro.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap">
+        <h2>Instala RIARSCast</h2>
+        <p class="lead">Las imágenes ya vienen hechas para x86_64 y arm64: no hay que compilar nada. El certificado HTTPS se consigue y se renueva solo.</p>
+        <p>Necesitas un servidor Linux con <a href="https://docs.docker.com/engine/install/" target="_blank" rel="noopener">Docker</a> y su extensión Compose, un dominio que apunte a él y los puertos 80 y 443 abiertos. Para los DJ remotos, también el 8010.</p>
+        <ol class="steps">
+          <li>
+            <div>
+              <h3>Descarga los archivos</h3>
+              <div class="code">
+                <button class="copy" type="button" data-label="Copiar" data-done="Copiado">Copiar</button>
+<pre><code>mkdir riarscast &amp;&amp; cd riarscast
+curl -L https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/download/riarscast-v0.10.1/riarscast-docker.tar.gz | tar xz
+cp .env.example .env</code></pre>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Pon tu dominio</h3>
+              <p>Abre el archivo <code>.env</code> y escribe tu dominio en <code>RIARSCAST_DOMAIN</code>. Después, arranca:</p>
+              <div class="code">
+                <button class="copy" type="button" data-label="Copiar" data-done="Copiado">Copiar</button>
+<pre><code>docker compose up -d</code></pre>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Crea el administrador</h3>
+              <p>Cambia <code>ana</code> por tu nombre de usuario. Pide una contraseña y la clave de una app de autenticación:</p>
+              <div class="code">
+                <button class="copy" type="button" data-label="Copiar" data-done="Copiado">Copiar</button>
+<pre><code>docker compose exec riarscast riarscast create-admin ana</code></pre>
+              </div>
+            </div>
+          </li>
+        </ol>
+        <p>Abre tu dominio en el navegador y crea la primera emisora. El manual sigue desde ahí: <a href="manual/riarscast-station.html">usar una emisora</a>, <a href="manual/riarscast-users.html">usuarios y permisos</a> y <a href="manual/riarscast-maintenance.html">copias y mantenimiento</a>.</p>
+        <h3 class="build-title">Para actualizar</h3>
+        <p>Haz antes una copia de seguridad. En la misma carpeta, repite la descarga con la versión nueva y arranca otra vez. Tu <code>.env</code>, las emisoras y la música se conservan.</p>
+        <p class="note"><a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/docker/riarscast/CHANGELOG.md" target="_blank" rel="noopener">Notas de cada versión</a> · <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/docker/riarscast/README.md" target="_blank" rel="noopener">Instalar desde el código</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <img src="img/logo-horizontal.png" alt="RIARS" width="117" height="28" loading="lazy">
+        <p>RIARS — Renou Integral Automation Radio Solution. Software libre con licencia MIT.</p>
+        <p>© 2026 RIARS Contributors</p>
+        <p>Creado por <a href="https://www.kikesilva.es" target="_blank" rel="noopener">Kike Silva</a> · <a href="https://www.paypal.me/kikesilva" target="_blank" rel="noopener">Apoya el proyecto</a></p>
+      </div>
+      <nav aria-label="Pie de página">
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/issues" target="_blank" rel="noopener">Incidencias</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/LICENSE" target="_blank" rel="noopener">Licencia</a>
+        <a href="code-signing.html">Política de firma de código</a>
+        <a href="manual/">Manual</a>
+        <a href="mapa.html">Mapa</a>
+        <a href="privacy.html">Privacidad</a>
+        <a href="en/riarscast.html" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

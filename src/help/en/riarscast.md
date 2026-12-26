@@ -1,16 +1,16 @@
 ---
 id: riarscast
 title: RIARSCast: installing and first station
-section: remote
-order: 4
+section: riarscast
+order: 1
 keywords: riarscast, several stations, server, install, docker, streaming, azuracast, https, domain, administrator, listeners, new station
 ---
 
 # RIARSCast: installing and first station
 
-**RIARSCast** runs many stations on one Linux server. Each is a RIARS of its own, with its music, schedule and users, and all are run from the browser with the same interface as the app. It includes the server for the listeners (Icecast) and HTTPS encryption.
+**RIARSCast** runs many stations on one Linux server. It is another program of the RIARS family: it is installed and updated on its own, with its own versions, and the RIARS engine is already inside. Each station is independent, with its music, schedule and users, and all are run from the browser with the same interface as the app. It includes the server for the listeners (Icecast) and HTTPS encryption.
 
-> Note: RIARSCast is not part of the RIARS downloads. You install it with Docker, as explained below.
+> Warning: RIARSCast is in development. Try it, but do not rely on it yet for a station on air.
 
 ## RIARSCast or RIARS Server?
 
@@ -27,18 +27,18 @@ The HTTPS certificate is obtained and renewed by itself.
 
 ## Installing it
 
-Download the project and go to the Docker folder:
+Download `riarscast-docker.tar.gz` on the server. The [RIARSCast page](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/riarscast.html#install) always has the link to the latest version, with the command ready to copy. Unpack it in a folder of its own:
 
 ```
-git clone https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution- riars
-cd riars/docker/riarscast
+mkdir riarscast && cd riarscast
+tar xzf ~/riarscast-docker.tar.gz
 cp .env.example .env
 ```
 
-Open the `.env` file and put your domain in `RIARSCAST_DOMAIN`. Then start it. The first time takes a while, because it compiles the program:
+Open the `.env` file and put your domain in `RIARSCAST_DOMAIN`. Then start it. Docker downloads the images, ready made:
 
 ```
-docker compose up -d --build
+docker compose up -d
 ```
 
 ### Creating the administrator

@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.2 beta"
+    "version": "RIARS v0.11.1 beta"
   },
   "transport": {
     "mute": "Mykistä tämän tietokoneen kaiuttimet (lähetys jatkuu)",
@@ -790,6 +790,7 @@
       "advertising": "Mainonta",
       "logs": "Lokit",
       "remote": "Etäohjaus ja palvelimet",
+      "riarscast": "RIARSCast",
       "reference": "Viiteosa"
     }
   },
@@ -1112,6 +1113,7 @@
     "openStream": "Avaa lähetys toisessa välilehdessä",
     "recordings": "DJ-tallenteet",
     "requests": "Kappaletoiveet",
+    "podcasts": "Podcastit",
     "hooks": "Ilmoitukset muihin palveluihin",
     "stats": "Tilastot",
     "simple": "Yksinkertainen näkymä",

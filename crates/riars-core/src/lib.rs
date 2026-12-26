@@ -7,6 +7,7 @@ pub mod live;
 pub mod locale;
 pub mod playlist;
 pub mod rds;
+pub mod recording;
 pub mod session;
 pub mod streaming;
 

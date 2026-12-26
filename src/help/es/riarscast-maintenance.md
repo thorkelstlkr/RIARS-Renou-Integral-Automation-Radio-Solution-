@@ -1,8 +1,8 @@
 ---
 id: riarscast-maintenance
 title: RIARSCast: copias y mantenimiento
-section: remote
-order: 7
+section: riarscast
+order: 5
 keywords: riarscast, copia de seguridad, backup, restaurar, actualizar, docker, consola, restablecer contraseña, desbloquear, problemas, registro, azuracast, importar, migrar
 ---
 
@@ -14,7 +14,7 @@ Todas las órdenes de esta página se escriben en el servidor, dentro de la carp
 
 Una copia es un solo archivo cifrado con las cuentas y con los ajustes, la programación y la biblioteca de cada emisora. Se hace sin parar nada.
 
-> Advertencia: **la música no va en la copia**: guárdala aparte. Sin la frase nadie puede abrir el archivo, tampoco tú: guárdala en otro sitio.
+> Advertencia: **la música y el audio de los podcasts no van en la copia**: guárdalos aparte. Sin la frase nadie puede abrir el archivo, tampoco tú: guárdala en otro sitio.
 
 En el panel, un administrador la descarga en **Copias de seguridad**: escribe dos veces una frase de al menos 12 caracteres, su contraseña y un código de la app.
 
@@ -45,12 +45,20 @@ docker compose up -d
 
 ## Actualizar
 
-Haz antes una copia de seguridad. Las emisoras se cortan mientras se reinicia:
+RIARSCast tiene sus propias versiones, distintas de las de RIARS. La tuya la dice `docker compose exec riarscast riarscast --version`.
+
+1. Haz una copia de seguridad.
+2. Descarga el `riarscast-docker.tar.gz` nuevo desde la [página de RIARSCast](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/riarscast.html#install).
+3. En la carpeta donde lo instalaste, descomprímelo encima y arranca. Las emisoras se cortan mientras se reinicia:
 
 ```
-git pull
-docker compose up -d --build --pull always
+tar xzf ~/riarscast-docker.tar.gz
+docker compose up -d
 ```
+
+Tu archivo `.env`, las emisoras y la música no se tocan. Si habías cambiado `docker-compose.yml` o `Caddyfile`, guarda antes tu versión: la descarga los sustituye.
+
+Si lo instalaste desde el código, actualiza con `git pull` y `docker compose up -d --build --pull always`.
 
 ## Traer una emisora de AzuraCast
 

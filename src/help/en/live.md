@@ -3,12 +3,12 @@ id: live
 title: Live broadcasting
 section: onair
 order: 9
-keywords: live, microphone, mic, sound bank, cartwall, jingles, effects, manual mode, assisted, on air, presenter, DJ, echo, direct monitoring
+keywords: live, record, recording, logger, record the show, microphone, mic, sound bank, cartwall, jingles, effects, manual mode, assisted, on air, presenter, DJ, echo, direct monitoring
 ---
 
 # Live broadcasting
 
-The **On air** tab (**Ctrl+8**) brings together what a presenter needs: the **microphone**, the **sound bank** and the **mode** the playlist moves on in.
+The **On air** tab (**Ctrl+8**) brings together what a presenter needs: the **microphone**, the **recording** of the show, the **sound bank** and the **mode** the playlist moves on in.
 
 ## Microphone
 
@@ -37,6 +37,18 @@ RIARS does not send the microphone to the [pre-listen](topic:sound-cards) headph
 Many audio interfaces (a Roland UA-4FX, for example) send the microphone input straight to their output, with no delay. If RIARS plays it on that card as well, you hear yourself twice: the second copy arrives a fraction of a second late and sounds like an echo. If the card output is your on-air signal, listeners hear it too.
 
 Tick **The sound card already plays the microphone (direct monitoring)**. RIARS then stops playing the microphone on the card, which already does so with no delay, and adds it only to the [Internet stream](topic:streaming). The music still ducks when the microphone opens and the meter still works. If your interface has no direct monitoring, leave the box unticked; otherwise the microphone would not reach the card at all.
+
+## Recording what goes on air
+
+The **Record** button saves everything that goes on air to MP3: the music, the microphone, the sound bank and remote DJs, just as listeners hear it (muting the studio speakers does not affect it). Use it as a log of the show (a *logger*) and to cut shows or podcasts from it later.
+
+- It makes **one file per hour**, named with the date and start time: `2027-01-15 20-00.mp3`. While it is being written it ends in `.part`; when the hour closes it becomes `.mp3`.
+- It **keeps recording after a restart** of the program, until you press **Stop**.
+- The gear sets the **quality** (128 kbps takes about 1 MB a minute) and the **days to keep**: older files are deleted by themselves. With 0 nothing is ever deleted.
+- The folder is `recordings`, next to the library. In the desktop app you can choose another one with **Change…** and open it with **Open the folder**. It cannot be inside a [library](topic:library) folder: the recordings would go into the library and the automation would play them.
+- If less than 512 MB is left on the disk, recording **pauses** and says so; it goes on by itself once there is room again.
+
+The [headless server](topic:headless-server) records the same way, from the [web panel](topic:web-panel), the API (`/api/v1/recording`) or an AI agent. It does not appear in a [RIARSCast](topic:riarscast) station: there the server looks after each station's disk.
 
 ## Sound bank
 

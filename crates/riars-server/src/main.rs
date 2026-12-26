@@ -150,7 +150,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     .unwrap_or_else(|_| panic!("{}", t("engine_init_failed")));
     log::info!("Audio output: {}", engine.output_device().unwrap_or("none"));
-    let (tap, outputs) = match engine.take_stream_tap() {
+    // What goes on air is recorded from a copy of the stream's tap. A remote server records
+    // nothing of its own: RIARSCast keeps each station's files within a quota.
+    let (tap, recorder) = match engine.take_stream_tap() {
+        Some(tap) if !cli.remote_profile => {
+            let (tap, copy) = riars_stream::tee::tee(tap);
+            let db = std::path::Path::new(&cli.db_path);
+            let recorder = riars_stream::record::Recorder::new(
+                copy,
+                db.with_file_name(riars_core::recording::SETTINGS_FILE),
+                db.with_file_name(riars_core::recording::DEFAULT_FOLDER),
+            );
+            (Some(tap), Some(Arc::new(recorder)))
+        }
+        tap => (tap, None),
+    };
+    let (tap, outputs) = match tap {
         Some(tap) if cli.stream_outputs => {
             let (tap, outputs) = riars_stream::outputs::Outputs::split(tap, &cli.stream_hosts);
             (Some(tap), Some(outputs))
@@ -158,6 +173,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         tap => (tap, None),
     };
     let stream = tap.map(riars_stream::StreamService::new);
+    // Kept to finish the hour being recorded when the server stops.
+    let recorder_at_exit = recorder.clone();
     let mut library = MediaLibrary::open(&cli.db_path).unwrap_or_else(|_| panic!("{}", t("library_init_failed")));
     // The schedule lives next to the library database.
     let schedule_path = std::path::Path::new(&cli.db_path).with_file_name("riars_schedule.json");
@@ -228,6 +245,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             library: Arc::new(Mutex::new(library)),
             scheduler: Arc::new(Mutex::new(scheduler)),
             stream: stream.map(Arc::new),
+            recorder,
             rds: Arc::new(rds),
             schedule_path,
             session: Arc::new(session),
@@ -248,6 +266,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 },
             ));
         }
+        if let Some(recorder) = &mcp_state.recorder {
+            recorder.set_folder_check(riars_stream::record::library_check(Arc::downgrade(&mcp_state.library)));
+        }
         let scan_library = Arc::clone(&mcp_state.library);
         tokio::task::spawn_blocking(move || rescan_library(&scan_library));
         if !cli.no_resume {
@@ -263,7 +284,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         // It receives until the end: the engine puts the DJ on air by itself.
         let _dj = dj;
-        riars_mcp::run_stdio(mcp_state).await?;
+        let result = riars_mcp::run_stdio(mcp_state).await;
+        if let Some(recorder) = &recorder_at_exit {
+            recorder.close();
+        }
+        result?;
     } else {
         let addr = std::net::SocketAddr::new(cli.bind, cli.port);
         log::info!("{} {addr}", t("api_listening"));
@@ -276,6 +301,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
         let state = Arc::new(AppState {
             outputs,
+            recorder,
             api_token,
             stream: stream.map(Arc::new),
             dj: Some(dj),
@@ -300,6 +326,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 },
             ));
         }
+        if let Some(recorder) = &state.recorder {
+            recorder.set_folder_check(riars_stream::record::library_check(Arc::downgrade(&state.library)));
+        }
         let scan_state = Arc::clone(&state);
         tokio::task::spawn_blocking(move || rescan_library(&scan_state.library));
         if !cli.no_resume {
@@ -323,6 +352,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 library: Arc::clone(&state.library),
                 scheduler: Arc::clone(&state.scheduler),
                 stream: state.stream.clone(),
+                recorder: state.recorder.clone(),
                 rds: Arc::clone(&state.rds),
                 schedule_path: state.schedule_path.clone(),
                 session: Arc::clone(&state.session),
@@ -331,7 +361,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 on_change: None,
             }))
         });
-        riars_api::serve(state, addr, &cli.cors_origins, cli.remote_profile, mcp).await?;
+        let result = riars_api::serve(state, addr, &cli.cors_origins, cli.remote_profile, mcp).await;
+        if let Some(recorder) = &recorder_at_exit {
+            recorder.close();
+        }
+        result?;
         // The session is saved. Exit now rather than wait for blocking work still running
         // (a library scan, a metadata lookup): that would stretch the stop past its grace.
         std::process::exit(0);

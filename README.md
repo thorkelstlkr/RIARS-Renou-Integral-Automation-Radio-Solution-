@@ -23,7 +23,7 @@ RIARS is free, open-source (MIT) radio automation that runs a whole station 24/7
 - **Broadcast**: Icecast streaming, RDS (PS, RadioText, RT+) to external encoders, and a built-in FM stereo encoder that generates the full MPX signal with RDS on a 192 kHz sound card. Remote DJ mode to go on air in an AzuraCast or Icecast station elsewhere, and receiving remote DJs, from an Icecast mount or connected directly to `riars-server` with a connection code. TLS for all of them
 - **Control**: REST + WebSocket API, a web console that is the desktop interface in the browser, and an MCP server for AI agents such as Claude
 - **Platforms**: desktop app for Windows, macOS and Linux; headless server for Raspberry Pi and Linux servers
-- **In development**: RIARSCast, many stations on one Linux streaming server with users, a web panel and remote DJs, as an alternative to AzuraCast (plan in Spanish: [docs/riarscast.md](docs/riarscast.md))
+- **Several stations on one server?** That is [RIARSCast](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/riarscast.html), a separate program of the same family, in development: a Linux server with users, a web panel, listeners and remote DJs, as an alternative to AzuraCast. It lives in this repository and has its own versions and downloads
 
 [Download the latest release](#descargar) and read the [English manual](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/). Issues and discussions in English or Spanish are welcome.
 
@@ -31,7 +31,7 @@ RIARS is made by [Kike Silva](https://www.kikesilva.es). If it is useful to you,
 
 ## Descargar
 
-Versión actual: **0.9.2 beta**. Tiene todas sus funciones, pero aún le falta rodaje en emisoras reales.
+Versión actual: **0.11.1 beta**. Tiene todas sus funciones, pero aún le falta rodaje en emisoras reales.
 
 Instaladores de la [última versión](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest):
 
@@ -74,7 +74,9 @@ El AppImage se abre sin instalar: dale permiso de ejecución (`chmod +x`) y haz 
 | **Raspberry Pi** (aarch64 y armv7) | Headless | Terminal + API |
 | **Android** | App movil (planeada, aun sin empezar) | GUI |
 
-**RIARSCast** (en desarrollo): varias emisoras en un mismo servidor Linux con Icecast, con usuarios, panel web y DJ remotos, como alternativa a AzuraCast. Se puede probar con Docker ([instalación](docker/riarscast/README.md), [manual](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast.html)); el plan está en [docs/riarscast.md](docs/riarscast.md).
+### ¿Varias emisoras? RIARSCast
+
+[**RIARSCast**](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/riarscast.html) es otro programa de la misma familia, en desarrollo. RIARS hace una emisora; RIARSCast aloja varias en un servidor Linux con Docker, con usuarios, panel web, oyentes y DJ remotos, como alternativa a AzuraCast. Ya lleva dentro el motor de RIARS. Comparten repositorio, pero cada uno tiene su versión, [sus notas](docker/riarscast/CHANGELOG.md) y sus descargas ([instalación](docker/riarscast/README.md), [manual](https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast.html), [plan](docs/riarscast.md)).
 
 ## Arquitectura
 

@@ -117,9 +117,17 @@ Una pestaña nueva, **En directo** (Ctrl+8), con:
 - El núcleo es el mismo, así que el micrófono y el banco funcionan también sin pantalla, por ejemplo una Raspberry Pi con micrófono USB.
 - Se controlan desde el panel web o la API. El panel web tendrá el banco y el botón MIC en una fase posterior.
 
+## Grabación del programa (logger)
+
+Hecho después de esta fase. El botón **Grabar** de la pestaña En directo guarda en MP3 lo que sale al aire, un archivo por hora de la hora local (`2027-01-15 20-00.mp3`, `.part` mientras se escribe).
+
+- Lee una copia más de la salida (`riars-stream/src/tee.rs` parte la copia del stream en dos), tomada antes del silencio del monitor. El hilo de audio no cambia; si el disco va lento, solo esa copia pierde audio.
+- `riars-stream/src/record.rs`: el grabador, con su hilo y su codificador MP3. Apagado, vacía su copia. Al arrancar termina los `.part` que dejó una caída; en cada hora nueva borra los archivos con más días de los que se guardan (solo los que tienen su nombre). Con menos de 512 MB libres se pausa.
+- `riars-core/src/recording.rs`: los ajustes (`riars_recording.json` junto a la base de datos: encendido, kbps, días), los nombres y las reglas. La carpeta es `recordings` junto a la base de datos; solo la aplicación de escritorio elige otra, y nunca dentro de una carpeta de la biblioteca.
+- REST `GET`/`PUT /api/v1/recording`, MCP `get_recording` y `set_recording`, comandos `recording_*` del escritorio. `riars-server --remote-profile` (RIARSCast) no graba: no existen la ruta ni las herramientas, porque llenaría el disco de la emisora sin pasar por su cuota.
+
 ## Fuera de esta fase (propuestas para después)
 
-- **Grabación del programa** (*logger*): el mix de antena a MP3 por horas.
 - **Voice tracking**: grabar locuciones entre canciones para emitirlas después.
 - Control con **MIDI o GPIO** (botones físicos y mesas).
 - Llamadas telefónicas e invitados remotos.

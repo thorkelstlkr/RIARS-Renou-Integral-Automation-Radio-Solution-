@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.2 beta"
+    "version": "RIARS v0.11.1 beta"
   },
   "transport": {
     "mute": "Slå højttalerne på denne computer fra (udsendelsen fortsætter)",
@@ -790,6 +790,7 @@
       "advertising": "Reklame",
       "logs": "Logge",
       "remote": "Fjernstyring og servere",
+      "riarscast": "RIARSCast",
       "reference": "Opslag"
     }
   },
@@ -1112,6 +1113,7 @@
     "openStream": "Åbn udsendelsen i en anden fane",
     "recordings": "DJ-optagelser",
     "requests": "Sangønsker",
+    "podcasts": "Podcasts",
     "hooks": "Beskeder til andre tjenester",
     "stats": "Statistik",
     "simple": "Enkel visning",

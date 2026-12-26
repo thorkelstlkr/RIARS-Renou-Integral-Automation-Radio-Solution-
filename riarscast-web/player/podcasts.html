@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Podcasts</title>
+  </head>
+  <body>
+    <main id="page" hidden>
+      <header>
+        <nav><a id="all" hidden></a><a id="station" hidden></a></nav>
+        <div id="about">
+          <div id="cover" aria-hidden="true"></div>
+          <div id="texts">
+            <h1 id="name" dir="auto"></h1>
+            <p id="by" dir="auto"></p>
+            <p id="text" dir="auto"></p>
+            <div id="follow" hidden><a id="feed"></a><button id="copy" type="button"></button></div>
+          </div>
+        </div>
+      </header>
+      <section>
+        <h2 id="what" hidden></h2>
+        <ul id="list"></ul>
+      </section>
+    </main>
+    <div id="bar" role="region" hidden>
+      <p id="playing" dir="auto"></p>
+      <div id="controls" dir="ltr">
+        <button id="back" type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z" /></svg><span aria-hidden="true">15</span></button>
+        <button id="toggle" type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" /></svg></button>
+        <button id="ahead" type="button"><span aria-hidden="true">30</span><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5V1l5 5-5 5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z" /></svg></button>
+        <span id="at" class="time"></span>
+        <input id="seek" type="range" min="0" step="1" value="0" />
+        <span id="end" class="time"></span>
+      </div>
+      <p id="trouble" role="status"></p>
+    </div>
+    <script type="module" src="./podcasts.ts"></script>
+  </body>
+</html>

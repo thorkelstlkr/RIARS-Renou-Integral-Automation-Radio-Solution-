@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Nalaganje glasbe",
     "users": "Uporabniki",
-    "dj": "Oddajanje v živo"
+    "dj": "Oddajanje v živo",
+    "podcasts": "Podkasti"
   },
   "permhint": {
     "view": "Videti postajo, kaj se predvaja, in seznam",
@@ -238,7 +239,8 @@
     "rds": "Videti RDS in poslati RadioText",
     "upload": "Nalagati glasbo iz brskalnika",
     "users": "Dodeljevati in odvzemati vloge na postaji ter videti njen dnevnik",
-    "dj": "Oddajati v živo na tok postaje"
+    "dj": "Oddajati v živo na tok postaje",
+    "podcasts": "Ustvarjanje podkastov in objavljanje njihovih epizod"
   },
   "rolesadmin": {
     "title": "Vloge",
@@ -454,5 +456,40 @@
     "failed": "Ni povezave",
     "hls": "Ponudi tudi HLS",
     "hls_hint": "Igra naprej, ko telefon zamenja omrežje. Sliši se približno 20 sekund pozneje."
+  },
+  "pod": {
+    "title": "Podkasti",
+    "hint": "Vsak podkast ima javno stran in naslov RSS za aplikacije za podkaste.",
+    "none": "Podkastov še ni",
+    "new": "Nov podkast",
+    "name": "Naslov",
+    "address": "Spletni naslov",
+    "address_hint": "Male črke, številke in vezaji. Pozneje ga ni mogoče spremeniti.",
+    "about": "Opis",
+    "author": "Avtor",
+    "email": "E-pošta",
+    "email_hint": "V RSS je javna. Imeniki podkastov pišejo nanjo, da preverijo, čigav je podkast.",
+    "category": "Kategorija",
+    "explicit": "Eksplicitna vsebina",
+    "cover": "Naslovnica",
+    "cover_hint": "Katera koli slika: obreže se v kvadrat",
+    "page": "Javna stran",
+    "feed": "Naslov RSS",
+    "episodes": "Epizode",
+    "no_episodes": "Epizod še ni",
+    "upload": "Naloži zvok (MP3, M4A)",
+    "recording": "Iz posnetka DJ-ja",
+    "draft": "Osnutek",
+    "scheduled": "Načrtovano",
+    "publish": "Objavi zdaj",
+    "date": "Datum objave",
+    "date_hint": "Prazno: osnutek, ki ga poslušalci ne vidijo",
+    "downloads": "Prenosi: {{total}} ({{recent}} v 30 dneh)",
+    "downloads_hint": "Vsak poslušalec šteje enkrat na dan, po minuti zvoka.",
+    "follow": "Sledi prek RSS",
+    "missing": "Tukaj ni podkasta",
+    "all": "Vsi podkasti",
+    "back": "15 sekund nazaj",
+    "ahead": "30 sekund naprej"
   }
 }

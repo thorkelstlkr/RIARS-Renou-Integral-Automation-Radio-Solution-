@@ -409,4 +409,9 @@ export const commands: Record<string, Command> = {
     args.text
       ? http.send("POST", "/rds/text", { text: args.text, minutes: args.minutes })
       : http.send("DELETE", "/rds/text"),
+
+  // Recording what goes on air. The folder is chosen only in the desktop app.
+  recording_get: (_args, http) => http.get("/recording"),
+  recording_set: (args, http) =>
+    http.send("PUT", "/recording", { enabled: args.enabled, bitrate: args.bitrate, keep_days: args.keepDays }),
 };

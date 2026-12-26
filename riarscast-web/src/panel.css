@@ -409,6 +409,60 @@ fieldset.field {
   border-bottom: 1px solid var(--border);
 }
 
+/* The podcasts. */
+.pod-thumb,
+.pod-cover {
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+.pod-thumb {
+  width: 48px;
+  height: 48px;
+}
+
+.pod-cover {
+  width: 144px;
+  height: 144px;
+}
+
+.pod-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+
+.pod-head > .form {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.pod-feed {
+  align-items: center;
+}
+
+.pod-feed code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pod-edit {
+  flex: 0 0 100%;
+}
+
+.pod-edit > * {
+  max-width: 640px;
+}
+
+.pod-edit audio {
+  width: 100%;
+}
+
+.field textarea.pod-text {
+  font-family: inherit;
+}
+
 .hook-state {
   display: block;
   font-size: 12px;

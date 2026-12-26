@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.2 beta"
+    "version": "RIARS v0.11.1 beta"
   },
   "transport": {
     "mute": "Senyapkan pembesar suara komputer ini (siaran diteruskan)",
@@ -773,6 +773,7 @@
       "advertising": "Iklan",
       "logs": "Log",
       "remote": "Kawalan jauh dan pelayan",
+      "riarscast": "RIARSCast",
       "reference": "Rujukan"
     }
   },
@@ -1088,6 +1089,7 @@
     "openStream": "Buka siaran dalam tab lain",
     "recordings": "Rakaman DJ",
     "requests": "Permintaan lagu",
+    "podcasts": "Podcast",
     "hooks": "Makluman kepada perkhidmatan lain",
     "stats": "Statistik",
     "simple": "Paparan ringkas",

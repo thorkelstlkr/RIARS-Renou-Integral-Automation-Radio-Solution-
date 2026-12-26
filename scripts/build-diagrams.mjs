@@ -120,6 +120,34 @@ const MODES = {
   ],
 };
 
+// The map of the family (website/mapa.html): RIARS and its three pieces on the left, RIARSCast on the right.
+const FAMILY = {
+  w: 960,
+  h: 500,
+  draw: (t) => [
+    zone(12, 12, 616, 476, "RIARS"),
+    zone(648, 12, 300, 476, t("RIARSCast · tu servidor con Docker", "RIARSCast · your server, with Docker")),
+    // Both RIARS pieces broadcast by FM and to Icecast.
+    line("fm", "M134 92H252", "MPX + RDS", 192, 80), line("fm", "M134 262C200 262 196 112 254 104", "", 0, 0),
+    line("net", "M134 108C200 108 196 262 252 266", "", 0, 0), line("net", "M134 278H252", "MP3", 192, 300),
+    line("fm", "M346 92H446", "FM", 396, 80), line("net", "M346 278H456", "HTTPS", 400, 266),
+    // The DJ goes on air in a RIARS Server, or in a station of RIARSCast.
+    line("live", "M90 376V330", "", 0, 0), line("live", "M146 430H660C690 430 700 400 700 236", t("directo", "live"), 420, 418),
+    node("app", 90, 92, t("App de estudio", "Studio app"), "Windows, macOS, Linux"),
+    node("board", 90, 270, "RIARS Server", t("Linux y Raspberry Pi", "Linux and Raspberry Pi")),
+    `<g transform="translate(46 424) scale(.8)">${ICONS.mic}</g>`, node("app", 104, 420, t("Versión DJ", "DJ version"), t("desde casa", "from home")),
+    node("tower", 300, 92, t("Transmisor", "Transmitter")), node("radio", 496, 92, t("Radio FM", "FM radio")),
+    node("cloud", 300, 274, "Icecast"), node("phone", 500, 278, t("Móvil y web", "Phone and web")),
+    ...[["Radio Norte", 64], [t("Onda Clásica", "Classic Wave"), 124], ["La Nit", 184]].map(([name, y]) =>
+      `<rect x="668" y="${y}" width="164" height="44" rx="6" ${F}/><circle cx="684" cy="${y + 22}" r="4" fill="${RED}"/><text x="696" y="${y + 27}" class="c">${name}</text><path d="M797 ${y + 29}v-9M804 ${y + 29}v-15M811 ${y + 29}v-12M818 ${y + 29}v-6" stroke="#6cb0ff" stroke-width="3"/>`),
+    line("net", "M832 146H866", "", 0, 0),
+    node("phone", 900, 146, t("Oyentes", "Listeners"), t("y su página", "and their page")),
+    line("control", "M830 300V236", t("gestión", "control"), 862, 274),
+    node("browser", 830, 340, t("Panel web", "Web panel"), t("equipos y permisos", "teams and permissions")),
+    `<text x="798" y="470" class="s">${esc(t("Icecast, HTTPS, pódcast y peticiones", "Icecast, HTTPS, podcasts and requests"))}</text>`,
+  ],
+};
+
 const STYLE = `text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-anchor:middle;fill:#ececee}
 .n{font-size:14px;font-weight:600}.s{font-size:12.500px;fill:#a9a9b0}.l{font-size:12.500px;font-weight:600}.z{font-size:12.500px;fill:#a9a9b0;text-anchor:start}.c{font-size:14px;font-weight:600;text-anchor:start}
 .flow{animation:f 1.2s linear infinite}@keyframes f{to{stroke-dashoffset:-20}}@media (prefers-reduced-motion:reduce){.flow{animation:none}}`
@@ -132,4 +160,10 @@ for (const [mode, draw] of Object.entries(MODES)) {
     writeFileSync(join(OUT, `${mode}-${lang}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><style>${STYLE}</style>\n${body}\n</svg>\n`);
   }
 }
-console.log(`${Object.keys(MODES).length} diagrams in 2 languages`);
+const MAP_OUT = join(OUT, "..", "map");
+mkdirSync(MAP_OUT, { recursive: true });
+for (const lang of ["es", "en"]) {
+  const body = FAMILY.draw((es, en) => (lang === "es" ? es : en)).join("\n");
+  writeFileSync(join(MAP_OUT, `family-${lang}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FAMILY.w} ${FAMILY.h}" width="${FAMILY.w}" height="${FAMILY.h}"><style>${STYLE}</style>\n${body}\n</svg>\n`);
+}
+console.log(`${Object.keys(MODES).length} diagrams and the family map in 2 languages`);

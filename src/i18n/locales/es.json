@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.2 beta"
+    "version": "RIARS v0.11.1 beta"
   },
   "transport": {
     "mute": "Silenciar los altavoces del ordenador (la emisión sigue)",
@@ -783,6 +783,7 @@
       "advertising": "Publicidad",
       "logs": "Registros",
       "remote": "Control remoto y servidores",
+      "riarscast": "RIARSCast",
       "reference": "Referencia"
     }
   },
@@ -964,7 +965,21 @@
     "directMonitor": "La tarjeta ya saca el micrófono (monitor directo)",
     "directMonitorHint": "Márcalo si te oyes dos veces, la segunda con retraso, como un eco. La tarjeta ya envía el micrófono a su salida, así que RIARS lo añade solo a la emisión por Internet; la música sigue bajando.",
     "chooseFile": "Elegir archivo…",
-    "searchLibrary": "Buscar en la biblioteca…"
+    "searchLibrary": "Buscar en la biblioteca…",
+    "rec": {
+      "start": "Grabar",
+      "stop": "Parar",
+      "recording": "Grabando {{time}} · {{size}}",
+      "hint": "Graba lo que sale al aire en MP3, un archivo por hora.",
+      "settings": "Ajustes de la grabación",
+      "quality": "Calidad",
+      "keepDays": "Días que se guardan",
+      "keepHint": "(0 = siempre)",
+      "folder": "Carpeta:",
+      "change": "Cambiar…",
+      "default": "Volver a la de siempre",
+      "open": "Abrir la carpeta"
+    }
   },
   "metadata": {
     "title": "Completar metadatos",
@@ -1031,7 +1046,13 @@
     "downloading": "Descargando… {{pct}} %",
     "checking": "Comprobando…",
     "upToDate": "Tienes la última versión ({{current}}).",
-    "failed": "No se ha podido comprobar: {{error}}"
+    "failed": "No se ha podido comprobar: {{error}}",
+    "askTitle": "Buscar actualizaciones",
+    "askText": "¿Quieres que RIARS mire en GitHub si hay una versión nueva cada vez que arranca?",
+    "askHint": "Solo pregunta cuál es la última versión publicada; no envía nada sobre ti ni sobre tu emisora. Puedes cambiarlo cuando quieras en Ayuda ▸ Buscar actualizaciones.",
+    "askYes": "Sí, buscar al arrancar",
+    "askNo": "No",
+    "autoCheck": "Buscar actualizaciones al arrancar"
   },
   "mcp": {
     "title": "Agentes de IA (MCP)",
@@ -1098,6 +1119,7 @@
     "openStream": "Abrir la emisión en otra pestaña",
     "recordings": "Grabaciones de los DJ",
     "requests": "Peticiones de canciones",
+    "podcasts": "Podcasts",
     "hooks": "Avisos a otros servicios",
     "stats": "Estadísticas",
     "simple": "Vista sencilla",

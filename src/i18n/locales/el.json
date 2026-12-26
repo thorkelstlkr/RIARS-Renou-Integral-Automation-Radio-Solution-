@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.2 beta"
+    "version": "RIARS v0.11.1 beta"
   },
   "transport": {
     "mute": "Σίγαση των ηχείων αυτού του υπολογιστή (η εκπομπή συνεχίζεται)",
@@ -790,6 +790,7 @@
       "advertising": "Διαφήμιση",
       "logs": "Ημερολόγια",
       "remote": "Απομακρυσμένος έλεγχος και διακομιστές",
+      "riarscast": "RIARSCast",
       "reference": "Αναφορά"
     }
   },
@@ -1112,6 +1113,7 @@
     "openStream": "Άνοιγμα της εκπομπής σε άλλη καρτέλα",
     "recordings": "Ηχογραφήσεις των DJ",
     "requests": "Αιτήματα τραγουδιών",
+    "podcasts": "Podcast",
     "hooks": "Ειδοποιήσεις σε άλλες υπηρεσίες",
     "stats": "Στατιστικά",
     "simple": "Απλή προβολή",

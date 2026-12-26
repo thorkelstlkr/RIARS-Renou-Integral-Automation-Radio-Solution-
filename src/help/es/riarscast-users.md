@@ -1,8 +1,8 @@
 ---
 id: riarscast-users
 title: RIARSCast: usuarios y permisos
-section: remote
-order: 6
+section: riarscast
+order: 3
 keywords: riarscast, usuarios, roles, permisos, invitar, invitación, administrador, gestor, oyente, dj, registro de actividad, auditoría, contraseña, app de autenticación, códigos de recuperación
 ---
 
@@ -31,7 +31,7 @@ El **Administrador** no es un rol de emisora: lo puede todo en todas, crea emiso
 
 ### Roles a medida
 
-En **Roles**, un administrador crea otros marcando permisos: por ejemplo, uno que solo suba música. Los de serie no se pueden cambiar. Al cambiar los permisos de un rol, quienes lo tienen deben volver a entrar.
+En **Roles**, un administrador crea otros marcando permisos: por ejemplo, uno que solo suba música, o uno con el permiso **Podcasts** para quien lleva [los de la emisora](topic:riarscast-podcasts). Los de serie no se pueden cambiar. Al cambiar los permisos de un rol, quienes lo tienen deben volver a entrar.
 
 ## Tu cuenta
 

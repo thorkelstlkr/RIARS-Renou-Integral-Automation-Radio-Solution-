@@ -42,14 +42,14 @@ h1 { font-family: var(--title-font); font-size: 30px; font-weight: var(--weight)
 [data-button="circle"] #listen { width: 72px; height: 72px; padding: 0; border-radius: 50%; }
 [data-button="circle"] #listen svg { width: 32px; height: 32px; }
 #listen:hover { filter: brightness(1.08); }
-#listen:focus-visible, #quality:focus-visible, #open:focus-visible, #search:focus-visible, #songs button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+#listen:focus-visible, #quality:focus-visible, #open:focus-visible, #podcasts:focus-visible, #search:focus-visible, #songs button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 #quality, #search { min-height: 44px; padding: 0 12px; border: max(1px, var(--edge-width)) solid var(--edge-color); border-radius: min(var(--r), 16px); background: var(--panel); color: var(--text); font: inherit; }
 #quality { cursor: pointer; }
 
 /* Small patterns fade out behind the texts. */
 :is([data-pattern="stripes"], [data-pattern="lines"], [data-pattern="dots"], [data-pattern="grid"], [data-pattern="checks"], [data-pattern="rays"], [data-pattern="rings"], [data-pattern="scales"]) {
   &:is([data-layout="center"], [data-layout="side"], [data-layout="poster"], [data-layout="split"]) #texts { border-radius: 24px; background: var(--ground); box-shadow: 0 0 20px 16px var(--ground); }
-  &:not([data-layout="card"]) #open { border-radius: 8px; background: var(--ground); box-shadow: 0 0 8px 8px var(--ground); }
+  &:not([data-layout="card"]) :is(#open, #podcasts) { border-radius: 8px; background: var(--ground); box-shadow: 0 0 8px 8px var(--ground); }
 }
 
 /* It is on air here: the logo turns, or bars move. */
@@ -68,10 +68,14 @@ h1 { font-family: var(--title-font); font-size: 30px; font-weight: var(--weight)
 @keyframes turn { to { transform: rotate(1turn); } }
 
 /* Asking for a song. */
-#ask { width: min(420px, 100%); }
-#open { min-height: 44px; padding: 0; border: 0; background: none; color: var(--soft); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-#open:hover { color: var(--text); }
-#form { margin-top: 8px; }
+/* Its form goes under both links. */
+#more { display: flex; flex-wrap: wrap; justify-content: var(--along); gap: 0 24px; width: min(420px, 100%); }
+#more:not(:has(> :not([hidden]))) { display: none; }
+#ask { display: contents; }
+#podcasts { display: inline-flex; align-items: center; }
+#open, #podcasts { min-height: 44px; padding: 0; border: 0; background: none; color: var(--soft); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+#open:hover, #podcasts:hover { color: var(--text); }
+#form { order: 1; width: 100%; margin-top: 8px; }
 #search { width: 100%; }
 #search::placeholder { color: var(--soft); opacity: 1; }
 #answer { min-height: 24px; margin-top: 8px; color: var(--soft); }

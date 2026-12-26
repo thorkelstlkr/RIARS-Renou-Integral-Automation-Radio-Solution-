@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RIARSCast: podcasts — Manual de RIARS</title>
+  <meta name="description" content="Cada emisora puede tener sus podcasts, cada uno con su página pública y una dirección RSS para seguirlo desde cualquier aplicación. Para llevarlos hace…">
+  <meta name="theme-color" content="#131314">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="RIARSCast: podcasts — Manual de RIARS">
+  <meta property="og:description" content="Cada emisora puede tener sus podcasts, cada uno con su página pública y una dirección RSS para seguirlo desde cualquier aplicación. Para llevarlos hace…">
+  <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-podcasts.html">
+  <meta property="og:site_name" content="RIARS">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:image" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/og-es.jpg">
+  <link rel="canonical" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-podcasts.html">
+  <link rel="alternate" hreflang="es" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-podcasts.html">
+  <link rel="alternate" hreflang="en" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/riarscast-podcasts.html">
+  <link rel="alternate" hreflang="x-default" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/riarscast-podcasts.html">
+  <link rel="icon" type="image/png" href="../img/favicon.png">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../manual.js" defer></script>
+</head>
+<body class="manual-page">
+  <a class="skip" href="#main">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../"><img src="../img/logo-horizontal.png" alt="RIARS" width="143" height="34" loading="eager"></a>
+      <nav class="site-nav" aria-label="Principal">
+        <a class="nav-link" href="../">Portada</a>
+        <a class="nav-link manual-link" href="./">Manual</a>
+        <a class="nav-link" href="../#download">Descargar</a>
+        <a class="lang" href="../en/manual/riarscast-podcasts.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="manual">
+    <div class="wrap manual-layout">
+      <article class="manual-body">
+        <p class="kicker"><a href="./">Manual</a> · RIARSCast<a class="to-toc" href="#manual-toc">Índice</a></p>
+        <h1 id="riarscast-podcasts">RIARSCast: podcasts</h1>
+<p>Cada emisora puede tener sus podcasts, cada uno con su página pública y una dirección RSS para seguirlo desde cualquier aplicación. Para llevarlos hace falta el permiso <strong>Podcasts</strong>: el gestor de la emisora ya lo tiene, y un administrador puede darlo en un <a href="riarscast-users.html">rol a medida</a>.</p>
+<p>Se abren desde el menú <strong>RIARSCast ▸ Podcasts</strong> de la consola, o con el enlace <strong>Podcasts</strong> de la vista sencilla de la emisora.</p>
+<h2 id="crear-un-podcast">Crear un podcast</h2>
+<ol>
+<li>Pulsa <strong>Podcast nuevo</strong>.</li>
+<li>Escribe el <strong>Título</strong> y la <strong>Dirección</strong>, por ejemplo <code>la-tarde</code>. Piénsala bien: después no se puede cambiar, para que nadie que lo siga lo pierda.</li>
+<li>Rellena la <strong>Descripción</strong>, el idioma y la <strong>Categoría</strong>. Si dejas el <strong>Autor</strong> vacío, sale el nombre de la emisora.</li>
+<li>Pulsa <strong>Crear</strong>.</li>
+<li>En <strong>Portada</strong>, elige una imagen. Se recorta en cuadrado.</li>
+</ol>
+<p>Marca <strong>Contenido explícito</strong> si no es para todos los públicos. El <strong>Correo electrónico</strong> es optativo, pero lo verá todo el mundo en el RSS: usa uno de la emisora, no el tuyo.</p>
+<h2 id="anadir-un-episodio">Añadir un episodio</h2>
+<ul>
+<li><strong>Subir audio (MP3, M4A)</strong> guarda un archivo de tu ordenador, de hasta 500 MB.</li>
+<li><strong>De una grabación de DJ</strong> copia uno de los <a href="riarscast-station.html">programas grabados</a>. La grabación sigue donde estaba, y el episodio no se borra con ella. Tiene que ser MP3 y haber terminado.</li>
+</ul>
+<p>El episodio entra como <strong>Borrador</strong>: solo lo ves tú y quien lleve los podcasts. Escúchalo, pulsa <strong>Editar</strong> para ponerle un buen título y una descripción, y luego:</p>
+<ul>
+<li><strong>Publicar ahora</strong> lo enseña al momento.</li>
+<li>En <strong>Editar</strong>, una <strong>Fecha de publicación</strong> futura lo deja <strong>Programado</strong>: sale solo a esa hora.</li>
+<li>Una fecha vacía lo devuelve a borrador y deja de verse. Quien ya lo haya descargado lo conserva.</li>
+</ul>
+<p><strong>Borrar</strong> quita el episodio y su audio, y no se puede deshacer. Un podcast solo se puede borrar cuando ya no tiene episodios.</p>
+<h2 id="la-pagina-publica">La página pública</h2>
+<p>Está en la dirección del servidor, seguida de <code>/podcasts/</code>, el nombre corto de la emisora y la dirección del podcast. Por ejemplo, <code>https://radio.ejemplo.com/podcasts/uno/la-tarde</code>. Sin la última parte, la página enseña todos los podcasts de la emisora.</p>
+<p>La página de los oyentes la enlaza en cuanto hay un episodio publicado, y lleva su mismo aspecto. Se cambia para las dos a la vez en <strong>Emisión ▸ Página y widgets</strong> de la consola.</p>
+<p>Un podcast sin ningún episodio publicado no se ve.</p>
+<h2 id="que-lo-encuentren-en-las-aplicaciones">Que lo encuentren en las aplicaciones</h2>
+<p>La <strong>Dirección RSS</strong> es la que usan las aplicaciones. Cualquiera puede pegarla en la suya para seguir el podcast.</p>
+<p>Para que además salga al buscarlo en Apple Podcasts, Spotify y otros directorios, hay que darlo de alta una vez en cada uno:</p>
+<ol>
+<li>Pon la portada y el correo electrónico, y publica al menos un episodio.</li>
+<li>Comprueba que la dirección empieza por <code>https</code> y se abre desde fuera de tu red.</li>
+<li>Entra con tu cuenta en la web para creadores del directorio, elige añadir un podcast que ya existe y pega la <strong>Dirección RSS</strong>.</li>
+<li>Si te pide un código, lo envía al correo electrónico del podcast.</li>
+</ol>
+<p>Cada directorio decide si lo acepta y cuánto tarda. Los episodios nuevos les llegan solos, a cada uno a su ritmo.</p>
+<h2 id="descargas">Descargas</h2>
+<p>En cada episodio ves las descargas de siempre y las de los últimos 30 días. Cada oyente cuenta una vez al día, tras un minuto de audio: abrirlo y cerrarlo no cuenta, y volver a escucharlo ese día tampoco.</p>
+<p>No se guarda la dirección IP de nadie. Dos personas de la misma casa con la misma aplicación cuentan como una. Tus escuchas desde el panel no cuentan.</p>
+<h2 id="espacio-y-copias">Espacio y copias</h2>
+<ul>
+<li>Los episodios ocupan el espacio de la emisora, junto con la música y las grabaciones.</li>
+<li>No entran en la biblioteca y la emisora no los pone nunca en antena.</li>
+<li>Las <a href="riarscast-maintenance.html">copias de seguridad</a> guardan los podcasts, sus textos, sus portadas y sus descargas, pero <strong>no el audio</strong>. Guárdalo aparte.</li>
+</ul>
+        <nav class="manual-pager" aria-label="Índice del manual">
+          <a class="prev" href="riarscast-users.html" rel="prev"><span>Anterior</span>RIARSCast: usuarios y permisos</a>
+          <a class="next" href="riarscast-maintenance.html" rel="next"><span>Siguiente</span>RIARSCast: copias y mantenimiento</a>
+        </nav>
+        <p class="manual-edit"><a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/src/help/es/riarscast-podcasts.md" target="_blank" rel="noopener">Mejorar esta página en GitHub</a></p>
+      </article>
+      <aside class="manual-toc" id="manual-toc">
+        <div class="manual-search" data-no-results="No hay resultados.">
+          <label class="visually-hidden" for="manual-q">Buscar en el manual</label>
+          <input id="manual-q" type="search" placeholder="Buscar en el manual" autocomplete="off" spellcheck="false">
+          <ol class="manual-results" hidden></ol>
+        </div>
+        <nav aria-label="Índice del manual">
+          <p class="manual-toc-title"><a href="./">Manual de usuario</a></p>
+          <h2>Primeros pasos</h2>
+          <ul>
+            <li><a href="welcome.html">Bienvenida</a></li>
+            <li><a href="first-steps.html">Primeros pasos</a></li>
+            <li><a href="main-window.html">La ventana principal</a></li>
+          </ul>
+          <h2>En antena</h2>
+          <ul>
+            <li><a href="library.html">Biblioteca</a></li>
+            <li><a href="playlist.html">Lista de reproducción</a></li>
+            <li><a href="playback.html">Reproducción</a></li>
+            <li><a href="crossfade.html">Crossfade</a></li>
+            <li><a href="dead-air.html">Detector de silencio</a></li>
+            <li><a href="streaming.html">Emisión por Internet</a></li>
+            <li><a href="normalization.html">Normalización del volumen</a></li>
+            <li><a href="sound-cards.html">Tarjetas de sonido y preescucha</a></li>
+            <li><a href="live.html">Emisión en directo</a></li>
+            <li><a href="metadata.html">Completar metadatos</a></li>
+            <li><a href="rds.html">RDS</a></li>
+            <li><a href="remote-dj.html">DJ remoto</a></li>
+            <li><a href="receive-dj.html">Recibir a un DJ remoto</a></li>
+          </ul>
+          <h2>Programación</h2>
+          <ul>
+            <li><a href="events.html">Programación de eventos</a></li>
+          </ul>
+          <h2>Automatización</h2>
+          <ul>
+            <li><a href="automation-overview.html">Automatización: visión general</a></li>
+            <li><a href="categories.html">Categorías</a></li>
+            <li><a href="clocks.html">Relojes</a></li>
+            <li><a href="grid.html">Parrilla</a></li>
+            <li><a href="imaging.html">Imagen de emisora</a></li>
+            <li><a href="station-settings.html">Ajustes de la emisora</a></li>
+            <li><a href="preview.html">Vista previa</a></li>
+            <li><a href="intro-outro.html">Intros, outros y locución sobre la intro</a></li>
+          </ul>
+          <h2>Publicidad</h2>
+          <ul>
+            <li><a href="advertisers-campaigns.html">Anunciantes y campañas</a></li>
+            <li><a href="sponsorships.html">Patrocinios</a></li>
+            <li><a href="delivery.html">Cumplimiento y facturación</a></li>
+          </ul>
+          <h2>Registros</h2>
+          <ul>
+            <li><a href="proof-of-play.html">Registro de emisiones</a></li>
+          </ul>
+          <h2>Control remoto y servidores</h2>
+          <ul>
+            <li><a href="web-panel.html">Consola web</a></li>
+            <li><a href="headless-server.html">Servidor sin pantalla (Raspberry Pi)</a></li>
+            <li><a href="api-agents.html">API y agentes de IA</a></li>
+          </ul>
+          <h2>RIARSCast</h2>
+          <ul>
+            <li><a href="riarscast.html">RIARSCast: instalación y primera emisora</a></li>
+            <li><a href="riarscast-station.html">RIARSCast: usar una emisora</a></li>
+            <li><a href="riarscast-users.html">RIARSCast: usuarios y permisos</a></li>
+            <li><a href="riarscast-podcasts.html" aria-current="page">RIARSCast: podcasts</a></li>
+            <li><a href="riarscast-maintenance.html">RIARSCast: copias y mantenimiento</a></li>
+          </ul>
+          <h2>Referencia</h2>
+          <ul>
+            <li><a href="shortcuts.html">Atajos de teclado</a></li>
+            <li><a href="troubleshooting.html">Solución de problemas</a></li>
+            <li><a href="glossary.html">Glosario</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <img src="../img/logo-horizontal.png" alt="RIARS" width="117" height="28" loading="lazy">
+        <p>RIARS — Renou Integral Automation Radio Solution. Software libre con licencia MIT.</p>
+        <p>© 2026 RIARS Contributors</p>
+        <p>Creado por <a href="https://www.kikesilva.es" target="_blank" rel="noopener">Kike Silva</a> · <a href="https://www.paypal.me/kikesilva" target="_blank" rel="noopener">Apoya el proyecto</a></p>
+      </div>
+      <nav aria-label="Pie de página">
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/issues" target="_blank" rel="noopener">Incidencias</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/LICENSE" target="_blank" rel="noopener">Licencia</a>
+        <a href="../code-signing.html">Política de firma de código</a>
+        <a href="../privacy.html">Privacidad</a>
+        <a href="../en/" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

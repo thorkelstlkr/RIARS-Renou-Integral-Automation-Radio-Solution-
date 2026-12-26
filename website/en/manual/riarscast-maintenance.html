@@ -40,13 +40,13 @@
   <main id="main" class="manual">
     <div class="wrap manual-layout">
       <article class="manual-body">
-        <p class="kicker"><a href="./">Manual</a> · Remote control and servers<a class="to-toc" href="#manual-toc">Contents</a></p>
+        <p class="kicker"><a href="./">Manual</a> · RIARSCast<a class="to-toc" href="#manual-toc">Contents</a></p>
         <h1 id="riarscast-backups-and-maintenance">RIARSCast: backups and maintenance</h1>
 <p>All the commands on this page are typed on the server, inside the <code>docker/riarscast</code> folder of the project.</p>
 <h2 id="backups">Backups</h2>
 <p>A backup is a single encrypted file with the accounts and with the settings, schedule and library of every station. It is made without stopping anything.</p>
 <div class="callout callout-warning">
-<p><strong>Warning:</strong> <strong>the music is not in the backup</strong>: keep it apart. Without the passphrase nobody can open the file, not even you: keep it somewhere else.</p>
+<p><strong>Warning:</strong> <strong>the music and the audio of the podcasts are not in the backup</strong>: keep them apart. Without the passphrase nobody can open the file, not even you: keep it somewhere else.</p>
 </div>
 <p>In the panel, an administrator downloads it under <strong>Backups</strong>: type a passphrase of at least 12 characters twice, your password and a code from the app.</p>
 <p>From the console:</p>
@@ -67,9 +67,16 @@ docker compose up -d</code></pre>
 <li>It needs the same version of RIARSCast that made the backup, or a newer one.</li>
 </ul>
 <h2 id="updating">Updating</h2>
-<p>Make a backup first. The stations go off air while it restarts:</p>
-<pre><code>git pull
-docker compose up -d --build --pull always</code></pre>
+<p>RIARSCast has its own versions, apart from those of RIARS. <code>docker compose exec riarscast riarscast --version</code> tells you yours.</p>
+<ol>
+<li>Make a backup.</li>
+<li>Download the new <code>riarscast-docker.tar.gz</code> from the <a href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/riarscast.html#install" target="_blank" rel="noopener">RIARSCast page</a>.</li>
+<li>In the folder where you installed it, unpack it on top and start. The stations go off air while it restarts:</li>
+</ol>
+<pre><code>tar xzf ~/riarscast-docker.tar.gz
+docker compose up -d</code></pre>
+<p>Your <code>.env</code> file, the stations and the music are not touched. If you had changed <code>docker-compose.yml</code> or <code>Caddyfile</code>, keep your copy first: the download replaces them.</p>
+<p>If you installed it from the source, update with <code>git pull</code> and <code>docker compose up -d --build --pull always</code>.</p>
 <h2 id="bring-in-an-azuracast-station">Bring in an AzuraCast station</h2>
 <p>It is done on the server, with the station already created in RIARSCast and running.</p>
 <ol>
@@ -109,7 +116,7 @@ docker compose up -d --build --pull always</code></pre>
 <li><strong>The station has no space left for music</strong>: it has reached its 20 GB.</li>
 </ul>
         <nav class="manual-pager" aria-label="Manual contents">
-          <a class="prev" href="riarscast-users.html" rel="prev"><span>Previous</span>RIARSCast: users and permissions</a>
+          <a class="prev" href="riarscast-podcasts.html" rel="prev"><span>Previous</span>RIARSCast: podcasts</a>
           <a class="next" href="shortcuts.html" rel="next"><span>Next</span>Keyboard shortcuts</a>
         </nav>
         <p class="manual-edit"><a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/src/help/en/riarscast-maintenance.md" target="_blank" rel="noopener">Improve this page on GitHub</a></p>
@@ -174,9 +181,13 @@ docker compose up -d --build --pull always</code></pre>
             <li><a href="web-panel.html">Web console</a></li>
             <li><a href="headless-server.html">Headless server</a></li>
             <li><a href="api-agents.html">API and AI agents</a></li>
+          </ul>
+          <h2>RIARSCast</h2>
+          <ul>
             <li><a href="riarscast.html">RIARSCast: installing and first station</a></li>
             <li><a href="riarscast-station.html">RIARSCast: using a station</a></li>
             <li><a href="riarscast-users.html">RIARSCast: users and permissions</a></li>
+            <li><a href="riarscast-podcasts.html">RIARSCast: podcasts</a></li>
             <li><a href="riarscast-maintenance.html" aria-current="page">RIARSCast: backups and maintenance</a></li>
           </ul>
           <h2>Reference</h2>

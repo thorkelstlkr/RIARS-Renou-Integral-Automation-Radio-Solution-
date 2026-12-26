@@ -14,6 +14,7 @@ const PERMISSIONS = [
   "upload",
   "users",
   "dj",
+  "podcasts",
 ] as const;
 
 type Permission = (typeof PERMISSIONS)[number];

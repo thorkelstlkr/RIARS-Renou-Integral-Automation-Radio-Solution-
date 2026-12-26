@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.2 beta"
+    "version": "RIARS v0.11.1 beta"
   },
   "transport": {
     "mute": "Utišaj zvočnike tega računalnika (program v etru teče naprej)",
@@ -824,6 +824,7 @@
       "advertising": "Oglaševanje",
       "logs": "Dnevniki",
       "remote": "Oddaljeno upravljanje in strežniki",
+      "riarscast": "RIARSCast",
       "reference": "Referenca"
     }
   },
@@ -1160,6 +1161,7 @@
     "openStream": "Odpri oddajanje v drugem zavihku",
     "recordings": "Posnetki DJ-jev",
     "requests": "Glasbene želje",
+    "podcasts": "Podkasti",
     "hooks": "Obvestila drugim storitvam",
     "stats": "Statistika",
     "simple": "Preprost pogled",

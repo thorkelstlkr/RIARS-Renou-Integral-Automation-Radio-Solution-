@@ -469,6 +469,7 @@ mod tests {
             api_token: "t".into(),
             stream: None,
             outputs: None,
+            recorder: None,
             dj: None,
             rds: Arc::new(riars_rds::RdsService::new(None)),
             session: Arc::new(Mutex::new(SessionSaver::new(temp_path(name, ".session.json")))),

@@ -225,7 +225,8 @@
     "rds": "RDS",
     "upload": "Muat naik muzik",
     "users": "Pengguna",
-    "dj": "Siaran langsung"
+    "dj": "Siaran langsung",
+    "podcasts": "Podcast"
   },
   "permhint": {
     "view": "Melihat stesen, apa yang sedang dimainkan dan senarai main",
@@ -238,7 +239,8 @@
     "rds": "Melihat RDS dan menghantar RadioText",
     "upload": "Memuat naik muzik dari pelayar",
     "users": "Memberi dan menarik balik peranan di stesen, dan melihat lognya",
-    "dj": "Bersiaran langsung pada strim stesen"
+    "dj": "Bersiaran langsung pada strim stesen",
+    "podcasts": "Mencipta podcast dan menerbitkan episodnya"
   },
   "rolesadmin": {
     "title": "Peranan",
@@ -454,5 +456,40 @@
     "failed": "Tidak bersambung",
     "hls": "Tawarkan HLS juga",
     "hls_hint": "Terus berbunyi apabila telefon bertukar rangkaian. Didengar kira-kira 20 saat lewat."
+  },
+  "pod": {
+    "title": "Podcast",
+    "hint": "Setiap podcast mempunyai halaman awam dan alamat RSS untuk aplikasi podcast.",
+    "none": "Belum ada podcast",
+    "new": "Podcast baharu",
+    "name": "Tajuk",
+    "address": "Alamat",
+    "address_hint": "Huruf kecil, angka dan tanda sempang. Tidak boleh ditukar kemudian.",
+    "about": "Penerangan",
+    "author": "Pengarang",
+    "email": "E-mel",
+    "email_hint": "Ia awam dalam RSS. Direktori podcast menulis kepadanya untuk menyemak pemilik podcast.",
+    "category": "Kategori",
+    "explicit": "Kandungan eksplisit",
+    "cover": "Kulit",
+    "cover_hint": "Sebarang gambar: dipotong menjadi segi empat sama",
+    "page": "Halaman awam",
+    "feed": "Alamat RSS",
+    "episodes": "Episod",
+    "no_episodes": "Belum ada episod",
+    "upload": "Muat naik audio (MP3, M4A)",
+    "recording": "Daripada rakaman DJ",
+    "draft": "Draf",
+    "scheduled": "Dijadualkan",
+    "publish": "Terbitkan sekarang",
+    "date": "Tarikh terbitan",
+    "date_hint": "Kosong: draf yang tidak dilihat pendengar",
+    "downloads": "Muat turun: {{total}} ({{recent}} dalam 30 hari)",
+    "downloads_hint": "Setiap pendengar dikira sekali sehari, selepas seminit audio.",
+    "follow": "Ikuti melalui RSS",
+    "missing": "Tiada podcast di sini",
+    "all": "Semua podcast",
+    "back": "Undur 15 saat",
+    "ahead": "Maju 30 saat"
   }
 }

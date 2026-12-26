@@ -1,8 +1,8 @@
 ---
 id: riarscast-users
 title: RIARSCast: users and permissions
-section: remote
-order: 6
+section: riarscast
+order: 3
 keywords: riarscast, users, roles, permissions, invite, invitation, administrator, manager, viewer, dj, activity log, audit, password, authenticator app, recovery codes
 ---
 
@@ -31,7 +31,7 @@ The **Administrator** is not a station role: they can do everything in all of th
 
 ### Custom roles
 
-In **Roles**, an administrator creates others by ticking permissions: for example, one that only uploads music. The built-in ones cannot be changed. When the permissions of a role change, the people who have it must sign in again.
+In **Roles**, an administrator creates others by ticking permissions: for example, one that only uploads music, or one with the permission **Podcasts** for whoever runs [the station's](topic:riarscast-podcasts). The built-in ones cannot be changed. When the permissions of a role change, the people who have it must sign in again.
 
 ## Your account
 

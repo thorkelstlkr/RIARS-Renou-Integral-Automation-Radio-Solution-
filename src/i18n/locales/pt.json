@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.2 beta"
+    "version": "RIARS v0.11.1 beta"
   },
   "transport": {
     "mute": "Silenciar os altifalantes do computador (a emissão continua)",
@@ -783,6 +783,7 @@
       "advertising": "Publicidade",
       "logs": "Registos",
       "remote": "Controlo remoto e servidores",
+      "riarscast": "RIARSCast",
       "reference": "Referência"
     }
   },
@@ -1098,6 +1099,7 @@
     "openStream": "Abrir a emissão noutro separador",
     "recordings": "Gravações dos DJ",
     "requests": "Pedidos de canções",
+    "podcasts": "Podcasts",
     "hooks": "Avisos a outros serviços",
     "stats": "Estatísticas",
     "simple": "Vista simples",

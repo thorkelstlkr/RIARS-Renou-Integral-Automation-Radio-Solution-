@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.2 beta"
+    "version": "RIARS v0.11.1 beta"
   },
   "transport": {
     "mute": "Mute this computer's speakers (on air goes on)",
@@ -783,6 +783,7 @@
       "advertising": "Advertising",
       "logs": "Logs",
       "remote": "Remote control and servers",
+      "riarscast": "RIARSCast",
       "reference": "Reference"
     }
   },
@@ -964,7 +965,21 @@
     "directMonitor": "The sound card already plays the microphone (direct monitoring)",
     "directMonitorHint": "Tick this if you hear yourself twice, the second time with a delay, like an echo. The card already sends the microphone to its output, so RIARS adds it only to the Internet stream; the music still ducks.",
     "chooseFile": "Choose file…",
-    "searchLibrary": "Search the library…"
+    "searchLibrary": "Search the library…",
+    "rec": {
+      "start": "Record",
+      "stop": "Stop",
+      "recording": "Recording {{time}} · {{size}}",
+      "hint": "Records what goes on air to MP3, one file per hour.",
+      "settings": "Recording settings",
+      "quality": "Quality",
+      "keepDays": "Days to keep",
+      "keepHint": "(0 = forever)",
+      "folder": "Folder:",
+      "change": "Change…",
+      "default": "Back to the default",
+      "open": "Open the folder"
+    }
   },
   "metadata": {
     "title": "Complete metadata",
@@ -1031,7 +1046,13 @@
     "downloading": "Downloading… {{pct}}%",
     "checking": "Checking…",
     "upToDate": "You have the latest version ({{current}}).",
-    "failed": "Could not check: {{error}}"
+    "failed": "Could not check: {{error}}",
+    "askTitle": "Look for updates",
+    "askText": "Do you want RIARS to check GitHub for a new version every time it starts?",
+    "askHint": "It only asks which version is the latest; it sends nothing about you or your station. You can change this at any time in Help ▸ Check for updates.",
+    "askYes": "Yes, check at start",
+    "askNo": "No",
+    "autoCheck": "Check for updates at start"
   },
   "mcp": {
     "title": "AI agents (MCP)",
@@ -1098,6 +1119,7 @@
     "openStream": "Open the stream in another tab",
     "recordings": "DJ recordings",
     "requests": "Song requests",
+    "podcasts": "Podcasts",
     "hooks": "Notices to other services",
     "stats": "Statistics",
     "simple": "Simple view",

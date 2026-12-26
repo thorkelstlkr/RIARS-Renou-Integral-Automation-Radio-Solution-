@@ -1,7 +1,7 @@
 {
   "app": {
     "subtitle": "Renou Integral Automation Radio Solution",
-    "version": "RIARS v0.9.2 beta"
+    "version": "RIARS v0.11.1 beta"
   },
   "transport": {
     "mute": "Opriți difuzoarele acestui computer (emisia continuă)",
@@ -793,6 +793,7 @@
       "advertising": "Publicitate",
       "logs": "Jurnale",
       "remote": "Control de la distanță și servere",
+      "riarscast": "RIARSCast",
       "reference": "Referință"
     }
   },
@@ -1108,6 +1109,7 @@
     "openStream": "Deschide emisia în altă filă",
     "recordings": "Înregistrările DJ-ilor",
     "requests": "Cereri de melodii",
+    "podcasts": "Podcasturi",
     "hooks": "Anunțuri către alte servicii",
     "stats": "Statistici",
     "simple": "Vizualizare simplă",

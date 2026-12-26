@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Live broadcasting — RIARS manual</title>
-  <meta name="description" content="The On air tab (Ctrl+8) brings together what a presenter needs: the microphone, the sound bank and the mode the playlist moves on in.">
+  <meta name="description" content="The On air tab (Ctrl+8) brings together what a presenter needs: the microphone, the recording of the show, the sound bank and the mode the playlist moves…">
   <meta name="theme-color" content="#131314">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Live broadcasting — RIARS manual">
-  <meta property="og:description" content="The On air tab (Ctrl+8) brings together what a presenter needs: the microphone, the sound bank and the mode the playlist moves on in.">
+  <meta property="og:description" content="The On air tab (Ctrl+8) brings together what a presenter needs: the microphone, the recording of the show, the sound bank and the mode the playlist moves…">
   <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/live.html">
   <meta property="og:site_name" content="RIARS">
   <meta property="og:locale" content="en_GB">
@@ -42,7 +42,7 @@
       <article class="manual-body">
         <p class="kicker"><a href="./">Manual</a> · On air<a class="to-toc" href="#manual-toc">Contents</a></p>
         <h1 id="live-broadcasting">Live broadcasting</h1>
-<p>The <strong>On air</strong> tab (<strong>Ctrl+8</strong>) brings together what a presenter needs: the <strong>microphone</strong>, the <strong>sound bank</strong> and the <strong>mode</strong> the playlist moves on in.</p>
+<p>The <strong>On air</strong> tab (<strong>Ctrl+8</strong>) brings together what a presenter needs: the <strong>microphone</strong>, the <strong>recording</strong> of the show, the <strong>sound bank</strong> and the <strong>mode</strong> the playlist moves on in.</p>
 <h2 id="microphone">Microphone</h2>
 <ul>
 <li>The <strong>MIC</strong> button (or <strong>F9</strong> from any tab) opens and closes it, with a short fade so no click is heard. While it is open the button turns red and <strong>On air</strong> shows.</li>
@@ -68,6 +68,16 @@
 <h3 id="if-you-hear-an-echo">If you hear an echo</h3>
 <p>Many audio interfaces (a Roland UA-4FX, for example) send the microphone input straight to their output, with no delay. If RIARS plays it on that card as well, you hear yourself twice: the second copy arrives a fraction of a second late and sounds like an echo. If the card output is your on-air signal, listeners hear it too.</p>
 <p>Tick <strong>The sound card already plays the microphone (direct monitoring)</strong>. RIARS then stops playing the microphone on the card, which already does so with no delay, and adds it only to the <a href="streaming.html">Internet stream</a>. The music still ducks when the microphone opens and the meter still works. If your interface has no direct monitoring, leave the box unticked; otherwise the microphone would not reach the card at all.</p>
+<h2 id="recording-what-goes-on-air">Recording what goes on air</h2>
+<p>The <strong>Record</strong> button saves everything that goes on air to MP3: the music, the microphone, the sound bank and remote DJs, just as listeners hear it (muting the studio speakers does not affect it). Use it as a log of the show (a <em>logger</em>) and to cut shows or podcasts from it later.</p>
+<ul>
+<li>It makes <strong>one file per hour</strong>, named with the date and start time: <code>2027-01-15 20-00.mp3</code>. While it is being written it ends in <code>.part</code>; when the hour closes it becomes <code>.mp3</code>.</li>
+<li>It <strong>keeps recording after a restart</strong> of the program, until you press <strong>Stop</strong>.</li>
+<li>The gear sets the <strong>quality</strong> (128 kbps takes about 1 MB a minute) and the <strong>days to keep</strong>: older files are deleted by themselves. With 0 nothing is ever deleted.</li>
+<li>The folder is <code>recordings</code>, next to the library. In the desktop app you can choose another one with <strong>Change…</strong> and open it with <strong>Open the folder</strong>. It cannot be inside a <a href="library.html">library</a> folder: the recordings would go into the library and the automation would play them.</li>
+<li>If less than 512 MB is left on the disk, recording <strong>pauses</strong> and says so; it goes on by itself once there is room again.</li>
+</ul>
+<p>The <a href="headless-server.html">headless server</a> records the same way, from the <a href="web-panel.html">web panel</a>, the API (<code>/api/v1/recording</code>) or an AI agent. It does not appear in a <a href="riarscast.html">RIARSCast</a> station: there the server looks after each station's disk.</p>
 <h2 id="sound-bank">Sound bank</h2>
 <p>A grid of <strong>6 × 4 buttons</strong> with <strong>8 pages</strong>, for jingles, effects, sweepers and music beds. You can keep several banks, one per show for example, and pick the active one at the top.</p>
 <ul>
@@ -163,9 +173,13 @@
             <li><a href="web-panel.html">Web console</a></li>
             <li><a href="headless-server.html">Headless server</a></li>
             <li><a href="api-agents.html">API and AI agents</a></li>
+          </ul>
+          <h2>RIARSCast</h2>
+          <ul>
             <li><a href="riarscast.html">RIARSCast: installing and first station</a></li>
             <li><a href="riarscast-station.html">RIARSCast: using a station</a></li>
             <li><a href="riarscast-users.html">RIARSCast: users and permissions</a></li>
+            <li><a href="riarscast-podcasts.html">RIARSCast: podcasts</a></li>
             <li><a href="riarscast-maintenance.html">RIARSCast: backups and maintenance</a></li>
           </ul>
           <h2>Reference</h2>

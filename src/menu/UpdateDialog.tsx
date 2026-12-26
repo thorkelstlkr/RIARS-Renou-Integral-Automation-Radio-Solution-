@@ -20,6 +20,39 @@ export function skippedVersion(): string | null {
   try { return localStorage.getItem(SKIP_KEY); } catch { return null; }
 }
 
+/**
+ * Whether to ask GitHub for a newer release at start: "on", "off", or null until the
+ * operator answers. Nothing is sent before they say yes (the code signing policy).
+ */
+const AUTO_KEY = "riars.update.auto";
+
+export function autoCheck(): "on" | "off" | null {
+  try {
+    const value = localStorage.getItem(AUTO_KEY);
+    return value === "on" || value === "off" ? value : null;
+  } catch { return null; }
+}
+
+export function setAutoCheck(on: boolean) {
+  try { localStorage.setItem(AUTO_KEY, on ? "on" : "off"); } catch { /* private storage: ask again next time */ }
+}
+
+/** Asked once, at the first start: may RIARS look for updates when it starts? */
+export function AskAutoCheck({ onAnswer }: { onAnswer: (on: boolean | null) => void }) {
+  const { t } = useTranslation();
+  const answer = (on: boolean) => { setAutoCheck(on); onAnswer(on); };
+  return (
+    <Dialog title={t("update.askTitle")} width={480} onClose={() => onAnswer(null)}>
+      <p style={S.text}>{t("update.askText")}</p>
+      <p style={S.warn}>{t("update.askHint")}</p>
+      <div style={S.row}>
+        <button style={S.btn} onClick={() => answer(false)}>{t("update.askNo")}</button>
+        <button style={{ ...S.btn, ...S.primary }} onClick={() => answer(true)}>{t("update.askYes")}</button>
+      </div>
+    </Dialog>
+  );
+}
+
 const S: Record<string, React.CSSProperties> = {
   text: { fontSize: 14, margin: "0 0 10px" },
   notes: {
@@ -31,6 +64,10 @@ const S: Record<string, React.CSSProperties> = {
   btn: { padding: "6px 14px", borderRadius: "var(--radius)", fontSize: 13, background: "var(--bg-panel)" },
   primary: { background: "var(--primary)", color: "var(--on-primary)" },
   error: { fontSize: 12, color: "var(--red)", margin: "8px 0 0" },
+  auto: {
+    display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--text-secondary)",
+    marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--border)",
+  },
 };
 
 /**
@@ -43,6 +80,7 @@ export default function UpdateDialog({ found, onClose }: { found?: UpdateInfo | 
   const [info, setInfo] = useState<UpdateInfo | null | undefined>(found);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
+  const [auto, setAuto] = useState(autoCheck() === "on");
 
   useEffect(() => { getVersion().then(setCurrent).catch(() => {}); }, []);
   useEffect(() => {
@@ -106,6 +144,10 @@ export default function UpdateDialog({ found, onClose }: { found?: UpdateInfo | 
         </>
       )}
       {error && <p style={S.error}>{error}</p>}
+      <label style={S.auto}>
+        <input type="checkbox" checked={auto} onChange={(e) => { setAuto(e.target.checked); setAutoCheck(e.target.checked); }} />
+        {t("update.autoCheck")}
+      </label>
     </Dialog>
   );
 }
