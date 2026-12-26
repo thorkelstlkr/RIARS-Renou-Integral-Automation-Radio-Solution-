@@ -3,21 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RIARS — software de automação de rádio grátis</title>
-  <meta name="description" content="Automação de rádio livre e gratuita para Windows, macOS, Linux e Raspberry Pi: relógios e grade semanal, comerciais, microfone ao vivo, streaming Icecast e FM com RDS.">
+  <title>RIARS: toda a sua rádio num só pacote, em FM e na internet</title>
+  <meta name="description" content="Automação de rádio livre e gratuita: app de estúdio, servidor sem tela e DJ a distância. FM com RDS e codificador estéreo, Icecast, comerciais e programas ao vivo.">
   <meta name="theme-color" content="#131314">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="RIARS — software de automação de rádio grátis">
-  <meta property="og:description" content="Automação de rádio livre e gratuita para Windows, macOS, Linux e Raspberry Pi: relógios e grade semanal, comerciais, microfone ao vivo, streaming Icecast e FM com RDS.">
+  <meta property="og:title" content="RIARS: toda a sua rádio num só pacote, em FM e na internet">
+  <meta property="og:description" content="Automação de rádio livre e gratuita: app de estúdio, servidor sem tela e DJ a distância. FM com RDS e codificador estéreo, Icecast, comerciais e programas ao vivo.">
   <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/pt/">
   <meta property="og:site_name" content="RIARS">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:image" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/og-en.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RIARS: automação de rádio, da grade ao transmissor">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="RIARS — software de automação de rádio grátis">
-  <meta name="twitter:description" content="Automação de rádio livre e gratuita para Windows, macOS, Linux e Raspberry Pi: relógios e grade semanal, comerciais, microfone ao vivo, streaming Icecast e FM com RDS.">
+  <meta name="twitter:title" content="RIARS: toda a sua rádio num só pacote, em FM e na internet">
+  <meta name="twitter:description" content="Automação de rádio livre e gratuita: app de estúdio, servidor sem tela e DJ a distância. FM com RDS e codificador estéreo, Icecast, comerciais e programas ao vivo.">
   <meta name="twitter:image" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/og-en.jpg">
   <link rel="canonical" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/pt/">
   <link rel="alternate" hreflang="es" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/">
@@ -38,6 +39,8 @@
   <link rel="alternate" hreflang="x-default" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/">
   <link rel="icon" type="image/png" href="../img/favicon.png">
   <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <link rel="preload" as="image" href="../img/hero-studio.jpg" media="(min-width: 760px)">
+  <link rel="preload" as="image" href="../img/hero-studio-960.jpg" media="(max-width: 759px)">
   <link rel="stylesheet" href="../style.css">
   <script src="../script.js" defer></script>
   <script type="application/ld+json">
@@ -46,12 +49,12 @@
   "@type": "SoftwareApplication",
   "name": "RIARS",
   "alternateName": "Renou Integral Automation Radio Solution",
-  "description": "Automação de rádio livre e gratuita para Windows, macOS, Linux e Raspberry Pi: relógios e grade semanal, comerciais, microfone ao vivo, streaming Icecast e FM com RDS.",
+  "description": "Automação de rádio livre e gratuita: app de estúdio, servidor sem tela e DJ a distância. FM com RDS e codificador estéreo, Icecast, comerciais e programas ao vivo.",
   "url": "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/pt/",
   "inLanguage": "pt",
   "applicationCategory": "MultimediaApplication",
   "applicationSubCategory": "Radio automation",
-  "operatingSystem": "Windows, macOS, Linux, Raspberry Pi OS, Android",
+  "operatingSystem": "Windows, macOS, Linux, Raspberry Pi OS",
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -64,7 +67,11 @@
   "softwareHelp": "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/",
   "image": "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/og-en.jpg",
   "screenshot": [
-    "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/screens/playlist-en-1600.jpg"
+    "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/screens/playlist-en-1600.jpg",
+    "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/screens/clocks-en-1600.jpg",
+    "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/screens/grid-en-1600.jpg",
+    "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/screens/live-en-1600.jpg",
+    "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/screens/rds-en-1600.jpg"
   ],
   "sameAs": [
     "https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-"
@@ -72,16 +79,21 @@
 }
   </script>
 </head>
-<body class="landing">
+<body>
   <a class="skip" href="#main">Ir para o conteúdo</a>
 
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="#top"><img src="../img/logo-horizontal.png" alt="RIARS" width="143" height="34" loading="eager"></a>
-      <nav class="site-nav" aria-label="RIARS">
+      <nav class="site-nav" aria-label="Principal">
+        <a class="nav-link" href="#modes">Formas de transmitir</a>
+        <a class="nav-link" href="../en/riarscast.html">RIARSCast</a>
         <a class="nav-link" href="#features">Recursos</a>
+        <a class="nav-link" href="#compare">Comparação</a>
+        <a class="nav-link" href="#mcp">IA</a>
+        <a class="nav-link manual-link" href="../en/manual/">Manual (em inglês)</a>
         <a class="nav-link" href="#download">Baixar</a>
-        <a class="nav-link manual-link" href="../en/manual/" hreflang="en">Manual (em inglês)</a>
+        <!-- language menu: written by scripts/build-landing.mjs -->
         <details class="lang-menu">
           <summary class="lang" aria-label="Idiomas">PT</summary>
           <div class="lang-menu-list">
@@ -102,6 +114,7 @@
             <a href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/zh/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
           </div>
         </details>
+        <!-- /language menu -->
         <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
@@ -111,83 +124,418 @@
     <section id="top" class="hero">
       <div class="wrap">
         <div class="hero-text">
-          <h1>Automação de rádio grátis, da grade ao transmissor</h1>
-          <p class="lead">O RIARS toca uma emissora inteira 24 horas por dia: programa as músicas, roda os comerciais, abre o microfone e transmite pela internet, em FM ou nos dois ao mesmo tempo. Software livre, gratuito e com a interface em português.</p>
+          <h1>Toda a sua rádio num só pacote</h1>
+          <p class="lead">O RIARS programa as músicas, roda os comerciais, abre o microfone e transmite em FM, pela internet ou nos dois ao mesmo tempo. No computador do estúdio ou numa caixinha ao lado do transmissor, é sempre o mesmo programa.</p>
           <div class="buttons">
             <a class="btn btn-primary" href="#download">Baixar grátis</a>
-            <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">GitHub</a>
+            <a class="btn btn-ghost" href="#modes">Veja como ele transmite</a>
           </div>
-          <p class="note">Versão 0.11.1 beta para Windows, macOS, Linux e Raspberry Pi, e um app Android para locutores a distância. Licença MIT</p>
+          <p class="note">Versão 0.11.1 beta para Windows, macOS, Linux e Raspberry Pi. Código aberto, licença MIT</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="which" class="alt">
+      <div class="wrap">
+        <h2>Uma emissora ou várias?</h2>
+        <p class="lead">São dois programas da mesma família. Cada um é instalado e atualizado separadamente, e você não precisa de um para usar o outro. Não sabe do que precisa? <a href="../en/map.html">Veja o mapa</a>.</p>
+        <div class="pick">
+          <article>
+            <h3>RIARS</h3>
+            <p class="job">Faça a sua rádio</p>
+            <p>Programe e transmita uma emissora a partir do computador do estúdio ou de uma caixinha ao lado do transmissor, em FM e na internet.</p>
+            <p class="where">Windows, macOS, Linux e Raspberry Pi</p>
+            <a class="btn btn-primary" href="#download">Baixar o RIARS</a>
+          </article>
+          <article id="riarscast">
+            <h3>RIARSCast <span class="state">Em desenvolvimento</span></h3>
+            <p class="job">Hospede várias rádios num só servidor</p>
+            <p>Cada emissora tem sua equipe, seus ouvintes e sua página, e tudo é operado pelo navegador. O motor do RIARS já vem dentro.</p>
+            <p class="where">Servidor Linux com Docker</p>
+            <a class="btn btn-ghost" href="../en/riarscast.html">Conhecer o RIARSCast</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="suite">
+      <div class="wrap">
+        <h2>RIARS: três peças, um só programa</h2>
+        <p class="lead">Não é preciso montar uma emissora com um sistema de automação, um codificador RDS e um servidor de autores diferentes. Tudo compartilha o mesmo motor, a mesma interface e o mesmo manual: aprendeu um, conhece todos.</p>
+        <div class="grid suite">
+          <article class="part">
+            <h3>App de estúdio</h3>
+            <p>A emissora completa no seu computador, com as placas de som, o microfone e o banco de sons.</p>
+            <p class="where">Windows, macOS e Linux</p>
+            <a href="../en/manual/first-steps.html">Como funciona (em inglês)</a>
+          </article>
+          <article class="part">
+            <h3>RIARS Server</h3>
+            <p>A mesma emissora sem tela. Ela inicia junto com o computador e você a opera de qualquer navegador.</p>
+            <p class="where">Linux, Windows e Raspberry Pi</p>
+            <a href="../en/manual/headless-server.html">Como funciona (em inglês)</a>
+          </article>
+          <article class="part">
+            <h3>Versão DJ</h3>
+            <p>O app de estúdio reduzido ao que você precisa para entrar no ar numa emissora que fica em outro lugar.</p>
+            <p class="where">No app de desktop e, no celular, com o app Android</p>
+            <a href="../en/manual/remote-dj.html">Como funciona (em inglês)</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="modes" class="alt">
+      <div class="wrap">
+        <h2>Oito formas de transmitir</h2>
+        <p class="lead">As mais comuns. Você pode combiná-las e passar de uma para outra sem aprender outro programa.</p>
+        <ul class="legend" aria-label="Legenda dos diagramas"><li class="fm">Sinal FM</li><li class="net">Áudio pela internet</li><li class="live">Locutor ao vivo</li><li class="ctl">Controle</li></ul>
+        <div class="grid modes">
+          <article class="mode">
+            <img src="../img/modes/fm-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>Direto para o FM</h3>
+              <p>O RIARS gera o sinal estéreo completo, com o RDS dentro, e o entrega ao transmissor por uma placa de som. Os rádios dos carros mostram o nome da emissora e a música.</p>
+              <p class="need"><strong>Você precisa de</strong> um transmissor com entrada MPX e uma placa de som de 192 kHz. Se você já tem um codificador RDS, o RIARS envia os textos para ele. <a href="../en/manual/rds.html">Como fazer (em inglês)</a></p>
+            </div>
+          </article>
+          <article class="mode">
+            <img src="../img/modes/both-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>FM e internet ao mesmo tempo</h3>
+              <p>Uma só programação sai pelo transmissor e pelo Icecast. A música no ar chega ao RDS e ao player da web sem você fazer mais nada.</p>
+              <p class="need"><strong>Você precisa do</strong> que foi dito acima e de um servidor Icecast, próprio ou alugado. <a href="../en/manual/streaming.html">Como fazer (em inglês)</a></p>
+            </div>
+          </article>
+          <article class="mode">
+            <img src="../img/modes/remote-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>Ninguém no local do transmissor</h3>
+              <p>Um pequeno computador no local toca a emissora sozinho. Você programa pelo console web e entra ao vivo de casa com um código de conexão. Se o sinal ao vivo cair, a música volta.</p>
+              <p class="need"><strong>Você precisa de</strong> um Raspberry Pi ou um PC com Linux conectado à internet. O ideal é usar uma VPN como o Tailscale. <a href="../en/manual/receive-dj.html">Como fazer (em inglês)</a></p>
+            </div>
+          </article>
+          <article class="mode">
+            <img src="../img/modes/online-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>Só pela internet</h3>
+              <p>O RIARS Server transmite para o Icecast sem placa de som, então qualquer servidor alugado serve. A programação roda 24 horas com o seu computador desligado.</p>
+              <p class="need"><strong>Você precisa de</strong> um servidor Linux e um Icecast. <a href="../en/manual/headless-server.html">Como fazer (em inglês)</a></p>
+            </div>
+          </article>
+          <article class="mode">
+            <img src="../img/modes/cast-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>Muitas emissoras num só servidor</h3>
+              <p>O RIARSCast já traz Icecast e HTTPS. Cada emissora fica separada das outras, com seus locutores, suas permissões e sua página para os ouvintes.</p>
+              <p class="need"><strong>Você precisa de</strong> um servidor Linux com Docker e um domínio. <a href="../en/riarscast.html">Conhecer o RIARSCast</a></p>
+            </div>
+          </article>
+          <article class="mode">
+            <img src="../img/modes/network-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>Um estúdio, vários transmissores</h3>
+              <p>A emissora principal transmite para o Icecast; cada RIARS Server recebe esse sinal e o coloca no seu transmissor. Se um link cair, aquele ponto continua com a sua própria música e se reconecta sozinho.</p>
+              <p class="need"><strong>Você precisa de</strong> um computador com o RIARS Server em cada local. <a href="../en/manual/receive-dj.html">Como fazer (em inglês)</a></p>
+            </div>
+          </article>
+          <article class="mode">
+            <img src="../img/modes/dj-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>Um DJ de outro lugar</h3>
+              <p>O DJ leva sua música, seu microfone e seus efeitos na versão DJ, e entra no ar no RIARS, no AzuraCast ou em qualquer emissora Icecast. Pelo celular, o app RIARS DJ para Android faz o mesmo com o microfone e doze botões para vinhetas e spots.</p>
+              <p>Com o RIARS Server, o app Android também pode entrar como repórter: a voz chega em décimos de segundo e o fone de ouvido traz o que está indo ao ar, para que ele possa conversar com o estúdio.</p>
+              <p class="need"><strong>Você precisa do</strong> app RIARS ou do app Android, e dos dados de conexão da emissora. <a href="../en/manual/remote-dj.html">Como fazer (em inglês)</a></p>
+            </div>
+          </article>
+          <article class="mode">
+            <img src="../img/modes/agent-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>Com um assistente de IA</h3>
+              <p>Peça com as suas palavras que ele prepare a noite ou diga o que tocou, e ele faz isso com as mesmas funções que você tem.</p>
+              <p class="need"><strong>Você precisa do</strong> Claude ou de outro assistente compatível com MCP. É opcional. <a href="#mcp">Como fazer</a></p>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
     <section id="features" class="alt">
       <div class="wrap">
-        <h2>O que o RIARS faz</h2>
-        <p class="lead">O mesmo programa no computador do estúdio ou numa caixinha ao lado do transmissor.</p>
+        <h2>Da grade ao transmissor</h2>
+        <p class="lead">O que o app de estúdio e os servidores têm em comum. Em 39 idiomas, com o manual em inglês e espanhol.</p>
+        <div class="feature-groups">
+          <div class="group">
+            <h3>Programação</h3>
+            <dl>
+              <div><dt>Relógios e grade semanal</dt><dd>O que toca em cada hora e faixa horária, com exceções por data.</dd></div>
+              <div><dt>Categorias com regras</dt><dd>A playlist se preenche sozinha com dias de antecedência, mantendo artistas e músicas separados.</dd></div>
+              <div><dt>Abas de programas</dt><dd>Prepare o próximo programa enquanto este toca. Colocá-lo no ar nunca corta a música.</dd></div>
+              <div><dt>Hora certa e eventos</dt><dd>Identificações da emissora na hora certa, sobre a música ou entre as faixas.</dd></div>
+            </dl>
+          </div>
+          <div class="group">
+            <h3>FM e internet</h3>
+            <dl>
+              <div><dt>RDS</dt><dd>Nome da emissora, artista e título, para o seu codificador ou dentro do sinal que o RIARS gera.</dd></div>
+              <div><dt>Codificador estéreo</dt><dd>O sinal MPX completo numa placa de som de 192 kHz, sem equipamentos extras.</dd></div>
+              <div><dt>Icecast</dt><dd>MP3, criptografado se o servidor aceitar. Se cair, volta sozinho.</dd></div>
+            </dl>
+          </div>
+          <div class="group">
+            <h3>Ao vivo</h3>
+            <dl>
+              <div><dt>Microfone</dt><dd>A música abaixa quando você abre o microfone e volta quando você fecha.</dd></div>
+              <div><dt>Banco de sons</dt><dd>Oito páginas de 24 botões, com o mouse ou o teclado.</dd></div>
+              <div><dt>Gravação do programa</dt><dd>O que vai ao ar, em MP3, um arquivo por hora.</dd></div>
+              <div><dt>Automático, assistido ou manual</dt><dd>Você decide quanto o RIARS faz em cada programa.</dd></div>
+            </dl>
+          </div>
+          <div class="group">
+            <h3>Áudio</h3>
+            <dl>
+              <div><dt>Introduções que nunca cobrem a voz</dt><dd>A identificação toca sobre a introdução e termina antes de o canto começar.</dd></div>
+              <div><dt>Tudo no mesmo volume</dt><dd>Volume medido pela norma EBU R128, −16 LUFS por padrão.</dd></div>
+              <div><dt>Sem silêncio no ar</dt><dd>Transições suaves e um detector que pula o item se a saída ficar em silêncio.</dd></div>
+            </dl>
+          </div>
+          <div class="group">
+            <h3>Comerciais</h3>
+            <dl>
+              <div><dt>Campanhas</dt><dd>Spots por dia, faixas horárias, máximo por hora e patrocínios.</dd></div>
+              <div><dt>Relatórios para o anunciante</dt><dd>Quais spots foram ao ar e em que horário.</dd></div>
+            </dl>
+          </div>
+          <div class="group">
+            <h3>Acervo</h3>
+            <dl>
+              <div><dt>Tags e capas</dt><dd>Completadas a partir do MusicBrainz, e nada muda sem a sua aprovação.</dd></div>
+              <div><dt>Registro de veiculação</dt><dd>O que realmente foi ao ar e quando.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <div class="wrap">
+        <h2>RIARS, RIARSCast, AzuraCast e Icecast</h2>
+        <p class="lead">O Icecast entrega o som aos ouvintes. O AzuraCast acrescenta a gestão de uma emissora on-line. O RIARSCast faz esse mesmo trabalho. O RIARS começa antes, no estúdio, e chega também ao transmissor FM.</p>
+        <table class="compare">
+          <thead><tr><td></td><th scope="col">RIARS</th><th scope="col">RIARSCast</th><th scope="col">AzuraCast</th><th scope="col">Icecast</th></tr></thead>
+          <tbody>
+            <tr class="band"><th scope="colgroup" colspan="5">FM</th></tr>
+            <tr><th scope="row">Sinal FM completo (MPX)</th><td data-label="RIARS" class="yes">Sim, estéreo e RDS</td><td data-label="RIARSCast">Não, não usa placa de som</td><td data-label="AzuraCast">Não documentado</td><td data-label="Icecast">Não</td></tr>
+            <tr><th scope="row">Textos para um codificador RDS</th><td data-label="RIARS" class="yes">Sim, por rede, porta serial ou arquivo</td><td data-label="RIARSCast" class="yes">Sim, por rede</td><td data-label="AzuraCast">Não documentado</td><td data-label="Icecast">Não</td></tr>
+            <tr><th scope="row">App de estúdio com placa de som</th><td data-label="RIARS" class="yes">Windows, macOS, Linux</td><td data-label="RIARSCast">Não, funciona no navegador</td><td data-label="AzuraCast">Não, funciona no navegador</td><td data-label="Icecast">Não</td></tr>
+            <tr class="band"><th scope="colgroup" colspan="5">Programação e comerciais</th></tr>
+            <tr><th scope="row">Música programada</th><td data-label="RIARS" class="yes">Relógios, grade e categorias com regras</td><td data-label="RIARSCast" class="yes">Igual ao RIARS</td><td data-label="AzuraCast" class="yes">Playlists programadas, grupos e relógios</td><td data-label="Icecast">Não</td></tr>
+            <tr><th scope="row">Campanhas com relatórios para anunciantes</th><td data-label="RIARS" class="yes">Sim</td><td data-label="RIARSCast" class="yes">Igual ao RIARS</td><td data-label="AzuraCast">Não documentado</td><td data-label="Icecast">Não</td></tr>
+            <tr><th scope="row">Introdução, final e volume</th><td data-label="RIARS" class="yes">Sim, com identificações sobre a introdução</td><td data-label="RIARSCast" class="yes">Igual ao RIARS</td><td data-label="AzuraCast" class="yes">Sim, AutoCue e ReplayGain</td><td data-label="Icecast">Não</td></tr>
+            <tr class="band"><th scope="colgroup" colspan="5">Ao vivo e gestão</th></tr>
+            <tr><th scope="row">DJs a distância</th><td data-label="RIARS" class="yes">Com a versão DJ, o app Android ou outro software</td><td data-label="RIARSCast" class="yes">Com a versão DJ, o app Android, outro software ou o navegador</td><td data-label="AzuraCast" class="yes">Com outro software ou no navegador</td><td data-label="Icecast" class="yes">Com qualquer software compatível</td></tr>
+            <tr><th scope="row">Muitas emissoras num só servidor</th><td data-label="RIARS">Uma por instalação</td><td data-label="RIARSCast" class="yes">Sim</td><td data-label="AzuraCast" class="yes">Sim</td><td data-label="Icecast">Vários pontos de montagem</td></tr>
+            <tr><th scope="row">Funções e verificação em duas etapas</th><td data-label="RIARS">Não</td><td data-label="RIARSCast" class="yes">Sim</td><td data-label="AzuraCast" class="yes">Sim, também chaves de acesso</td><td data-label="Icecast">Não</td></tr>
+            <tr><th scope="row">Página para ouvintes e widgets</th><td data-label="RIARS">Não</td><td data-label="RIARSCast" class="yes">Sim, com 50 modelos</td><td data-label="AzuraCast" class="yes">Sim</td><td data-label="Icecast">Página de status</td></tr>
+            <tr><th scope="row">Assistentes de IA (MCP)</th><td data-label="RIARS" class="yes">Sim, 108 ferramentas</td><td data-label="RIARSCast" class="yes">Sim, com uma chave por pessoa</td><td data-label="AzuraCast">Não documentado</td><td data-label="Icecast">Não</td></tr>
+            <tr class="band"><th scope="colgroup" colspan="5">Para os ouvintes</th></tr>
+            <tr><th scope="row">Formatos de streaming</th><td data-label="RIARS">Só MP3</td><td data-label="RIARSCast">MP3, também em HLS</td><td data-label="AzuraCast" class="yes">MP3, AAC, Opus, FLAC e HLS</td><td data-label="Icecast" class="yes">MP3, Vorbis, Opus e WebM</td></tr>
+            <tr><th scope="row">Pedidos de música</th><td data-label="RIARS" class="some">Só pela API</td><td data-label="RIARSCast" class="yes">Sim</td><td data-label="AzuraCast" class="yes">Sim</td><td data-label="Icecast">Não</td></tr>
+            <tr><th scope="row">Podcasts</th><td data-label="RIARS">Não</td><td data-label="RIARSCast" class="yes">Sim</td><td data-label="AzuraCast" class="yes">Sim</td><td data-label="Icecast">Não</td></tr>
+            <tr><th scope="row">Estatísticas de ouvintes</th><td data-label="RIARS">Não</td><td data-label="RIARSCast" class="yes">Por música e país</td><td data-label="AzuraCast" class="yes">Detalhadas, com relatórios</td><td data-label="Icecast">Números do momento</td></tr>
+            <tr class="band"><th scope="colgroup" colspan="5">Instalação</th></tr>
+            <tr><th scope="row">Como se instala</th><td data-label="RIARS">Instalador, ou um único arquivo nos servidores</td><td data-label="RIARSCast">Docker</td><td data-label="AzuraCast">Docker ou Podman</td><td data-label="Icecast">Pacote do sistema ou instalador</td></tr>
+            <tr><th scope="row">Situação</th><td data-label="RIARS">Beta, recente</td><td data-label="RIARSCast" class="some">Em desenvolvimento</td><td data-label="AzuraCast" class="yes">Versões desde 2017</td><td data-label="Icecast" class="yes">Em uso há muitos anos</td></tr>
+            <tr><th scope="row">Licença</th><td data-label="RIARS">MIT</td><td data-label="RIARSCast">MIT</td><td data-label="AzuraCast">AGPL-3.0</td><td data-label="Icecast">GPL-2.0</td></tr>
+          </tbody>
+        </table>
+        <div class="choose">
+          <div><h3>Escolha o RIARS se</h3><p>você transmite em FM, vende comerciais, apresenta ao vivo de um estúdio ou quer o mesmo programa no seu computador e ao lado do transmissor.</p></div>
+          <div><h3>Escolha o RIARSCast se</h3><p>você quer hospedar várias emissoras no seu servidor, cada uma com sua equipe, e não se importa de usar um programa ainda em desenvolvimento.</p></div>
+          <div><h3>Escolha o AzuraCast se</h3><p>você só transmite pela internet e precisa hoje de outros formatos de áudio ou de um projeto com anos de uso. Com a versão DJ do RIARS você também pode entrar no ar nele.</p></div>
+          <div><h3>Use só o Icecast se</h3><p>outro programa já faz a sua programação e você só precisa entregá-la. O RIARS transmite para qualquer Icecast.</p></div>
+        </div>
+        <p class="note">RIARS 0.11.1 e RIARSCast 0.10.1. AzuraCast 0.24.1 e Icecast 2 conforme consultados em 17 de dezembro de 2026 na documentação do <a href="https://www.azuracast.com/docs/" target="_blank" rel="noopener">AzuraCast</a> e do <a href="https://icecast.org/" target="_blank" rel="noopener">Icecast</a>. “Não documentado” significa que não encontramos a informação lá. Se você vir um erro, <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/issues" target="_blank" rel="noopener">avise a gente</a>.</p>
+      </div>
+    </section>
+
+    <section id="mcp" class="alt">
+      <div class="wrap">
+        <h2>Uma emissora que você opera conversando com ela</h2>
+        <div class="two-col">
+          <div>
+            <p>O Model Context Protocol (MCP) é o padrão aberto que os assistentes de IA usam para trabalhar com ferramentas externas. O RIARS traz um servidor MCP. No app, ative-o em Automação ▸ Agentes de IA; num computador sem tela, inicie <code>riars-server --mcp-stdio</code>. Adicione-o ao Claude ou a outro cliente compatível e o assistente passa a ver 108 ferramentas com parâmetros descritos e validados.</p>
+            <ul class="checks">
+              <li><strong>Chamadas estruturadas.</strong> Cada ferramenta tem um esquema JSON; se um valor estiver errado, o RIARS o rejeita com um erro claro em vez de adivinhar.</li>
+              <li><strong>Tudo o que um operador faz.</strong> Tocar, programar, abrir o microfone, disparar vinhetas e conferir o que foi ao ar.</li>
+              <li><strong>Seguro por concepção.</strong> Abrir o microfone a distância só funciona se as configurações dele permitirem; fechá-lo sempre funciona.</li>
+            </ul>
+          </div>
+          <figure class="chat">
+            <div class="chat-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span>Claude + RIARS</div>
+            <div class="chat-body">
+              <div class="msg user"><span class="who">Você</span><p>Hoje à noite não tem locutor. Deixe a emissora no automático até amanhã e me mostre o que vai tocar às 22h.</p></div>
+              <div class="calls">
+                <div class="call"><span class="fn">set_play_mode</span> <span class="arg">Automático</span></div>
+                <div class="call"><span class="fn">set_automation_enabled</span> <span class="arg">ligado</span></div>
+                <div class="call"><span class="fn">preview_schedule</span> <span class="arg">{"from": "2026-10-28T22:00:00", "hours": 1}</span></div>
+              </div>
+              <div class="msg ai"><span class="who">Claude</span><p>Pronto. A emissora roda sozinha com a grade da noite. Às 22:00 entra o relógio “Noite”: uma identificação, quatro músicas pop dos anos 2000, um comercial e uma vinheta. Amanhã posso enviar o registro de veiculação com <code>get_play_log</code>.</p></div>
+            </div>
+            <figcaption>Exemplo ilustrativo de uma conversa.</figcaption>
+          </figure>
+        </div>
+
+        <div class="sub">
+          <h3>108 ferramentas em seis grupos</h3>
+          <div class="grid tools">
+            <article class="card">
+              <h3>Reprodução, playlists e agenda</h3>
+              <p>O dia a dia: o que está tocando, a playlist, eventos com horário, mixagem, Icecast e o detector de silêncio.</p>
+              <div class="chips">
+                <span class="chip">get_status</span><span class="chip">play</span><span class="chip">next_track</span><span class="chip">playlist_add</span><span class="chip">load_playlist</span><span class="chip">add_scheduled_event</span><span class="chip">set_crossfade</span><span class="chip">stream_start</span><span class="chip">set_dead_air</span><span class="chip more">e mais 20</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>Automação</h3>
+              <p>Categorias, relógios, grade, anunciantes e campanhas, a pré-visualização e o registro de veiculação.</p>
+              <div class="chips">
+                <span class="chip">save_category</span><span class="chip">apply_category_rules</span><span class="chip">save_clock</span><span class="chip">save_grid_rule</span><span class="chip">save_campaign</span><span class="chip">preview_schedule</span><span class="chip">get_play_log</span><span class="chip">delivery_report</span><span class="chip more">e mais 22</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>Ao vivo</h3>
+              <p>Modo de reprodução, microfone, banco de sons, gravação do programa e pedidos de música dos ouvintes.</p>
+              <div class="chips">
+                <span class="chip">get_live_status</span><span class="chip">set_play_mode</span><span class="chip">set_microphone</span><span class="chip">list_cart_banks</span><span class="chip">get_cart_bank</span><span class="chip">fire_cart</span><span class="chip">stop_carts</span><span class="chip">set_stop_after</span><span class="chip">set_remote_dj</span><span class="chip">get_song_requests</span><span class="chip">set_song_request_config</span><span class="chip">answer_song_request</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>Análise e volume</h3>
+              <p>Marcas de introdução e final, revisão de faixas e normalização.</p>
+              <div class="chips">
+                <span class="chip">analyze_track</span><span class="chip">get_track_cues</span><span class="chip">set_track_cues</span><span class="chip">list_tracks_needing_review</span><span class="chip">start_analysis</span><span class="chip">set_normalization</span><span class="chip more">e mais 3</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>Acervo</h3>
+              <p>Pastas do acervo, busca e novas varreduras.</p>
+              <div class="chips">
+                <span class="chip">list_library_folders</span><span class="chip">add_library_folder</span><span class="chip">remove_library_folder</span><span class="chip">rescan_library</span><span class="chip">search_library</span><span class="chip">list_tracks</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>RDS, abas e metadados</h3>
+              <p>Textos RDS e o codificador FM, listas abertas ao lado da que está no ar, e metadados do MusicBrainz.</p>
+              <div class="chips">
+                <span class="chip">get_rds</span><span class="chip">set_rds_text</span><span class="chip">list_mpx_devices</span><span class="chip">list_playlist_tabs</span><span class="chip">put_playlist_tab_on_air</span><span class="chip">lookup_track_metadata</span><span class="chip">apply_track_metadata</span><span class="chip more">e mais 13</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="sub rest">
+          <div>
+            <h3>Prefere HTTP? Existe uma API REST</h3>
+            <p>Os mesmos recursos estão em <code>http://server:3100/api/v1/…</code>, com um token Bearer, e um WebSocket em <code>/ws/events</code> informa cada mudança. Use-a em scripts, nos seus próprios painéis ou com agentes que não falam MCP.</p>
+          </div>
+          <div class="code">
+            <button class="copy" type="button" data-label="Copiar" data-done="Copiado">Copiar</button>
+<pre><code>curl -H "Authorization: Bearer MY_TOKEN" \
+  http://localhost:3100/api/v1/status
+curl -X POST -H "Authorization: Bearer MY_TOKEN" \
+  http://localhost:3100/api/v1/player/play</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="open">
+      <div class="wrap">
+        <h2>Seu, sem letras miúdas</h2>
         <div class="grid grid-3">
           <article class="card">
-            <h3>Automação</h3>
-            <p>Relógios de programação, uma grade semanal e categorias com regras preenchem a playlist com dias de antecedência. Vinhetas e identificações entram no minuto certo.</p>
+            <h3>Licença MIT</h3>
+            <p>Use na sua emissora, modifique e redistribua, inclusive comercialmente.</p>
           </article>
           <article class="card">
-            <h3>Comerciais</h3>
-            <p>Anunciantes, campanhas, faixas horárias e limites por hora. Cada spot que vai ao ar fica registrado, com um comprovante de veiculação para cada anunciante.</p>
+            <h3>Sem mensalidade, sem limites</h3>
+            <p>Sem assinatura e sem limite de músicas, horas ou emissoras.</p>
           </article>
           <article class="card">
-            <h3>Ao vivo</h3>
-            <p>Microfone que abaixa a música, bancos de botões para vinhetas e efeitos, modos automático, assistido e manual, e gravação do que vai ao ar.</p>
-          </article>
-          <article class="card">
-            <h3>Áudio</h3>
-            <p>Normalização EBU R128 para que toda música soe no mesmo volume, mixagens e detecção automática de introduções e finais.</p>
-          </article>
-          <article class="card">
-            <h3>Transmissão</h3>
-            <p>Streaming para Icecast, textos RDS para o seu codificador e um codificador estéreo FM embutido com RDS, que gera o sinal MPX completo numa placa de som de 192 kHz.</p>
-          </article>
-          <article class="card">
-            <h3>A distância e com IA</h3>
-            <p>Um servidor sem tela para Raspberry Pi, operado pelo navegador; locutores que entram no ar de casa ou pelo celular; e um servidor MCP para que um assistente de IA como o Claude cuide da emissora com você.</p>
+            <h3>Código aberto</h3>
+            <p>Rust, Tauri e React no GitHub. Abra um chamado, envie uma alteração ou adapte-o à sua emissora.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="screenshots">
+    <section id="screenshots" class="alt">
       <div class="wrap">
-        <figure class="shot wide">
-          <a href="../img/screens/playlist-en-1600.jpg"><img src="../img/screens/playlist-en-1600.jpg" srcset="../img/screens/playlist-en-800.jpg 800w, ../img/screens/playlist-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 1080px" width="1600" height="900" alt="A janela principal do RIARS: o que está tocando, o que vem a seguir, a playlist no ar e o acervo" loading="lazy"></a>
-          <figcaption><strong>A janela principal.</strong> <span>Captura em inglês: o app fala 39 idiomas, entre eles o português do Brasil e de Portugal.</span></figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section id="riarscast" class="alt">
-      <div class="wrap">
-        <h2>Várias emissoras num só servidor?</h2>
-        <p class="lead">Para isso existe o <strong>RIARSCast</strong>, o outro programa da família: muitas emissoras num servidor Linux com Docker, cada uma com sua equipe, página para ouvintes, pedidos de música, podcasts e estatísticas. Uma alternativa ao AzuraCast.</p>
-        <p><a href="../en/riarscast.html" hreflang="en">Conhecer o RIARSCast (em inglês)</a></p>
+        <h2>Veja o RIARS funcionando</h2>
+        <p class="lead">O app de desktop operando uma emissora de demonstração: automação, programas, comerciais, programas ao vivo e RDS.</p>
+        <div class="grid shots">
+          <figure class="shot wide">
+            <a href="../img/screens/playlist-en-1600.jpg"><img src="../img/screens/playlist-en-1600.jpg" srcset="../img/screens/playlist-en-800.jpg 800w, ../img/screens/playlist-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 1080px" width="1600" height="900" alt="A lista no ar: a automação a preenche a partir dos relógios. Cada faixa mostra o horário de início, álbum, ano, gênero e marcas." loading="lazy"></a>
+            <figcaption><strong>A lista no ar</strong> <span>A automação a preenche a partir dos relógios. Cada faixa mostra o horário de início, álbum, ano, gênero e marcas.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/programme-en-1600.jpg"><img src="../img/screens/programme-en-800.jpg" srcset="../img/screens/programme-en-800.jpg 800w, ../img/screens/programme-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="Abas de programas: prepare as inserções de um programa em outra aba, com o horário de início, enquanto a lista no ar continua tocando." loading="lazy"></a>
+            <figcaption><strong>Abas de programas</strong> <span>Prepare as inserções de um programa em outra aba, com o horário de início, enquanto a lista no ar continua tocando.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/clocks-en-1600.jpg"><img src="../img/screens/clocks-en-800.jpg" srcset="../img/screens/clocks-en-800.jpg 800w, ../img/screens/clocks-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="Relógios de programação: como soa cada hora; categorias, vinhetas da emissora e intervalos comerciais fixados no minuto certo." loading="lazy"></a>
+            <figcaption><strong>Relógios de programação</strong> <span>Como soa cada hora: categorias, vinhetas da emissora e intervalos comerciais fixados no minuto certo.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/grid-en-1600.jpg"><img src="../img/screens/grid-en-800.jpg" srcset="../img/screens/grid-en-800.jpg 800w, ../img/screens/grid-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="Grade semanal: qual relógio toca em cada faixa horária, com regras por dia da semana, mês e data, e prioridades para as exceções." loading="lazy"></a>
+            <figcaption><strong>Grade semanal</strong> <span>Qual relógio toca em cada faixa horária, com regras por dia da semana, mês e data, e prioridades para as exceções.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/categories-en-1600.jpg"><img src="../img/screens/categories-en-800.jpg" srcset="../img/screens/categories-en-800.jpg 800w, ../img/screens/categories-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="Categorias: categorias inteligentes por gênero, artista, pasta, ano ou duração, cada uma com sua própria rotação." loading="lazy"></a>
+            <figcaption><strong>Categorias</strong> <span>Categorias inteligentes por gênero, artista, pasta, ano ou duração, cada uma com sua própria rotação.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/ads-en-1600.jpg"><img src="../img/screens/ads-en-800.jpg" srcset="../img/screens/ads-en-800.jpg 800w, ../img/screens/ads-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="Comerciais: anunciantes e campanhas com spots por dia, faixas horárias, limite por hora e patrocínios." loading="lazy"></a>
+            <figcaption><strong>Comerciais</strong> <span>Anunciantes e campanhas com spots por dia, faixas horárias, limite por hora e patrocínios.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/live-en-1600.jpg"><img src="../img/screens/live-en-800.jpg" srcset="../img/screens/live-en-800.jpg 800w, ../img/screens/live-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="Ao vivo: o microfone com seu medidor, os modos da playlist e um banco de sons de oito páginas." loading="lazy"></a>
+            <figcaption><strong>Ao vivo</strong> <span>O microfone com seu medidor, os modos da playlist e um banco de sons de oito páginas.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/marks-en-1600.jpg"><img src="../img/screens/marks-en-800.jpg" srcset="../img/screens/marks-en-800.jpg 800w, ../img/screens/marks-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="Marcas das faixas: o RIARS encontra onde cada faixa começa, onde entra a voz e onde ela termina, e mede o volume para normalizá-lo." loading="lazy"></a>
+            <figcaption><strong>Marcas das faixas</strong> <span>O RIARS encontra onde cada faixa começa, onde entra a voz e onde ela termina, e mede o volume para normalizá-lo.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/rds-en-1600.jpg"><img src="../img/screens/rds-en-800.jpg" srcset="../img/screens/rds-en-800.jpg 800w, ../img/screens/rds-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="RDS e codificador FM: o nome da emissora e a música que está tocando chegam aos rádios dos ouvintes, por um codificador externo ou pelo sinal FM que o RIARS gera." loading="lazy"></a>
+            <figcaption><strong>RDS e codificador FM</strong> <span>O nome da emissora e a música que está tocando chegam aos rádios dos ouvintes, por um codificador externo ou pelo sinal FM que o RIARS gera.</span></figcaption>
+          </figure>
+        </div>
+        <p class="note shots-note">Clique numa captura para vê-la em tamanho real.</p>
       </div>
     </section>
 
     <section id="download">
       <div class="wrap">
         <h2>Baixar o RIARS</h2>
-        <p class="lead">Instaladores da versão 0.11.1 beta. Grátis e sem cadastro.</p>
+        <p class="lead">Instaladores da versão 0.11.1 beta, a mais recente no GitHub. Grátis e sem cadastro. É uma beta: todos os recursos estão lá, mas ainda precisa de mais tempo em emissoras reais.</p>
         <div class="grid downloads">
-          <article class="card dl">
+          <article class="card dl" id="dl-windows">
             <h3>Windows</h3>
             <p>Instalador para Windows 10 e 11 (64 bits).</p>
-            <div class="dl-links"><a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-windows-x64-setup.exe">Baixar .exe</a></div>
+            <div class="dl-links">
+              <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-windows-x64-setup.exe">Download .exe</a>
+            </div>
           </article>
-          <article class="card dl">
+          <article class="card dl" id="dl-macos">
             <h3>macOS</h3>
             <p>Imagem de disco universal, para Intel e Apple Silicon.</p>
-            <div class="dl-links"><a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-macos-universal.dmg">Baixar .dmg</a></div>
+            <div class="dl-links">
+              <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-macos-universal.dmg">Download .dmg</a>
+            </div>
           </article>
-          <article class="card dl">
+          <article class="card dl" id="dl-linux">
             <h3>Linux</h3>
             <p>App de desktop para x86_64, ou o servidor sem tela.</p>
             <div class="dl-links">
@@ -196,45 +544,96 @@
               <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-x86_64.tar.gz">Servidor</a>
             </div>
           </article>
-          <article class="card dl">
+          <article class="card dl" id="dl-raspberry-pi">
             <h3>Raspberry Pi</h3>
             <p>Servidor sem tela. Escolha conforme o sistema do seu Pi.</p>
             <div class="dl-links">
-              <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-arm64.tar.gz">64 bits</a>
-              <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-armv7.tar.gz">32 bits</a>
+              <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-arm64.tar.gz">64-bit</a>
+              <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-armv7.tar.gz">32-bit</a>
             </div>
           </article>
           <article class="card dl" id="dl-android">
-            <h3>Android</h3>
-            <p>RIARS DJ: entrar no ar pelo celular, com o microfone e doze botões de sons. Um app à parte, em beta, para Android 8 ou mais recente.</p>
-            <div class="dl-links"><a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/download/android-v0.1.0/RIARS-DJ-android.apk">Baixar APK</a></div>
+            <h3>Android <span class="state">Beta</span></h3>
+            <p>RIARS DJ, para entrar no ar pelo celular numa emissora que fica em outro lugar: microfone, doze botões de sons e modo repórter. É um app à parte, com versões próprias. Android 8 ou mais recente.</p>
+            <div class="dl-links">
+              <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/download/android-v0.1.0/RIARS-DJ-android.apk">Baixar APK</a>
+              <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/tag/android-v0.1.0">Novidades da 0.1.0</a>
+            </div>
           </article>
         </div>
-        <p class="note dl-note">Os instaladores ainda não são assinados. No Windows, se aparecer o SmartScreen, clique em “Mais informações” e depois em “Executar assim mesmo”. No macOS, abra o app na primeira vez com o botão direito e “Abrir”. <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases" target="_blank" rel="noopener">Todas as versões no GitHub</a></p>
-      </div>
-    </section>
+        <p class="notice">Procura o RIARSCast, para hospedar várias emissoras? É outro programa e não está nestes downloads. <a href="../en/riarscast.html#install">Instalar o RIARSCast</a></p>
+        <p class="note dl-note">Os instaladores ainda não são assinados (veja a <a href="../en/code-signing.html">política de assinatura de código</a>). No Windows, se aparecer o SmartScreen, clique em “Mais informações” e depois em “Executar assim mesmo”. No macOS, abra o app na primeira vez com o botão direito e “Abrir”. <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases" target="_blank" rel="noopener">Todas as versões no GitHub</a></p>
 
-    <section id="open" class="alt">
-      <div class="wrap">
-        <h2>Seu, sem letras miúdas</h2>
-        <div class="grid grid-3">
-          <article class="card">
-            <h3>Licença MIT</h3>
-            <p>Use na sua emissora, modifique e compartilhe, inclusive comercialmente.</p>
-          </article>
-          <article class="card">
-            <h3>Sem mensalidade, sem limites</h3>
-            <p>Sem assinatura e sem limite de músicas, horas ou emissoras.</p>
-          </article>
-          <article class="card">
-            <h3>Sem conta, sem rastreamento</h3>
-            <p>Não precisa se cadastrar. O RIARS só se conecta à internet quando você pede.</p>
-          </article>
+        <h3 class="build-title">Ou compile a partir do código-fonte</h3>
+        <p>Você precisa do Rust 1.77 ou mais recente e, para o app de desktop, do Node.js 20 ou mais recente e dos <a href="https://v2.tauri.app/start/prerequisites/" target="_blank" rel="noopener">pré-requisitos do Tauri</a>.</p>
+        <ol class="steps">
+          <li>
+            <div>
+              <h3>Clone o repositório</h3>
+              <div class="code">
+                <button class="copy" type="button" data-label="Copiar" data-done="Copiado">Copiar</button>
+<pre><code>git clone https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-.git riars
+cd riars</code></pre>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>App de desktop (Windows, macOS, Linux)</h3>
+              <p>Experimente com <code>npm run tauri dev</code> ou gere o instalador:</p>
+              <div class="code">
+                <button class="copy" type="button" data-label="Copiar" data-done="Copiado">Copiar</button>
+<pre><code>npm install
+npm run tauri build</code></pre>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Servidor sem tela (Linux, Raspberry Pi)</h3>
+              <div class="code">
+                <button class="copy" type="button" data-label="Copiar" data-done="Copiado">Copiar</button>
+<pre><code>cargo build -p riars-server --release
+./target/release/riars-server --port 3100 --api-token MY_TOKEN</code></pre>
+              </div>
+              <p>Para um Raspberry Pi, a partir de um PC x86_64:</p>
+              <div class="code">
+                <button class="copy" type="button" data-label="Copiar" data-done="Copiado">Copiar</button>
+<pre><code>rustup target add aarch64-unknown-linux-gnu
+cargo build -p riars-server --release --target aarch64-unknown-linux-gnu</code></pre>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Conecte o seu assistente de IA</h3>
+              <p>No Claude Code:</p>
+              <div class="code">
+                <button class="copy" type="button" data-label="Copiar" data-done="Copiado">Copiar</button>
+<pre><code>claude mcp add riars -- /path/to/riars-server --mcp-stdio</code></pre>
+              </div>
+              <p>No Claude Desktop ou em outro cliente MCP, adicione isto à configuração (no Claude Desktop, <code>claude_desktop_config.json</code>):</p>
+              <div class="code">
+                <button class="copy" type="button" data-label="Copiar" data-done="Copiado">Copiar</button>
+<pre><code>{
+  "mcpServers": {
+    "riars": {
+      "command": "/path/to/riars-server",
+      "args": ["--mcp-stdio"]
+    }
+  }
+}</code></pre>
+              </div>
+            </div>
+          </li>
+        </ol>
+        <div class="buttons">
+          <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">Ver o código no GitHub</a>
+          <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/LICENSE" target="_blank" rel="noopener">Ler a licença</a>
         </div>
       </div>
     </section>
-
-    <section id="help">
+    <section id="help" class="alt">
       <div class="wrap">
         <h2>Você fala português? Ajude-nos</h2>
         <p class="lead">A interface foi traduzida com cuidado, mas um falante nativo sempre encontra algo. Se uma palavra soar estranha, conte para a gente no GitHub: leva um minuto e ajuda todas as emissoras que usam o RIARS em português.</p>
@@ -248,9 +647,19 @@
       <div>
         <img src="../img/logo-horizontal.png" alt="RIARS" width="117" height="28" loading="lazy">
         <p>RIARS — Renou Integral Automation Radio Solution. Software livre sob a licença MIT.</p>
-        <p>© 2026 RIARS Contributors</p>
+        <p>© 2026 Colaboradores do RIARS</p>
         <p>Feito por <a href="https://www.kikesilva.es" target="_blank" rel="noopener">Kike Silva</a> · <a href="https://www.paypal.me/kikesilva" target="_blank" rel="noopener">Apoiar o projeto</a></p>
       </div>
+      <nav aria-label="Rodapé">
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/issues" target="_blank" rel="noopener">Chamados</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/LICENSE" target="_blank" rel="noopener">Licença</a>
+        <a href="../en/code-signing.html">Política de assinatura de código</a>
+        <a href="../en/manual/">Manual (em inglês)</a>
+        <a href="../en/map.html">Mapa</a>
+        <a href="../en/privacy.html">Privacidade</a>
+      </nav>
+      <!-- languages: written by scripts/build-landing.mjs -->
       <nav id="languages" class="lang-list" aria-label="Idiomas">
           <a href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/" hreflang="es" lang="es">Español</a>
           <a href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/" hreflang="en" lang="en">English</a>
@@ -267,6 +676,7 @@
           <a href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/uk/" hreflang="uk" lang="uk">Українська</a>
           <a href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/zh/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
       </nav>
+      <!-- /languages -->
     </div>
   </footer>
 </body>
