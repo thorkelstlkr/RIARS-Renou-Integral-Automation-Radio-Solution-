@@ -1,0 +1,90 @@
+name: RIARS DJ for Android release
+
+# RIARS DJ for Android has its own versions (android/CHANGELOG.md). A tag android-v0.1.0 builds
+# the APK signed with the key of the published versions (repository secrets
+# ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD) and drafts a GitHub release. Publish
+# the draft by hand once checked.
+# The release is a pre-release on purpose: "latest" must stay a release of RIARS, because the
+# website's downloads and the app's update check use releases/latest.
+on:
+  push:
+    tags: ["android-v*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  apk:
+    name: Signed APK and draft release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version
+        id: version
+        run: |
+          version=${GITHUB_REF_NAME#android-v}
+          gradle_version=$(sed -n 's/^riarsDjVersion=//p' android/gradle.properties)
+          if [ "$version" != "$gradle_version" ]; then
+            echo "::error::The tag says $version and android/gradle.properties says $gradle_version"
+            exit 1
+          fi
+          grep -q "^## $version\( \|\$\)" android/CHANGELOG.md ||
+            { echo "::error::android/CHANGELOG.md has no notes for $version"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      # Pinned, and no build cache: this job holds the signing key.
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2
+        with:
+          tool: cargo-ndk
+      - name: Native part
+        env:
+          RUSTFLAGS: -C link-arg=-Wl,-z,max-page-size=16384
+        run: cargo ndk -t arm64-v8a -t x86_64 --platform 26 -o android/app/src/main/jniLibs build --release --locked -p riars-android
+      - uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947 # v4
+        with:
+          gradle-version: "8.9"
+          cache-disabled: true
+      - name: Build and sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          RIARS_DJ_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$RIARS_DJ_KEYSTORE_PASSWORD" ]; then
+            echo "::error::The signing key is missing from the repository secrets"
+            exit 1
+          fi
+          export RIARS_DJ_KEYSTORE="$RUNNER_TEMP/riars-dj-release.p12"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RIARS_DJ_KEYSTORE"
+          gradle -p android --no-daemon assembleRelease
+          rm -f "$RIARS_DJ_KEYSTORE"
+      - name: Check the signature
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          "$apksigner" verify --print-certs "$apk" | tee certs.txt
+          grep -q "CN=RIARS DJ" certs.txt || { echo "::error::The APK is not signed with the RIARS DJ key"; exit 1; }
+          if grep -q "CN=Android Debug" certs.txt; then echo "::error::Signed with the debug key"; exit 1; fi
+          cp "$apk" RIARS-DJ-android.apk
+          sha256sum RIARS-DJ-android.apk > RIARS-DJ-android.apk.sha256
+      - name: Draft the release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          awk -v v="$VERSION" '/^## /{on = ($2 == v); next} on' android/CHANGELOG.md > notes.md
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --draft --prerelease --latest=false --verify-tag \
+              --title "RIARS DJ for Android $VERSION" --notes-file notes.md
+          gh release upload "$GITHUB_REF_NAME" RIARS-DJ-android.apk RIARS-DJ-android.apk.sha256 --clobber
