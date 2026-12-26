@@ -18,8 +18,15 @@
             android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
             <TextView style="@style/Label" android:labelFor="@+id/code" android:text="@string/code" />
             <EditText android:id="@id/code" style="@style/Input" android:inputType="textPassword" />
-            <CheckBox android:id="@+id/low_latency" style="@style/Input" android:layout_marginTop="8dp" android:text="@string/low_latency" />
-            <TextView style="@style/Label" android:text="@string/low_latency_note" />
+            <TextView style="@style/Label" android:text="@string/link_label" />
+            <RadioGroup
+                android:id="@+id/link"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <RadioButton android:id="@+id/link_dj" style="@style/Input" android:checked="true" android:text="@string/link_dj" />
+                <TextView style="@style/Note" android:text="@string/link_dj_note" />
+                <RadioButton android:id="@+id/link_reporter" style="@style/Input" android:text="@string/link_reporter" />
+                <TextView style="@style/Note" android:text="@string/link_reporter_note" />
+            </RadioGroup>
         </LinearLayout>
 
         <LinearLayout

@@ -63,8 +63,8 @@
 </div>
 <h3 id="so-the-dj-can-reach-the-computer">So the DJ can reach the computer</h3>
 <ul>
-<li><strong>On the same network</strong>: start the server with <code>--bind 0.0.0.0</code>, or with <code>--dj-bind 0.0.0.0</code> to open only the DJ's entrance. If there is a firewall, open port 3102 (TCP).</li>
-<li><strong>From outside</strong>: the safest way is a VPN such as Tailscale on both computers; use the address it gives you. The other option is to open port 3102 in the router.</li>
+<li><strong>On the same network</strong>: start the server with <code>--bind 0.0.0.0</code>, or with <code>--dj-bind 0.0.0.0</code> to open only the DJ's entrance. If there is a firewall, open port 3102 (TCP). If the DJ joins as a correspondent from the Android app, open it for UDP too.</li>
+<li><strong>From outside</strong>: the safest way is a VPN such as Tailscale on both computers; use the address it gives you. The other option is to open port 3102 in the router: TCP, and UDP too for a correspondent.</li>
 </ul>
 <h2 id="to-an-icecast-server">To an Icecast server</h2>
 <p>The DJ connects to an <strong>Icecast</strong> server and RIARS listens to that mount. You need an Icecast server with <strong>a mount only for the DJ</strong>, different from the one your listeners use. For example, the station streams to <code>/radio</code> and the DJ comes in through <code>/dj</code>. RIARS does not accept the station's own mount, because it would hear itself.</p>

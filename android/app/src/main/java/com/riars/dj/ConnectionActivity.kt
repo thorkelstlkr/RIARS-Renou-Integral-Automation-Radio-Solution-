@@ -8,6 +8,7 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.RadioButton
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
@@ -33,7 +34,8 @@ class ConnectionActivity : Activity() {
     private lateinit var username: EditText
     private lateinit var password: EditText
     private lateinit var tls: CheckBox
-    private lateinit var lowLatency: CheckBox
+    /** Reporter, on the low-latency link; DJ otherwise. */
+    private lateinit var reporter: RadioButton
     private lateinit var error: TextView
     private var chosen = Server.RIARS
 
@@ -52,7 +54,7 @@ class ConnectionActivity : Activity() {
         username = findViewById(R.id.username)
         password = findViewById(R.id.password)
         tls = findViewById(R.id.tls)
-        lowLatency = findViewById(R.id.low_latency)
+        reporter = findViewById(R.id.link_reporter)
         error = findViewById(R.id.error)
         server.adapter = choices(Server.entries.map { it.title })
         bitrate.adapter = choices(bitrates.map { it.toString() })
@@ -95,7 +97,7 @@ class ConnectionActivity : Activity() {
         bitrate.setSelection(bitrates.indexOf(config.getInt("bitrate")).coerceAtLeast(0))
         if (chosen == Server.RIARS) {
             code.setHint(R.string.keep_saved)
-            lowLatency.isChecked = saved.optBoolean("low_latency")
+            if (saved.optBoolean("low_latency")) reporter.isChecked = true
             return
         }
         host.setText(config.getString("host"))
@@ -131,7 +133,7 @@ class ConnectionActivity : Activity() {
             .put("password", password.text.toString())
             .put("code", code.text.toString())
             .put("bitrate", bitrates[bitrate.selectedItemPosition])
-            .put("low_latency", chosen == Server.RIARS && lowLatency.isChecked)
+            .put("low_latency", chosen == Server.RIARS && reporter.isChecked)
         try {
             Native.save(form.toString())
             finish()

@@ -26,11 +26,88 @@
     <string name="password">Contraseña</string>
     <string name="keep_saved">Déjalo vacío para usar lo guardado</string>
     <string name="code">Código de conexión</string>
-    <string name="low_latency">Poco retraso (en pruebas)</string>
-    <string name="low_latency_note">Un cuarto de segundo en vez de varios, para hablar con el estudio. Va en Opus por UDP: el puerto de la emisora tiene que estar abierto también para UDP.</string>
     <string name="tls">Conexión cifrada (TLS)</string>
     <string name="not_encrypted">Sin cifrar, alguien podría leer la contraseña por el camino. No uses esa contraseña en ningún otro sitio.</string>
     <string name="bitrate">Calidad (kbps)</string>
     <string name="save">Guardar</string>
     <string name="bad_port">El puerto debe estar entre 1 y 65535</string>
+
+    <string name="tips">Consejos</string>
+    <string name="next">Siguiente</string>
+    <string name="back">Atrás</string>
+    <string name="got_it">Entendido</string>
+    <string name="page_of">Página %1$d de %2$d</string>
+    <string name="yes">Sí</string>
+    <string name="no">No</string>
+    <string name="phone">Móvil</string>
+    <string name="desktop">Escritorio</string>
+
+    <string name="tip1_title">Auriculares y micrófono externo</string>
+    <string name="tip1_body">Usa siempre auriculares. Sin ellos, el micrófono recoge los botones y la emisora, y los oyentes los oyen dos veces.\n\nUn micrófono de cable o USB-C suena mucho mejor que el del móvil y recoge menos ruido.</string>
+    <string name="tip2_title">Dos formas de conectar</string>
+    <string name="tip2_dj">Para hacer un programa. Funciona con cualquier emisora: RIARSCast, RIARS, AzuraCast o Icecast. Es la más estable, pero los oyentes te oyen con unos segundos de retraso y tú no oyes el estudio.</string>
+    <string name="tip2_reporter">Para conversar en directo con el estudio. Solo con RIARS Server o RIARS de estudio, con el puerto abierto también para UDP. Oyes la emisora con unas décimas de retraso. Los auriculares son obligatorios.</string>
+    <string name="tip3_title">Cobertura, batería y llamadas</string>
+    <string name="tip3_signal">Wifi o 4G/5G estable. Con mala señal, tu voz llega a trozos.</string>
+    <string name="tip3_battery">Enchufa el móvil en las retransmisiones largas.</string>
+    <string name="tip3_calls">Activa «No molestar»: una llamada le quita el micrófono a la app.</string>
+    <string name="tip4_title">El móvil no es una emisora completa</string>
+    <string name="tip4_body">Sale al aire en una emisora que está en otro sitio.</string>
+    <string-array name="tip4_rows">
+        <item>11|Micrófono y botones</item>
+        <item>01|Lista de reproducción y programación</item>
+        <item>01|Automatización y fonoteca</item>
+        <item>01|RDS</item>
+        <item>01|Música cuando nadie habla</item>
+    </string-array>
+    <string name="tip5_title">Los botones y sus límites</string>
+    <string name="tip5_body">• 12 botones para sintonías, cuñas y fondos, guardados en el móvil.\n• Hasta 4 a la vez.\n• 5 minutos por sonido y 20 en total.\n• Mantén pulsado un botón para cambiarlo.\n• Los auriculares Bluetooth todavía no se eligen solos: los de cable funcionan siempre.</string>
+
+    <string name="meter_mic">Micrófono</string>
+    <string name="meter_air">Al aire</string>
+    <string name="air_level">Nivel al aire</string>
+    <string name="mic_open">Micrófono abierto</string>
+    <string name="mic_closed">Micrófono cerrado</string>
+    <string name="stop_all">Parar todo</string>
+    <string name="console_off_air">Sal al aire para que suenen los botones.</string>
+    <string name="console_full">Ya suenan 4 sonidos.</string>
+    <string name="console_no_headphones">Sin auriculares: el micrófono recoge los botones.</string>
+    <string name="console_loading">Cargando el sonido…</string>
+    <string name="console_busy">Espera a que termine de cargar el sonido.</string>
+    <string name="console_no_space">No hay sitio suficiente en el móvil.</string>
+    <string name="console_cannot_open">No se puede abrir el archivo.</string>
+    <string name="console_warnings">Algunos botones se han quedado vacíos. %1$s</string>
+    <string name="button_empty">Botón %1$d, vacío</string>
+    <string name="button_title">Botón %1$d</string>
+    <string name="button_name">Nombre</string>
+    <string name="button_need_name">Ponle un nombre</string>
+    <string name="button_color">Color</string>
+    <string name="button_volume">Volumen: %1$d dB</string>
+    <string name="button_mode">Al tocarlo</string>
+    <string name="mode_once">Suena una vez</string>
+    <string name="mode_loop">En bucle</string>
+    <string name="mode_bed">Fondo: en bucle, más bajo con el micrófono abierto</string>
+    <string name="mode_loop_short">Bucle</string>
+    <string name="mode_bed_short">Fondo</string>
+    <string name="button_pick">Elegir sonido</string>
+    <string name="button_no_sound">Todavía sin sonido</string>
+    <string name="button_keeps">Conserva su sonido</string>
+    <string name="button_new_sound">Sonido nuevo: %1$s</string>
+    <string name="button_need_sound">Primero elige un sonido</string>
+    <string name="button_clear">Vaciar</string>
+    <string-array name="colors">
+        <item>#e94560|Rojo</item>
+        <item>#f2994a|Naranja</item>
+        <item>#f2c94c|Amarillo</item>
+        <item>#4fbf7f|Verde</item>
+        <item>#2f80ed|Azul</item>
+        <item>#9b51e0|Morado</item>
+        <item>#8a8a93|Gris</item>
+    </string-array>
+
+    <string name="link_label">Forma de conectar</string>
+    <string name="link_dj">DJ</string>
+    <string name="link_dj_note">Para hacer un programa. La más estable; se te oye con unos segundos de retraso.</string>
+    <string name="link_reporter">Corresponsal (poco retraso)</string>
+    <string name="link_reporter_note">Para conversar con el estudio, con unas décimas de retraso y oyendo la emisora en los auriculares. Opus por UDP: el puerto de la emisora tiene que estar abierto también para UDP. Los auriculares son obligatorios.</string>
 </resources>

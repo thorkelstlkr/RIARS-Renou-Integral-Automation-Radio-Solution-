@@ -37,6 +37,29 @@ object Native {
     /** The return into [samples] (mono, 48 kHz): how many were written, 0 when none. */
     @JvmStatic external fun pull(samples: ShortArray): Int
 
-    /** `{"state", "error", "peak"}`; reading it clears the peak. */
+    /** `{"state", "error", "peak", "console"}`; reading it clears the peaks. */
     @JvmStatic external fun status(): String
+
+    /** Load the saved buttons; takes seconds. The warnings, as a JSON list. */
+    @JvmStatic external fun loadButtons(): String
+
+    /** The buttons as a JSON list: slot, name, color, gain_db, mode, file. */
+    @JvmStatic external fun buttons(): String
+
+    /**
+     * A new sound on [button] from [fd], detached from what the DJ picked; it is closed
+     * there. [look] is `{"name", "color", "gain_db", "mode"}`. Takes seconds. The button.
+     */
+    @JvmStatic external fun importSound(button: Int, fd: Int, display: String, look: String): String
+
+    @JvmStatic external fun editButton(button: Int, look: String): String
+
+    @JvmStatic external fun clearButton(button: Int)
+
+    /** Starts the button's sound, or stops it if it is playing. */
+    @JvmStatic external fun press(button: Int)
+
+    @JvmStatic external fun setMic(open: Boolean)
+
+    @JvmStatic external fun stopAll()
 }

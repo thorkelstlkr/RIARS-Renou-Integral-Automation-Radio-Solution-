@@ -26,6 +26,7 @@ class MainActivity : Activity() {
     private lateinit var level: LevelView
     private lateinit var air: Button
     private lateinit var connection: Button
+    private lateinit var console: ConsolePanel
     private var ready = false
     private var denied = false
 
@@ -48,20 +49,35 @@ class MainActivity : Activity() {
         air = findViewById(R.id.air)
         connection = findViewById(R.id.connection)
         connection.setOnClickListener { startActivity(Intent(this, ConnectionActivity::class.java)) }
+        findViewById<Button>(R.id.tips).setOnClickListener { WelcomeActivity.show(this) }
+        console = ConsolePanel(this, window.decorView)
+        savedInstanceState?.getString("edit")?.let(console::restore)
         air.setOnClickListener { if (AirService.since == 0L) goOnAir() else askToLeave() }
     }
 
     override fun onStart() {
         super.onStart()
+        // The tips come first, and nothing else until they have been read.
+        if (WelcomeActivity.needed(this)) WelcomeActivity.show(this)
         val config = runCatching { Native.connection() }.getOrNull()?.let { JSONObject(it).getJSONObject("config") }
         ready = config != null
         station.text = config?.let { "${it.getString("host")}:${it.getInt("port")}" } ?: getString(R.string.no_connection)
         refresh.run()
     }
 
+    /** Android may close this screen while the DJ picks a sound: the edit window comes back. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        console.draft()?.let { outState.putString("edit", it) }
+    }
+
     override fun onStop() {
         timer.removeCallbacks(refresh)
         super.onStop()
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == ConsolePanel.PICK && resultCode == RESULT_OK) console.onPicked(data?.data)
     }
 
     private fun goOnAir() {
@@ -116,6 +132,7 @@ class MainActivity : Activity() {
             },
         )
         level.show(if (onAir) status.getDouble("peak").toFloat() else 0f)
+        console.update(status, onAir)
         change(air, getString(if (onAir) R.string.leave_air else R.string.go_on_air))
         air.isEnabled = onAir || ready
         air.alpha = if (air.isEnabled) 1f else 0.4f

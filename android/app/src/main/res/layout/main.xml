@@ -5,7 +5,7 @@
 
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="24dp">
+        android:orientation="vertical" android:padding="20dp">
 
         <LinearLayout
             android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -14,6 +14,10 @@
                 android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                 android:text="@string/app_name" android:textColor="@color/text" android:textSize="20sp" />
             <Button
+                android:id="@+id/tips" style="?android:attr/borderlessButtonStyle"
+                android:layout_width="wrap_content" android:layout_height="48dp"
+                android:text="@string/tips" android:textAllCaps="false" />
+            <Button
                 android:id="@+id/connection" style="?android:attr/borderlessButtonStyle"
                 android:layout_width="wrap_content" android:layout_height="48dp"
                 android:text="@string/connection" android:textAllCaps="false" />
@@ -21,32 +25,65 @@
 
         <TextView
             android:id="@+id/station"
-            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
             android:textColor="@color/text_secondary" android:textSize="16sp" />
 
-        <Space android:layout_width="match_parent" android:layout_height="24dp" android:layout_weight="1" />
+        <Space android:layout_width="match_parent" android:layout_height="12dp" android:layout_weight="1" />
 
         <TextView
             android:id="@+id/state" android:accessibilityLiveRegion="polite"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
-            android:textColor="@color/text" android:textSize="22sp" />
+            android:textColor="@color/text" android:textSize="20sp" />
         <TextView
             android:id="@+id/time"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
-            android:fontFeatureSettings="tnum" android:textColor="@color/text" android:textSize="52sp" />
+            android:fontFeatureSettings="tnum" android:textColor="@color/text" android:textSize="40sp" />
+
+        <TextView style="@style/Label" android:layout_marginTop="8dp" android:text="@string/meter_mic" />
         <com.riars.dj.LevelView
             android:id="@+id/level" android:contentDescription="@string/level"
-            android:layout_width="match_parent" android:layout_height="16dp" android:layout_marginTop="16dp" />
+            android:layout_width="match_parent" android:layout_height="12dp" android:layout_marginTop="4dp" />
+        <TextView style="@style/Label" android:layout_marginTop="8dp" android:text="@string/meter_air" />
+        <com.riars.dj.LevelView
+            android:id="@+id/air_level" android:contentDescription="@string/air_level"
+            android:layout_width="match_parent" android:layout_height="12dp" android:layout_marginTop="4dp" />
+
         <TextView
             android:id="@+id/problem" android:accessibilityLiveRegion="polite"
-            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
-            android:gravity="center" android:minLines="3" android:textColor="@color/amber" android:textSize="14sp" />
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:gravity="center" android:minLines="2" android:textColor="@color/amber" android:textSize="14sp" />
 
-        <Space android:layout_width="match_parent" android:layout_height="24dp" android:layout_weight="1" />
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:orientation="horizontal">
+            <Button
+                android:id="@+id/mic" android:background="@drawable/air_button"
+                android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1"
+                android:layout_marginEnd="4dp" android:textAllCaps="false" android:textColor="@color/text"
+                android:textSize="16sp" />
+            <Button
+                android:id="@+id/stop_all" android:background="@drawable/air_button"
+                android:backgroundTint="@color/panel"
+                android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1"
+                android:layout_marginStart="4dp" android:text="@string/stop_all" android:textAllCaps="false"
+                android:textColor="@color/text" android:textSize="16sp" />
+        </LinearLayout>
+
+        <GridLayout
+            android:id="@+id/grid"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:columnCount="3" />
+
+        <TextView
+            android:id="@+id/console_note" android:accessibilityLiveRegion="polite"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:gravity="center" android:minLines="2" android:textColor="@color/amber" android:textSize="14sp" />
+
+        <Space android:layout_width="match_parent" android:layout_height="12dp" android:layout_weight="1" />
 
         <Button
             android:id="@+id/air" android:background="@drawable/air_button"
-            android:layout_width="match_parent" android:layout_height="88dp"
+            android:layout_width="match_parent" android:layout_height="80dp"
             android:textAllCaps="false" android:textSize="22sp" />
     </LinearLayout>
 </ScrollView>

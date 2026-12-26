@@ -63,8 +63,8 @@
 </div>
 <h3 id="para-que-el-dj-llegue-al-equipo">Para que el DJ llegue al equipo</h3>
 <ul>
-<li><strong>En la misma red</strong>: arranca el servidor con <code>--bind 0.0.0.0</code>, o con <code>--dj-bind 0.0.0.0</code> para abrir solo la entrada del DJ. Si hay cortafuegos, abre el puerto 3102 (TCP).</li>
-<li><strong>Desde fuera</strong>: lo más seguro es una VPN como Tailscale en los dos equipos; usa como dirección la que te dé. La otra opción es abrir el puerto 3102 en el router.</li>
+<li><strong>En la misma red</strong>: arranca el servidor con <code>--bind 0.0.0.0</code>, o con <code>--dj-bind 0.0.0.0</code> para abrir solo la entrada del DJ. Si hay cortafuegos, abre el puerto 3102 (TCP). Si el DJ entra como corresponsal desde la app de Android, ábrelo también para UDP.</li>
+<li><strong>Desde fuera</strong>: lo más seguro es una VPN como Tailscale en los dos equipos; usa como dirección la que te dé. La otra opción es abrir el puerto 3102 en el router: TCP, y también UDP para un corresponsal.</li>
 </ul>
 <h2 id="a-un-servidor-icecast">A un servidor Icecast</h2>
 <p>El DJ se conecta a un <strong>Icecast</strong> y RIARS escucha ese punto de montaje. Necesitas un servidor Icecast con <strong>un punto de montaje solo para el DJ</strong>, distinto del que usan tus oyentes. Por ejemplo, la emisora emite en <code>/radio</code> y el DJ entra por <code>/dj</code>. RIARS no deja poner el de la propia emisora, porque se oiría a sí misma.</p>
