@@ -46,7 +46,7 @@
         <h1>The RIARS map</h1>
         <p class="lead"><strong>RIARS</strong> makes a radio: it schedules the music, plays the ads, opens the mic and broadcasts on FM, online or both. <strong>RIARSCast</strong> hosts several radios on one server, each with its own people, listeners and page. You do not need one to use the other.</p>
         <figure class="map">
-          <img src="../img/map/family-en.svg" width="960" height="500" alt="On the left, RIARS: the studio app and RIARS Server broadcast to the FM transmitter and to Icecast, and the DJ version goes live from home. On the right, RIARSCast: several stations on a server with Docker, with their listeners and a web panel; the DJ version can go on air in them too.">
+          <img src="../img/map/family-en.svg" width="960" height="500" alt="On the left, RIARS: the studio app and RIARS Server broadcast to the FM transmitter and to Icecast, and the DJ version goes live from home, or from the phone with the Android app. On the right, RIARSCast: several stations on a server with Docker, with their listeners and a web panel; the DJ version can go on air in them too.">
         </figure>
         <ul class="legend" aria-label="Diagram legend"><li class="fm">FM signal</li><li class="net">Audio over the Internet</li><li class="live">Presenter live</li><li class="ctl">Control</li></ul>
       </div>
@@ -63,6 +63,7 @@
             <tr><th scope="row">Have the radio run on its own next to the transmitter, with no screen</th><td data-label="Install" class="yes">RIARS Server</td><td data-label="On">A Raspberry Pi or a PC with Linux</td></tr>
             <tr><th scope="row">Run an online-only radio that keeps going with your computer off</th><td data-label="Install" class="yes">RIARS Server and an Icecast</td><td data-label="On">A rented Linux server</td></tr>
             <tr><th scope="row">Go live from home on a station that is somewhere else</th><td data-label="Install" class="yes">RIARS, in its DJ version</td><td data-label="On">Your computer</td></tr>
+            <tr><th scope="row">Go live or report from the street</th><td data-label="Install" class="yes">RIARS DJ for Android</td><td data-label="On">Your phone, with headphones</td></tr>
             <tr><th scope="row">Run several stations, with presenters, permissions and a listeners’ page</th><td data-label="Install" class="yes">RIARSCast</td><td data-label="On">A Linux server with Docker and a domain</td></tr>
             <tr><th scope="row">Have an AI assistant help you schedule</th><td data-label="Install" class="yes">Nothing else: RIARS has it built in</td><td data-label="On">Claude or another MCP-compatible assistant</td></tr>
           </tbody>
@@ -90,8 +91,8 @@
           </article>
           <article class="part">
             <h3>DJ version</h3>
-            <p>The app cut down to what you need to go on air on another station: RIARS, AzuraCast or any Icecast.</p>
-            <p class="where">Comes inside the app</p>
+            <p>The app cut down to what you need to go on air on another station: RIARS, AzuraCast or any Icecast. On the phone, the RIARS DJ app for Android, with versions of its own.</p>
+            <p class="where">In the desktop app and on Android</p>
             <a href="manual/remote-dj.html">How it works</a>
           </article>
         </div>

@@ -110,8 +110,11 @@ const MODES = {
   ],
   dj: (t) => [
     ...[[42, "RIARS Server"], [104, "RIARSCast"], [166, "AzuraCast"], [228, "Icecast"]].map(([y, name]) =>
-      line("live", `M150 134C230 134 220 ${y} 296 ${y}`) + `<rect x="304" y="${y - 22}" width="164" height="44" rx="6" ${F}/><circle cx="324" cy="${y}" r="4" fill="${RED}"/><text x="340" y="${y + 5}" class="c">${name}</text>`),
-    node("mic", 44, 128, "", ""), node("app", 108, 128, t("RIARS, versión DJ", "RIARS, DJ version"), t("su música y su micro", "their music and mic")),
+      line("live", `M196 134C246 134 246 ${y} 296 ${y}`) + `<rect x="304" y="${y - 22}" width="164" height="44" rx="6" ${F}/><circle cx="324" cy="${y}" r="4" fill="${RED}"/><text x="340" y="${y + 5}" class="c">${name}</text>`),
+    // The desktop DJ version and the Android app both go on air in any of them.
+    line("live", "M112 70C160 70 150 134 196 134"), line("live", "M112 198C160 198 150 134 196 134"),
+    node("app", 64, 72, t("Versión DJ", "DJ version"), t("su música y su micro", "their music and mic")),
+    node("phone", 64, 196, t("App de Android", "Android app"), t("micro y 12 botones", "mic and 12 buttons")),
   ],
   agent: (t) => [
     line("control", "M110 122H186", "MCP", 148, 110), line("fm", "M284 108C320 96 330 62 372 62", "FM", 306, 78), line("net", "M284 138C320 150 330 200 376 200", "Icecast", 350, 160),
@@ -132,10 +135,12 @@ const FAMILY = {
     line("net", "M134 108C200 108 196 262 252 266", "", 0, 0), line("net", "M134 278H252", "MP3", 192, 300),
     line("fm", "M346 92H446", "FM", 396, 80), line("net", "M346 278H456", "HTTPS", 400, 266),
     // The DJ goes on air in a RIARS Server, or in a station of RIARSCast.
-    line("live", "M90 376V330", "", 0, 0), line("live", "M146 430H660C690 430 700 400 700 236", t("directo", "live"), 420, 418),
+    line("live", "M90 376V330", "", 0, 0), line("live", "M146 430H200", "", 0, 0),
+    line("live", "M282 430H660C690 430 700 400 700 236", t("directo", "live"), 470, 418),
     node("app", 90, 92, t("App de estudio", "Studio app"), "Windows, macOS, Linux"),
     node("board", 90, 270, "RIARS Server", t("Linux y Raspberry Pi", "Linux and Raspberry Pi")),
     `<g transform="translate(46 424) scale(.8)">${ICONS.mic}</g>`, node("app", 104, 420, t("Versión DJ", "DJ version"), t("desde casa", "from home")),
+    node("phone", 240, 424, t("App de Android", "Android app"), t("desde la calle", "from the street")),
     node("tower", 300, 92, t("Transmisor", "Transmitter")), node("radio", 496, 92, t("Radio FM", "FM radio")),
     node("cloud", 300, 274, "Icecast"), node("phone", 500, 278, t("Móvil y web", "Phone and web")),
     ...[["Radio Norte", 64], [t("Onda Clásica", "Classic Wave"), 124], ["La Nit", 184]].map(([name, y]) =>
