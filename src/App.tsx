@@ -31,7 +31,7 @@ import PreviewDialog from "./menu/PreviewDialog";
 import AboutDialog from "./menu/AboutDialog";
 import RdsDialog from "./menu/RdsDialog";
 import InputDialog from "./dj/InputDialog";
-import UpdateDialog, { skippedVersion, type UpdateInfo } from "./menu/UpdateDialog";
+import UpdateDialog, { AskAutoCheck, autoCheck, skippedVersion, type UpdateInfo } from "./menu/UpdateDialog";
 import McpDialog from "./menu/McpDialog";
 import MicSettingsDialog from "./live/MicSettingsDialog";
 import HelpDialog from "./help/HelpDialog";
@@ -119,13 +119,21 @@ function Station({ mode, askMode }: { mode: AppMode; askMode: boolean }) {
   }, []);
 
   // A newer release found at start; a quiet failure (offline, GitHub down) shows nothing.
+  // Only once the operator has said yes: the first start asks (askAuto), and until then
+  // nothing goes to GitHub.
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
+  const [askAuto, setAskAuto] = useState(false);
+  const checkAtStart = () => {
+    invoke<UpdateInfo | null>("update_check")
+      .then((found) => { if (found && found.version !== skippedVersion()) setUpdate(found); })
+      .catch(() => {});
+  };
   useEffect(() => {
     if (isWeb) return;
     const id = setTimeout(() => {
-      invoke<UpdateInfo | null>("update_check")
-        .then((found) => { if (found && found.version !== skippedVersion()) setUpdate(found); })
-        .catch(() => {});
+      const auto = autoCheck();
+      if (auto === "on") checkAtStart();
+      else if (auto === null) setAskAuto(true);
     }, 5000);
     return () => clearTimeout(id);
   }, []);
@@ -245,6 +253,7 @@ function Station({ mode, askMode }: { mode: AppMode; askMode: boolean }) {
       {dialog === "mcp" && <McpDialog onClose={closeDialog} />}
       {dialog === "mode" && <ModeDialog current={mode} onClose={closeMode} />}
       {update && dialog !== "update" && <UpdateDialog found={update} onClose={() => setUpdate(null)} />}
+      {askAuto && <AskAutoCheck onAnswer={(on) => { setAskAuto(false); if (on) checkAtStart(); }} />}
       <HelpDialog open={help.open} topic={help.topic} onClose={() => setHelp({ open: false })} />
     </div>
   );

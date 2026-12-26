@@ -1046,7 +1046,13 @@
     "downloading": "Downloading… {{pct}}%",
     "checking": "Checking…",
     "upToDate": "You have the latest version ({{current}}).",
-    "failed": "Could not check: {{error}}"
+    "failed": "Could not check: {{error}}",
+    "askTitle": "Look for updates",
+    "askText": "Do you want RIARS to check GitHub for a new version every time it starts?",
+    "askHint": "It only asks which version is the latest; it sends nothing about you or your station. You can change this at any time in Help ▸ Check for updates.",
+    "askYes": "Yes, check at start",
+    "askNo": "No",
+    "autoCheck": "Check for updates at start"
   },
   "mcp": {
     "title": "AI agents (MCP)",
