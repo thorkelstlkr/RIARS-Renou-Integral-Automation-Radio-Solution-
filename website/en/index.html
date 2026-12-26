@@ -145,7 +145,7 @@
           <article class="part">
             <h3>DJ version</h3>
             <p>The studio app cut down to what you need to go on air in a station somewhere else.</p>
-            <p class="where">Included in the app</p>
+            <p class="where">In the desktop app, and on the phone with the Android app</p>
             <a href="manual/remote-dj.html">How it works</a>
           </article>
         </div>
@@ -210,8 +210,9 @@
             <img src="../img/modes/dj-en.svg" width="480" height="270" alt="" loading="lazy">
             <div>
               <h3>A DJ from somewhere else</h3>
-              <p>The DJ brings their music, mic and effects in the DJ version, and goes on air in RIARS, AzuraCast or any Icecast station.</p>
-              <p class="need"><strong>You need</strong> the RIARS app and the station’s connection details. <a href="manual/remote-dj.html">How to do it</a></p>
+              <p>The DJ brings their music, mic and effects in the DJ version, and goes on air in RIARS, AzuraCast or any Icecast station. From the phone, the RIARS DJ app for Android does the same with the mic and twelve buttons for jingles and spots.</p>
+              <p>With RIARS Server, the Android app can also join as a reporter: their voice arrives in tenths of a second and the headphones carry what goes out on air, so they can talk with the studio.</p>
+              <p class="need"><strong>You need</strong> the RIARS app or the Android app, and the station’s connection details. <a href="manual/remote-dj.html">How to do it</a></p>
             </div>
           </article>
           <article class="mode">
@@ -299,7 +300,7 @@
             <tr><th scope="row">Campaigns with advertiser reports</th><td data-label="RIARS" class="yes">Yes</td><td data-label="RIARSCast" class="yes">Same as RIARS</td><td data-label="AzuraCast">Not documented</td><td data-label="Icecast">No</td></tr>
             <tr><th scope="row">Intro, ending and loudness</th><td data-label="RIARS" class="yes">Yes, with IDs over the intro</td><td data-label="RIARSCast" class="yes">Same as RIARS</td><td data-label="AzuraCast" class="yes">Yes, AutoCue and ReplayGain</td><td data-label="Icecast">No</td></tr>
             <tr class="band"><th scope="colgroup" colspan="5">Live and management</th></tr>
-            <tr><th scope="row">Remote DJs</th><td data-label="RIARS" class="yes">With the DJ version or other software</td><td data-label="RIARSCast" class="yes">With the DJ version, other software or the browser</td><td data-label="AzuraCast" class="yes">With other software or in the browser</td><td data-label="Icecast" class="yes">With any compatible software</td></tr>
+            <tr><th scope="row">Remote DJs</th><td data-label="RIARS" class="yes">With the DJ version, the Android app or other software</td><td data-label="RIARSCast" class="yes">With the DJ version, the Android app, other software or the browser</td><td data-label="AzuraCast" class="yes">With other software or in the browser</td><td data-label="Icecast" class="yes">With any compatible software</td></tr>
             <tr><th scope="row">Many stations on one server</th><td data-label="RIARS">One per installation</td><td data-label="RIARSCast" class="yes">Yes</td><td data-label="AzuraCast" class="yes">Yes</td><td data-label="Icecast">Several mount points</td></tr>
             <tr><th scope="row">Roles and two-step verification</th><td data-label="RIARS">No</td><td data-label="RIARSCast" class="yes">Yes</td><td data-label="AzuraCast" class="yes">Yes, passkeys too</td><td data-label="Icecast">No</td></tr>
             <tr><th scope="row">Page for listeners and widgets</th><td data-label="RIARS">No</td><td data-label="RIARSCast" class="yes">Yes, with 50 templates</td><td data-label="AzuraCast" class="yes">Yes</td><td data-label="Icecast">Status page</td></tr>
@@ -516,6 +517,14 @@ curl -X POST -H "Authorization: Bearer MY_TOKEN" \
             <div class="dl-links">
               <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-arm64.tar.gz">64-bit</a>
               <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-armv7.tar.gz">32-bit</a>
+            </div>
+          </article>
+          <article class="card dl" id="dl-android">
+            <h3>Android <span class="state">Beta</span></h3>
+            <p>RIARS DJ, to go on air from the phone in a station somewhere else: mic, twelve sound buttons and reporter mode. It is a separate app, with versions of its own. Android 8 or later.</p>
+            <div class="dl-links">
+              <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/download/android-v0.1.0/RIARS-DJ-android.apk">Download APK</a>
+              <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/tag/android-v0.1.0">What’s new in 0.1.0</a>
             </div>
           </article>
         </div>

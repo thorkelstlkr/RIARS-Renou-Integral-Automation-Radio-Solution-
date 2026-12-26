@@ -45,6 +45,7 @@ Instaladores de la [última versión](https://github.com/thorkelstlkr/RIARS-Reno
 | **Servidor sin pantalla**, Raspberry Pi 64 bits | [riars-server-linux-arm64.tar.gz](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-arm64.tar.gz) |
 | **Servidor sin pantalla**, Raspberry Pi 32 bits | [riars-server-linux-armv7.tar.gz](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-armv7.tar.gz) |
 | **Servidor sin pantalla**, Linux x86_64 | [riars-server-linux-x86_64.tar.gz](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-x86_64.tar.gz) |
+| **Android** 8 o superior, app RIARS DJ (beta, versiones propias) | [RIARS-DJ-android.apk](https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/download/android-v0.1.0/RIARS-DJ-android.apk) |
 
 El AppImage se abre sin instalar: dale permiso de ejecución (`chmod +x`) y haz doble clic.
 
@@ -73,7 +74,7 @@ El AppImage se abre sin instalar: dale permiso de ejecución (`chmod +x`) y haz 
 | **Windows** x86_64 | Desktop | GUI |
 | **macOS** Intel + Apple Silicon | Desktop | GUI |
 | **Raspberry Pi** (aarch64 y armv7) | Headless | Terminal + API |
-| **Android** | App movil (planeada, aun sin empezar) | GUI |
+| **Android** | App RIARS DJ para DJ remotos y corresponsales (beta, [notas](android/CHANGELOG.md)) | GUI |
 
 ### ¿Varias emisoras? RIARSCast
 
@@ -99,7 +100,7 @@ El AppImage se abre sin instalar: dale permiso de ejecución (`chmod +x`) y haz 
 │           │                      │                │
 │    ┌──────┴───────┐    ┌────────┴─────────┐       │
 │    │ riars-server  │    │   Tauri Desktop   │      │
-│    │  (headless)   │    │  Android planeado │      │
+│    │  (headless)   │    │  + Android (DJ)   │      │
 │    └───────────────┘    └──────────────────┘       │
 └─────────────────────────────────────────────────┘
 ```
@@ -114,7 +115,8 @@ Junto a `riars-core` hay tres crates con la parte de red: `riars-stream` (emisio
 | API REST | Rust (`axum`, `tokio`) |
 | Servidor MCP | Rust (JSON-RPC stdio) |
 | Base de datos | SQLite (`rusqlite`) |
-| Desktop (Android planeado) | Tauri v2 |
+| Desktop | Tauri v2 |
+| Android (RIARS DJ) | Kotlin + Rust (`crates/riars-android`) |
 | Interfaz | React 19 + TypeScript + Vite |
 
 ## Compilar desde el código
@@ -189,7 +191,7 @@ crates/
   riars-mcp/                        Servidor MCP para agentes IA
   riars-server/                     Binario headless (Raspberry Pi, servidores)
   riarscast/                        Varias emisoras en un servidor (en desarrollo)
-src-tauri/                          App Tauri (desktop; Android planeado)
+src-tauri/                          App Tauri (desktop)
 src/                                Frontend React/TypeScript
 ```
 
