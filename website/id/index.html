@@ -3,21 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RIARS — software otomasi radio gratis</title>
-  <meta name="description" content="Otomasi radio bebas dan gratis untuk Windows, macOS, Linux, dan Raspberry Pi: jam format dan jadwal mingguan, iklan, mikrofon siaran langsung, streaming Icecast, dan FM dengan RDS.">
+  <title>RIARS: seluruh stasiun radio Anda dalam satu paket, di FM dan internet</title>
+  <meta name="description" content="Otomasi radio gratis dan bersumber terbuka: aplikasi studio, server tanpa layar, dan DJ jarak jauh. FM dengan RDS dan encoder stereo, Icecast, iklan, dan siaran langsung.">
   <meta name="theme-color" content="#131314">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="RIARS — software otomasi radio gratis">
-  <meta property="og:description" content="Otomasi radio bebas dan gratis untuk Windows, macOS, Linux, dan Raspberry Pi: jam format dan jadwal mingguan, iklan, mikrofon siaran langsung, streaming Icecast, dan FM dengan RDS.">
+  <meta property="og:title" content="RIARS: seluruh stasiun radio Anda dalam satu paket, di FM dan internet">
+  <meta property="og:description" content="Otomasi radio gratis dan bersumber terbuka: aplikasi studio, server tanpa layar, dan DJ jarak jauh. FM dengan RDS dan encoder stereo, Icecast, iklan, dan siaran langsung.">
   <meta property="og:url" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/id/">
   <meta property="og:site_name" content="RIARS">
   <meta property="og:locale" content="id_ID">
   <meta property="og:image" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/og-en.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RIARS: otomasi radio, dari jadwal siaran sampai pemancar">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="RIARS — software otomasi radio gratis">
-  <meta name="twitter:description" content="Otomasi radio bebas dan gratis untuk Windows, macOS, Linux, dan Raspberry Pi: jam format dan jadwal mingguan, iklan, mikrofon siaran langsung, streaming Icecast, dan FM dengan RDS.">
+  <meta name="twitter:title" content="RIARS: seluruh stasiun radio Anda dalam satu paket, di FM dan internet">
+  <meta name="twitter:description" content="Otomasi radio gratis dan bersumber terbuka: aplikasi studio, server tanpa layar, dan DJ jarak jauh. FM dengan RDS dan encoder stereo, Icecast, iklan, dan siaran langsung.">
   <meta name="twitter:image" content="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/og-en.jpg">
   <link rel="canonical" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/id/">
   <link rel="alternate" hreflang="es" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/">
@@ -38,6 +39,8 @@
   <link rel="alternate" hreflang="x-default" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/">
   <link rel="icon" type="image/png" href="../img/favicon.png">
   <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <link rel="preload" as="image" href="../img/hero-studio.jpg" media="(min-width: 760px)">
+  <link rel="preload" as="image" href="../img/hero-studio-960.jpg" media="(max-width: 759px)">
   <link rel="stylesheet" href="../style.css">
   <script src="../script.js" defer></script>
   <script type="application/ld+json">
@@ -46,12 +49,12 @@
   "@type": "SoftwareApplication",
   "name": "RIARS",
   "alternateName": "Renou Integral Automation Radio Solution",
-  "description": "Otomasi radio bebas dan gratis untuk Windows, macOS, Linux, dan Raspberry Pi: jam format dan jadwal mingguan, iklan, mikrofon siaran langsung, streaming Icecast, dan FM dengan RDS.",
+  "description": "Otomasi radio gratis dan bersumber terbuka: aplikasi studio, server tanpa layar, dan DJ jarak jauh. FM dengan RDS dan encoder stereo, Icecast, iklan, dan siaran langsung.",
   "url": "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/id/",
   "inLanguage": "id",
   "applicationCategory": "MultimediaApplication",
   "applicationSubCategory": "Radio automation",
-  "operatingSystem": "Windows, macOS, Linux, Raspberry Pi OS, Android",
+  "operatingSystem": "Windows, macOS, Linux, Raspberry Pi OS",
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -64,7 +67,11 @@
   "softwareHelp": "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/manual/",
   "image": "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/og-en.jpg",
   "screenshot": [
-    "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/screens/playlist-en-1600.jpg"
+    "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/screens/playlist-en-1600.jpg",
+    "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/screens/clocks-en-1600.jpg",
+    "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/screens/grid-en-1600.jpg",
+    "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/screens/live-en-1600.jpg",
+    "https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/img/screens/rds-en-1600.jpg"
   ],
   "sameAs": [
     "https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-"
@@ -72,16 +79,21 @@
 }
   </script>
 </head>
-<body class="landing">
+<body>
   <a class="skip" href="#main">Langsung ke konten</a>
 
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="#top"><img src="../img/logo-horizontal.png" alt="RIARS" width="143" height="34" loading="eager"></a>
-      <nav class="site-nav" aria-label="RIARS">
+      <nav class="site-nav" aria-label="Utama">
+        <a class="nav-link" href="#modes">Cara bersiaran</a>
+        <a class="nav-link" href="../en/riarscast.html">RIARSCast</a>
         <a class="nav-link" href="#features">Fitur</a>
+        <a class="nav-link" href="#compare">Perbandingan</a>
+        <a class="nav-link" href="#mcp">AI</a>
+        <a class="nav-link manual-link" href="../en/manual/">Panduan (bahasa Inggris)</a>
         <a class="nav-link" href="#download">Unduh</a>
-        <a class="nav-link manual-link" href="../en/manual/" hreflang="en">Panduan (bahasa Inggris)</a>
+        <!-- language menu: written by scripts/build-landing.mjs -->
         <details class="lang-menu">
           <summary class="lang" aria-label="Bahasa">ID</summary>
           <div class="lang-menu-list">
@@ -102,6 +114,7 @@
             <a href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/zh/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
           </div>
         </details>
+        <!-- /language menu -->
         <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
@@ -111,110 +124,333 @@
     <section id="top" class="hero">
       <div class="wrap">
         <div class="hero-text">
-          <h1>Otomasi radio gratis, dari jadwal siaran sampai pemancar</h1>
-          <p class="lead">RIARS menjalankan seluruh stasiun 24 jam sehari: menyusun lagu, memutar iklan, membuka mikrofon, dan bersiaran di internet, di FM, atau keduanya sekaligus. Perangkat lunak bebas, gratis, dan antarmukanya berbahasa Indonesia.</p>
+          <h1>Seluruh stasiun radio Anda dalam satu paket</h1>
+          <p class="lead">RIARS menyusun lagu, memutar iklan, membuka mikrofon, dan bersiaran di FM, di internet, atau keduanya sekaligus. Di komputer studio atau di kotak kecil di samping pemancar, programnya selalu sama.</p>
           <div class="buttons">
             <a class="btn btn-primary" href="#download">Unduh gratis</a>
-            <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">GitHub</a>
+            <a class="btn btn-ghost" href="#modes">Lihat cara bersiarannya</a>
           </div>
-          <p class="note">Versi 0.11.1 beta untuk Windows, macOS, Linux, dan Raspberry Pi, plus aplikasi Android untuk penyiar dari luar studio. Lisensi MIT</p>
+          <p class="note">Versi 0.11.1 beta untuk Windows, macOS, Linux, dan Raspberry Pi. Sumber terbuka, lisensi MIT</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="which" class="alt">
+      <div class="wrap">
+        <h2>Satu stasiun atau beberapa?</h2>
+        <p class="lead">Keduanya adalah dua program dari keluarga yang sama. Masing-masing dipasang dan diperbarui sendiri, dan Anda tidak memerlukan yang satu untuk memakai yang lain. Belum yakin apa yang Anda perlukan? <a href="../en/map.html">Lihat petanya</a>.</p>
+        <div class="pick">
+          <article>
+            <h3>RIARS</h3>
+            <p class="job">Buat radio Anda</p>
+            <p>Jadwalkan dan siarkan satu stasiun dari komputer studio atau dari kotak kecil di samping pemancar, di FM dan internet.</p>
+            <p class="where">Windows, macOS, Linux, dan Raspberry Pi</p>
+            <a class="btn btn-primary" href="#download">Unduh RIARS</a>
+          </article>
+          <article id="riarscast">
+            <h3>RIARSCast <span class="state">Dalam pengembangan</span></h3>
+            <p class="job">Jalankan beberapa radio di satu server</p>
+            <p>Setiap stasiun punya tim, pendengar, dan halamannya sendiri, dan semuanya dikelola dari peramban. Mesin RIARS sudah ada di dalamnya.</p>
+            <p class="where">Server Linux dengan Docker</p>
+            <a class="btn btn-ghost" href="../en/riarscast.html">Kenali RIARSCast</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="suite">
+      <div class="wrap">
+        <h2>RIARS: tiga bagian, satu program</h2>
+        <p class="lead">Tidak perlu merakit stasiun dari sistem otomasi, encoder RDS, dan server buatan pihak yang berbeda-beda. Semuanya memakai satu mesin, satu antarmuka, dan satu panduan: kuasai satu, Anda menguasai semuanya.</p>
+        <div class="grid suite">
+          <article class="part">
+            <h3>Aplikasi studio</h3>
+            <p>Stasiun lengkap di komputer Anda, dengan kartu suara, mikrofon, dan panel tombol suara.</p>
+            <p class="where">Windows, macOS, dan Linux</p>
+            <a href="../en/manual/first-steps.html">Cara kerjanya</a>
+          </article>
+          <article class="part">
+            <h3>RIARS Server</h3>
+            <p>Stasiun yang sama tanpa layar. Menyala bersama komputer dan Anda kendalikan dari peramban mana pun.</p>
+            <p class="where">Linux, Windows, dan Raspberry Pi</p>
+            <a href="../en/manual/headless-server.html">Cara kerjanya</a>
+          </article>
+          <article class="part">
+            <h3>Versi DJ</h3>
+            <p>Aplikasi studio yang dipangkas sampai yang Anda perlukan untuk mengudara di stasiun di tempat lain.</p>
+            <p class="where">Di aplikasi desktop, dan di ponsel dengan aplikasi Android</p>
+            <a href="../en/manual/remote-dj.html">Cara kerjanya</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="modes" class="alt">
+      <div class="wrap">
+        <h2>Delapan cara bersiaran</h2>
+        <p class="lead">Yang paling umum. Anda bisa menggabungkannya dan berpindah dari satu ke yang lain tanpa mempelajari program baru.</p>
+        <ul class="legend" aria-label="Keterangan diagram"><li class="fm">Sinyal FM</li><li class="net">Audio di internet</li><li class="live">Penyiar langsung</li><li class="ctl">Kendali</li></ul>
+        <div class="grid modes">
+          <article class="mode">
+            <img src="../img/modes/fm-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>Langsung ke FM</h3>
+              <p>RIARS membuat sinyal stereo lengkap, dengan RDS di dalamnya, dan menyerahkannya ke pemancar lewat kartu suara. Radio mobil menampilkan nama stasiun dan lagunya.</p>
+              <p class="need"><strong>Yang Anda perlukan:</strong> pemancar dengan input MPX dan kartu suara 192 kHz. Jika sudah punya encoder RDS, RIARS mengirimkan teksnya ke sana. <a href="../en/manual/rds.html">Caranya</a></p>
+            </div>
+          </article>
+          <article class="mode">
+            <img src="../img/modes/both-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>FM dan internet sekaligus</h3>
+              <p>Satu siaran keluar lewat pemancar dan Icecast. Lagu yang mengudara sampai ke RDS dan pemutar web tanpa langkah tambahan.</p>
+              <p class="need"><strong>Yang Anda perlukan:</strong> semua yang di atas dan server Icecast, milik sendiri atau sewaan. <a href="../en/manual/streaming.html">Caranya</a></p>
+            </div>
+          </article>
+          <article class="mode">
+            <img src="../img/modes/remote-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>Tanpa orang di lokasi pemancar</h3>
+              <p>Komputer kecil di lokasi menjalankan stasiun sendiri. Anda menjadwalkannya dari konsol web dan siaran langsung dari rumah dengan kode koneksi. Jika siaran langsung terputus, musik kembali diputar.</p>
+              <p class="need"><strong>Yang Anda perlukan:</strong> Raspberry Pi atau PC Linux dengan koneksi internet. Paling baik lewat VPN seperti Tailscale. <a href="../en/manual/receive-dj.html">Caranya</a></p>
+            </div>
+          </article>
+          <article class="mode">
+            <img src="../img/modes/online-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>Hanya di internet</h3>
+              <p>RIARS Server melakukan streaming ke Icecast tanpa kartu suara, jadi server sewaan apa pun bisa dipakai. Jadwal berjalan 24 jam meski komputer Anda mati.</p>
+              <p class="need"><strong>Yang Anda perlukan:</strong> server Linux dan Icecast. <a href="../en/manual/headless-server.html">Caranya</a></p>
+            </div>
+          </article>
+          <article class="mode">
+            <img src="../img/modes/cast-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>Banyak stasiun di satu server</h3>
+              <p>RIARSCast sudah membawa Icecast dan HTTPS. Setiap stasiun terpisah dari yang lain, dengan penyiar, hak akses, dan halaman pendengarnya sendiri.</p>
+              <p class="need"><strong>Yang Anda perlukan:</strong> server Linux dengan Docker dan nama domain. <a href="../en/riarscast.html">Kenali RIARSCast</a></p>
+            </div>
+          </article>
+          <article class="mode">
+            <img src="../img/modes/network-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>Satu studio, beberapa pemancar</h3>
+              <p>Stasiun utama melakukan streaming ke Icecast; setiap RIARS Server menerimanya dan menyiarkannya lewat pemancarnya. Jika satu sambungan terputus, lokasi itu tetap jalan dengan musiknya sendiri dan menyambung kembali secara otomatis.</p>
+              <p class="need"><strong>Yang Anda perlukan:</strong> komputer dengan RIARS Server di setiap lokasi. <a href="../en/manual/receive-dj.html">Caranya</a></p>
+            </div>
+          </article>
+          <article class="mode">
+            <img src="../img/modes/dj-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>DJ dari tempat lain</h3>
+              <p>DJ membawa musik, mikrofon, dan efeknya di versi DJ, lalu mengudara di RIARS, AzuraCast, atau stasiun Icecast mana pun. Dari ponsel, aplikasi RIARS DJ untuk Android melakukan hal yang sama dengan mikrofon dan dua belas tombol untuk jingle dan spot.</p>
+              <p>Dengan RIARS Server, aplikasi Android juga bisa bergabung sebagai reporter: suaranya tiba dalam sepersekian detik dan headphone memperdengarkan apa yang mengudara, sehingga reporter bisa bercakap dengan studio.</p>
+              <p class="need"><strong>Yang Anda perlukan:</strong> aplikasi RIARS atau aplikasi Android, dan data koneksi stasiun. <a href="../en/manual/remote-dj.html">Caranya</a></p>
+            </div>
+          </article>
+          <article class="mode">
+            <img src="../img/modes/agent-en.svg" width="480" height="270" alt="" loading="lazy">
+            <div>
+              <h3>Dengan asisten AI</h3>
+              <p>Minta dengan kata-kata Anda sendiri untuk menyiapkan siaran malam atau memberi tahu apa yang sudah diputar, dan asisten mengerjakannya dengan fungsi yang sama seperti milik Anda.</p>
+              <p class="need"><strong>Yang Anda perlukan:</strong> Claude atau asisten lain yang mendukung MCP. Ini opsional. <a href="#mcp">Caranya</a></p>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
     <section id="features" class="alt">
       <div class="wrap">
-        <h2>Apa yang bisa dilakukan RIARS</h2>
-        <p class="lead">Program yang sama di komputer studio atau di kotak kecil di samping pemancar.</p>
-        <div class="grid grid-3">
-          <article class="card">
-            <h3>Otomasi</h3>
-            <p>Jam format, jadwal mingguan, dan kategori dengan aturan mengisi daftar putar berhari-hari ke depan. Jingle dan ID stasiun masuk tepat pada menitnya.</p>
-          </article>
-          <article class="card">
-            <h3>Iklan</h3>
-            <p>Pengiklan, kampanye, slot waktu, dan batas per jam. Setiap spot yang tayang tercatat, dengan laporan penayangan untuk setiap pengiklan.</p>
-          </article>
-          <article class="card">
+        <h2>Dari jadwal siaran sampai pemancar</h2>
+        <p class="lead">Yang dimiliki bersama oleh aplikasi studio dan server. Dalam 39 bahasa, dengan panduan dalam bahasa Inggris dan Spanyol.</p>
+        <div class="feature-groups">
+          <div class="group">
+            <h3>Penjadwalan</h3>
+            <dl>
+              <div><dt>Jam format dan jadwal mingguan</dt><dd>Apa yang diputar di setiap jam dan slot waktu, dengan pengecualian per tanggal.</dd></div>
+              <div><dt>Kategori dengan aturan</dt><dd>Daftar putar terisi sendiri untuk berhari-hari, dengan artis dan lagu yang diberi jarak.</dd></div>
+              <div><dt>Tab program</dt><dd>Siapkan acara berikutnya selagi acara ini diputar. Mengudarakannya tidak pernah memotong lagu.</dd></div>
+              <div><dt>Tanda waktu dan acara terjadwal</dt><dd>ID stasiun tepat waktu, di atas musik atau di antara lagu.</dd></div>
+            </dl>
+          </div>
+          <div class="group">
+            <h3>FM dan internet</h3>
+            <dl>
+              <div><dt>RDS</dt><dd>Nama stasiun, artis, dan judul, ke encoder Anda atau di dalam sinyal yang dibuat RIARS.</dd></div>
+              <div><dt>Encoder stereo</dt><dd>Sinyal MPX lengkap di kartu suara 192 kHz, tanpa perangkat tambahan.</dd></div>
+              <div><dt>Icecast</dt><dd>MP3, terenkripsi jika server mendukungnya. Jika terputus, pulih sendiri.</dd></div>
+            </dl>
+          </div>
+          <div class="group">
             <h3>Siaran langsung</h3>
-            <p>Mikrofon yang mengecilkan musik, panel tombol untuk jingle dan efek, mode otomatis, berbantuan, dan manual, serta rekaman semua yang mengudara.</p>
-          </article>
-          <article class="card">
+            <dl>
+              <div><dt>Mikrofon</dt><dd>Musik mengecil saat Anda membukanya dan kembali saat Anda menutupnya.</dd></div>
+              <div><dt>Panel tombol suara</dt><dd>Delapan halaman berisi 24 tombol, dengan tetikus atau papan ketik.</dd></div>
+              <div><dt>Rekaman acara</dt><dd>Semua yang mengudara, ke MP3, satu berkas per jam.</dd></div>
+              <div><dt>Otomatis, berbantuan, atau manual</dt><dd>Anda yang menentukan seberapa banyak pekerjaan RIARS di setiap acara.</dd></div>
+            </dl>
+          </div>
+          <div class="group">
             <h3>Suara</h3>
-            <p>Normalisasi kenyaringan EBU R128 agar setiap lagu terdengar sama keras, crossfade, dan deteksi otomatis bagian intro dan akhir lagu.</p>
-          </article>
-          <article class="card">
-            <h3>Siaran</h3>
-            <p>Streaming ke Icecast, teks RDS ke encoder Anda, dan encoder stereo FM bawaan dengan RDS yang menghasilkan sinyal MPX lengkap di kartu suara 192 kHz.</p>
-          </article>
-          <article class="card">
-            <h3>Jarak jauh dan dengan AI</h3>
-            <p>Server tanpa layar untuk Raspberry Pi yang dikendalikan dari peramban; penyiar yang mengudara dari rumah atau dari ponsel; dan server MCP agar asisten AI seperti Claude bisa menjalankan stasiun bersama Anda.</p>
-          </article>
+            <dl>
+              <div><dt>Intro yang tak pernah menimpa vokal</dt><dd>ID stasiun diputar di atas intro dan selesai sebelum penyanyi mulai bernyanyi.</dd></div>
+              <div><dt>Semua dengan kenyaringan yang sama</dt><dd>Kenyaringan diukur menurut EBU R128, −16 LUFS secara bawaan.</dd></div>
+              <div><dt>Tanpa dead air</dt><dd>Transisi yang mulus dan detektor yang melompati item jika keluaran menjadi senyap.</dd></div>
+            </dl>
+          </div>
+          <div class="group">
+            <h3>Iklan</h3>
+            <dl>
+              <div><dt>Kampanye</dt><dd>Spot per hari, slot waktu, batas per jam, dan sponsor.</dd></div>
+              <div><dt>Laporan untuk pengiklan</dt><dd>Spot mana yang tayang dan pada jam berapa.</dd></div>
+            </dl>
+          </div>
+          <div class="group">
+            <h3>Perpustakaan</h3>
+            <dl>
+              <div><dt>Tag dan sampul</dt><dd>Dilengkapi dari MusicBrainz, dan tidak ada yang berubah tanpa persetujuan Anda.</dd></div>
+              <div><dt>Log siaran</dt><dd>Apa yang benar-benar mengudara dan kapan.</dd></div>
+            </dl>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="screenshots">
+    <section id="compare">
       <div class="wrap">
-        <figure class="shot wide">
-          <a href="../img/screens/playlist-en-1600.jpg"><img src="../img/screens/playlist-en-1600.jpg" srcset="../img/screens/playlist-en-800.jpg 800w, ../img/screens/playlist-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 1080px" width="1600" height="900" alt="Jendela utama RIARS: yang sedang diputar, yang berikutnya, daftar putar yang mengudara, dan perpustakaan" loading="lazy"></a>
-          <figcaption><strong>Jendela utama.</strong> <span>Tangkapan layar dalam bahasa Inggris: aplikasinya tersedia dalam 39 bahasa, termasuk bahasa Indonesia.</span></figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section id="riarscast" class="alt">
-      <div class="wrap">
-        <h2>Banyak stasiun di satu server?</h2>
-        <p class="lead">Untuk itu ada <strong>RIARSCast</strong>, program lain dari keluarga yang sama: banyak stasiun di satu server Linux dengan Docker, masing-masing dengan timnya sendiri, halaman pendengar, permintaan lagu, podcast, dan statistik. Alternatif untuk AzuraCast.</p>
-        <p><a href="../en/riarscast.html" hreflang="en">Kenali RIARSCast (bahasa Inggris)</a></p>
-      </div>
-    </section>
-
-    <section id="download">
-      <div class="wrap">
-        <h2>Unduh RIARS</h2>
-        <p class="lead">Penginstal versi 0.11.1 beta. Gratis dan tanpa pendaftaran.</p>
-        <div class="grid downloads">
-          <article class="card dl">
-            <h3>Windows</h3>
-            <p>Penginstal untuk Windows 10 dan 11 (64-bit).</p>
-            <div class="dl-links"><a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-windows-x64-setup.exe">Unduh .exe</a></div>
-          </article>
-          <article class="card dl">
-            <h3>macOS</h3>
-            <p>Image disk universal, untuk Intel dan Apple Silicon.</p>
-            <div class="dl-links"><a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-macos-universal.dmg">Unduh .dmg</a></div>
-          </article>
-          <article class="card dl">
-            <h3>Linux</h3>
-            <p>Aplikasi desktop untuk x86_64, atau server tanpa layar.</p>
-            <div class="dl-links">
-              <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-linux-x86_64.AppImage">AppImage</a>
-              <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-linux-amd64.deb">.deb</a>
-              <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-x86_64.tar.gz">Server</a>
-            </div>
-          </article>
-          <article class="card dl">
-            <h3>Raspberry Pi</h3>
-            <p>Server tanpa layar. Pilih sesuai sistem Pi Anda.</p>
-            <div class="dl-links">
-              <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-arm64.tar.gz">64-bit</a>
-              <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-armv7.tar.gz">32-bit</a>
-            </div>
-          </article>
-          <article class="card dl" id="dl-android">
-            <h3>Android</h3>
-            <p>RIARS DJ: mengudara dari ponsel, dengan mikrofon dan dua belas tombol suara. Aplikasi terpisah, masih beta, untuk Android 8 atau yang lebih baru.</p>
-            <div class="dl-links"><a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/download/android-v0.1.0/RIARS-DJ-android.apk">Unduh APK</a></div>
-          </article>
+        <h2>RIARS, RIARSCast, AzuraCast, dan Icecast</h2>
+        <p class="lead">Icecast mengantarkan suara ke pendengar. AzuraCast menambahkan pengelolaan stasiun internet. RIARSCast melakukan tugas yang sama. RIARS mulai lebih awal, di studio, dan juga sampai ke pemancar FM.</p>
+        <table class="compare">
+          <thead><tr><td></td><th scope="col">RIARS</th><th scope="col">RIARSCast</th><th scope="col">AzuraCast</th><th scope="col">Icecast</th></tr></thead>
+          <tbody>
+            <tr class="band"><th scope="colgroup" colspan="5">FM</th></tr>
+            <tr><th scope="row">Sinyal FM lengkap (MPX)</th><td data-label="RIARS" class="yes">Ya, stereo dan RDS</td><td data-label="RIARSCast">Tidak, tanpa kartu suara</td><td data-label="AzuraCast">Tidak terdokumentasi</td><td data-label="Icecast">Tidak</td></tr>
+            <tr><th scope="row">Teks ke encoder RDS</th><td data-label="RIARS" class="yes">Ya, lewat jaringan, port serial, atau berkas</td><td data-label="RIARSCast" class="yes">Ya, lewat jaringan</td><td data-label="AzuraCast">Tidak terdokumentasi</td><td data-label="Icecast">Tidak</td></tr>
+            <tr><th scope="row">Aplikasi studio dengan kartu suara</th><td data-label="RIARS" class="yes">Windows, macOS, Linux</td><td data-label="RIARSCast">Tidak, berjalan di peramban</td><td data-label="AzuraCast">Tidak, berjalan di peramban</td><td data-label="Icecast">Tidak</td></tr>
+            <tr class="band"><th scope="colgroup" colspan="5">Penjadwalan dan iklan</th></tr>
+            <tr><th scope="row">Musik terjadwal</th><td data-label="RIARS" class="yes">Jam format, jadwal mingguan, dan kategori dengan aturan</td><td data-label="RIARSCast" class="yes">Sama seperti RIARS</td><td data-label="AzuraCast" class="yes">Daftar putar terjadwal, grup, dan clockwheel</td><td data-label="Icecast">Tidak</td></tr>
+            <tr><th scope="row">Kampanye dengan laporan pengiklan</th><td data-label="RIARS" class="yes">Ya</td><td data-label="RIARSCast" class="yes">Sama seperti RIARS</td><td data-label="AzuraCast">Tidak terdokumentasi</td><td data-label="Icecast">Tidak</td></tr>
+            <tr><th scope="row">Intro, akhir lagu, dan kenyaringan</th><td data-label="RIARS" class="yes">Ya, dengan ID di atas intro</td><td data-label="RIARSCast" class="yes">Sama seperti RIARS</td><td data-label="AzuraCast" class="yes">Ya, AutoCue dan ReplayGain</td><td data-label="Icecast">Tidak</td></tr>
+            <tr class="band"><th scope="colgroup" colspan="5">Siaran langsung dan pengelolaan</th></tr>
+            <tr><th scope="row">DJ jarak jauh</th><td data-label="RIARS" class="yes">Dengan versi DJ, aplikasi Android, atau perangkat lunak lain</td><td data-label="RIARSCast" class="yes">Dengan versi DJ, aplikasi Android, perangkat lunak lain, atau peramban</td><td data-label="AzuraCast" class="yes">Dengan perangkat lunak lain atau di peramban</td><td data-label="Icecast" class="yes">Dengan perangkat lunak apa pun yang kompatibel</td></tr>
+            <tr><th scope="row">Banyak stasiun di satu server</th><td data-label="RIARS">Satu per instalasi</td><td data-label="RIARSCast" class="yes">Ya</td><td data-label="AzuraCast" class="yes">Ya</td><td data-label="Icecast">Beberapa mount point</td></tr>
+            <tr><th scope="row">Peran dan verifikasi dua langkah</th><td data-label="RIARS">Tidak</td><td data-label="RIARSCast" class="yes">Ya</td><td data-label="AzuraCast" class="yes">Ya, juga passkey</td><td data-label="Icecast">Tidak</td></tr>
+            <tr><th scope="row">Halaman pendengar dan widget</th><td data-label="RIARS">Tidak</td><td data-label="RIARSCast" class="yes">Ya, dengan 50 templat</td><td data-label="AzuraCast" class="yes">Ya</td><td data-label="Icecast">Halaman status</td></tr>
+            <tr><th scope="row">Asisten AI (MCP)</th><td data-label="RIARS" class="yes">Ya, 108 alat</td><td data-label="RIARSCast" class="yes">Ya, dengan kunci per orang</td><td data-label="AzuraCast">Tidak terdokumentasi</td><td data-label="Icecast">Tidak</td></tr>
+            <tr class="band"><th scope="colgroup" colspan="5">Untuk pendengar</th></tr>
+            <tr><th scope="row">Format streaming</th><td data-label="RIARS">Hanya MP3</td><td data-label="RIARSCast">MP3, juga sebagai HLS</td><td data-label="AzuraCast" class="yes">MP3, AAC, Opus, FLAC, dan HLS</td><td data-label="Icecast" class="yes">MP3, Vorbis, Opus, dan WebM</td></tr>
+            <tr><th scope="row">Permintaan lagu</th><td data-label="RIARS" class="some">Hanya lewat API</td><td data-label="RIARSCast" class="yes">Ya</td><td data-label="AzuraCast" class="yes">Ya</td><td data-label="Icecast">Tidak</td></tr>
+            <tr><th scope="row">Podcast</th><td data-label="RIARS">Tidak</td><td data-label="RIARSCast" class="yes">Ya</td><td data-label="AzuraCast" class="yes">Ya</td><td data-label="Icecast">Tidak</td></tr>
+            <tr><th scope="row">Statistik pendengar</th><td data-label="RIARS">Tidak</td><td data-label="RIARSCast" class="yes">Per lagu dan negara</td><td data-label="AzuraCast" class="yes">Terperinci, dengan laporan</td><td data-label="Icecast">Angka saat ini</td></tr>
+            <tr class="band"><th scope="colgroup" colspan="5">Instalasi</th></tr>
+            <tr><th scope="row">Cara memasang</th><td data-label="RIARS">Penginstal, atau satu berkas di server</td><td data-label="RIARSCast">Docker</td><td data-label="AzuraCast">Docker atau Podman</td><td data-label="Icecast">Paket sistem atau penginstal</td></tr>
+            <tr><th scope="row">Status</th><td data-label="RIARS">Beta, masih baru</td><td data-label="RIARSCast" class="some">Dalam pengembangan</td><td data-label="AzuraCast" class="yes">Rilis sejak 2017</td><td data-label="Icecast" class="yes">Dipakai bertahun-tahun</td></tr>
+            <tr><th scope="row">Lisensi</th><td data-label="RIARS">MIT</td><td data-label="RIARSCast">MIT</td><td data-label="AzuraCast">AGPL-3.0</td><td data-label="Icecast">GPL-2.0</td></tr>
+          </tbody>
+        </table>
+        <div class="choose">
+          <div><h3>Pilih RIARS jika</h3><p>Anda bersiaran di FM, menjual iklan, siaran langsung dari studio, atau ingin program yang sama di komputer Anda dan di samping pemancar.</p></div>
+          <div><h3>Pilih RIARSCast jika</h3><p>Anda ingin menjalankan beberapa stasiun di server Anda, masing-masing dengan timnya, dan tidak keberatan dengan program yang masih dalam pengembangan.</p></div>
+          <div><h3>Pilih AzuraCast jika</h3><p>Anda hanya bersiaran di internet dan memerlukan format audio lain atau proyek yang sudah bertahun-tahun dipakai sekarang juga. Dengan versi DJ RIARS, Anda juga bisa mengudara di sana.</p></div>
+          <div><h3>Pakai Icecast saja jika</h3><p>program lain sudah membuat siaran Anda dan Anda hanya perlu mengantarkannya. RIARS bisa streaming ke Icecast mana pun.</p></div>
         </div>
-        <p class="note dl-note">Penginstal belum ditandatangani. Di Windows, jika SmartScreen muncul, klik “Info selengkapnya” lalu “Tetap jalankan”. Di macOS, buka aplikasi pertama kali dengan klik kanan lalu “Buka”. <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases" target="_blank" rel="noopener">Semua versi di GitHub</a></p>
+        <p class="note">RIARS 0.11.1 dan RIARSCast 0.10.1. AzuraCast 0.24.1 dan Icecast 2 sesuai dokumentasi <a href="https://www.azuracast.com/docs/" target="_blank" rel="noopener">AzuraCast</a> dan <a href="https://icecast.org/" target="_blank" rel="noopener">Icecast</a> yang kami baca pada 17 Desember 2026. “Tidak terdokumentasi” berarti kami tidak menemukannya di sana. Jika Anda melihat kesalahan, <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/issues" target="_blank" rel="noopener">beri tahu kami</a>.</p>
       </div>
     </section>
 
-    <section id="open" class="alt">
+    <section id="mcp" class="alt">
+      <div class="wrap">
+        <h2>Stasiun yang Anda jalankan dengan mengajaknya bicara</h2>
+        <div class="two-col">
+          <div>
+            <p>Model Context Protocol (MCP) adalah standar terbuka yang dipakai asisten AI untuk bekerja dengan alat dari luar. RIARS menyertakan server MCP. Di aplikasi, aktifkan di Otomasi ▸ Agen AI; di komputer tanpa layar, jalankan <code>riars-server --mcp-stdio</code>. Tambahkan ke Claude atau klien lain yang kompatibel, dan asisten akan melihat 108 alat dengan parameter yang dijelaskan dan divalidasi.</p>
+            <ul class="checks">
+              <li><strong>Panggilan terstruktur.</strong> Setiap alat punya skema JSON; jika suatu nilai salah, RIARS menolaknya dengan pesan galat yang jelas, bukan menebak-nebak.</li>
+              <li><strong>Semua yang dikerjakan operator.</strong> Memutar, menjadwalkan, membuka mikrofon, memutar jingle, dan memeriksa apa yang sudah mengudara.</li>
+              <li><strong>Aman sejak dirancang.</strong> Membuka mikrofon dari jarak jauh hanya bisa jika pengaturannya mengizinkan; menutupnya selalu bisa.</li>
+            </ul>
+          </div>
+          <figure class="chat">
+            <div class="chat-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span>Claude + RIARS</div>
+            <div class="chat-body">
+              <div class="msg user"><span class="who">Anda</span><p>Malam ini tidak ada penyiar. Biarkan stasiun berjalan otomatis sampai besok dan tunjukkan apa yang akan diputar pukul 22.00.</p></div>
+              <div class="calls">
+                <div class="call"><span class="fn">set_play_mode</span> <span class="arg">Otomatis</span></div>
+                <div class="call"><span class="fn">set_automation_enabled</span> <span class="arg">aktif</span></div>
+                <div class="call"><span class="fn">preview_schedule</span> <span class="arg">{"from": "2026-10-28T22:00:00", "hours": 1}</span></div>
+              </div>
+              <div class="msg ai"><span class="who">Claude</span><p>Selesai. Stasiun berjalan sendiri dengan jadwal malam. Pukul 22.00 jam format “Malam” diputar: ID stasiun, empat lagu pop tahun 2000-an, satu iklan, dan satu jingle. Besok saya bisa mengirimkan log bukti siar dengan <code>get_play_log</code>.</p></div>
+            </div>
+            <figcaption>Contoh percakapan sebagai ilustrasi.</figcaption>
+          </figure>
+        </div>
+
+        <div class="sub">
+          <h3>108 alat dalam enam kelompok</h3>
+          <div class="grid tools">
+            <article class="card">
+              <h3>Pemutaran, daftar putar, dan jadwal</h3>
+              <p>Keperluan sehari-hari: yang sedang diputar, daftar putar, acara terjadwal, crossfade, Icecast, dan detektor senyap.</p>
+              <div class="chips">
+                <span class="chip">get_status</span><span class="chip">play</span><span class="chip">next_track</span><span class="chip">playlist_add</span><span class="chip">load_playlist</span><span class="chip">add_scheduled_event</span><span class="chip">set_crossfade</span><span class="chip">stream_start</span><span class="chip">set_dead_air</span><span class="chip more">dan 20 lainnya</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>Otomasi</h3>
+              <p>Kategori, jam format, jadwal mingguan, pengiklan dan kampanye, pratinjau, dan log bukti siar.</p>
+              <div class="chips">
+                <span class="chip">save_category</span><span class="chip">apply_category_rules</span><span class="chip">save_clock</span><span class="chip">save_grid_rule</span><span class="chip">save_campaign</span><span class="chip">preview_schedule</span><span class="chip">get_play_log</span><span class="chip">delivery_report</span><span class="chip more">dan 22 lainnya</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>Siaran langsung</h3>
+              <p>Mode putar, mikrofon, panel tombol suara, rekaman acara, dan permintaan lagu dari pendengar.</p>
+              <div class="chips">
+                <span class="chip">get_live_status</span><span class="chip">set_play_mode</span><span class="chip">set_microphone</span><span class="chip">list_cart_banks</span><span class="chip">get_cart_bank</span><span class="chip">fire_cart</span><span class="chip">stop_carts</span><span class="chip">set_stop_after</span><span class="chip">set_remote_dj</span><span class="chip">get_song_requests</span><span class="chip">set_song_request_config</span><span class="chip">answer_song_request</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>Analisis dan kenyaringan</h3>
+              <p>Penanda intro dan outro, peninjauan lagu, dan normalisasi.</p>
+              <div class="chips">
+                <span class="chip">analyze_track</span><span class="chip">get_track_cues</span><span class="chip">set_track_cues</span><span class="chip">list_tracks_needing_review</span><span class="chip">start_analysis</span><span class="chip">set_normalization</span><span class="chip more">dan 3 lainnya</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>Perpustakaan</h3>
+              <p>Folder perpustakaan, pencarian, dan pemindaian ulang.</p>
+              <div class="chips">
+                <span class="chip">list_library_folders</span><span class="chip">add_library_folder</span><span class="chip">remove_library_folder</span><span class="chip">rescan_library</span><span class="chip">search_library</span><span class="chip">list_tracks</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>RDS, tab, dan metadata</h3>
+              <p>Teks RDS dan encoder FM, daftar yang terbuka di samping daftar yang mengudara, dan metadata dari MusicBrainz.</p>
+              <div class="chips">
+                <span class="chip">get_rds</span><span class="chip">set_rds_text</span><span class="chip">list_mpx_devices</span><span class="chip">list_playlist_tabs</span><span class="chip">put_playlist_tab_on_air</span><span class="chip">lookup_track_metadata</span><span class="chip">apply_track_metadata</span><span class="chip more">dan 13 lainnya</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="sub rest">
+          <div>
+            <h3>Lebih suka HTTP? Ada REST API</h3>
+            <p>Fitur yang sama tersedia di <code>http://server:3100/api/v1/…</code>, dengan token Bearer, dan WebSocket di <code>/ws/events</code> melaporkan setiap perubahan. Gunakan untuk skrip, dasbor buatan sendiri, atau agen yang tidak mendukung MCP.</p>
+          </div>
+          <div class="code">
+            <button class="copy" type="button" data-label="Salin" data-done="Tersalin">Salin</button>
+<pre><code>curl -H "Authorization: Bearer MY_TOKEN" \
+  http://localhost:3100/api/v1/status
+curl -X POST -H "Authorization: Bearer MY_TOKEN" \
+  http://localhost:3100/api/v1/player/play</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="open">
       <div class="wrap">
         <h2>Milik Anda, tanpa syarat tersembunyi</h2>
         <div class="grid grid-3">
@@ -227,14 +463,177 @@
             <p>Tanpa langganan dan tanpa batas jumlah lagu, jam, atau stasiun.</p>
           </article>
           <article class="card">
-            <h3>Tanpa akun, tanpa pelacakan</h3>
-            <p>Tidak perlu mendaftar. RIARS hanya terhubung ke internet saat Anda memintanya.</p>
+            <h3>Kode terbuka</h3>
+            <p>Rust, Tauri, dan React di GitHub. Laporkan masalah, kirim perubahan, atau sesuaikan dengan stasiun Anda.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="help">
+    <section id="screenshots" class="alt">
+      <div class="wrap">
+        <h2>Lihat RIARS bekerja</h2>
+        <p class="lead">Aplikasi desktop menjalankan stasiun demo: otomasi, program, iklan, siaran langsung, dan RDS.</p>
+        <div class="grid shots">
+          <figure class="shot wide">
+            <a href="../img/screens/playlist-en-1600.jpg"><img src="../img/screens/playlist-en-1600.jpg" srcset="../img/screens/playlist-en-800.jpg 800w, ../img/screens/playlist-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 1080px" width="1600" height="900" alt="Daftar yang mengudara: otomasi mengisinya dari jam format. Setiap lagu menampilkan jam mulai, album, tahun, genre, dan penandanya." loading="lazy"></a>
+            <figcaption><strong>Daftar yang mengudara</strong> <span>Otomasi mengisinya dari jam format. Setiap lagu menampilkan jam mulai, album, tahun, genre, dan penandanya.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/programme-en-1600.jpg"><img src="../img/screens/programme-en-800.jpg" srcset="../img/screens/programme-en-800.jpg 800w, ../img/screens/programme-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="Tab program: siapkan sisipan sebuah program di tab lain, lengkap dengan jam mulainya, sementara daftar yang mengudara tetap diputar." loading="lazy"></a>
+            <figcaption><strong>Tab program</strong> <span>Siapkan sisipan sebuah program di tab lain, lengkap dengan jam mulainya, sementara daftar yang mengudara tetap diputar.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/clocks-en-1600.jpg"><img src="../img/screens/clocks-en-800.jpg" srcset="../img/screens/clocks-en-800.jpg 800w, ../img/screens/clocks-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="Jam format: seperti apa bunyi setiap jam, yaitu kategori, imaging stasiun, dan jeda iklan yang terkunci pada menitnya." loading="lazy"></a>
+            <figcaption><strong>Jam format</strong> <span>Seperti apa bunyi setiap jam: kategori, imaging stasiun, dan jeda iklan yang terkunci pada menitnya.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/grid-en-1600.jpg"><img src="../img/screens/grid-en-800.jpg" srcset="../img/screens/grid-en-800.jpg 800w, ../img/screens/grid-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="Jadwal mingguan: jam format mana yang diputar di setiap slot waktu, dengan aturan menurut hari, bulan, dan tanggal, serta prioritas untuk pengecualian." loading="lazy"></a>
+            <figcaption><strong>Jadwal mingguan</strong> <span>Jam format mana yang diputar di setiap slot waktu, dengan aturan menurut hari, bulan, dan tanggal, serta prioritas untuk pengecualian.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/categories-en-1600.jpg"><img src="../img/screens/categories-en-800.jpg" srcset="../img/screens/categories-en-800.jpg 800w, ../img/screens/categories-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="Kategori: kategori pintar menurut genre, artis, folder, tahun, atau durasi, masing-masing dengan rotasinya sendiri." loading="lazy"></a>
+            <figcaption><strong>Kategori</strong> <span>Kategori pintar menurut genre, artis, folder, tahun, atau durasi, masing-masing dengan rotasinya sendiri.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/ads-en-1600.jpg"><img src="../img/screens/ads-en-800.jpg" srcset="../img/screens/ads-en-800.jpg 800w, ../img/screens/ads-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="Iklan: pengiklan dan kampanye dengan spot per hari, slot waktu, batas per jam, dan sponsor." loading="lazy"></a>
+            <figcaption><strong>Iklan</strong> <span>Pengiklan dan kampanye dengan spot per hari, slot waktu, batas per jam, dan sponsor.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/live-en-1600.jpg"><img src="../img/screens/live-en-800.jpg" srcset="../img/screens/live-en-800.jpg 800w, ../img/screens/live-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="Siaran langsung: mikrofon dengan meternya, mode daftar putar, dan panel tombol suara delapan halaman." loading="lazy"></a>
+            <figcaption><strong>Siaran langsung</strong> <span>Mikrofon dengan meternya, mode daftar putar, dan panel tombol suara delapan halaman.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/marks-en-1600.jpg"><img src="../img/screens/marks-en-800.jpg" srcset="../img/screens/marks-en-800.jpg 800w, ../img/screens/marks-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="Penanda lagu: RIARS menemukan di mana setiap lagu mulai, di mana vokal masuk, dan di mana lagu berakhir, lalu mengukur kenyaringannya untuk dinormalisasi." loading="lazy"></a>
+            <figcaption><strong>Penanda lagu</strong> <span>RIARS menemukan di mana setiap lagu mulai, di mana vokal masuk, dan di mana lagu berakhir, lalu mengukur kenyaringannya untuk dinormalisasi.</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="../img/screens/rds-en-1600.jpg"><img src="../img/screens/rds-en-800.jpg" srcset="../img/screens/rds-en-800.jpg 800w, ../img/screens/rds-en-1600.jpg 1600w" sizes="(max-width: 759px) 100vw, 540px" width="1600" height="900" alt="RDS dan encoder FM: nama stasiun dan lagu yang sedang diputar sampai ke radio pendengar, lewat encoder eksternal atau sinyal FM yang dibuat RIARS." loading="lazy"></a>
+            <figcaption><strong>RDS dan encoder FM</strong> <span>Nama stasiun dan lagu yang sedang diputar sampai ke radio pendengar, lewat encoder eksternal atau sinyal FM yang dibuat RIARS.</span></figcaption>
+          </figure>
+        </div>
+        <p class="note shots-note">Klik tangkapan layar untuk melihatnya dalam ukuran penuh.</p>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <h2>Unduh RIARS</h2>
+        <p class="lead">Penginstal versi 0.11.1 beta, rilis terbaru di GitHub. Gratis, tanpa pendaftaran. Ini masih beta: semua fitur sudah ada, tetapi masih perlu lebih banyak waktu dipakai di stasiun sungguhan.</p>
+        <div class="grid downloads">
+          <article class="card dl" id="dl-windows">
+            <h3>Windows</h3>
+            <p>Penginstal untuk Windows 10 dan 11 (64-bit).</p>
+            <div class="dl-links">
+              <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-windows-x64-setup.exe">Download .exe</a>
+            </div>
+          </article>
+          <article class="card dl" id="dl-macos">
+            <h3>macOS</h3>
+            <p>Image disk universal, untuk Intel dan Apple Silicon.</p>
+            <div class="dl-links">
+              <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-macos-universal.dmg">Download .dmg</a>
+            </div>
+          </article>
+          <article class="card dl" id="dl-linux">
+            <h3>Linux</h3>
+            <p>Aplikasi desktop untuk x86_64, atau server tanpa layar.</p>
+            <div class="dl-links">
+              <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-linux-x86_64.AppImage">AppImage</a>
+              <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/RIARS-linux-amd64.deb">.deb</a>
+              <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-x86_64.tar.gz">Server</a>
+            </div>
+          </article>
+          <article class="card dl" id="dl-raspberry-pi">
+            <h3>Raspberry Pi</h3>
+            <p>Server tanpa layar. Pilih sesuai sistem Pi Anda.</p>
+            <div class="dl-links">
+              <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-arm64.tar.gz">64-bit</a>
+              <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/latest/download/riars-server-linux-armv7.tar.gz">32-bit</a>
+            </div>
+          </article>
+          <article class="card dl" id="dl-android">
+            <h3>Android <span class="state">Beta</span></h3>
+            <p>RIARS DJ, untuk mengudara dari ponsel di stasiun di tempat lain: mikrofon, dua belas tombol suara, dan mode reporter. Aplikasi terpisah, dengan versinya sendiri. Android 8 atau yang lebih baru.</p>
+            <div class="dl-links">
+              <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/download/android-v0.1.0/RIARS-DJ-android.apk">Unduh APK</a>
+              <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases/tag/android-v0.1.0">Yang baru di 0.1.0</a>
+            </div>
+          </article>
+        </div>
+        <p class="notice">Mencari RIARSCast, untuk menjalankan beberapa stasiun? Itu program lain dan tidak termasuk dalam unduhan ini. <a href="../en/riarscast.html#install">Pasang RIARSCast</a></p>
+        <p class="note dl-note">Penginstal belum ditandatangani (lihat <a href="../en/code-signing.html">kebijakan penandatanganan kode</a>). Di Windows, jika SmartScreen muncul, klik “Info selengkapnya” lalu “Tetap jalankan”. Di macOS, buka aplikasi pertama kali dengan klik kanan lalu “Buka”. <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/releases" target="_blank" rel="noopener">Semua rilis di GitHub</a></p>
+
+        <h3 class="build-title">Atau bangun dari kode sumber</h3>
+        <p>Anda memerlukan Rust 1.77 atau yang lebih baru dan, untuk aplikasi desktop, Node.js 20 atau yang lebih baru serta <a href="https://v2.tauri.app/start/prerequisites/" target="_blank" rel="noopener">prasyarat Tauri</a>.</p>
+        <ol class="steps">
+          <li>
+            <div>
+              <h3>Klon repositori</h3>
+              <div class="code">
+                <button class="copy" type="button" data-label="Salin" data-done="Tersalin">Salin</button>
+<pre><code>git clone https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-.git riars
+cd riars</code></pre>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Aplikasi desktop (Windows, macOS, Linux)</h3>
+              <p>Coba dengan <code>npm run tauri dev</code> atau buat penginstalnya:</p>
+              <div class="code">
+                <button class="copy" type="button" data-label="Salin" data-done="Tersalin">Salin</button>
+<pre><code>npm install
+npm run tauri build</code></pre>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Server tanpa layar (Linux, Raspberry Pi)</h3>
+              <div class="code">
+                <button class="copy" type="button" data-label="Salin" data-done="Tersalin">Salin</button>
+<pre><code>cargo build -p riars-server --release
+./target/release/riars-server --port 3100 --api-token MY_TOKEN</code></pre>
+              </div>
+              <p>Untuk Raspberry Pi, dari PC x86_64:</p>
+              <div class="code">
+                <button class="copy" type="button" data-label="Salin" data-done="Tersalin">Salin</button>
+<pre><code>rustup target add aarch64-unknown-linux-gnu
+cargo build -p riars-server --release --target aarch64-unknown-linux-gnu</code></pre>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Hubungkan asisten AI Anda</h3>
+              <p>Di Claude Code:</p>
+              <div class="code">
+                <button class="copy" type="button" data-label="Salin" data-done="Tersalin">Salin</button>
+<pre><code>claude mcp add riars -- /path/to/riars-server --mcp-stdio</code></pre>
+              </div>
+              <p>Di Claude Desktop atau klien MCP lain, tambahkan ini ke konfigurasinya (di Claude Desktop, <code>claude_desktop_config.json</code>):</p>
+              <div class="code">
+                <button class="copy" type="button" data-label="Salin" data-done="Tersalin">Salin</button>
+<pre><code>{
+  "mcpServers": {
+    "riars": {
+      "command": "/path/to/riars-server",
+      "args": ["--mcp-stdio"]
+    }
+  }
+}</code></pre>
+              </div>
+            </div>
+          </li>
+        </ol>
+        <div class="buttons">
+          <a class="btn btn-primary" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">Lihat kode di GitHub</a>
+          <a class="btn btn-ghost" href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/LICENSE" target="_blank" rel="noopener">Baca lisensinya</a>
+        </div>
+      </div>
+    </section>
+    <section id="help" class="alt">
       <div class="wrap">
         <h2>Anda berbahasa Indonesia? Bantu kami</h2>
         <p class="lead">Antarmukanya diterjemahkan dengan cermat, tetapi penutur asli selalu menemukan sesuatu. Jika ada kata yang terdengar janggal, beri tahu kami di GitHub: hanya butuh semenit dan membantu setiap stasiun yang memakai RIARS dalam bahasa Indonesia.</p>
@@ -248,9 +647,19 @@
       <div>
         <img src="../img/logo-horizontal.png" alt="RIARS" width="117" height="28" loading="lazy">
         <p>RIARS — Renou Integral Automation Radio Solution. Perangkat lunak bebas dengan lisensi MIT.</p>
-        <p>© 2026 RIARS Contributors</p>
+        <p>© 2026 Kontributor RIARS</p>
         <p>Dibuat oleh <a href="https://www.kikesilva.es" target="_blank" rel="noopener">Kike Silva</a> · <a href="https://www.paypal.me/kikesilva" target="_blank" rel="noopener">Dukung proyek ini</a></p>
       </div>
+      <nav aria-label="Kaki halaman">
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/issues" target="_blank" rel="noopener">Laporan masalah</a>
+        <a href="https://github.com/thorkelstlkr/RIARS-Renou-Integral-Automation-Radio-Solution-/blob/main/LICENSE" target="_blank" rel="noopener">Lisensi</a>
+        <a href="../en/code-signing.html">Kebijakan penandatanganan kode</a>
+        <a href="../en/manual/">Panduan (bahasa Inggris)</a>
+        <a href="../en/map.html">Peta</a>
+        <a href="../en/privacy.html">Privasi</a>
+      </nav>
+      <!-- languages: written by scripts/build-landing.mjs -->
       <nav id="languages" class="lang-list" aria-label="Bahasa">
           <a href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/" hreflang="es" lang="es">Español</a>
           <a href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/en/" hreflang="en" lang="en">English</a>
@@ -267,6 +676,7 @@
           <a href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/uk/" hreflang="uk" lang="uk">Українська</a>
           <a href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/zh/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
       </nav>
+      <!-- /languages -->
     </div>
   </footer>
 </body>
