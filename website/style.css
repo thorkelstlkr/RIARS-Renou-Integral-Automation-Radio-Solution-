@@ -311,6 +311,16 @@ section { padding-block: 96px; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
 .site-footer nav a { color: var(--text-2); text-decoration: none; }
 .site-footer nav a:hover { color: var(--text); }
+.site-footer .wrap { flex-wrap: wrap; }
+.site-footer .lang-list { flex-basis: 100%; gap: 8px 16px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.9rem; }
+/* Pages written right to left (scripts/build-landing.mjs): the photo's dark side follows the text. */
+[dir="rtl"] .hero {
+  background:
+    linear-gradient(270deg, rgba(19, 19, 20, 0.97) 0%, rgba(19, 19, 20, 0.88) 38%, rgba(19, 19, 20, 0.35) 72%, rgba(19, 19, 20, 0.15) 100%),
+    linear-gradient(0deg, var(--bg) 0%, rgba(19, 19, 20, 0) 22%),
+    url("img/hero-studio.jpg") center left / cover no-repeat,
+    var(--bg);
+}
 
 @media (max-width: 1023px) {
   .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }

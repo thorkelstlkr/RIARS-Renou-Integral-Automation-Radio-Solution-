@@ -554,4 +554,71 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/manual/glossary.html"/>
   </url>
   <!-- manual:end -->
+  <!-- languages: written by scripts/build-landing.mjs -->
+  <url>
+    <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/ar/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/de/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/fr/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/id/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/it/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/ja/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/ko/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/pl/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/pt/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/ru/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/tr/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/uk/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thorkelstlkr.github.io/RIARS-Renou-Integral-Automation-Radio-Solution-/zh/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <!-- /languages -->
 </urlset>

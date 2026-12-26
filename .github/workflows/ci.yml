@@ -70,6 +70,7 @@ jobs:
       - run: node scripts/check-locales.mjs
       # The online manual (website/manual/, website/en/manual/) is generated from src/help/.
       - run: node scripts/build-manual.mjs --check
+      - run: node scripts/build-landing.mjs --check
       # The looks of the listeners' page: complementary colours, texts easy to read.
       - run: node scripts/check-templates.mjs
       # The RIARSCast panel: riarscast serves exactly these files.
