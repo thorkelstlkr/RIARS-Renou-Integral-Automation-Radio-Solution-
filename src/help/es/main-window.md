@@ -41,6 +41,8 @@ Muestra si la automatización está **Activa** o **Parada** (pulsa para cambiar)
 
 ## Actualizaciones
 
-Unos segundos después de arrancar, RIARS pregunta a GitHub si hay una versión nueva. Si la hay, muestra la versión y sus novedades con tres botones: **Saltar esta versión** (no vuelve a avisar hasta la siguiente), **Más tarde** y **Actualizar ahora**. En Windows, **Actualizar ahora** descarga el instalador, comprueba que ha llegado entero y lo abre; RIARS se cierra mientras se instala, así que la emisión se para un momento: actualiza cuando no haya nada importante en antena. En macOS y Linux el botón es **Abrir la página de descarga**. Sin Internet, no avisa de nada. **Ayuda ▸ Buscar actualizaciones** lo comprueba cuando quieras.
+La primera vez que arrancas RIARS, te pregunta si quieres que busque actualizaciones al arrancar. Si dices que sí, unos segundos después de cada arranque pregunta a GitHub si hay una versión nueva; solo pregunta cuál es la última, no envía nada sobre ti ni sobre tu emisora. Si dices que no, no se conecta. Puedes cambiarlo cuando quieras con la casilla **Buscar actualizaciones al arrancar** de **Ayuda ▸ Buscar actualizaciones**.
+
+Si hay una versión nueva, muestra la versión y sus novedades con tres botones: **Saltar esta versión** (no vuelve a avisar hasta la siguiente), **Más tarde** y **Actualizar ahora**. En Windows, **Actualizar ahora** descarga el instalador, comprueba que ha llegado entero y lo abre; RIARS se cierra mientras se instala, así que la emisión se para un momento: actualiza cuando no haya nada importante en antena. En macOS y Linux el botón es **Abrir la página de descarga**. Sin Internet, no avisa de nada. **Ayuda ▸ Buscar actualizaciones** lo comprueba cuando quieras.
 
 > Nota: la barra de estado se pone en rojo con «SILENCIO EN ANTENA» cuando el [detector de silencio](topic:dead-air) detecta un hueco.

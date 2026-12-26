@@ -1046,7 +1046,13 @@
     "downloading": "Descargando… {{pct}} %",
     "checking": "Comprobando…",
     "upToDate": "Tienes la última versión ({{current}}).",
-    "failed": "No se ha podido comprobar: {{error}}"
+    "failed": "No se ha podido comprobar: {{error}}",
+    "askTitle": "Buscar actualizaciones",
+    "askText": "¿Quieres que RIARS mire en GitHub si hay una versión nueva cada vez que arranca?",
+    "askHint": "Solo pregunta cuál es la última versión publicada; no envía nada sobre ti ni sobre tu emisora. Puedes cambiarlo cuando quieras en Ayuda ▸ Buscar actualizaciones.",
+    "askYes": "Sí, buscar al arrancar",
+    "askNo": "No",
+    "autoCheck": "Buscar actualizaciones al arrancar"
   },
   "mcp": {
     "title": "Agentes de IA (MCP)",
